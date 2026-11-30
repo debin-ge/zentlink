@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:-apple-system,"PingFang SC",sans-serif;color:#111;padding:32px 40px}
+h2{font-size:17px;margin:28px 0 12px} h2:first-child{margin-top:0}
+.row{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.lbl{font-size:11px;color:#777;text-align:center}
+.d{background:#0E1312;padding:22px 28px;border-radius:16px}.l{background:#F3F5F4;padding:22px 28px;border-radius:16px}
+.px{image-rendering:pixelated}
+.ui{display:flex;align-items:center;gap:10px;font-size:15px;color:#F5F7F6}
+</style></head><body>
+<h2>应用图标</h2><div class="row">
+<div class="col"><img src="svg/icon.svg" width="140"><span class="lbl">icon.svg<br>主图标</span></div>
+<div class="col"><img src="svg/icon-light.svg" width="140"><span class="lbl">icon-light.svg</span></div>
+<div class="col"><img src="desktop/icon-1024.png" width="140"><span class="lbl">桌面端 / macOS<br>（Apple 图标网格 + 阴影）</span></div>
+<div class="col"><img src="desktop/icon-dev.png" width="140"><span class="lbl">桌面 Dev 版</span></div>
+<div class="col"><img src="ios/AppIcon-1024.png" width="140" style="border-radius:31px"><span class="lbl">iOS（满版方形，<br>系统自动切圆角）</span></div>
+<div class="col"><div style="width:140px;height:140px;border-radius:50%;background:#0E1312 url(android/adaptive-foreground-1024.png) center/150% no-repeat"></div><span class="lbl">Android 自适应图标<br>（圆形遮罩示意）</span></div>
+</div>
+<h2>Favicon 与状态（16px 网格，像素对齐）</h2><div class="row">
+<div class="col"><img src="png/favicon-16.png" width="16"><span class="lbl">16</span></div>
+<div class="col"><img src="png/favicon-32.png" width="32"><span class="lbl">32</span></div>
+<div class="col"><img src="png/favicon-48.png" width="48"><span class="lbl">48</span></div>
+<div class="col"><img src="png/favicon-running-48.png" width="48"><span class="lbl">运行中</span></div>
+<div class="col"><img src="png/favicon-attention-48.png" width="48"><span class="lbl">需要关注</span></div>
+<div class="col"><img class="px" src="png/favicon-16.png" width="128"><span class="lbl">16px 放大 8×</span></div>
+<div class="col"><img class="px" src="android/notification-96.png" width="96" style="background:#20744A;border-radius:12px"><span class="lbl">Android 通知图标</span></div>
+</div>
+<h2>符号 · 字标 · Lockup</h2><div class="row">
+<div class="d"><img src="svg/mark-white.svg" width="90"></div><div class="l"><img src="svg/mark-black.svg" width="90"></div>
+<div class="d"><img src="svg/wordmark-white.svg" height="44"></div><div class="l"><img src="svg/wordmark-black.svg" height="44"></div>
+</div><div class="row" style="margin-top:18px">
+<div class="d"><img src="svg/lockup-white.svg" height="80"></div><div class="l"><img src="svg/lockup-black.svg" height="80"></div>
+<div class="d ui"><img src="svg/icon.svg" width="28">Zentic</div>
+</div>
+</body></html>

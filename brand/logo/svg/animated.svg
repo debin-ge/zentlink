@@ -1,0 +1,23 @@
+<svg width="700" height="700" viewBox="0 0 700 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .c{opacity:0;transform-box:fill-box;transform-origin:center;animation:on .18s ease-out forwards}
+    .k{animation:on .18s ease-out forwards,blink 1.06s steps(1) 1.9s infinite}
+    @keyframes on{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+    @keyframes blink{0%{opacity:1}50%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){.c{animation:none;opacity:1}}
+  </style>
+  <rect width="700" height="700" rx="156" fill="#0E1312"/>
+  <rect x="155" y="155" width="70" height="70" rx="16" fill="#F5F7F6" fill-opacity="0.38" class="c" style="animation-delay:0.20s"/>
+  <rect x="235" y="155" width="70" height="70" rx="16" fill="#F5F7F6" fill-opacity="0.44" class="c" style="animation-delay:0.29s"/>
+  <rect x="315" y="155" width="70" height="70" rx="16" fill="#F5F7F6" fill-opacity="0.49" class="c" style="animation-delay:0.38s"/>
+  <rect x="395" y="155" width="70" height="70" rx="16" fill="#F5F7F6" fill-opacity="0.55" class="c" style="animation-delay:0.47s"/>
+  <rect x="475" y="155" width="70" height="70" rx="16" fill="#F5F7F6" fill-opacity="0.61" class="c" style="animation-delay:0.56s"/>
+  <rect x="395" y="235" width="70" height="70" rx="16" fill="#F5F7F6" fill-opacity="0.66" class="c" style="animation-delay:0.65s"/>
+  <rect x="315" y="315" width="70" height="70" rx="16" fill="#F5F7F6" fill-opacity="0.72" class="c" style="animation-delay:0.74s"/>
+  <rect x="235" y="395" width="70" height="70" rx="16" fill="#F5F7F6" fill-opacity="0.77" class="c" style="animation-delay:0.83s"/>
+  <rect x="155" y="475" width="70" height="70" rx="16" fill="#F5F7F6" fill-opacity="0.83" class="c" style="animation-delay:0.92s"/>
+  <rect x="235" y="475" width="70" height="70" rx="16" fill="#F5F7F6" fill-opacity="0.89" class="c" style="animation-delay:1.01s"/>
+  <rect x="315" y="475" width="70" height="70" rx="16" fill="#F5F7F6" fill-opacity="0.94" class="c" style="animation-delay:1.10s"/>
+  <rect x="395" y="475" width="70" height="70" rx="16" fill="#F5F7F6" class="c" style="animation-delay:1.19s"/>
+  <rect x="475" y="475" width="70" height="70" rx="16" fill="#3DDC97" class="c k" style="animation-delay:1.28s"/>
+</svg>
