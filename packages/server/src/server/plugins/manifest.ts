@@ -5,6 +5,9 @@ import { PluginIdSchema, PluginRequirementsSchema } from "@getzentic/protocol/me
 import { validatePluginRequirements } from "@getzentic/protocol/plugin-requirements";
 
 const MANIFEST_FILENAME = "zentic-plugin.json";
+// COMPAT(paseoPlugins): added in v0.16.0-beta.2, remove after 2027-11-29. Plugins written for
+// upstream Paseo ship this manifest and declare `requirements.paseo`; Zentic installs them unchanged.
+const PASEO_MANIFEST_FILENAME = "paseo-plugin.json";
 const PluginBuildCommandSchema = z
   .array(z.string().refine((argument) => argument.trim().length > 0))
   .min(1);
@@ -38,11 +41,37 @@ const PluginManifestSchema = z.object({
 
 export type PluginManifest = z.infer<typeof PluginManifestSchema>;
 
+async function isFile(file: string): Promise<boolean> {
+  const info = await stat(file).catch(() => null);
+  return info?.isFile() ?? false;
+}
+
+/**
+ * A Paseo manifest's `requirements.paseo` is a range over the same version line Zentic forked
+ * from, so it becomes `requirements.zentic`. Any other key is left for the strict schema to reject.
+ */
+function fromPaseoManifest(raw: unknown): unknown {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
+  const manifest = raw as Record<string, unknown>;
+  const requirements = manifest.requirements;
+  if (!requirements || typeof requirements !== "object" || Array.isArray(requirements)) return raw;
+  const { paseo, ...rest } = requirements as Record<string, unknown>;
+  if (paseo === undefined) return raw;
+  return { ...manifest, requirements: { zentic: paseo, ...rest } };
+}
+
 export async function readPluginManifest(directory: string): Promise<PluginManifest> {
   const manifestPath = path.join(directory, MANIFEST_FILENAME);
-  const info = await stat(manifestPath).catch(() => null);
-  if (!info?.isFile()) throw new Error(`Plugin manifest is missing: ${manifestPath}`);
-  const manifest = PluginManifestSchema.parse(JSON.parse(await readFile(manifestPath, "utf8")));
+  const paseoManifestPath = path.join(directory, PASEO_MANIFEST_FILENAME);
+  let raw: unknown;
+  if (await isFile(manifestPath)) {
+    raw = JSON.parse(await readFile(manifestPath, "utf8"));
+  } else if (await isFile(paseoManifestPath)) {
+    raw = fromPaseoManifest(JSON.parse(await readFile(paseoManifestPath, "utf8")));
+  } else {
+    throw new Error(`Plugin manifest is missing: ${manifestPath}`);
+  }
+  const manifest = PluginManifestSchema.parse(raw);
   validatePluginRequirements(manifest.requirements);
   return manifest;
 }

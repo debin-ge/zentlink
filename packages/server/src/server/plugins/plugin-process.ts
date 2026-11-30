@@ -1,3 +1,4 @@
+import { withPaseoAlias } from "./paseo-compat.js";
 import { PluginAgentTools } from "./agent-tools.js";
 import { PluginHookHandlers } from "./lifecycle/index.js";
 import { evaluateBundle } from "./bundle-evaluator.js";
@@ -591,7 +592,7 @@ export function createPluginWorker(options: {
       .parseAsync(message.input)
       .then((input) => {
         if (!zentic) throw new Error("Plugin Zentic API is unavailable");
-        return registered.handler(input, { zentic });
+        return registered.handler(input, withPaseoAlias({ zentic }));
       })
       .then((output: unknown) => {
         assertPluginWireValue(output, "output");

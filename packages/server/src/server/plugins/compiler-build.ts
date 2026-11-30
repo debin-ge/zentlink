@@ -8,6 +8,7 @@ import path from "node:path";
 import { createPluginImportReader, type PluginImportKind } from "./compiler-imports.js";
 import type { Metafile, OnResolveResult, Plugin } from "esbuild";
 import {
+  canonicalPluginSdkSpecifier,
   isPluginClientOnlySdkSpecifier,
   isPluginServerOnlySdkSpecifier,
   PLUGIN_SDK_SPECIFIERS,
@@ -193,10 +194,18 @@ function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory:
           // Protocol types are shared host contracts, also exposed by the SDK's peer
           // dependency during development. Erased imports need no plugin-local install;
           // runtime imports still go through normal dependency resolution below.
-          if (typeOnly && specifier.startsWith("@getzentic/protocol/")) continue;
+          if (
+            typeOnly &&
+            (specifier.startsWith("@getzentic/protocol/") ||
+              // COMPAT(paseoPlugins): added in v0.16.0-beta.2, remove after 2027-11-29.
+              specifier.startsWith("@getpaseo/protocol/"))
+          )
+            continue;
           // Host modules have separately enforced SDK boundaries and need no local installation.
           if (
-            (PLUGIN_SDK_SPECIFIERS as readonly string[]).includes(specifier) ||
+            (PLUGIN_SDK_SPECIFIERS as readonly string[]).includes(
+              canonicalPluginSdkSpecifier(specifier),
+            ) ||
             /^(zod|react|react-native|@tanstack\/react-query)(\/|$)/.test(specifier) ||
             isBuiltin(specifier) ||
             packageSpecifier === "@types/node"
@@ -226,6 +235,9 @@ function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory:
         if (specifierError) return specifierError;
         const lexicalError = lexicalBoundaryError(args.path, resolveDir, pluginDirectory, owner);
         if (lexicalError) return lexicalError;
+        // A Paseo SDK import compiles to a require of the matching Zentic host module.
+        const sdkSpecifier = canonicalPluginSdkSpecifier(args.path);
+        if (sdkSpecifier !== args.path) return { path: sdkSpecifier, external: true };
         const resolution = await buildContext.resolve(args.path, {
           importer,
           namespace: args.namespace,
@@ -275,10 +287,12 @@ async function minifyClientBundle(code: string): Promise<string> {
 }
 
 function runtimeSpecifierError(
-  specifier: string,
+  imported: string,
   target: PluginBuildTarget | "shared",
   importer: string,
 ): OnResolveResult | null {
+  // Paseo SDK imports are checked under the Zentic entry point they compile to.
+  const specifier = canonicalPluginSdkSpecifier(imported);
   let kind: string | null = null;
   if (specifier === "@getzentic/plugin/client/host") kind = "host-private";
   else if (
@@ -304,7 +318,7 @@ function runtimeSpecifierError(
     ? {
         errors: [
           {
-            text: `${kind} module cannot be imported into the plugin ${target} bundle: ${specifier} imported by ${importer}`,
+            text: `${kind} module cannot be imported into the plugin ${target} bundle: ${imported} imported by ${importer}`,
           },
         ],
       }

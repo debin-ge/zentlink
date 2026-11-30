@@ -30,6 +30,21 @@ function bundle(body: string): string {
 }
 
 describe("evaluatePluginClientBundle", () => {
+  it("gives Paseo plugins the zentic API and client helpers under their Paseo names", () => {
+    expect(() =>
+      evaluatePluginClientBundle(
+        "paseo-plugin",
+        bundle(`
+          const sdk = require("@getzentic/plugin/client");
+          if (plugin.paseo !== plugin.zentic) throw new Error("missing plugin.paseo");
+          if (Object.keys(plugin).includes("paseo")) throw new Error("paseo is enumerable");
+          if (sdk.usePaseo !== sdk.useZentic) throw new Error("missing usePaseo");
+          if (typeof sdk.getPaseoClient !== "function") throw new Error("missing getPaseoClient");
+        `),
+      ),
+    ).not.toThrow();
+  });
+
   it("releases button registrations when client setup throws", () => {
     let active = 0;
     function addButton() {

@@ -1,3 +1,5 @@
+import { paseoEnvironmentAliases } from "./paseo-compat.js";
+import { resolveZenticHome } from "../zentic-home.js";
 import { validateWorktreePath } from "../../utils/worktree-path.js";
 import type { PluginHookPayload } from "@getzentic/plugin/server";
 import type { PluginWireBeforeRequests, PluginBeforeResults } from "./lifecycle/index.js";
@@ -242,6 +244,8 @@ function resolveWorkerExecArgv(): string[] {
 function spawnPluginChild(): PluginChild {
   return fork(fileURLToPath(resolveWorkerUrl()), [], {
     execArgv: resolveWorkerExecArgv(),
+    // COMPAT(paseoPlugins): added in v0.16.0-beta.2, remove after 2027-11-29.
+    env: { ...process.env, ...paseoEnvironmentAliases(process.env, resolveZenticHome()) },
     serialization: "advanced",
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   }) as PluginChild;

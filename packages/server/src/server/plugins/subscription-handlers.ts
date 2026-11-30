@@ -1,3 +1,4 @@
+import { withPaseoAlias } from "./paseo-compat.js";
 import type { PluginSubscriptionContract } from "@getzentic/plugin";
 import type { PluginSubscriptionContext } from "@getzentic/plugin/server";
 import type { ZenticApi } from "@getzentic/client";
@@ -88,7 +89,7 @@ export class PluginSubscriptionHandlers {
     this.active.set(subscriptionId, { controller });
     let result: unknown;
     try {
-      result = registered.handler(parsed.data, { zentic, push, signal });
+      result = registered.handler(parsed.data, withPaseoAlias({ zentic, push, signal }));
     } catch (error) {
       this.active.delete(subscriptionId);
       controller.abort();

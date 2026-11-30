@@ -164,4 +164,54 @@ describe("plugin manifest", () => {
       await expect(readPluginManifest(directory)).rejects.toThrow();
     }
   });
+
+  async function manifestDirectory(files: Record<string, unknown>): Promise<string> {
+    const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-manifest-"));
+    directories.push(directory);
+    for (const [name, body] of Object.entries(files)) {
+      await writeFile(path.join(directory, name), JSON.stringify(body));
+    }
+    return directory;
+  }
+
+  it("reads a Paseo manifest and maps requirements.paseo to requirements.zentic", async () => {
+    const directory = await manifestDirectory({
+      "paseo-plugin.json": { id: "defer", name: "Defer", requirements: { paseo: ">=0.14.0" } },
+    });
+    await expect(readPluginManifest(directory)).resolves.toEqual({
+      id: "defer",
+      name: "Defer",
+      requirements: { zentic: ">=0.14.0" },
+    });
+  });
+
+  it("prefers zentic-plugin.json when both manifests exist", async () => {
+    const directory = await manifestDirectory({
+      "zentic-plugin.json": { id: "native", requirements: { zentic: ">=0.16.0" } },
+      "paseo-plugin.json": { id: "upstream", requirements: { paseo: ">=0.14.0" } },
+    });
+    await expect(readPluginManifest(directory)).resolves.toEqual({
+      id: "native",
+      requirements: { zentic: ">=0.16.0" },
+    });
+  });
+
+  it("rejects requirements.paseo in a Zentic manifest", async () => {
+    const directory = await manifestDirectory({
+      "zentic-plugin.json": { id: "native", requirements: { paseo: ">=0.14.0" } },
+    });
+    await expect(readPluginManifest(directory)).rejects.toThrow();
+  });
+
+  it("rejects an invalid requirements.paseo range", async () => {
+    const directory = await manifestDirectory({
+      "paseo-plugin.json": { id: "defer", requirements: { paseo: "latest" } },
+    });
+    await expect(readPluginManifest(directory)).rejects.toThrow("Invalid requirements.zentic");
+  });
+
+  it("names the Zentic manifest when neither exists", async () => {
+    const directory = await manifestDirectory({});
+    await expect(readPluginManifest(directory)).rejects.toThrow(/zentic-plugin\.json/);
+  });
 });

@@ -1,3 +1,4 @@
+import { withPaseoAlias } from "./paseo-compat";
 import { requirePluginText } from "@getzentic/plugin/client/host";
 import type { createPluginHosts } from "./hosts";
 import { openExternalUrl } from "@/utils/open-external-url";
@@ -249,7 +250,7 @@ export function runPluginClientBundle(
       () => workspacePanelIds.delete(normalizedId),
     );
   }
-  const pluginContext: PluginClientContext = {
+  const pluginContext: PluginClientContext = withPaseoAlias({
     ...runtime,
     addSettingsScreen(contribution) {
       const screenId = requireId(contribution.id, "settings screen id");
@@ -573,7 +574,7 @@ export function runPluginClientBundle(
       if (stopped) throw new Error("Plugin has stopped");
       return trackButton(runtime.addHeaderButton(contribution));
     },
-  };
+  });
   const runtimeRequire = (name: string): unknown => {
     // COMPAT(pluginReactNativeEntrypoint): added in v0.13.0, remove after 2027-04-20
     if (name === "@getzentic/plugin/client/react-native") return pluginReactNativeCompatRuntime;
@@ -589,6 +590,10 @@ export function runPluginClientBundle(
           useSettings(definition, id),
         openExternalUrl,
         getZenticClient: (serverId: string) => runtime.hosts.getZenticClient(serverId),
+        // COMPAT(paseoPlugins): added in v0.16.0-beta.2, remove after 2027-11-29. Plugins written
+        // for upstream Paseo import these names; the daemon compiles their SDK imports to this module.
+        usePaseo: pluginClientRuntime.useZentic,
+        getPaseoClient: (serverId: string) => runtime.hosts.getZenticClient(serverId),
         useHosts: () =>
           React.useSyncExternalStore(
             runtime.hosts.subscribe,

@@ -492,6 +492,62 @@ export type Value = string;`,
     await expect(compilePlugin(entries)).rejects.toThrow(specifier);
   });
 
+  it("compiles Paseo SDK imports to the matching Zentic host modules", async () => {
+    const entries = await createSplitPlugin();
+    await writeFile(
+      path.join(entries.directory, "client", "surface.tsx"),
+      `import { Text } from "react-native";
+import { useRpc } from "@getpaseo/plugin/client";
+import { Icon } from "@getpaseo/plugin/client/ui";
+import { clientLabel } from "../shared/labels";
+export function Surface() { useRpc; Icon; return <Text>{clientLabel}</Text>; }`,
+    );
+    await writeFile(
+      path.join(entries.directory, "server", "handler.ts"),
+      `import { defineRpc } from "@getpaseo/plugin";
+import type { PluginServerContext } from "@getpaseo/plugin/server";
+import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
+import { serverLabel } from "../shared/labels";
+export type Item = AgentTimelineItem;
+export type Server = PluginServerContext;
+export function handler() { defineRpc; return { label: serverLabel }; }`,
+    );
+
+    const { clientBundle, serverBundle } = await compilePlugin(entries);
+
+    expect(clientBundle).toContain('require("@getzentic/plugin/client")');
+    expect(clientBundle).toContain('require("@getzentic/plugin/client/ui")');
+    expect(serverBundle).toContain('require("@getzentic/plugin")');
+    expect(clientBundle).not.toContain("@getpaseo");
+    expect(serverBundle).not.toContain("@getpaseo");
+  });
+
+  it("rejects a Paseo SDK entry point that Zentic does not provide", async () => {
+    const entries = await createSplitPlugin();
+    await writeFile(
+      path.join(entries.directory, "server", "handler.ts"),
+      `import { thing } from "@getpaseo/plugin/server/unknown";
+export function handler() { return thing; }`,
+    );
+
+    await expect(compilePlugin(entries)).rejects.toThrow(
+      /Unknown SDK module cannot be imported.*@getpaseo\/plugin\/server\/unknown/,
+    );
+  });
+
+  it("rejects a Paseo client SDK import from the server bundle", async () => {
+    const entries = await createSplitPlugin();
+    await writeFile(
+      path.join(entries.directory, "server", "handler.ts"),
+      `import { useRpc } from "@getpaseo/plugin/client";
+export function handler() { return useRpc; }`,
+    );
+
+    await expect(compilePlugin(entries)).rejects.toThrow(
+      /client-only module cannot be imported.*@getpaseo\/plugin\/client/,
+    );
+  });
+
   it("builds each runtime from its own entry and shares neutral modules", async () => {
     const entries = await createSplitPlugin();
 
