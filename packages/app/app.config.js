@@ -100,7 +100,7 @@ const nativeReleaseVersion = getNativeReleaseVersion(pkg.version);
 export default {
   expo: {
     name: variant.name,
-    slug: "voice-mobile",
+    slug: "zentic",
     version: nativeReleaseVersion.appVersion,
     orientation: "default",
     icon: "./assets/images/icon.png",
@@ -198,7 +198,7 @@ export default {
       diagnosticBuildTime: process.env.ZENTIC_DIAGNOSTIC_BUILD_TIME,
       router: {},
       eas: {
-        projectId: "5af4cfb0-402a-4366-aa78-458f8ede1cca",
+        projectId: "6393aeeb-7684-400b-8739-da31dfb62bd5",
       },
     },
     owner: "mr_ge",

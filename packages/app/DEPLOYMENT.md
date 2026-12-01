@@ -11,7 +11,7 @@
 ```javascript
 owner: "YOUR_EXPO_USERNAME",  // 替换成你的 Expo 用户名
 eas: {
-  projectId: "5af4cfb0-402a-4366-aa78-458f8ede1cca",  // 已更新
+  projectId: "6393aeeb-7684-400b-8739-da31dfb62bd5",  // 已更新
 }
 ```
 
