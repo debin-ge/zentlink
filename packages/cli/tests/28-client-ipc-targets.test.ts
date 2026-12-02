@@ -14,33 +14,33 @@ console.log("=== CLI IPC Target Helpers ===\n");
 
 {
   console.log("Test 1: unix hosts resolve to ws+unix URLs");
-  const target = resolveDaemonTarget("unix:///tmp/zentic.sock");
+  const target = resolveDaemonTarget("unix:///tmp/zentlink.sock");
   assert.deepStrictEqual(target, {
     type: "ipc",
-    url: "ws+unix:///tmp/zentic.sock:/ws",
-    socketPath: "/tmp/zentic.sock",
+    url: "ws+unix:///tmp/zentlink.sock:/ws",
+    socketPath: "/tmp/zentlink.sock",
   });
   console.log("✓ unix hosts resolve to ws+unix URLs\n");
 }
 
 {
   console.log("Test 1b: bare unix socket paths resolve at the connection boundary");
-  const target = resolveDaemonTarget("/tmp/zentic.sock");
+  const target = resolveDaemonTarget("/tmp/zentlink.sock");
   assert.deepStrictEqual(target, {
     type: "ipc",
-    url: "ws+unix:///tmp/zentic.sock:/ws",
-    socketPath: "/tmp/zentic.sock",
+    url: "ws+unix:///tmp/zentlink.sock:/ws",
+    socketPath: "/tmp/zentlink.sock",
   });
   console.log("✓ bare unix socket paths resolve at the connection boundary\n");
 }
 
 {
   console.log("Test 2: pipe hosts preserve the Node socketPath transport form");
-  const target = resolveDaemonTarget("pipe://\\\\.\\pipe\\zentic-managed-test");
+  const target = resolveDaemonTarget("pipe://\\\\.\\pipe\\zentlink-managed-test");
   assert.deepStrictEqual(target, {
     type: "ipc",
     url: "ws://localhost/ws",
-    socketPath: "\\\\.\\pipe\\zentic-managed-test",
+    socketPath: "\\\\.\\pipe\\zentlink-managed-test",
   });
   console.log("✓ pipe hosts preserve Node socketPath transport form\n");
 }
@@ -66,13 +66,13 @@ console.log("=== CLI IPC Target Helpers ===\n");
 
 {
   console.log("Test 5: local unix socket paths normalize into IPC daemon targets");
-  assert.strictEqual(normalizeDaemonHost("/tmp/zentic.sock"), "unix:///tmp/zentic.sock");
+  assert.strictEqual(normalizeDaemonHost("/tmp/zentlink.sock"), "unix:///tmp/zentlink.sock");
   console.log("✓ local unix socket paths normalize into IPC daemon targets\n");
 }
 
 {
   console.log("Test 5b: Windows absolute paths are NOT treated as unix sockets");
-  assert.strictEqual(normalizeDaemonHost("C:\\Users\\foo\\.zentic\\zentic.sock"), null);
+  assert.strictEqual(normalizeDaemonHost("C:\\Users\\foo\\.zentlink\\zentlink.sock"), null);
   assert.strictEqual(normalizeDaemonHost("D:\\project\\socket"), null);
   console.log("✓ Windows absolute paths are not treated as unix sockets\n");
 }
@@ -80,12 +80,12 @@ console.log("=== CLI IPC Target Helpers ===\n");
 {
   const target = selectDaemonTarget(
     { home: "/tmp/selected-home" },
-    { ZENTIC_HOST: "ignored:12345", ZENTIC_LISTEN: "ignored:23456" },
+    { ZENTLINK_HOST: "ignored:12345", ZENTLINK_LISTEN: "ignored:23456" },
   );
   assert.deepStrictEqual(target, { kind: "instance", home: "/tmp/selected-home" });
   assert.strictEqual(getDaemonHost({ target }), "home /tmp/selected-home");
   assert.throws(() =>
-    selectDaemonTarget({}, { ZENTIC_HOME: "/tmp/a", ZENTIC_HOST: "unused:12345" }),
+    selectDaemonTarget({}, { ZENTLINK_HOME: "/tmp/a", ZENTLINK_HOST: "unused:12345" }),
   );
 }
 
@@ -97,9 +97,9 @@ console.log("=== CLI IPC Target Helpers ===\n");
 
 {
   console.log("Test 10: daemon password resolution prefers TCP URI query, falls back to env");
-  const previousEnv = process.env.ZENTIC_PASSWORD;
+  const previousEnv = process.env.ZENTLINK_PASSWORD;
   try {
-    delete process.env.ZENTIC_PASSWORD;
+    delete process.env.ZENTLINK_PASSWORD;
     assert.strictEqual(
       resolveDaemonPassword("tcp://example.com:6767?ssl=true&password=query-secret"),
       "query-secret",
@@ -107,7 +107,7 @@ console.log("=== CLI IPC Target Helpers ===\n");
     assert.strictEqual(resolveDaemonPassword("tcp://missing.example:6767"), undefined);
     assert.strictEqual(resolveDaemonPassword("example.com:6767"), undefined);
 
-    process.env.ZENTIC_PASSWORD = "env-secret";
+    process.env.ZENTLINK_PASSWORD = "env-secret";
     assert.strictEqual(
       resolveDaemonPassword("tcp://example.com:6767?ssl=true&password=query-secret"),
       "query-secret",
@@ -125,7 +125,7 @@ console.log("=== CLI IPC Target Helpers ===\n");
     );
     assert.strictEqual(resolveDaemonPassword("localhost:6767"), "env-secret");
 
-    process.env.ZENTIC_PASSWORD = "";
+    process.env.ZENTLINK_PASSWORD = "";
     assert.strictEqual(
       resolveDaemonPassword("localhost:6767"),
       undefined,
@@ -133,9 +133,9 @@ console.log("=== CLI IPC Target Helpers ===\n");
     );
   } finally {
     if (previousEnv === undefined) {
-      delete process.env.ZENTIC_PASSWORD;
+      delete process.env.ZENTLINK_PASSWORD;
     } else {
-      process.env.ZENTIC_PASSWORD = previousEnv;
+      process.env.ZENTLINK_PASSWORD = previousEnv;
     }
   }
   console.log("✓ daemon password resolution prefers TCP URI query, falls back to env\n");

@@ -1,6 +1,9 @@
-import type { AgentSessionConfig } from "@getzentic/protocol/agent-types";
-import type { AgentSnapshotPayload, CreateAgentRequestMessage } from "@getzentic/protocol/messages";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
+import type { AgentSessionConfig } from "@getzentlink/protocol/agent-types";
+import type {
+  AgentSnapshotPayload,
+  CreateAgentRequestMessage,
+} from "@getzentlink/protocol/messages";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 import { encodeImages } from "@/utils/encode-images";
 import type { UserMessageImageAttachment } from "@/types/stream";
 

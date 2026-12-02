@@ -20,7 +20,7 @@
 }:
 
 buildNpmPackage rec {
-  pname = "zentic";
+  pname = "zentlink";
   version = (builtins.fromJSON (builtins.readFile ../package.json)).version;
 
   src = lib.cleanSourceWith {
@@ -57,7 +57,7 @@ buildNpmPackage rec {
       && !(lib.hasSuffix ".e2e.test.ts" baseName)
       && baseName != "node_modules"
       && baseName != ".git"
-      && baseName != ".zentic"
+      && baseName != ".zentlink"
       && baseName != ".DS_Store";
   };
 
@@ -111,45 +111,45 @@ buildNpmPackage rec {
     # assets read at runtime. The trace script is the single source of
     # truth for what the daemon needs at $out — auditable in plain JS, no
     # npm hoisting / .bin / workspace-symlink footguns.
-    mkdir -p $out/lib/zentic
+    mkdir -p $out/lib/zentlink
     node scripts/trace-daemon.mjs > daemon-files.txt
 
     while IFS= read -r path; do
       [ -z "$path" ] && continue
-      mkdir -p "$out/lib/zentic/$(dirname "$path")"
-      cp -a "$path" "$out/lib/zentic/$path"
+      mkdir -p "$out/lib/zentlink/$(dirname "$path")"
+      cp -a "$path" "$out/lib/zentlink/$path"
     done < daemon-files.txt
 
     # Shell hooks invoke the retained CLI bin directly, without a system Node.
-    patchShebangs --build "$out/lib/zentic"
+    patchShebangs --build "$out/lib/zentlink"
 
     # Root package.json lets node resolve the workspace layout when the
     # CLI/server bin starts from $out.
-    cp package.json $out/lib/zentic/
+    cp package.json $out/lib/zentlink/
 
     # Web UI Assets
-    cp -r packages/server/dist/server/web-ui $out/lib/zentic/packages/server/dist/server/
+    cp -r packages/server/dist/server/web-ui $out/lib/zentlink/packages/server/dist/server/
 
     # Create wrapper for the server entry point (for systemd / direct use)
     mkdir -p $out/bin
-    # Keep Zentic's runtime mode separate from NODE_ENV, which belongs to spawned agents.
-    makeWrapper ${nodejs}/bin/node $out/bin/zentic-server \
-      --add-flags "$out/lib/zentic/packages/server/dist/scripts/supervisor-entrypoint.js" \
-      --set ZENTIC_NODE_ENV production
+    # Keep Zentlink's runtime mode separate from NODE_ENV, which belongs to spawned agents.
+    makeWrapper ${nodejs}/bin/node $out/bin/zentlink-server \
+      --add-flags "$out/lib/zentlink/packages/server/dist/scripts/supervisor-entrypoint.js" \
+      --set ZENTLINK_NODE_ENV production
 
     # Create wrapper for the CLI
-    makeWrapper ${nodejs}/bin/node $out/bin/zentic \
-      --add-flags "$out/lib/zentic/packages/cli/dist/index.js" \
-      --set NODE_PATH "$out/lib/zentic/node_modules"
+    makeWrapper ${nodejs}/bin/node $out/bin/zentlink \
+      --add-flags "$out/lib/zentlink/packages/cli/dist/index.js" \
+      --set NODE_PATH "$out/lib/zentlink/node_modules"
 
     runHook postInstall
   '';
 
   meta = {
     description = "Self-hosted daemon for Claude Code, Codex, and OpenCode";
-    homepage = "https://github.com/debin-ge/zentic";
+    homepage = "https://github.com/debin-ge/zentlink";
     license = lib.licenses.asl20;
-    mainProgram = "zentic";
+    mainProgram = "zentlink";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };
 }

@@ -47,7 +47,7 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#101615" },
-      { property: "og:site_name", content: "Zentic" },
+      { property: "og:site_name", content: "Zentlink" },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://zentic.sh/og-image.png" },
       { name: "twitter:card", content: "summary_large_image" },

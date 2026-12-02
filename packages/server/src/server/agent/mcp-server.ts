@@ -6,15 +6,18 @@ import type {
   ServerRequest,
 } from "@modelcontextprotocol/sdk/types.js";
 
-import { addModelVisibleStructuredContent } from "./tools/zentic-tool-serialization.js";
-import { createZenticToolCatalog, type ZenticToolHostDependencies } from "./tools/zentic-tools.js";
-import type { ZenticToolResult } from "./tools/types.js";
+import { addModelVisibleStructuredContent } from "./tools/zentlink-tool-serialization.js";
+import {
+  createZentlinkToolCatalog,
+  type ZentlinkToolHostDependencies,
+} from "./tools/zentlink-tools.js";
+import type { ZentlinkToolResult } from "./tools/types.js";
 
-export type AgentMcpServerOptions = ZenticToolHostDependencies;
+export type AgentMcpServerOptions = ZentlinkToolHostDependencies;
 
 type McpToolContext = RequestHandlerExtra<ServerRequest, ServerNotification>;
 
-function toMcpToolResult(result: ZenticToolResult): CallToolResult {
+function toMcpToolResult(result: ZentlinkToolResult): CallToolResult {
   const modelVisibleResult = addModelVisibleStructuredContent(result);
   return {
     content: modelVisibleResult.content as CallToolResult["content"],
@@ -29,7 +32,7 @@ function toMcpToolResult(result: ZenticToolResult): CallToolResult {
 }
 
 export async function createAgentMcpServer(options: AgentMcpServerOptions): Promise<McpServer> {
-  const catalog = await createZenticToolCatalog(options);
+  const catalog = await createZentlinkToolCatalog(options);
   const server = new McpServer({
     name: "agent-mcp",
     version: "2.0.0",

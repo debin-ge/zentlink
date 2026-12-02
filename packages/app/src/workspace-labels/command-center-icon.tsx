@@ -1,4 +1,4 @@
-import type { WorkspaceLabelColor } from "@getzentic/protocol/workspace-labels";
+import type { WorkspaceLabelColor } from "@getzentlink/protocol/workspace-labels";
 import type { CommandCenterIcon } from "@/command-center/contributions";
 import { WorkspaceLabelDot } from "./swatch";
 

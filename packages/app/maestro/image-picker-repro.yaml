@@ -1,4 +1,4 @@
-appId: sh.zentic
+appId: sh.zentlink
 ---
 - runFlow: flows/land-in-chat.yaml
 

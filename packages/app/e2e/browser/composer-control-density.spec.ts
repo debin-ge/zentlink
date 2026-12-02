@@ -124,7 +124,7 @@ test.describe("Composer control density across tab switches", () => {
     try {
       await page.addInitScript(() => {
         localStorage.setItem(
-          "@zentic:create-agent-preferences",
+          "@zentlink:create-agent-preferences",
           JSON.stringify({
             provider: "mock",
             providerPreferences: { mock: { mode: "load-test" } },

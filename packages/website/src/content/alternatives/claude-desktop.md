@@ -1,29 +1,29 @@
 ---
 title: Open Source Claude Desktop Alternative With Native Mobile and Multi-Provider Support
-description: Zentic is an open source Claude Desktop alternative that runs on your machines without a required Zentic account, telemetry, or cloud service.
+description: Zentlink is an open source Claude Desktop alternative that runs on your machines without a required Zentlink account, telemetry, or cloud service.
 nav: Claude Desktop
 order: 55
 ---
 
-# Zentic vs Claude Desktop
+# Zentlink vs Claude Desktop
 
 Claude Desktop is Anthropic's app for Claude Chat, Cowork, and Claude Code on macOS, Windows, and Linux.
 
-Zentic is an open source agentic development environment. Run parallel agents in separate worktrees, edit files, review diffs and pull requests, and test your app with terminals and a built-in desktop browser. Available on desktop, mobile, web, and CLI under Apache-2.0.
+Zentlink is an open source agentic development environment. Run parallel agents in separate worktrees, edit files, review diffs and pull requests, and test your app with terminals and a built-in desktop browser. Available on desktop, mobile, web, and CLI under Apache-2.0.
 
-![Zentic desktop and mobile app](/hero-mockup.png)
+![Zentlink desktop and mobile app](/hero-mockup.png)
 
 ## The main difference
 
 Claude Desktop is Anthropic's first-party interface for Claude and requires a Claude account. It can run Claude Code locally, over SSH, or on Anthropic's infrastructure.
 
-Zentic is an open source control plane that runs on machines you control. It does not require a Zentic account, collect telemetry, or depend on a Zentic cloud service. Connect directly from desktop, mobile, web, or the CLI, or use the optional end-to-end encrypted relay when the daemon is behind a firewall.
+Zentlink is an open source control plane that runs on machines you control. It does not require a Zentlink account, collect telemetry, or depend on a Zentlink cloud service. Connect directly from desktop, mobile, web, or the CLI, or use the optional end-to-end encrypted relay when the daemon is behind a firewall.
 
-Zentic does not upload or store your code. The relay cannot read your code, messages, or agent output. You can also self-host the daemon, web client, and relay.
+Zentlink does not upload or store your code. The relay cannot read your code, messages, or agent output. You can also self-host the daemon, web client, and relay.
 
 ## Architecture
 
-Zentic runs an independent daemon on your laptop, workstation, VM, home lab, or cloud machine. Its clients connect directly or through the optional end-to-end encrypted relay. The daemon launches your installed providers with their existing credentials, skills, MCP servers, and project configuration.
+Zentlink runs an independent daemon on your laptop, workstation, VM, home lab, or cloud machine. Its clients connect directly or through the optional end-to-end encrypted relay. The daemon launches your installed providers with their existing credentials, skills, MCP servers, and project configuration.
 
 Claude Desktop is the Anthropic-controlled host application. Claude Code can run locally, connect over SSH, or use Anthropic-managed cloud sessions.
 
@@ -31,17 +31,17 @@ Claude Desktop is the Anthropic-controlled host application. Claude Code can run
 
 Claude Desktop runs Claude Code.
 
-Zentic runs Claude Code too, plus Codex, OpenCode, Pi, Antigravity, and Muse Code natively, plus 30+ more agents through the in-app catalog including GitHub Copilot, Cursor, Gemini CLI, and Amp. Zentic speaks the [Agent Client Protocol](https://agentclientprotocol.com), so any ACP agent works. Custom providers run any CLI agent. See [all supported providers](/agents).
+Zentlink runs Claude Code too, plus Codex, OpenCode, Pi, Antigravity, and Muse Code natively, plus 30+ more agents through the in-app catalog including GitHub Copilot, Cursor, Gemini CLI, and Amp. Zentlink speaks the [Agent Client Protocol](https://agentclientprotocol.com), so any ACP agent works. Custom providers run any CLI agent. See [all supported providers](/agents).
 
 ## Application plugins
 
-[Zentic plugins](/docs/plugins) extend Zentic itself. They can add server behavior and native client components such as workspace panels, sidebar items, composer attachments, themes, and Command Center items across desktop, browser, iOS, and Android.
+[Zentlink plugins](/docs/plugins) extend Zentlink itself. They can add server behavior and native client components such as workspace panels, sidebar items, composer attachments, themes, and Command Center items across desktop, browser, iOS, and Android.
 
 Claude Desktop does not document an application extension API for adding both server behavior and native client components.
 
 ## Desktop platforms
 
-Both Claude Desktop and Zentic are available on macOS, Windows, and Linux.
+Both Claude Desktop and Zentlink are available on macOS, Windows, and Linux.
 
 ## Mobile
 
@@ -53,13 +53,13 @@ Claude has iOS and Android apps. Dispatch can start local Claude Code work throu
 
 Both tools support visual coding workflows around Claude Code.
 
-Zentic's app has split panes and tabs (⌘D for vertical, ⌘⇧D for horizontal). Panes include agents, terminals, a diff viewer, and a browser for testing running services.
+Zentlink's app has split panes and tabs (⌘D for vertical, ⌘⇧D for horizontal). Panes include agents, terminals, a diff viewer, and a browser for testing running services.
 
 Claude Desktop has a graphical Code tab with sessions, integrated terminal, file editor, visual diff review, live app preview, PR monitoring, and scheduled tasks.
 
 ## GitHub
 
-Zentic's app handles commit, push, opening PRs, watching checks and reviews, and merging.
+Zentlink's app handles commit, push, opening PRs, watching checks and reviews, and merging.
 
 Claude Desktop can monitor pull request status and can fix failures or merge when checks pass, depending on the workflow and permissions.
 
@@ -67,34 +67,34 @@ Claude Desktop can monitor pull request status and can fix failures or merge whe
 
 Claude Code has its own CLI, IDE integrations, web surface, scheduled tasks, and cloud sessions.
 
-Zentic's CLI controls the same daemon as the app:
+Zentlink's CLI controls the same daemon as the app:
 
 ```bash
-zentic run --provider claude "implement OAuth"
-zentic run --provider codex --worktree refactor-auth "refactor auth"
-zentic run --host devbox:6767 "run the test suite"
-zentic ls
-zentic send <agent-id> "add tests"
-zentic schedule create --cron "0 9 * * 1" "audit the codebase"
+zentlink run --provider claude "implement OAuth"
+zentlink run --provider codex --worktree refactor-auth "refactor auth"
+zentlink run --host devbox:6767 "run the test suite"
+zentlink ls
+zentlink send <agent-id> "add tests"
+zentlink schedule create --cron "0 9 * * 1" "audit the codebase"
 ```
 
-`zentic run --host` connects to a remote daemon. `zentic schedule` runs an agent on a cron. The MCP server lets other agents create worktrees, launch agents, open terminals, and send prompts.
+`zentlink run --host` connects to a remote daemon. `zentlink schedule` runs an agent on a cron. The MCP server lets other agents create worktrees, launch agents, open terminals, and send prompts.
 
 ## Worktrees and services
 
 Both tools support parallel coding sessions, including Git worktrees.
 
-Zentic also gives each worktree its own dev server URL. Two agents running their dev servers at the same time get `web--fix-auth--my-app.localhost` and `web--add-search--my-app.localhost` instead of port collisions.
+Zentlink also gives each worktree its own dev server URL. Two agents running their dev servers at the same time get `web--fix-auth--my-app.localhost` and `web--add-search--my-app.localhost` instead of port collisions.
 
 ## Voice
 
-Zentic supports dictation and realtime voice mode. Speech-to-text and text-to-speech can run locally on your device.
+Zentlink supports dictation and realtime voice mode. Speech-to-text and text-to-speech can run locally on your device.
 
 Claude supports voice in Claude's own mobile and app surfaces. Claude Code itself is available in Claude Desktop, terminal, IDE, web, and mobile Remote Control workflows.
 
 ## Comparison
 
-|                              | Zentic                                                                                             | Claude Desktop                                   |
+|                              | Zentlink                                                                                           | Claude Desktop                                   |
 | ---------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | License                      | Open source (Apache-2.0)                                                                           | Not published as open source                     |
 | Account required             | No                                                                                                 | Claude account                                   |
@@ -121,4 +121,4 @@ Claude supports voice in Claude's own mobile and app surfaces. Claude Code itsel
 | Voice                        | Yes (local dictation, realtime voice)                                                              | Yes (in Claude's mobile and app surfaces)        |
 | Telemetry                    | None                                                                                               | -                                                |
 
-See also: [Zentic vs Codex App](/alternatives/codex-app), [Zentic vs OpenCode Desktop](/alternatives/opencode-desktop), [Zentic vs Conductor](/alternatives/conductor).
+See also: [Zentlink vs Codex App](/alternatives/codex-app), [Zentlink vs OpenCode Desktop](/alternatives/opencode-desktop), [Zentlink vs Conductor](/alternatives/conductor).

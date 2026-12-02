@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import { createZenticToolCatalog } from "../../tools/zentic-tools.js";
+import { createZentlinkToolCatalog } from "../../tools/zentlink-tools.js";
 import { AgentManager } from "../../agent-manager.js";
 import { AgentStorage } from "../../agent-storage.js";
 import { ProviderSnapshotManager } from "../../provider-snapshot-manager.js";
@@ -19,22 +19,22 @@ import { WorkspaceScriptRuntimeStore } from "../../../workspace-script-runtime-s
 import { createTerminalManager } from "../../../../terminal/terminal-manager.js";
 
 test("bridge preserves tool failure messages and classifies invalid requests as client errors", async () => {
-  const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-7045-"));
+  const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-7045-"));
   const logger = createTestLogger();
   const providerSnapshotManager = new ProviderSnapshotManager({ logger });
   const agentManager = new AgentManager({ logger });
-  const agentStorage = new AgentStorage(zenticHome, logger);
+  const agentStorage = new AgentStorage(zentlinkHome, logger);
   const unused = async (): Promise<never> => {
     throw new Error("Unexpected workspace or agent creation");
   };
   const scheduleService = new ScheduleService({
-    zenticHome,
+    zentlinkHome,
     logger,
     agentManager,
     agentStorage,
     createAgent: unused,
     createDirectoryWorkspace: unused,
-    createZenticWorktreeWorkspace: unused,
+    createZentlinkWorktreeWorkspace: unused,
     archiveWorkspace: unused,
     runner: async () => ({ agentId: null, output: "done" }),
   });
@@ -43,10 +43,13 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
     scriptRuntimeStore: new WorkspaceScriptRuntimeStore(),
     terminalManager: createTerminalManager(),
     workspaceRegistry: new FileBackedWorkspaceRegistry(
-      path.join(zenticHome, "workspaces.json"),
+      path.join(zentlinkHome, "workspaces.json"),
       logger,
     ),
-    projectRegistry: new FileBackedProjectRegistry(path.join(zenticHome, "projects.json"), logger),
+    projectRegistry: new FileBackedProjectRegistry(
+      path.join(zentlinkHome, "projects.json"),
+      logger,
+    ),
     workspaceRuntimeStore: {
       get: () => {
         throw new Error("Unexpected git lookup");
@@ -63,7 +66,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
     spawnWorkspaceScript: unused,
     assertAutomationAllowed: unused,
   });
-  const catalog = createZenticToolCatalog({
+  const catalog = createZentlinkToolCatalog({
     workspaceScripts,
     agentManager,
     agentStorage,
@@ -71,7 +74,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
     providerSnapshotManager,
     logger,
   });
-  const bridge = new OpenCodeBridge({ zenticHome, logger });
+  const bridge = new OpenCodeBridge({ zentlinkHome, logger });
   try {
     await bridge.start();
     bridge.setManifestCatalog(catalog);
@@ -82,7 +85,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
       prompt: "Run once",
       name: "Daily check",
       cadence: { type: "cron", expression: "0 0 * * *" },
-      target: { type: "new-agent", config: { provider: "codex", cwd: zenticHome } },
+      target: { type: "new-agent", config: { provider: "codex", cwd: zentlinkHome } },
       maxRuns: 1,
       runOnCreate: true,
     });
@@ -100,7 +103,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
         .properties,
     ).not.toHaveProperty("every");
     await writeFile(
-      path.join(zenticHome, "schedules", "broken.json"),
+      path.join(zentlinkHome, "schedules", "broken.json"),
       JSON.stringify({ id: "broken", prompt: 17 }),
     );
     const observed = [];
@@ -198,6 +201,6 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
   } finally {
     await bridge.close();
     await providerSnapshotManager.shutdown();
-    await rm(zenticHome, { recursive: true, force: true });
+    await rm(zentlinkHome, { recursive: true, force: true });
   }
 });

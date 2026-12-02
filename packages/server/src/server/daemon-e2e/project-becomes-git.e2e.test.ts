@@ -8,11 +8,14 @@ import { afterEach, expect, test } from "vitest";
 
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { DaemonClient, type DaemonEvent } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 import { type PersistedProjectRecord } from "../workspace-registry.js";
 
 const cleanupPaths = new Set<string>();
-const cleanupDaemons = new Set<TestZenticDaemon>();
+const cleanupDaemons = new Set<TestZentlinkDaemon>();
 const cleanupClients = new Set<DaemonClient>();
 const cleanupListeners = new Set<() => void>();
 const execFile = promisify(execFileCallback);
@@ -49,15 +52,15 @@ afterEach(async () => {
 
 test("an empty project becomes Git without changing its identity or creating a workspace", async () => {
   const projectRoot = realpathSync(
-    mkdtempSync(path.join(os.tmpdir(), "zentic-project-becomes-git-")),
+    mkdtempSync(path.join(os.tmpdir(), "zentlink-project-becomes-git-")),
   );
-  const zenticHomeRoot = realpathSync(
-    mkdtempSync(path.join(os.tmpdir(), "zentic-project-becomes-git-home-")),
+  const zentlinkHomeRoot = realpathSync(
+    mkdtempSync(path.join(os.tmpdir(), "zentlink-project-becomes-git-home-")),
   );
   cleanupPaths.add(projectRoot);
-  cleanupPaths.add(zenticHomeRoot);
+  cleanupPaths.add(zentlinkHomeRoot);
 
-  const daemon = await createTestZenticDaemon({ zenticHomeRoot, cleanup: false });
+  const daemon = await createTestZentlinkDaemon({ zentlinkHomeRoot, cleanup: false });
   cleanupDaemons.add(daemon);
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   cleanupClients.add(client);
@@ -114,7 +117,7 @@ test("an empty project becomes Git without changing its identity or creating a w
   });
 
   const persistedProjects = JSON.parse(
-    await readFile(path.join(daemon.zenticHome, "projects", "projects.json"), "utf8"),
+    await readFile(path.join(daemon.zentlinkHome, "projects", "projects.json"), "utf8"),
   ) as PersistedProjectRecord[];
   expect(persistedProjects).toContainEqual({
     projectId: project.projectId,
@@ -131,13 +134,13 @@ test("an empty project becomes Git without changing its identity or creating a w
 }, 30_000);
 
 test("a failed worktree attempt before git init does not prevent creation afterward", async () => {
-  const projectRoot = realpathSync(mkdtempSync(path.join(os.tmpdir(), "zentic-init-worktree-")));
-  const zenticHomeRoot = realpathSync(mkdtempSync(path.join(os.tmpdir(), "zentic-init-home-")));
+  const projectRoot = realpathSync(mkdtempSync(path.join(os.tmpdir(), "zentlink-init-worktree-")));
+  const zentlinkHomeRoot = realpathSync(mkdtempSync(path.join(os.tmpdir(), "zentlink-init-home-")));
   cleanupPaths.add(projectRoot);
-  cleanupPaths.add(zenticHomeRoot);
+  cleanupPaths.add(zentlinkHomeRoot);
   await writeFile(path.join(projectRoot, "README.md"), "hi\n");
 
-  const daemon = await createTestZenticDaemon({ zenticHomeRoot, cleanup: false });
+  const daemon = await createTestZentlinkDaemon({ zentlinkHomeRoot, cleanup: false });
   cleanupDaemons.add(daemon);
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   cleanupClients.add(client);
@@ -172,9 +175,9 @@ test("a failed worktree attempt before git init does not prevent creation afterw
     "git",
     [
       "-c",
-      "user.name=Zentic Test",
+      "user.name=Zentlink Test",
       "-c",
-      "user.email=test@getzentic.dev",
+      "user.email=test@getzentlink.dev",
       "-c",
       "commit.gpgSign=false",
       "commit",

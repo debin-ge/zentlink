@@ -2,9 +2,9 @@ import { getPluginClientApi } from "./client-state/api";
 import appPackage from "../../package.json";
 import { afterEach, expect, it } from "vitest";
 import { QueryObserver } from "@tanstack/react-query";
-import { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
-import { settingsRpc } from "@getzentic/plugin";
+import { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
+import { settingsRpc } from "@getzentlink/plugin";
 import { syncPluginCatalog } from "./catalog-sync-model";
 import { createPluginHosts } from "./hosts";
 import { PluginRegistry } from "./registry";
@@ -105,7 +105,7 @@ function catalog(marker: string): Catalog {
   return [
     {
       id: "reports",
-      requirements: { zentic: `>=${appPackage.version}` },
+      requirements: { zentlink: `>=${appPackage.version}` },
       clientBundle: `(function() { return { default: function(plugin) {
       plugin.addTimelineTransformer({
         id: "report", query: { itemType: "tool_call" },
@@ -140,7 +140,7 @@ function harness() {
           },
           installation.lifetime.signal,
         ),
-        zentic: getPluginClientApi(installation).zentic,
+        zentlink: getPluginClientApi(installation).zentlink,
         i18n: installation.i18n,
         rpc: async () => {
           throw new Error("Unexpected runtime RPC");

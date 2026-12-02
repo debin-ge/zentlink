@@ -1,4 +1,4 @@
-"""Builds every Zentic logo asset from one geometry definition.
+"""Builds every Zentlink logo asset from one geometry definition.
 
 Run from anywhere:  python3 brand/logo/build.py           (writes brand/logo/{svg,png,...})
                     python3 brand/logo/build.py --install (also copies into the packages)
@@ -122,7 +122,7 @@ def notification_icon():
 
 
 # ---------------------------------------------------------------------------
-# Wordmark: ZENTIC in a pixel face on the same 5-row grid, closed by a
+# Wordmark: ZENTLINK in a pixel face on the same 5-row grid, closed by a
 # full-height cursor block.
 # ---------------------------------------------------------------------------
 FONT = {
@@ -131,14 +131,15 @@ FONT = {
     "N": ["10001", "11001", "10101", "10011", "10001"],
     "T": ["11111", "00100", "00100", "00100", "00100"],
     "I": ["111", "010", "010", "010", "111"],
-    "C": ["0111", "1000", "1000", "1000", "0111"],
+    "L": ["1000", "1000", "1000", "1000", "1111"],
+    "K": ["1001", "1010", "1100", "1010", "1001"],
 }
 WM_UNIT, WM_SIZE, WM_RX = 80, 74, 10
 
 
 def wordmark_parts(ink, dx=0, dy=0):
     parts, x = [], 0
-    for ch in "ZENTIC":
+    for ch in "ZENTLINK":
         glyph = FONT[ch]
         for r, row in enumerate(glyph):
             for c, bit in enumerate(row):
@@ -365,7 +366,7 @@ INSTALL = {
     "web/favicon.ico": ["packages/website/public/favicon.ico"],
     # app (Expo)
     "ios/AppIcon-1024.png": ["packages/app/assets/images/icon.png",
-                             "packages/app/ios/ZenticDebug/Images.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"],
+                             "packages/app/ios/ZentlinkDebug/Images.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png"],
     "android/adaptive-foreground-1024.png": ["packages/app/assets/images/android-icon-foreground.png"],
     "android/notification-96.png": ["packages/app/assets/images/notification-icon.png"],
     "png/favicon-48.png": ["packages/app/assets/images/favicon.png",

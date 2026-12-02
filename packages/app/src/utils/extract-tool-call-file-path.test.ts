@@ -15,8 +15,8 @@ describe("extractToolCallFilePath", () => {
   it.each([
     ["cat ~/file.md", "~/file.md"],
     [
-      "wc -l ~/.zentic/plans/projects-settings-page.md",
-      "~/.zentic/plans/projects-settings-page.md",
+      "wc -l ~/.zentlink/plans/projects-settings-page.md",
+      "~/.zentlink/plans/projects-settings-page.md",
     ],
     ["head -n 20 src/index.ts", "src/index.ts"],
     ["tail -f /var/log/x.log", "/var/log/x.log"],

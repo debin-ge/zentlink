@@ -23,27 +23,27 @@ function resolveToolCallName(toolCall: PiTrackedToolCall, result: PiToolResult) 
 describe("pi-mcp-adapter adapter", () => {
   test("normalizes Pi MCP proxy calls from requested tool args while running", () => {
     const toolCall = parseToolArgs("mcp", {
-      tool: "zentic_list_models",
+      tool: "zentlink_list_models",
       args: '{"provider":"pi"}',
     });
 
-    expect(resolveToolCallName(toolCall, null)).toBe("zentic.list_models");
+    expect(resolveToolCallName(toolCall, null)).toBe("zentlink.list_models");
   });
 
   test("normalizes Pi MCP proxy calls from result details when completed", () => {
     const toolCall = parseToolArgs("mcp", {
-      tool: "zentic_list_models",
+      tool: "zentlink_list_models",
       args: '{"provider":"pi"}',
     });
     const result = parseToolResult({
       content: [{ type: "text", text: "(empty result)" }],
       details: {
         mode: "call",
-        server: "zentic",
+        server: "zentlink",
         tool: "list_models",
       },
     });
 
-    expect(resolveToolCallName(toolCall, result)).toBe("zentic.list_models");
+    expect(resolveToolCallName(toolCall, result)).toBe("zentlink.list_models");
   });
 });

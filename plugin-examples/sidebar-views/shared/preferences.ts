@@ -1,4 +1,4 @@
-import { defineSettings } from "@getzentic/plugin";
+import { defineSettings } from "@getzentlink/plugin";
 import { z } from "zod";
 export const folders = defineSettings({
   id: "folders",

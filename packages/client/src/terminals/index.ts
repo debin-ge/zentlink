@@ -8,9 +8,9 @@ const TerminalSchema = z.object({
   name: z.string(),
 });
 
-export type ZenticTerminal = z.infer<typeof TerminalSchema>;
+export type ZentlinkTerminal = z.infer<typeof TerminalSchema>;
 
-export interface ZenticTerminalCreateOptions {
+export interface ZentlinkTerminalCreateOptions {
   workspaceId: string;
   /** Process working directory; defaults to the workspace directory. */
   cwd?: string;
@@ -21,7 +21,7 @@ export interface ZenticTerminalCreateOptions {
   requestId?: string;
 }
 
-export interface ZenticTerminalListOptions {
+export interface ZentlinkTerminalListOptions {
   /** Ownership filter. When supplied, cwd does not restrict the results. */
   workspaceId?: string;
   /** Workspace root directory filter for unscoped listings. */
@@ -29,41 +29,43 @@ export interface ZenticTerminalListOptions {
   requestId?: string;
 }
 
-export interface ZenticTerminalListResult {
-  entries: ZenticTerminal[];
+export interface ZentlinkTerminalListResult {
+  entries: ZentlinkTerminal[];
   requestId: string;
 }
 
-export interface ZenticTerminalCaptureOptions {
+export interface ZentlinkTerminalCaptureOptions {
   start?: number;
   end?: number;
   stripAnsi?: boolean;
   requestId?: string;
 }
 
-export type ZenticTerminalCaptureResult = Awaited<ReturnType<DaemonClient["captureTerminal"]>>;
+export type ZentlinkTerminalCaptureResult = Awaited<ReturnType<DaemonClient["captureTerminal"]>>;
 
-export interface ZenticTerminalHandle {
+export interface ZentlinkTerminalHandle {
   readonly id: string;
-  current(): ZenticTerminal | null;
-  refresh(options?: { requestId?: string }): Promise<ZenticTerminal | null>;
+  current(): ZentlinkTerminal | null;
+  refresh(options?: { requestId?: string }): Promise<ZentlinkTerminal | null>;
   /** Sends literal input and returns its UTF-16 length. Does not await command execution. */
   write(data: string): number;
   /** Expands CLI key tokens; other strings are literal. Returns the input's UTF-16 length. */
   sendKeys(keys: readonly string[]): number;
-  capture(options?: ZenticTerminalCaptureOptions): Promise<ZenticTerminalCaptureResult>;
+  capture(options?: ZentlinkTerminalCaptureOptions): Promise<ZentlinkTerminalCaptureResult>;
   kill(requestId?: string): Promise<void>;
 }
 
-export interface ZenticTerminalActions {
-  create(options: ZenticTerminalCreateOptions): Promise<ZenticTerminalHandle>;
-  list(options?: ZenticTerminalListOptions): Promise<ZenticTerminalListResult>;
-  ref(terminal: string | ZenticTerminal): ZenticTerminalHandle;
+export interface ZentlinkTerminalActions {
+  create(options: ZentlinkTerminalCreateOptions): Promise<ZentlinkTerminalHandle>;
+  list(options?: ZentlinkTerminalListOptions): Promise<ZentlinkTerminalListResult>;
+  ref(terminal: string | ZentlinkTerminal): ZentlinkTerminalHandle;
 }
 
-export interface ZenticWorkspaceTerminalActions {
-  create(options?: Omit<ZenticTerminalCreateOptions, "workspaceId">): Promise<ZenticTerminalHandle>;
-  list(options?: { requestId?: string }): Promise<ZenticTerminalListResult>;
+export interface ZentlinkWorkspaceTerminalActions {
+  create(
+    options?: Omit<ZentlinkTerminalCreateOptions, "workspaceId">,
+  ): Promise<ZentlinkTerminalHandle>;
+  list(options?: { requestId?: string }): Promise<ZentlinkTerminalListResult>;
 }
 
 type TerminalClient = Pick<
@@ -81,7 +83,7 @@ type TerminalClient = Pick<
 export function createTerminalActions(
   daemonClient: TerminalClient,
   resolveWorkspaceDirectory: (workspaceId: string) => Promise<string>,
-): ZenticTerminalActions {
+): ZentlinkTerminalActions {
   function client(): TerminalClient {
     daemonClient.ensureConnected();
     // COMPAT(workspaceTerminals): added in v0.7.3, remove gate after 2027-09-05.
@@ -92,8 +94,8 @@ export function createTerminalActions(
   }
 
   const list = async (
-    options: ZenticTerminalListOptions = {},
-  ): Promise<ZenticTerminalListResult> => {
+    options: ZentlinkTerminalListOptions = {},
+  ): Promise<ZentlinkTerminalListResult> => {
     const result = await client().listTerminals(options.cwd, options.requestId, {
       workspaceId: options.workspaceId,
     });
@@ -103,7 +105,7 @@ export function createTerminalActions(
     };
   };
 
-  const ref = (terminal: string | ZenticTerminal): ZenticTerminalHandle => {
+  const ref = (terminal: string | ZentlinkTerminal): ZentlinkTerminalHandle => {
     const id = typeof terminal === "string" ? terminal : terminal.id;
     let current = typeof terminal === "string" ? null : terminal;
     const write = (data: string): number => {

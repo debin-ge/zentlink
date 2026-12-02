@@ -1,5 +1,5 @@
-import { type PluginFilePanelProps, useFileUrl } from "@getzentic/plugin/client";
-import { DocumentFrame, Loading } from "@getzentic/plugin/client/ui";
+import { type PluginFilePanelProps, useFileUrl } from "@getzentlink/plugin/client";
+import { DocumentFrame, Loading } from "@getzentlink/plugin/client/ui";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 

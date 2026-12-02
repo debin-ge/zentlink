@@ -1,4 +1,4 @@
-import type { ProviderOptions } from "@getzentic/protocol/agent-types";
+import type { ProviderOptions } from "@getzentlink/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../../../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../../../provider-options.js";
 import { OpenCodeProviderOptionsSchema } from "../options.js";
@@ -6,7 +6,7 @@ import { OpenCodeBackgroundInventory } from "./background-inventory.js";
 import { SessionChildren } from "./children.js";
 import { SessionTurns } from "./turns.js";
 import { V2Timeline } from "./timeline.js";
-import { waitForLocationReady, awaitZenticPlugin } from "./readiness.js";
+import { waitForLocationReady, awaitZentlinkPlugin } from "./readiness.js";
 
 import type { SessionInfo, SessionMessageInfo } from "@opencode/client";
 
@@ -74,7 +74,7 @@ export class OpenCodeV2Session implements AgentSession {
     private readonly config: AgentSessionConfig,
     private readonly logger: Logger,
     private readonly persist: boolean,
-    private readonly requiresZenticPlugin: boolean,
+    private readonly requiresZentlinkPlugin: boolean,
     private readonly unbind?: () => void,
     bindChild?: (id: string) => void,
     private readonly acquire?: () => Promise<V2Connection>,
@@ -178,8 +178,8 @@ export class OpenCodeV2Session implements AgentSession {
     const location = { directory: this.config.cwd };
     await this.connection.bindSession(this.id, this.config.cwd);
     await waitForLocationReady({ client: this.client, location, signal: this.abort.signal });
-    if (this.requiresZenticPlugin)
-      await awaitZenticPlugin({ client: this.client, location, signal: this.abort.signal });
+    if (this.requiresZentlinkPlugin)
+      await awaitZentlinkPlugin({ client: this.client, location, signal: this.abort.signal });
     for (const [server, config] of Object.entries(this.config.mcpServers ?? {})) {
       await this.client.mcp.add({
         server,
@@ -209,7 +209,7 @@ export class OpenCodeV2Session implements AgentSession {
     if (system)
       await this.client.session.instructions.entry.put({
         sessionID: this.id,
-        key: "zentic",
+        key: "zentlink",
         value: system,
       });
   }
@@ -241,7 +241,7 @@ export class OpenCodeV2Session implements AgentSession {
     await this.connection
       .unbindSession(this.id, this.config.cwd)
       .catch((error: unknown) =>
-        this.logger.warn({ error }, "Could not unbind the OpenCode Zentic bridge"),
+        this.logger.warn({ error }, "Could not unbind the OpenCode Zentlink bridge"),
       );
     const next = await this.acquire();
     if (this.closed) {
@@ -649,7 +649,7 @@ export class OpenCodeV2Session implements AgentSession {
     await this.connection
       .unbindSession(this.id, this.config.cwd)
       .catch((error: unknown) =>
-        this.logger.warn({ error }, "Could not unbind the OpenCode Zentic bridge"),
+        this.logger.warn({ error }, "Could not unbind the OpenCode Zentlink bridge"),
       );
     this.unbind?.();
     try {

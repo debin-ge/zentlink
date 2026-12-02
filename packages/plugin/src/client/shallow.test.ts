@@ -4,9 +4,9 @@ import { shallowEqual } from "./shallow.js";
 describe("plugin selector shallow equality", () => {
   it("keeps equivalent selector objects and arrays stable", () => {
     const shared = { id: "shared" };
-    expect(shallowEqual({ name: "Zentic", shared }, { name: "Zentic", shared })).toBe(true);
-    expect(shallowEqual(["Zentic", shared], ["Zentic", shared])).toBe(true);
-    expect(shallowEqual({ name: "Zentic" }, { name: "Changed" })).toBe(false);
+    expect(shallowEqual({ name: "Zentlink", shared }, { name: "Zentlink", shared })).toBe(true);
+    expect(shallowEqual(["Zentlink", shared], ["Zentlink", shared])).toBe(true);
+    expect(shallowEqual({ name: "Zentlink" }, { name: "Changed" })).toBe(false);
   });
 
   it("compares map and set selections by their shallow entries", () => {

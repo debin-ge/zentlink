@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { AgentSkillSelection } from "@getzentic/protocol/messages";
+import type { AgentSkillSelection } from "@getzentlink/protocol/messages";
 import {
   isLegacyCodexCopy,
   listFilesRecursive,
@@ -43,10 +43,10 @@ export interface SkillTargets {
 // Names the bundle used to ship. They are never selectable, but every scan still
 // covers them so an older install's copies get cleaned up.
 export const LEGACY_SKILL_NAMES = [
-  "zentic-chat",
-  "zentic-epic",
-  "zentic-orchestrate",
-  "zentic-orchestrator",
+  "zentlink-chat",
+  "zentlink-epic",
+  "zentlink-orchestrate",
+  "zentlink-orchestrator",
 ] as const;
 
 type SkillFiles = Map<string, string>;
@@ -64,7 +64,7 @@ async function listBundledSkills(sourceDir: string): Promise<string[]> {
     .sort(compareStrings);
 }
 
-/** Every name Zentic owns on disk: what it ships now plus what it used to ship. */
+/** Every name Zentlink owns on disk: what it ships now plus what it used to ship. */
 function managedSkillNames(available: readonly string[]): string[] {
   return [...new Set([...available, ...LEGACY_SKILL_NAMES])].sort(compareStrings);
 }
@@ -132,7 +132,7 @@ function diff(
   return ops;
 }
 
-function hasInstalledZenticSkill(disks: readonly TargetSkills[]): boolean {
+function hasInstalledZentlinkSkill(disks: readonly TargetSkills[]): boolean {
   return disks.some((disk) => disk.size > 0);
 }
 
@@ -184,7 +184,7 @@ export async function getSkillsStatus(
   const allDisks = [...disks, codexDisk];
   const installed = installedSkillNames(allDisks, names);
 
-  if (!hasInstalledZenticSkill(allDisks))
+  if (!hasInstalledZentlinkSkill(allDisks))
     return { state: "not-installed", ops, available, installed };
   if (ops.length === 0) return { state: "up-to-date", ops, available, installed };
   return { state: "drift", ops, available, installed };

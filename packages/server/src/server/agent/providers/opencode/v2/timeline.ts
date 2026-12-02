@@ -88,11 +88,11 @@ export class V2Timeline {
     state: TimelineState,
     push: (item: AgentTimelineItem) => void,
   ) {
-    state.structured = message.metadata?.zenticOutputSchema !== undefined;
+    state.structured = message.metadata?.zentlinkOutputSchema !== undefined;
     state.accepted = false;
     if (this.content.has(message.id)) return;
     this.content.set(message.id, message.text);
-    const clientMessageId = message.metadata?.zenticClientMessageId;
+    const clientMessageId = message.metadata?.zentlinkClientMessageId;
     push({
       type: "user_message",
       text: message.text,
@@ -136,7 +136,7 @@ export class V2Timeline {
     push: (item: AgentTimelineItem) => void,
   ) {
     if (!state.structured || state.accepted || part.state.status !== "completed") return;
-    const value = part.state.metadata?.zenticStructuredOutput;
+    const value = part.state.metadata?.zentlinkStructuredOutput;
     if (value === undefined) return;
     state.accepted = true;
     const key = `${messageID}:${partIndex}`;

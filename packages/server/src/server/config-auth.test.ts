@@ -9,13 +9,13 @@ import { isBearerTokenValidAsync } from "./auth.js";
 const roots: string[] = [];
 const CONFIG_PASSWORD_HASH = "$2b$12$OLxyuuP9uLK30Uzc4wQX0O6liuU/Q1t5P2b0Ebf36mULvpVK3DRZW";
 
-async function createZenticHome(config: unknown): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "zentic-config-auth-"));
+async function createZentlinkHome(config: unknown): Promise<string> {
+  const root = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-auth-"));
   roots.push(root);
-  const zenticHome = path.join(root, ".zentic");
-  await mkdir(zenticHome, { recursive: true });
-  await writeFile(path.join(zenticHome, "config.json"), JSON.stringify(config, null, 2));
-  return zenticHome;
+  const zentlinkHome = path.join(root, ".zentlink");
+  await mkdir(zentlinkHome, { recursive: true });
+  await writeFile(path.join(zentlinkHome, "config.json"), JSON.stringify(config, null, 2));
+  return zentlinkHome;
 }
 
 describe("daemon auth config", () => {
@@ -24,14 +24,14 @@ describe("daemon auth config", () => {
   });
 
   test("loads optional auth password hash from config.json", async () => {
-    const zenticHome = await createZenticHome({
+    const zentlinkHome = await createZentlinkHome({
       version: 1,
       daemon: {
         auth: { password: CONFIG_PASSWORD_HASH },
       },
     });
 
-    const config = loadConfig(zenticHome, { env: {} });
+    const config = loadConfig(zentlinkHome, { env: {} });
 
     expect(config.auth?.password).toBe(CONFIG_PASSWORD_HASH);
     expect(
@@ -39,16 +39,16 @@ describe("daemon auth config", () => {
     ).toBe(true);
   });
 
-  test("lets ZENTIC_PASSWORD override config.json auth password hash", async () => {
-    const zenticHome = await createZenticHome({
+  test("lets ZENTLINK_PASSWORD override config.json auth password hash", async () => {
+    const zentlinkHome = await createZentlinkHome({
       version: 1,
       daemon: {
         auth: { password: CONFIG_PASSWORD_HASH },
       },
     });
 
-    const config = loadConfig(zenticHome, {
-      env: { ZENTIC_PASSWORD: "from-env" },
+    const config = loadConfig(zentlinkHome, {
+      env: { ZENTLINK_PASSWORD: "from-env" },
     });
 
     expect(config.auth?.password).not.toBe(CONFIG_PASSWORD_HASH);

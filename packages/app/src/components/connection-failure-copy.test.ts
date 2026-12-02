@@ -29,10 +29,10 @@ function failure(message: string) {
 
 describe("direct connection failure copy", () => {
   it.each([
-    "zentic-qa-nonexistent.invalid",
-    "ssl-zentic-qa.invalid",
-    "tls-zentic-qa.invalid",
-    "certificate-zentic-qa.invalid",
+    "zentlink-qa-nonexistent.invalid",
+    "ssl-zentlink-qa.invalid",
+    "tls-zentlink-qa.invalid",
+    "certificate-zentlink-qa.invalid",
   ])(
     "identifies Android DNS failures for %s without treating the hostname as TLS evidence",
     (host) => {

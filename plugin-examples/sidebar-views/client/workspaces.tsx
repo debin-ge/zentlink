@@ -4,7 +4,7 @@ import {
   useWorkspaces,
   type ProjectRef,
   type PluginSidebarViewProps,
-} from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
 import { Heading, ProjectHeading, WorkspaceRow } from "./rows";
 function Project({ reference, view }: { reference: ProjectRef; view: PluginSidebarViewProps }) {
   const workspaces = useWorkspaces({

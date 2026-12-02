@@ -3,9 +3,9 @@ import type {
   PluginAgentPanelProps,
   PluginWorkspacePanelProps,
   PluginTab,
-} from "@getzentic/plugin/client";
-import type { PluginTheme } from "@getzentic/plugin";
-import { PluginClientStateProvider } from "@getzentic/plugin/client/host";
+} from "@getzentlink/plugin/client";
+import type { PluginTheme } from "@getzentlink/plugin";
+import { PluginClientStateProvider } from "@getzentlink/plugin/client/host";
 import { CircleAlert } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";

@@ -1,6 +1,6 @@
-import { createZenticApi, type ZenticApi } from "@getzentic/client";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { PluginHostSummary } from "@getzentic/plugin/client";
+import { createZentlinkApi, type ZentlinkApi } from "@getzentlink/client";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { PluginHostSummary } from "@getzentlink/plugin/client";
 
 export interface PluginHostsSource {
   getHosts(): readonly { serverId: string; label: string }[];
@@ -16,7 +16,7 @@ export interface PluginHostsSource {
 export function createPluginHosts(source: PluginHostsSource, signal: AbortSignal) {
   const clients = new Map<
     string,
-    { client: DaemonClient; api: ZenticApi; lifetime: AbortController }
+    { client: DaemonClient; api: ZentlinkApi; lifetime: AbortController }
   >();
   const listeners = new Set<() => void>();
   let snapshot: readonly PluginHostSummary[] = [];
@@ -30,11 +30,11 @@ export function createPluginHosts(source: PluginHostsSource, signal: AbortSignal
   function resolve(serverId: string): DaemonClient {
     if (signal.aborted) throw new Error("Plugin has stopped");
     if (!source.getHosts().some((host) => host.serverId === serverId)) {
-      throw new Error(`Unknown Zentic host: ${serverId}`);
+      throw new Error(`Unknown Zentlink host: ${serverId}`);
     }
     const host = source.getSnapshot(serverId);
     if (host?.connectionStatus !== "online" || !host.client) {
-      throw new Error(`Zentic host is disconnected: ${serverId}`);
+      throw new Error(`Zentlink host is disconnected: ${serverId}`);
     }
     return host.client;
   }
@@ -74,7 +74,7 @@ export function createPluginHosts(source: PluginHostsSource, signal: AbortSignal
         listeners.delete(listener);
       };
     },
-    getZenticClient(serverId: string): ZenticApi {
+    getZentlinkClient(serverId: string): ZentlinkApi {
       const client = resolve(serverId);
       const existing = clients.get(serverId);
       if (existing?.client === client) return existing.api;
@@ -87,15 +87,18 @@ export function createPluginHosts(source: PluginHostsSource, signal: AbortSignal
           const value: unknown = Reflect.get(target, key, target);
           if (typeof value !== "function") return value;
           return (...args: unknown[]) => {
-            if (lifetime.signal.aborted) throw new Error(`Zentic client is released: ${serverId}`);
+            if (lifetime.signal.aborted)
+              throw new Error(`Zentlink client is released: ${serverId}`);
             if (resolve(serverId) !== client) {
-              throw new Error(`Zentic connection changed; call getZenticClient again: ${serverId}`);
+              throw new Error(
+                `Zentlink connection changed; call getZentlinkClient again: ${serverId}`,
+              );
             }
             return Reflect.apply(value, target, args);
           };
         },
       });
-      const api = createZenticApi(borrowed, { signal: lifetime.signal });
+      const api = createZentlinkApi(borrowed, { signal: lifetime.signal });
       const dispose = api.dispose;
       api.dispose = () => {
         if (clients.get(serverId)?.api === api) clients.delete(serverId);

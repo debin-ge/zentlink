@@ -7,7 +7,7 @@ import {
   createExternalProcessEnv,
   type ProcessEnvRecord,
   type ExternalProcessEnv,
-} from "../zentic-env.js";
+} from "../zentlink-env.js";
 export {
   AgentProviderRuntimeSettingsMapSchema,
   ProviderCommandSchema,
@@ -21,7 +21,7 @@ export {
   type ProviderOverrides,
   type ProviderProfileModel,
   type ProviderRuntimeSettings,
-} from "@getzentic/protocol/provider-config";
+} from "@getzentlink/protocol/provider-config";
 import {
   ProviderOverrideSchema,
   ProviderOverridesSchema,
@@ -30,7 +30,7 @@ import {
   type ProviderOverride,
   type ProviderOverrides,
   type ProviderRuntimeSettings,
-} from "@getzentic/protocol/provider-config";
+} from "@getzentlink/protocol/provider-config";
 
 export interface ProviderCommandPrefix {
   command: string;
@@ -206,7 +206,7 @@ export function migrateProviderSettings(
 }
 
 // Env vars that indicate a running Claude Code session. If the daemon itself is
-// launched from inside Claude Code (e.g. by a Zentic agent), these leak into
+// launched from inside Claude Code (e.g. by a Zentlink agent), these leak into
 // child processes and cause "cannot be launched inside another session" errors.
 const PARENT_SESSION_ENV_VARS = [
   "CLAUDECODE",

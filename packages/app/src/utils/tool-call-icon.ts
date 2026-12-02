@@ -10,9 +10,9 @@ import {
   SquareTerminal,
   Wrench,
 } from "lucide-react-native";
-import type { AgentMessage } from "@getzentic/protocol/agent-message";
-import type { ToolCallDetail } from "@getzentic/protocol/agent-types";
-import { ZenticLogo } from "@/components/icons/zentic-logo";
+import type { AgentMessage } from "@getzentlink/protocol/agent-message";
+import type { ToolCallDetail } from "@getzentlink/protocol/agent-types";
+import { ZentlinkLogo } from "@/components/icons/zentlink-logo";
 import { resolveToolCallIconName, type ToolCallIcon } from "./tool-call-icon-name";
 
 export type ToolCallIconComponent = ComponentType<{ size?: number; color?: string }>;
@@ -27,7 +27,7 @@ const ICON_COMPONENTS: Record<ToolCallIcon, ToolCallIconComponent> = {
   sparkles: Sparkles,
   brain: Brain,
   mic_vocal: MicVocal,
-  zentic: ZenticLogo,
+  zentlink: ZentlinkLogo,
 };
 
 export function componentForToolCallIcon(name: ToolCallIcon): ToolCallIconComponent {

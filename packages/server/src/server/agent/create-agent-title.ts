@@ -1,5 +1,5 @@
-import { MAX_EXPLICIT_AGENT_TITLE_CHARS } from "@getzentic/protocol/agent-title-limits";
-import type { FirstAgentContext } from "@getzentic/protocol/messages";
+import { MAX_EXPLICIT_AGENT_TITLE_CHARS } from "@getzentlink/protocol/agent-title-limits";
+import type { FirstAgentContext } from "@getzentlink/protocol/messages";
 
 const MAX_INITIAL_AGENT_TITLE_CHARS = Math.min(60, MAX_EXPLICIT_AGENT_TITLE_CHARS);
 

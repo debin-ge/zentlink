@@ -1,4 +1,4 @@
-import type { ConnectionOffer } from "@getzentic/protocol/connection-offer";
+import type { ConnectionOffer } from "@getzentlink/protocol/connection-offer";
 import {
   hostHasConnection,
   relayConnectionFromOffer,

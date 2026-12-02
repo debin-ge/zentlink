@@ -26,7 +26,7 @@ import {
 } from "@/components/sidebar/display-preferences/row-items";
 import { DEFAULT_CONTENT_MAX_WIDTH, THEME_OPTIONS } from "@/styles/theme";
 
-const LEGACY_SETTINGS_KEY = "@zentic:settings";
+const LEGACY_SETTINGS_KEY = "@zentlink:settings";
 
 function makeDeps(
   overrides: {
@@ -74,7 +74,7 @@ describe("loadAppSettingsFromStorage", () => {
   it("preserves a persisted steer send behavior", async () => {
     const deps = makeDeps({
       storage: createInMemoryKeyValueStorage({
-        "@zentic:app-settings": JSON.stringify({ sendBehavior: "steer" }),
+        "@zentlink:app-settings": JSON.stringify({ sendBehavior: "steer" }),
       }),
     });
     expect((await loadAppSettingsFromStorage(deps)).sendBehavior).toBe("steer");

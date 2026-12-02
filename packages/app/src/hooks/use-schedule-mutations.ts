@@ -10,8 +10,8 @@ import type {
   CreateScheduleOptions,
   DaemonClient,
   UpdateScheduleOptions,
-} from "@getzentic/client/internal/daemon-client";
-import type { ScheduleSummary } from "@getzentic/protocol/schedule/types";
+} from "@getzentlink/client/internal/daemon-client";
+import type { ScheduleSummary } from "@getzentlink/protocol/schedule/types";
 import type {
   AggregatedSchedule,
   FetchAggregatedSchedulesState,

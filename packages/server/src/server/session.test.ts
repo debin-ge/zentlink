@@ -26,15 +26,15 @@ import {
   assertPullRequestAutoMergeDisableReady,
   assertPullRequestAutoMergeEnableReady,
 } from "../services/github-service.js";
-import { PARENT_AGENT_ID_LABEL } from "@getzentic/protocol/agent-labels";
-import { CLIENT_CAPS } from "@getzentic/protocol/client-capabilities";
-import type { WorkspaceDescriptorPayload } from "@getzentic/protocol/messages";
+import { PARENT_AGENT_ID_LABEL } from "@getzentlink/protocol/agent-labels";
+import { CLIENT_CAPS } from "@getzentlink/protocol/client-capabilities";
+import type { WorkspaceDescriptorPayload } from "@getzentlink/protocol/messages";
 import {
   decodeFileTransferFrame,
   encodeFileTransferFrame,
   FileTransferOpcode,
   type FileTransferFrame,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 import { Session } from "./session.js";
 import {
   terminalCleanupRecordPath,
@@ -106,7 +106,7 @@ interface SessionHandlerInternals {
   handleStashListRequest(params: unknown): Promise<unknown>;
   handleStashSaveRequest(params: unknown): Promise<unknown>;
   handleStashPopRequest(params: unknown): Promise<unknown>;
-  createZenticWorktree(params: unknown): Promise<unknown>;
+  createZentlinkWorktree(params: unknown): Promise<unknown>;
   handleStartWorkspaceScriptRequest(params: unknown): Promise<unknown>;
 }
 
@@ -232,8 +232,8 @@ const gitCommandMocks = vi.hoisted(() => ({
   runGitCommand: vi.fn(),
 }));
 
-const zenticWorktreeServiceMocks = vi.hoisted(() => ({
-  createZenticWorktree: vi.fn(),
+const zentlinkWorktreeServiceMocks = vi.hoisted(() => ({
+  createZentlinkWorktree: vi.fn(),
 }));
 
 interface Deferred<T> {
@@ -272,11 +272,11 @@ vi.mock("../utils/checkout-git.js", async (importOriginal) => {
   };
 });
 
-vi.mock("./zentic-worktree-service.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./zentic-worktree-service.js")>();
+vi.mock("./zentlink-worktree-service.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./zentlink-worktree-service.js")>();
   return {
     ...actual,
-    createZenticWorktree: zenticWorktreeServiceMocks.createZenticWorktree,
+    createZentlinkWorktree: zentlinkWorktreeServiceMocks.createZentlinkWorktree,
   };
 });
 
@@ -339,7 +339,7 @@ interface SessionForTestOptions {
   hubExecutionAgents?: SessionOptions["hubExecutionAgents"];
   stt?: SessionOptions["stt"];
   voice?: SessionOptions["voice"];
-  zenticHome?: string;
+  zentlinkHome?: string;
   serverId?: SessionOptions["serverId"];
   daemonVersion?: SessionOptions["daemonVersion"];
   daemonRuntimeConfig?: SessionOptions["daemonRuntimeConfig"];
@@ -407,7 +407,7 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
     logger,
     downloadTokenStore: options.downloadTokenStore ?? asDownloadTokenStore(),
     pushNotifications: options.pushNotifications ?? asPushNotifications(),
-    zenticHome: options.zenticHome ?? "/tmp/zentic-home",
+    zentlinkHome: options.zentlinkHome ?? "/tmp/zentlink-home",
     agentManager: asAgentManager({
       listAgents: vi.fn(() => []),
       listProviderSubagentActivity: vi.fn(() => []),
@@ -475,8 +475,8 @@ test("routes host-scoped agent skills requests through the daemon owner", async 
   const status = {
     state: "up-to-date" as const,
     ops: [],
-    available: ["zentic"],
-    installed: ["zentic"],
+    available: ["zentlink"],
+    installed: ["zentlink"],
     selection: { mode: "all" as const },
   };
   const orchestrationSkills: NonNullable<SessionOptions["orchestrationSkills"]> = {
@@ -495,13 +495,13 @@ test("routes host-scoped agent skills requests through the daemon owner", async 
   await session.handleMessage({
     type: "agent.skills.save_selection.request",
     requestId: "save-skills",
-    selection: { mode: "custom", skills: ["zentic"] },
-    confirmedRemovals: ["zentic-loop"],
+    selection: { mode: "custom", skills: ["zentlink"] },
+    confirmedRemovals: ["zentlink-loop"],
   });
 
   expect(orchestrationSkills.saveSelection).toHaveBeenCalledWith(
-    { mode: "custom", skills: ["zentic"] },
-    ["zentic-loop"],
+    { mode: "custom", skills: ["zentlink"] },
+    ["zentlink-loop"],
   );
   expect(messages).toContainEqual({
     type: "agent.skills.save_selection.response",
@@ -1003,27 +1003,27 @@ describe("project command-center RPCs", () => {
     const messages: SessionOutboundMessage[] = [];
     const searchRepositories = vi.fn().mockResolvedValue([
       {
-        id: "R_zentic",
-        name: "zentic",
-        nameWithOwner: "debin-ge/zentic",
+        id: "R_zentlink",
+        name: "zentlink",
+        nameWithOwner: "debin-ge/zentlink",
         description: "Development environment in your pocket",
         visibility: "public",
         updatedAt: "2026-07-15T10:00:00Z",
-        cloneUrl: "git@github.com:debin-ge/zentic.git",
+        cloneUrl: "git@github.com:debin-ge/zentlink.git",
       },
     ]);
     const session = createSessionForTest({ messages, github: { searchRepositories } });
 
     await session.handleMessage({
       type: "workspace.github.search_repositories.request",
-      query: "zentic",
+      query: "zentlink",
       limit: 10,
       requestId: "req-repositories",
     });
 
     expect(searchRepositories).toHaveBeenCalledWith({
       cwd: expect.any(String),
-      query: "zentic",
+      query: "zentlink",
       limit: 10,
     });
     expect(messages).toEqual([
@@ -1034,13 +1034,13 @@ describe("project command-center RPCs", () => {
           requestId: "req-repositories",
           repositories: [
             {
-              id: "R_zentic",
-              name: "zentic",
-              nameWithOwner: "debin-ge/zentic",
+              id: "R_zentlink",
+              name: "zentlink",
+              nameWithOwner: "debin-ge/zentlink",
               description: "Development environment in your pocket",
               visibility: "public",
               updatedAt: "2026-07-15T10:00:00Z",
-              cloneUrl: "git@github.com:debin-ge/zentic.git",
+              cloneUrl: "git@github.com:debin-ge/zentlink.git",
             },
           ],
           available: true,
@@ -1074,7 +1074,7 @@ describe("project command-center RPCs", () => {
     },
     {
       error: new GitHubCommandError({
-        args: ["search", "repos", "zentic"],
+        args: ["search", "repos", "zentlink"],
         cwd: "/tmp",
         exitCode: 1,
         stderr: "GitHub API unavailable",
@@ -1096,7 +1096,7 @@ describe("project command-center RPCs", () => {
 
     await session.handleMessage({
       type: "workspace.github.search_repositories.request",
-      query: "zentic",
+      query: "zentlink",
       requestId: "req-repositories-error",
     });
 
@@ -1109,7 +1109,7 @@ describe("project command-center RPCs", () => {
   });
 
   test("creates a directory and returns its normalized Project descriptor", async () => {
-    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "zentic-project-session-")));
+    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "zentlink-project-session-")));
     const directoryPath = join(parentDirectory, "new-project");
     const messages: SessionOutboundMessage[] = [];
     const projectAllocation = vi.fn(async (input) =>
@@ -1134,7 +1134,7 @@ describe("project command-center RPCs", () => {
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isZenticOwnedWorktree: false as const,
+          isZentlinkOwnedWorktree: false as const,
           mainRepoRoot: null,
         })),
       },
@@ -1187,7 +1187,7 @@ describe("project command-center RPCs", () => {
   });
 
   test("rolls back the directory when Project registration fails", async () => {
-    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "zentic-project-session-")));
+    const parentDirectory = realpathSync(mkdtempSync(join(tmpdir(), "zentlink-project-session-")));
     const directoryPath = join(parentDirectory, "unregistered");
     const messages: SessionOutboundMessage[] = [];
     const session = createSessionForTest({
@@ -1202,7 +1202,7 @@ describe("project command-center RPCs", () => {
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isZenticOwnedWorktree: false as const,
+          isZentlinkOwnedWorktree: false as const,
           mainRepoRoot: null,
         })),
       },
@@ -1475,9 +1475,9 @@ describe("workspace file access (behavior preservation)", () => {
   });
 
   test("file upload round-trips bytes through binary frames", async () => {
-    const zenticHome = makeDir("file-access-upload-");
+    const zentlinkHome = makeDir("file-access-upload-");
     const messages: SessionOutboundMessage[] = [];
-    const session = createSessionForTest({ messages, zenticHome });
+    const session = createSessionForTest({ messages, zentlinkHome });
 
     const source = {};
     await session.handleMessage(
@@ -1831,7 +1831,10 @@ describe("project config RPC authorization", () => {
 
   test("read_project_config_request accepts the same root with a trailing slash", async () => {
     const repoRoot = makeRoot();
-    writeFileSync(join(repoRoot, "zentic.json"), JSON.stringify({ worktree: { setup: "npm ci" } }));
+    writeFileSync(
+      join(repoRoot, "zentlink.json"),
+      JSON.stringify({ worktree: { setup: "npm ci" } }),
+    );
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
@@ -1867,7 +1870,7 @@ describe("project config RPC authorization", () => {
     async () => {
       const repoRoot = makeRoot();
       writeFileSync(
-        join(repoRoot, "zentic.json"),
+        join(repoRoot, "zentlink.json"),
         JSON.stringify({ worktree: { setup: "npm ci" } }),
       );
       const linkRoot = join(makeRoot(), "link");
@@ -1951,7 +1954,7 @@ describe("project config RPC authorization", () => {
   test("read_project_config_request emits raw lifecycle forms for a known project root", async () => {
     const repoRoot = makeRoot();
     writeFileSync(
-      join(repoRoot, "zentic.json"),
+      join(repoRoot, "zentlink.json"),
       JSON.stringify({ worktree: { setup: "npm install", teardown: ["npm run clean"] } }),
     );
     const messages: unknown[] = [];
@@ -1985,7 +1988,7 @@ describe("project config RPC authorization", () => {
 
   test("write_project_config_request emits stale and write-failed inline domain failures", async () => {
     const staleRoot = makeRoot();
-    writeFileSync(join(staleRoot, "zentic.json"), JSON.stringify({ worktree: { setup: "old" } }));
+    writeFileSync(join(staleRoot, "zentlink.json"), JSON.stringify({ worktree: { setup: "old" } }));
     const writeFailedRoot = join(makeRoot(), "not-a-directory");
     writeFileSync(writeFailedRoot, "file");
     const messages: unknown[] = [];
@@ -2146,7 +2149,7 @@ describe("daemon status + pairing RPC", () => {
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
-      zenticHome: makeHome(),
+      zentlinkHome: makeHome(),
       serverId: "srv-test",
       daemonVersion: "9.9.9",
       daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
@@ -2184,29 +2187,29 @@ describe("daemon status + pairing RPC", () => {
 
   test("daemon.get_status.request reports what a terminal cleanup could not confirm gone", async () => {
     const messages: unknown[] = [];
-    const zenticHome = makeHome();
+    const zentlinkHome = makeHome();
     const unresolved = {
       pid: 4242,
       role: "terminal program" as const,
       reason: "still alive" as const,
       detail: "survived SIGKILL",
     };
-    await writeTerminalCleanupRecord(zenticHome, {
+    await writeTerminalCleanupRecord(zentlinkHome, {
       recordId: "closing-record",
       pid: 4241,
       bootId: null,
       createdAt: new Date().toISOString(),
       identity: { startedAt: "Thu Jan  1 00:00:00 1970", commandLine: "worker" },
       protocolVersion: 1,
-      zenticVersion: "0.0.0-test",
-      socketPath: join(zenticHome, "closing.sock"),
+      zentlinkVersion: "0.0.0-test",
+      socketPath: join(zentlinkHome, "closing.sock"),
       secret: "closing-secret",
       terminals: [{ id: "t1", pid: 4242, startedAt: "Thu Jan  1 00:00:00 1970" }],
       closing: { unresolved: [unresolved] },
     });
     const session = createSessionForTest({
       messages,
-      zenticHome,
+      zentlinkHome,
       serverId: "srv-test",
       daemonVersion: "9.9.9",
       daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
@@ -2225,13 +2228,13 @@ describe("daemon status + pairing RPC", () => {
 
   test("daemon.get_status.request fails when a terminal cleanup record cannot be read", async () => {
     const messages: unknown[] = [];
-    const zenticHome = makeHome();
-    mkdirSync(terminalWorkerDirectory(zenticHome), { recursive: true });
-    const cleanupPath = terminalCleanupRecordPath(zenticHome, "closing-record");
+    const zentlinkHome = makeHome();
+    mkdirSync(terminalWorkerDirectory(zentlinkHome), { recursive: true });
+    const cleanupPath = terminalCleanupRecordPath(zentlinkHome, "closing-record");
     writeFileSync(cleanupPath, "{ not json");
     const session = createSessionForTest({
       messages,
-      zenticHome,
+      zentlinkHome,
       serverId: "srv-test",
       daemonVersion: "9.9.9",
       daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
@@ -2258,7 +2261,7 @@ describe("daemon status + pairing RPC", () => {
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
-      zenticHome: makeHome(),
+      zentlinkHome: makeHome(),
       serverId: "srv-test",
       daemonVersion: "9.9.9",
       daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
@@ -2295,7 +2298,7 @@ describe("daemon status + pairing RPC", () => {
     const messages: unknown[] = [];
     const session = createSessionForTest({
       messages,
-      zenticHome: makeHome(),
+      zentlinkHome: makeHome(),
       daemonRuntimeConfig: {
         listen: "127.0.0.1:6767",
         getRelayConfig: () => ({
@@ -2341,8 +2344,8 @@ function createWorkspaceGitSnapshot(
       repoRoot: cwd,
       mainRepoRoot: null,
       currentBranch: "feature/service",
-      remoteUrl: "https://github.com/debin-ge/zentic.git",
-      isZenticOwnedWorktree: false,
+      remoteUrl: "https://github.com/debin-ge/zentlink.git",
+      isZentlinkOwnedWorktree: false,
       isDirty: true,
       baseRef: "main",
       aheadBehind: { ahead: 2, behind: 1 },
@@ -2641,7 +2644,7 @@ describe("session checkout merge handling", () => {
         baseRef: "main",
         mode: "merge",
       },
-      { zenticHome: "/tmp/zentic-home" },
+      { zentlinkHome: "/tmp/zentlink-home" },
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/base-worktree", {
       force: true,
@@ -2726,7 +2729,7 @@ describe("session checkout merge handling", () => {
         baseRef: "main",
         requireCleanTarget: true,
       },
-      { zenticHome: "/tmp/zentic-home", worktreesRoot: undefined },
+      { zentlinkHome: "/tmp/zentlink-home", worktreesRoot: undefined },
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
       force: true,
@@ -2773,13 +2776,13 @@ diff --git a/file.txt b/file.txt
   }
 
   function writeConfig(repoRoot: string, config: unknown): void {
-    writeFileSync(join(repoRoot, "zentic.json"), `${JSON.stringify(config)}\n`);
+    writeFileSync(join(repoRoot, "zentlink.json"), `${JSON.stringify(config)}\n`);
   }
 
   async function generateCommitPromptWithConfig(config: unknown): Promise<string> {
     const repoRoot = makeRoot();
     if (typeof config === "string") {
-      writeFileSync(join(repoRoot, "zentic.json"), config);
+      writeFileSync(join(repoRoot, "zentlink.json"), config);
     } else if (config !== undefined) {
       writeConfig(repoRoot, config);
     }
@@ -2921,9 +2924,9 @@ diff --git a/file.txt b/file.txt
   });
 
   test.each([
-    ["zentic.json missing", undefined],
-    ["zentic.json exists but invalid JSON", "{ nope"],
-    ["zentic.json valid but missing metadataGeneration", {}],
+    ["zentlink.json missing", undefined],
+    ["zentlink.json exists but invalid JSON", "{ nope"],
+    ["zentlink.json valid but missing metadataGeneration", {}],
     ["metadataGeneration is schema-invalid", { metadataGeneration: "not an object" }],
     [
       "metadataGeneration exists but missing commitMessage",
@@ -3069,13 +3072,13 @@ diff --git a/file.txt b/file.txt
   }
 
   function writeConfig(repoRoot: string, config: unknown): void {
-    writeFileSync(join(repoRoot, "zentic.json"), `${JSON.stringify(config)}\n`);
+    writeFileSync(join(repoRoot, "zentlink.json"), `${JSON.stringify(config)}\n`);
   }
 
   async function generatePullRequestCallWithConfig(config: unknown): Promise<unknown> {
     const repoRoot = makeRoot();
     if (typeof config === "string") {
-      writeFileSync(join(repoRoot, "zentic.json"), config);
+      writeFileSync(join(repoRoot, "zentlink.json"), config);
     } else if (config !== undefined) {
       writeConfig(repoRoot, config);
     }
@@ -3102,7 +3105,7 @@ diff --git a/file.txt b/file.txt
       body: "Updates file.",
     });
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/debin-ge/zentic/pull/1",
+      url: "https://github.com/debin-ge/zentlink/pull/1",
       number: 1,
     });
     const session = createSessionForTest({ workspaceGitService });
@@ -3147,7 +3150,7 @@ diff --git a/file.txt b/file.txt
       body: "Updates file.",
     });
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/debin-ge/zentic/pull/1",
+      url: "https://github.com/debin-ge/zentlink/pull/1",
       number: 1,
     });
     const session = createSessionForTest({ workspaceGitService, messages });
@@ -3184,13 +3187,13 @@ diff --git a/file.txt b/file.txt
         base: "main",
       },
       expect.anything(),
-      { zenticHome: "/tmp/zentic-home", worktreesRoot: undefined },
+      { zentlinkHome: "/tmp/zentlink-home", worktreesRoot: undefined },
     );
     expect(messages).toContainEqual({
       type: "checkout_pr_create_response",
       payload: {
         cwd: "/tmp/request-worktree",
-        url: "https://github.com/debin-ge/zentic/pull/1",
+        url: "https://github.com/debin-ge/zentlink/pull/1",
         number: 1,
         error: null,
         requestId: "request-generated-pr",
@@ -3199,9 +3202,9 @@ diff --git a/file.txt b/file.txt
   });
 
   test.each([
-    ["zentic.json missing", undefined],
-    ["zentic.json exists but invalid JSON", "{ nope"],
-    ["zentic.json valid but missing metadataGeneration", {}],
+    ["zentlink.json missing", undefined],
+    ["zentlink.json exists but invalid JSON", "{ nope"],
+    ["zentlink.json valid but missing metadataGeneration", {}],
     ["metadataGeneration is schema-invalid", { metadataGeneration: "not an object" }],
     [
       "metadataGeneration exists but missing pullRequest",
@@ -3287,7 +3290,7 @@ diff --git a/file.txt b/file.txt
       new StructuredAgentFallbackError([]),
     );
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/debin-ge/zentic/pull/9",
+      url: "https://github.com/debin-ge/zentlink/pull/9",
       number: 9,
     });
     const session = createSessionForTest({ workspaceGitService, messages });
@@ -3305,17 +3308,17 @@ diff --git a/file.txt b/file.txt
       "/tmp/request-worktree",
       {
         title: "Update changes",
-        body: "Automated PR generated by Zentic.",
+        body: "Automated PR generated by Zentlink.",
         base: "main",
       },
       expect.anything(),
-      { zenticHome: "/tmp/zentic-home", worktreesRoot: undefined },
+      { zentlinkHome: "/tmp/zentlink-home", worktreesRoot: undefined },
     );
     expect(messages).toContainEqual({
       type: "checkout_pr_create_response",
       payload: {
         cwd: "/tmp/request-worktree",
-        url: "https://github.com/debin-ge/zentic/pull/9",
+        url: "https://github.com/debin-ge/zentlink/pull/9",
         number: 9,
         error: null,
         requestId: "request-generated-pr-fallback",
@@ -3330,7 +3333,7 @@ diff --git a/file.txt b/file.txt
       getSnapshot: vi.fn().mockResolvedValue({}),
     };
     checkoutGitMocks.createPullRequest.mockResolvedValue({
-      url: "https://github.com/debin-ge/zentic/pull/2",
+      url: "https://github.com/debin-ge/zentlink/pull/2",
       number: 2,
     });
     const session = createSessionForTest({ github, workspaceGitService, messages });
@@ -3353,7 +3356,7 @@ diff --git a/file.txt b/file.txt
       type: "checkout_pr_create_response",
       payload: {
         cwd: "/tmp/request-worktree",
-        url: "https://github.com/debin-ge/zentic/pull/2",
+        url: "https://github.com/debin-ge/zentlink/pull/2",
         number: 2,
         error: null,
         requestId: "request-pr-create",
@@ -4185,8 +4188,8 @@ describe("session checkout status handling", () => {
         behindOfOrigin: 1,
         upstreamRef: null,
         hasRemote: true,
-        remoteUrl: "https://github.com/debin-ge/zentic.git",
-        isZenticOwnedWorktree: false,
+        remoteUrl: "https://github.com/debin-ge/zentlink.git",
+        isZentlinkOwnedWorktree: false,
         error: null,
         requestId: "request-status",
       },
@@ -4264,7 +4267,7 @@ describe("session workspace descriptors", () => {
             git: {
               remoteUrl: "https://github.com/acme/app.git",
               currentBranch: "main",
-              isZenticOwnedWorktree: false,
+              isZentlinkOwnedWorktree: false,
               mainRepoRoot: null,
             },
           }),
@@ -4306,7 +4309,7 @@ describe("session workspace descriptors", () => {
                 currentBranch: "app",
                 remoteUrl: null,
                 worktreeRoot: "/repo/app",
-                isZenticOwnedWorktree: false,
+                isZentlinkOwnedWorktree: false,
                 mainRepoRoot: null,
               }),
             }),
@@ -4344,7 +4347,7 @@ describe("session workspace descriptors", () => {
             git: {
               remoteUrl: null,
               currentBranch: "main",
-              isZenticOwnedWorktree: false,
+              isZentlinkOwnedWorktree: false,
               mainRepoRoot: null,
             },
           }),
@@ -4382,7 +4385,7 @@ describe("session workspace descriptors", () => {
                 currentBranch: "local",
                 remoteUrl: null,
                 worktreeRoot: "/repo/local",
-                isZenticOwnedWorktree: false,
+                isZentlinkOwnedWorktree: false,
                 mainRepoRoot: null,
               }),
             }),
@@ -4499,7 +4502,7 @@ describe("session branch validation", () => {
   });
 
   test("does not validate tags as branches", async () => {
-    const tempDir = mkdtempSync(join(tmpdir(), "zentic-session-branch-validation-"));
+    const tempDir = mkdtempSync(join(tmpdir(), "zentlink-session-branch-validation-"));
     const repoDir = join(tempDir, "repo");
 
     try {
@@ -4849,9 +4852,9 @@ describe("session stash list handling", () => {
     const entries = [
       {
         index: 0,
-        message: "zentic-auto-stash: feature",
+        message: "zentlink-auto-stash: feature",
         branch: "feature",
-        isZentic: true,
+        isZentlink: true,
       },
     ];
     const workspaceRuntimeStore = { ...createWorkspaceRuntimeStore(), get: vi.fn() };
@@ -4864,13 +4867,13 @@ describe("session stash list handling", () => {
     await session.handleMessage({
       type: "stash_list_request",
       cwd: "/tmp/repo",
-      zenticOnly: true,
+      zentlinkOnly: true,
       requestId: "request-stashes",
     });
 
     expect(workspaceGitService.listStashes).toHaveBeenCalledTimes(1);
     expect(workspaceGitService.listStashes).toHaveBeenCalledWith("/tmp/repo", {
-      zenticOnly: true,
+      zentlinkOnly: true,
     });
     expect(messages).toContainEqual({
       type: "stash_list_response",
@@ -4900,7 +4903,7 @@ describe("session stash mutation handling", () => {
     });
 
     expect(gitCommandMocks.runGitCommand).toHaveBeenCalledWith(
-      ["stash", "push", "--include-untracked", "-m", "zentic-auto-stash: feature"],
+      ["stash", "push", "--include-untracked", "-m", "zentlink-auto-stash: feature"],
       { cwd: "/tmp/repo", timeout: 120_000 },
     );
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/repo", {
@@ -4957,27 +4960,27 @@ describe("session stash mutation handling", () => {
   });
 });
 
-describe("session zentic worktree creation handling", () => {
+describe("session zentlink worktree creation handling", () => {
   test("forces workspace git refreshes for the source repo and created worktree", async () => {
     const workspaceGitService = { getSnapshot: vi.fn().mockResolvedValue({}) };
     const session = createSessionForTest({ workspaceGitService });
-    zenticWorktreeServiceMocks.createZenticWorktree.mockResolvedValue({
+    zentlinkWorktreeServiceMocks.createZentlinkWorktree.mockResolvedValue({
       repoRoot: "/tmp/repo",
       worktree: {
         branchName: "feature/new-worktree",
-        worktreePath: "/tmp/zentic/worktrees/new-worktree",
+        worktreePath: "/tmp/zentlink/worktrees/new-worktree",
       },
       workspace: {
         workspaceId: "workspace-new-worktree",
         projectId: "project-repo",
-        cwd: "/tmp/zentic/worktrees/new-worktree",
+        cwd: "/tmp/zentlink/worktrees/new-worktree",
         kind: "worktree",
         displayName: "feature/new-worktree",
       },
       created: true,
     });
 
-    await asSessionInternals(session).createZenticWorktree({
+    await asSessionInternals(session).createZentlinkWorktree({
       cwd: "/tmp/repo",
       worktreeSlug: "new-worktree",
     });
@@ -4987,7 +4990,7 @@ describe("session zentic worktree creation handling", () => {
       reason: "create-worktree",
     });
     expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith(
-      "/tmp/zentic/worktrees/new-worktree",
+      "/tmp/zentlink/worktrees/new-worktree",
       {
         force: true,
         reason: "create-worktree",
@@ -5002,12 +5005,12 @@ describe("session workspace script handling", () => {
     const snapshot = createWorkspaceGitSnapshot("/tmp/repo", {
       git: {
         currentBranch: "feature/service-scripts",
-        remoteUrl: "https://github.com/debin-ge/zentic.git",
+        remoteUrl: "https://github.com/debin-ge/zentlink.git",
       },
     });
     const workspaceRuntimeStore = { ...createWorkspaceRuntimeStore(), get: vi.fn(() => snapshot) };
     const workspaceGitService = {
-      getProjectSlug: vi.fn().mockResolvedValue("zentic"),
+      getProjectSlug: vi.fn().mockResolvedValue("zentlink"),
     };
     const workspaceRegistry = {
       get: vi.fn().mockResolvedValue({
@@ -5045,7 +5048,7 @@ describe("session workspace script handling", () => {
       expect.objectContaining({
         repoRoot: "/tmp/repo",
         workspaceId: "workspace-1",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "feature/service-scripts",
         scriptName: "api",
         daemonPort: 6767,
@@ -5078,7 +5081,7 @@ describe("session pull request timeline handling", () => {
             forge: "github",
             number: 42,
             title: "Ship search",
-            url: "https://github.com/debin-ge/zentic/pull/42",
+            url: "https://github.com/debin-ge/zentlink/pull/42",
             state: "OPEN",
             body: null,
             labels: [],
@@ -5126,7 +5129,7 @@ describe("session pull request timeline handling", () => {
             forge: "github",
             number: 42,
             title: "Ship search",
-            url: "https://github.com/debin-ge/zentic/pull/42",
+            url: "https://github.com/debin-ge/zentlink/pull/42",
             state: "OPEN",
             body: null,
             labels: [],
@@ -5184,7 +5187,7 @@ describe("session pull request timeline handling", () => {
       getPullRequestTimeline: vi.fn().mockResolvedValue({
         prNumber: 42,
         repoOwner: "debin-ge",
-        repoName: "zentic",
+        repoName: "zentlink",
         items: [
           {
             id: "review-1",
@@ -5194,7 +5197,7 @@ describe("session pull request timeline handling", () => {
             avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4",
             body: "Looks good",
             createdAt: 1710000000000,
-            url: "https://github.com/debin-ge/zentic/pull/42#pullrequestreview-1",
+            url: "https://github.com/debin-ge/zentlink/pull/42#pullrequestreview-1",
             reviewState: "approved",
           },
         ],
@@ -5209,7 +5212,7 @@ describe("session pull request timeline handling", () => {
       cwd: "/tmp/repo",
       prNumber: 42,
       repoOwner: "debin-ge",
-      repoName: "zentic",
+      repoName: "zentlink",
       requestId: "request-1",
     });
 
@@ -5217,7 +5220,7 @@ describe("session pull request timeline handling", () => {
       cwd: "/tmp/repo",
       prNumber: 42,
       repoOwner: "debin-ge",
-      repoName: "zentic",
+      repoName: "zentlink",
     });
     expect(messages).toContainEqual({
       type: "pull_request_timeline_response",
@@ -5233,7 +5236,7 @@ describe("session pull request timeline handling", () => {
             avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4",
             body: "Looks good",
             createdAt: 1710000000000,
-            url: "https://github.com/debin-ge/zentic/pull/42#pullrequestreview-1",
+            url: "https://github.com/debin-ge/zentlink/pull/42#pullrequestreview-1",
             reviewState: "approved",
           },
         ],
@@ -5246,14 +5249,14 @@ describe("session pull request timeline handling", () => {
   });
 
   test.each([
-    { prNumber: 0, repoOwner: "debin-ge", repoName: "zentic" },
-    { prNumber: -1, repoOwner: "debin-ge", repoName: "zentic" },
-    { prNumber: 42, repoOwner: "get zentic", repoName: "zentic" },
-    { prNumber: 42, repoOwner: "debin-ge/cli", repoName: "zentic" },
-    { prNumber: 42, repoOwner: "get$zentic", repoName: "zentic" },
+    { prNumber: 0, repoOwner: "debin-ge", repoName: "zentlink" },
+    { prNumber: -1, repoOwner: "debin-ge", repoName: "zentlink" },
+    { prNumber: 42, repoOwner: "get zentlink", repoName: "zentlink" },
+    { prNumber: 42, repoOwner: "debin-ge/cli", repoName: "zentlink" },
+    { prNumber: 42, repoOwner: "get$zentlink", repoName: "zentlink" },
     { prNumber: 42, repoOwner: "debin-ge", repoName: "pa seo" },
-    { prNumber: 42, repoOwner: "debin-ge", repoName: "zentic/app" },
-    { prNumber: 42, repoOwner: "debin-ge", repoName: "zentic!" },
+    { prNumber: 42, repoOwner: "debin-ge", repoName: "zentlink/app" },
+    { prNumber: 42, repoOwner: "debin-ge", repoName: "zentlink!" },
   ])("returns an unknown error when request identity is invalid: %j", async (identity) => {
     const messages: unknown[] = [];
     const github = {
@@ -5303,7 +5306,7 @@ describe("session pull request timeline handling", () => {
       cwd: "/tmp/repo",
       prNumber: 42,
       repoOwner: "debin-ge",
-      repoName: "zentic",
+      repoName: "zentlink",
       requestId: "request-3",
     });
 
@@ -5340,8 +5343,8 @@ describe("session pull request timeline handling", () => {
       name: "server-tests",
       status: "completed",
       conclusion: "failure",
-      url: "https://github.com/debin-ge/zentic/actions/runs/456/job/789",
-      detailsUrl: "https://github.com/debin-ge/zentic/actions/runs/456/job/789",
+      url: "https://github.com/debin-ge/zentlink/actions/runs/456/job/789",
+      detailsUrl: "https://github.com/debin-ge/zentlink/actions/runs/456/job/789",
       output: { title: "Tests failed", summary: "1 failure", text: "Assertion failed" },
       annotations: [],
       failedJobs: [],
@@ -5369,7 +5372,7 @@ describe("session pull request timeline handling", () => {
       type: "checkout.forge.get_check_details.request",
       cwd: "/tmp/repo",
       repoOwner: "debin-ge",
-      repoName: "zentic",
+      repoName: "zentlink",
       checkRunId: 12345,
       workflowRunId: 456,
       requestId: "request-check-details",
@@ -5379,7 +5382,7 @@ describe("session pull request timeline handling", () => {
       {
         cwd: "/tmp/repo",
         repoOwner: "debin-ge",
-        repoName: "zentic",
+        repoName: "zentlink",
         checkRunId: 12345,
         workflowRunId: 456,
       },
@@ -5396,8 +5399,8 @@ describe("session pull request timeline handling", () => {
           name: "server-tests",
           status: "completed",
           conclusion: "failure",
-          url: "https://github.com/debin-ge/zentic/actions/runs/456/job/789",
-          detailsUrl: "https://github.com/debin-ge/zentic/actions/runs/456/job/789",
+          url: "https://github.com/debin-ge/zentlink/actions/runs/456/job/789",
+          detailsUrl: "https://github.com/debin-ge/zentlink/actions/runs/456/job/789",
           output: { title: "Tests failed", summary: "1 failure", text: "Assertion failed" },
           annotations: [],
           failedJobs: [],

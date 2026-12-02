@@ -1,8 +1,8 @@
 import { withPaseoAlias } from "./paseo-compat.js";
-import type { PluginSubscriptionContract } from "@getzentic/plugin";
-import type { PluginSubscriptionContext } from "@getzentic/plugin/server";
-import type { ZenticApi } from "@getzentic/client";
-import { assertPluginWireValue } from "@getzentic/protocol/binary-frames/index";
+import type { PluginSubscriptionContract } from "@getzentlink/plugin";
+import type { PluginSubscriptionContext } from "@getzentlink/plugin/server";
+import type { ZentlinkApi } from "@getzentlink/client";
+import { assertPluginWireValue } from "@getzentlink/protocol/binary-frames/index";
 import type { PluginProcessMessage, PluginProcessRequest } from "./plugin-process-protocol.js";
 
 export type PluginSubscriptionHandler = (
@@ -50,7 +50,7 @@ export class PluginSubscriptionHandlers {
     return [...this.registered.keys()].sort();
   }
 
-  start(message: SubscribeRequest, zentic: ZenticApi): void {
+  start(message: SubscribeRequest, zentlink: ZentlinkApi): void {
     const { requestId, subscriptionId } = message;
     const registered = this.registered.get(message.method);
     if (!registered) {
@@ -89,7 +89,7 @@ export class PluginSubscriptionHandlers {
     this.active.set(subscriptionId, { controller });
     let result: unknown;
     try {
-      result = registered.handler(parsed.data, withPaseoAlias({ zentic, push, signal }));
+      result = registered.handler(parsed.data, withPaseoAlias({ zentlink, push, signal }));
     } catch (error) {
       this.active.delete(subscriptionId);
       controller.abort();

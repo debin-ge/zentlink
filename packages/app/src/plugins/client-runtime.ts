@@ -1,7 +1,7 @@
 import { createPlayAudio, type AudioEngine } from "@/audio";
 import { getPluginClientApi } from "./client-state/api";
-import type { PluginClientOpenPanelOptions } from "@getzentic/plugin/client";
-import { subscribePluginRpc } from "@getzentic/plugin/client/host";
+import type { PluginClientOpenPanelOptions } from "@getzentlink/plugin/client";
+import { subscribePluginRpc } from "@getzentlink/plugin/client/host";
 import {
   createPluginAgentActionContext,
   createPluginCapabilities,

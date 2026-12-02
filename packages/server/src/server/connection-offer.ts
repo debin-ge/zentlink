@@ -3,7 +3,7 @@ import os from "node:os";
 import {
   ConnectionOfferV2Schema,
   type ConnectionOffer,
-} from "@getzentic/protocol/connection-offer";
+} from "@getzentlink/protocol/connection-offer";
 
 interface BuildOfferEndpointsArgs {
   listenHost: string;
@@ -55,7 +55,7 @@ export function encodeOfferToFragmentUrl(args: {
 }
 
 function getPrimaryLanIp(): string | null {
-  const override = process.env.ZENTIC_PRIMARY_LAN_IP?.trim();
+  const override = process.env.ZENTLINK_PRIMARY_LAN_IP?.trim();
   if (override) return override;
 
   const nets = os.networkInterfaces();

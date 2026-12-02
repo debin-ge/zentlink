@@ -7,8 +7,8 @@ import type { AgentStorage, StoredAgentRecord } from "./agent/agent-storage.js";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import type { ForgeService } from "../services/forge-service.js";
 import {
-  deleteZenticWorktree,
-  isZenticOwnedWorktreeCwd,
+  deleteZentlinkWorktree,
+  isZentlinkOwnedWorktreeCwd,
   runWorktreeTeardownCommands,
   WorktreeTeardownError,
 } from "../utils/worktree.js";
@@ -24,13 +24,13 @@ import { WorkspaceAutomationBlockedError } from "./workspace-automation-gate.js"
 
 export type ActiveWorkspaceRef = Pick<
   PersistedWorkspaceRecord,
-  "workspaceId" | "cwd" | "kind" | "worktreeRoot" | "isZenticOwnedWorktree" | "mainRepoRoot"
+  "workspaceId" | "cwd" | "kind" | "worktreeRoot" | "isZentlinkOwnedWorktree" | "mainRepoRoot"
 >;
 
 export interface ArchiveDependencies {
-  zenticHome?: string;
+  zentlinkHome?: string;
   // Base directory that may hold worktrees across repositories.
-  zenticWorktreesBaseRoot?: string;
+  zentlinkWorktreesBaseRoot?: string;
   github: ForgeService;
   workspaceGitService: Pick<WorkspaceGitService, "getSnapshot" | "invalidateWorktrees">;
   agentManager: Pick<AgentManager, "listAgents" | "getAgent" | "archiveAgent" | "archiveSnapshot">;
@@ -106,18 +106,18 @@ export async function requireActiveWorkspaceForArchive(
 
 interface BackingDirectory {
   path: string;
-  isZenticOwnedWorktree: boolean;
+  isZentlinkOwnedWorktree: boolean;
   // True when the directory backs a worktree workspace (or a worktree-scope
-  // archive), so a failed ownership proof means a Zentic worktree directory
+  // archive), so a failed ownership proof means a Zentlink worktree directory
   // is being left behind rather than a user's local checkout being ignored.
-  expectsZenticOwnership: boolean;
+  expectsZentlinkOwnership: boolean;
   // True only when this backing came from a workspace registry record
   // matched to this path (the record is itself an ownership proof, passed
-  // through to deleteZenticWorktree). Disk-derived backings stay false:
+  // through to deleteZentlinkWorktree). Disk-derived backings stay false:
   // they must prove ownership on disk.
   registryProven: boolean;
   mainRepoRoot: string | null;
-  zenticWorktreesRoot: string | null;
+  zentlinkWorktreesRoot: string | null;
 }
 
 interface ArchiveTarget {
@@ -143,7 +143,7 @@ export async function resolveWorkspaceIdAtPath(
 
 // Resolves the in-scope record set, tears each down
 // (agents + terminals + record), then removes the backing directory iff it is
-// Zentic-owned AND no active workspace still references it.
+// Zentlink-owned AND no active workspace still references it.
 export async function archiveByScope(
   dependencies: ArchiveDependencies,
   request: ArchiveByScopeRequest,
@@ -310,36 +310,36 @@ async function stopWorkspaceSetups(
 
 async function resolveWorkspaceBackingDirectory(
   workspace: ActiveWorkspaceRef,
-  dependencies: Pick<ArchiveDependencies, "zenticHome" | "zenticWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "zentlinkHome" | "zentlinkWorktreesBaseRoot">,
 ): Promise<BackingDirectory> {
-  if (workspace.isZenticOwnedWorktree === false) {
+  if (workspace.isZentlinkOwnedWorktree === false) {
     return {
       path: resolve(workspace.worktreeRoot ?? workspace.cwd),
-      isZenticOwnedWorktree: false,
-      expectsZenticOwnership: false,
+      isZentlinkOwnedWorktree: false,
+      expectsZentlinkOwnership: false,
       registryProven: false,
       mainRepoRoot: workspace.mainRepoRoot ?? null,
-      zenticWorktreesRoot: null,
+      zentlinkWorktreesRoot: null,
     };
   }
-  if (workspace.isZenticOwnedWorktree && workspace.worktreeRoot && workspace.mainRepoRoot) {
+  if (workspace.isZentlinkOwnedWorktree && workspace.worktreeRoot && workspace.mainRepoRoot) {
     return {
       path: resolve(workspace.worktreeRoot),
-      isZenticOwnedWorktree: true,
-      expectsZenticOwnership: true,
+      isZentlinkOwnedWorktree: true,
+      expectsZentlinkOwnership: true,
       registryProven: true,
       mainRepoRoot: workspace.mainRepoRoot,
-      zenticWorktreesRoot: null,
+      zentlinkWorktreesRoot: null,
     };
   }
   if (workspace.kind !== "worktree") {
     return {
       path: resolve(workspace.cwd),
-      isZenticOwnedWorktree: false,
-      expectsZenticOwnership: false,
+      isZentlinkOwnedWorktree: false,
+      expectsZentlinkOwnership: false,
       registryProven: false,
       mainRepoRoot: workspace.mainRepoRoot ?? null,
-      zenticWorktreesRoot: null,
+      zentlinkWorktreesRoot: null,
     };
   }
 
@@ -354,20 +354,20 @@ async function resolveWorkspaceBackingDirectory(
 
 async function resolveBackingDirectory(
   cwd: string,
-  dependencies: Pick<ArchiveDependencies, "zenticHome" | "zenticWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "zentlinkHome" | "zentlinkWorktreesBaseRoot">,
 ): Promise<BackingDirectory> {
   const options = {
-    zenticHome: dependencies.zenticHome,
-    worktreesRoot: dependencies.zenticWorktreesBaseRoot,
+    zentlinkHome: dependencies.zentlinkHome,
+    worktreesRoot: dependencies.zentlinkWorktreesBaseRoot,
   };
-  const ownership = await isZenticOwnedWorktreeCwd(cwd, options);
+  const ownership = await isZentlinkOwnedWorktreeCwd(cwd, options);
   return {
     path: resolve(ownership.allowed && ownership.worktreePath ? ownership.worktreePath : cwd),
-    isZenticOwnedWorktree: ownership.allowed,
-    expectsZenticOwnership: true,
+    isZentlinkOwnedWorktree: ownership.allowed,
+    expectsZentlinkOwnership: true,
     registryProven: false,
     mainRepoRoot: ownership.repoRoot ?? null,
-    zenticWorktreesRoot: ownership.worktreeRoot ?? null,
+    zentlinkWorktreesRoot: ownership.worktreeRoot ?? null,
   };
 }
 
@@ -427,13 +427,13 @@ async function maybeRemoveDirectory(
   directoryLeftBehind?: { path: string; reason: string };
 }> {
   const backing = target.backing;
-  if (!backing?.isZenticOwnedWorktree) {
+  if (!backing?.isZentlinkOwnedWorktree) {
     // Missing ownership proof for a worktree-backed directory: the record
     // still archives, but the directory is left in place and surfaced.
     // Never delete an unproven directory.
-    if (backing?.expectsZenticOwnership) {
+    if (backing?.expectsZentlinkOwnership) {
       const reason =
-        "no ownership proof (not under the Zentic worktrees root, no zentic/worktree.json marker, no registry record)";
+        "no ownership proof (not under the Zentlink worktrees root, no zentlink/worktree.json marker, no registry record)";
       dependencies.sessionLogger?.warn(
         { targetPath: backing.path, requestId: request.requestId },
         `Worktree directory left in place during archive: ${reason}`,
@@ -492,13 +492,13 @@ async function maybeRemoveDirectory(
   // a workspace whose teardown hooks fired; that beats deleting what the user asked to keep.
   request.checkpoint();
   try {
-    await deleteZenticWorktree({
+    await deleteZentlinkWorktree({
       cwd: backing.mainRepoRoot,
       worktreePath: backing.path,
       teardownCwds: [],
-      worktreesRoot: backing.zenticWorktreesRoot ?? undefined,
-      zenticHome: dependencies.zenticHome,
-      worktreesBaseRoot: dependencies.zenticWorktreesBaseRoot,
+      worktreesRoot: backing.zentlinkWorktreesRoot ?? undefined,
+      zentlinkHome: dependencies.zentlinkHome,
+      worktreesBaseRoot: dependencies.zentlinkWorktreesBaseRoot,
       registryProven: backing.registryProven,
     });
     dependencies.workspaceGitService.invalidateWorktrees();
@@ -624,7 +624,7 @@ async function isDirectoryUnreferenced(
   activeWorkspaces: ActiveWorkspaceRef[],
   targetDir: string,
   archivedWorkspaceIds: ReadonlySet<string>,
-  dependencies: Pick<ArchiveDependencies, "zenticHome" | "zenticWorktreesBaseRoot">,
+  dependencies: Pick<ArchiveDependencies, "zentlinkHome" | "zentlinkWorktreesBaseRoot">,
 ): Promise<boolean> {
   const target = resolve(targetDir);
   const matchesTarget = createRealpathAwarePathMatcher(target);

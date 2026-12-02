@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { DaemonClient } from "./test-utils/index.js";
-import { createTestZenticDaemon } from "./test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "./test-utils/zentlink-daemon.js";
 import { createTestLogger } from "../test-utils/test-logger.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { getAskModeConfig } from "./daemon-e2e/agent-configs.js";
@@ -104,7 +104,7 @@ function createSnapshotStormClients(): SnapshotStormProviderClient[] {
 }
 
 async function createSnapshotStormDaemon(clients: SnapshotStormProviderClient[]) {
-  return createTestZenticDaemon({
+  return createTestZentlinkDaemon({
     mcpEnabled: false,
     isDev: true,
     agentClients: {
@@ -152,10 +152,10 @@ function collectProviderSnapshotUpdateBytes(client: DaemonClient): {
 // active stays done. Both registry files must exist on disk before the daemon starts:
 // bootstrapWorkspaceRegistries skips materialization when both files are
 // present, leaving these seeded records untouched.
-function seedSameCwdWorkspaces(): { zenticHomeRoot: string; cwd: string } {
-  const zenticHomeRoot = mkdtempSync(path.join(tmpdir(), "zentic-same-cwd-home-"));
-  const cwd = mkdtempSync(path.join(tmpdir(), "zentic-same-cwd-dir-"));
-  const projectsDir = path.join(zenticHomeRoot, ".zentic", "projects");
+function seedSameCwdWorkspaces(): { zentlinkHomeRoot: string; cwd: string } {
+  const zentlinkHomeRoot = mkdtempSync(path.join(tmpdir(), "zentlink-same-cwd-home-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "zentlink-same-cwd-dir-"));
+  const projectsDir = path.join(zentlinkHomeRoot, ".zentlink", "projects");
   mkdirSync(projectsDir, { recursive: true });
 
   const project = createPersistedProjectRecord({
@@ -193,14 +193,14 @@ function seedSameCwdWorkspaces(): { zenticHomeRoot: string; cwd: string } {
     JSON.stringify([workspaceA, workspaceB]),
   );
 
-  return { zenticHomeRoot, cwd };
+  return { zentlinkHomeRoot, cwd };
 }
 
-async function seedWorkspaceWithLegacyAgent(): Promise<{ zenticHomeRoot: string; cwd: string }> {
-  const zenticHomeRoot = mkdtempSync(path.join(tmpdir(), "zentic-legacy-agent-home-"));
-  const cwd = mkdtempSync(path.join(tmpdir(), "zentic-legacy-agent-dir-"));
-  const zenticHome = path.join(zenticHomeRoot, ".zentic");
-  const projectsDir = path.join(zenticHome, "projects");
+async function seedWorkspaceWithLegacyAgent(): Promise<{ zentlinkHomeRoot: string; cwd: string }> {
+  const zentlinkHomeRoot = mkdtempSync(path.join(tmpdir(), "zentlink-legacy-agent-home-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "zentlink-legacy-agent-dir-"));
+  const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+  const projectsDir = path.join(zentlinkHome, "projects");
   mkdirSync(projectsDir, { recursive: true });
 
   const project = createPersistedProjectRecord({
@@ -224,7 +224,7 @@ async function seedWorkspaceWithLegacyAgent(): Promise<{ zenticHomeRoot: string;
   writeFileSync(path.join(projectsDir, "projects.json"), JSON.stringify([project]));
   writeFileSync(path.join(projectsDir, "workspaces.json"), JSON.stringify([workspace]));
 
-  const agentStorage = new AgentStorage(path.join(zenticHome, "agents"), createTestLogger());
+  const agentStorage = new AgentStorage(path.join(zentlinkHome, "agents"), createTestLogger());
   await agentStorage.initialize();
   await agentStorage.upsert({
     id: "legacy-cwd-only-agent",
@@ -244,7 +244,7 @@ async function seedWorkspaceWithLegacyAgent(): Promise<{ zenticHomeRoot: string;
     archivedAt: null,
   });
 
-  return { zenticHomeRoot, cwd };
+  return { zentlinkHomeRoot, cwd };
 }
 
 async function statusByWorkspaceId(client: DaemonClient): Promise<Map<string, string>> {
@@ -280,8 +280,8 @@ async function waitForPermission(client: DaemonClient, agentId: string) {
 }
 
 test("daemon bootstrap migrates cwd-only legacy agents before same-cwd workspaces are added", async () => {
-  const { zenticHomeRoot, cwd } = await seedWorkspaceWithLegacyAgent();
-  const daemon = await createTestZenticDaemon({ zenticHomeRoot });
+  const { zentlinkHomeRoot, cwd } = await seedWorkspaceWithLegacyAgent();
+  const daemon = await createTestZentlinkDaemon({ zentlinkHomeRoot });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",
@@ -325,8 +325,8 @@ test("daemon bootstrap migrates cwd-only legacy agents before same-cwd workspace
 });
 
 test("workspace.create directory source with firstAgentContext generates a daemon-visible workspace title", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "zentic-named-local-dir-"));
-  const daemon = await createTestZenticDaemon({
+  const cwd = mkdtempSync(path.join(tmpdir(), "zentlink-named-local-dir-"));
+  const daemon = await createTestZentlinkDaemon({
     agentClients: { mock: new MockLoadTestAgentClient() },
   });
   const client = new DaemonClient({
@@ -363,7 +363,7 @@ test("workspace.create directory source with firstAgentContext generates a daemo
 }, 20_000);
 
 test("local workspace auto-title does not broadcast provider snapshot warm-up to clients", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "zentic-title-snapshot-storm-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "zentlink-title-snapshot-storm-"));
   const stormClients = createSnapshotStormClients();
   const daemon = await createSnapshotStormDaemon(stormClients);
   const client = new DaemonClient({
@@ -412,8 +412,8 @@ test("local workspace auto-title does not broadcast provider snapshot warm-up to
 }, 20_000);
 
 test("create_agent_request with workspaceId does not retitle an existing workspace", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "zentic-agent-submit-title-"));
-  const daemon = await createTestZenticDaemon({
+  const cwd = mkdtempSync(path.join(tmpdir(), "zentlink-agent-submit-title-"));
+  const daemon = await createTestZentlinkDaemon({
     agentClients: { mock: new MockLoadTestAgentClient() },
   });
   const client = new DaemonClient({
@@ -455,8 +455,8 @@ test("create_agent_request with workspaceId does not retitle an existing workspa
 }, 20_000);
 
 test("creating another same-cwd local workspace keeps running status on the owning workspace only", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "zentic-running-same-cwd-create-"));
-  const daemon = await createTestZenticDaemon({
+  const cwd = mkdtempSync(path.join(tmpdir(), "zentlink-running-same-cwd-create-"));
+  const daemon = await createTestZentlinkDaemon({
     agentClients: { mock: new MockLoadTestAgentClient() },
   });
   const client = new DaemonClient({
@@ -530,8 +530,8 @@ test("creating another same-cwd local workspace keeps running status on the owni
 }, 30_000);
 
 test("two workspaces sharing one cwd compute agent status per workspaceId", async () => {
-  const { zenticHomeRoot, cwd } = seedSameCwdWorkspaces();
-  const daemon = await createTestZenticDaemon({ zenticHomeRoot });
+  const { zentlinkHomeRoot, cwd } = seedSameCwdWorkspaces();
+  const daemon = await createTestZentlinkDaemon({ zentlinkHomeRoot });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.82",

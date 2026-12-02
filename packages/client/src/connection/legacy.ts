@@ -1,11 +1,11 @@
-import { SessionInboundMessageSchema } from "@getzentic/protocol/messages";
+import { SessionInboundMessageSchema } from "@getzentlink/protocol/messages";
 import { LegacyWorkspaces } from "./legacy-workspaces.js";
-import { BrowserAutomationHostCapabilitySchema } from "@getzentic/protocol/browser-automation/capabilities";
+import { BrowserAutomationHostCapabilitySchema } from "@getzentlink/protocol/browser-automation/capabilities";
 import type {
   ServerInfoStatusPayload,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 
 export type ObservationRequest = { type: SessionInboundMessage["type"] } & Record<string, unknown>;
 interface Interest {

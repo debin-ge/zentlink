@@ -8,7 +8,7 @@ import { afterEach, describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../test-utils/zentlink-daemon.js";
 
 // Runs the real `codex` binary against a local Responses endpoint standing in
 // for a custom provider's OPENAI_BASE_URL, so no login is needed.
@@ -99,7 +99,7 @@ describe("Codex custom provider archive", () => {
     const { baseUrl, server } = await startResponsesEndpoint();
     cleanups.push(() => closeServer(server));
 
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       logger: createTestLogger(),
       pluginsEnabled: false,
       providerOverrides: {

@@ -22,7 +22,7 @@ export function resolveProviderAndModel(
       code: "MISSING_PROVIDER",
       message: "Provider is required",
       details:
-        "Pass --provider <provider> or --provider <provider>/<model>. Use `zentic provider ls` to see providers and `zentic provider models <provider>` to see models.",
+        "Pass --provider <provider> or --provider <provider>/<model>. Use `zentlink provider ls` to see providers and `zentlink provider models <provider>` to see models.",
     };
     throw error;
   }

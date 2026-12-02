@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { AgentTimelineItem } from "@getzentic/protocol/agent-types";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { AgentTimelineItem } from "@getzentlink/protocol/agent-types";
 
 export const LIVE_HISTORY_FETCH_TIMEOUT_MS = 2_000;
 

@@ -23,16 +23,16 @@ export interface RestartableHostDaemon {
 }
 
 export async function startRestartableHostDaemon(version: string): Promise<RestartableHostDaemon> {
-  const zenticHomeRoot = await mkdtemp(path.join(tmpdir(), "zentic-e2e-restartable-host-"));
+  const zentlinkHomeRoot = await mkdtemp(path.join(tmpdir(), "zentlink-e2e-restartable-host-"));
   const port = await getAvailableHostDaemonPort();
   let current: VersionedHostDaemon | null = null;
   async function dispose(): Promise<void> {
     await current?.stop();
     current = null;
-    await rm(zenticHomeRoot, { recursive: true, force: true });
+    await rm(zentlinkHomeRoot, { recursive: true, force: true });
   }
   try {
-    current = await startVersionedHostDaemon({ version, port, zenticHomeRoot });
+    current = await startVersionedHostDaemon({ version, port, zentlinkHomeRoot });
   } catch (error) {
     await dispose();
     throw error;
@@ -51,7 +51,7 @@ export async function startRestartableHostDaemon(version: string): Promise<Resta
       await current?.stop();
       current = null;
       await waitForPortReleased(port);
-      current = await startVersionedHostDaemon({ version: nextVersion, port, zenticHomeRoot });
+      current = await startVersionedHostDaemon({ version: nextVersion, port, zentlinkHomeRoot });
       if (current.serverId !== serverId) {
         throw new Error(
           `Restarted host daemon reported serverId ${current.serverId}, expected ${serverId}`,
@@ -73,23 +73,23 @@ export async function startHostDaemon(options: {
   version: string;
   pluginRegistryUrl?: string;
 }): Promise<HostDaemon> {
-  const zenticHomeRoot = await mkdtemp(path.join(tmpdir(), "zentic-e2e-host-"));
+  const zentlinkHomeRoot = await mkdtemp(path.join(tmpdir(), "zentlink-e2e-host-"));
   try {
     const daemon = await startVersionedHostDaemon({
       ...options,
       port: await getAvailableHostDaemonPort(),
-      zenticHomeRoot,
+      zentlinkHomeRoot,
     });
     return {
       serverId: daemon.serverId,
       port: daemon.port,
       async dispose() {
         await daemon.stop();
-        await rm(zenticHomeRoot, { recursive: true, force: true });
+        await rm(zentlinkHomeRoot, { recursive: true, force: true });
       },
     };
   } catch (error) {
-    await rm(zenticHomeRoot, { recursive: true, force: true });
+    await rm(zentlinkHomeRoot, { recursive: true, force: true });
     throw error;
   }
 }
@@ -104,22 +104,22 @@ interface VersionedHostDaemon {
 interface VersionedHostDaemonOptions {
   version: string;
   port: number;
-  zenticHomeRoot: string;
+  zentlinkHomeRoot: string;
   pluginRegistryUrl?: string;
 }
 
-// Starts the versioned test daemon on an explicit port with a caller-owned ZENTIC_HOME. The caller
+// Starts the versioned test daemon on an explicit port with a caller-owned ZENTLINK_HOME. The caller
 // removes the home root.
 async function startVersionedHostDaemon(
   options: VersionedHostDaemonOptions,
 ): Promise<VersionedHostDaemon> {
   const child = spawnTsx(
     VERSIONED_DAEMON_ENTRYPOINT,
-    [options.version, String(options.port), options.zenticHomeRoot],
+    [options.version, String(options.port), options.zentlinkHomeRoot],
     {
       stdio: ["ignore", "pipe", "pipe", "ipc"],
       env: options.pluginRegistryUrl
-        ? { ...process.env, ZENTIC_PLUGIN_REGISTRY: options.pluginRegistryUrl }
+        ? { ...process.env, ZENTLINK_PLUGIN_REGISTRY: options.pluginRegistryUrl }
         : process.env,
     },
   );

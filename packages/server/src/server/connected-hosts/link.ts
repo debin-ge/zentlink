@@ -6,12 +6,12 @@ import {
   MAX_HOST_CHANNEL_FRAME_BYTES,
   encodeHostRouteFrame,
   type HostRouteFrame,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 import type {
   DaemonPermission,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 
 /** A logical socket has no network resources or authority of its own. */
 export class VirtualHostSocket extends EventEmitter {

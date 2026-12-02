@@ -12,7 +12,7 @@ import {
   type DaemonTestContext,
 } from "./test-utils/index.js";
 import type { SessionOutboundMessage } from "./messages.js";
-import { getZenticWorktreesRoot } from "../utils/worktree.js";
+import { getZentlinkWorktreesRoot } from "../utils/worktree.js";
 
 type AgentUpdateMessage = Extract<SessionOutboundMessage, { type: "agent_update" }>;
 type WorkspaceUpdateMessage = Extract<SessionOutboundMessage, { type: "workspace_update" }>;
@@ -46,11 +46,11 @@ function createGitRepo(): string {
   const tempRoot = makeTempDir("schedule-run-worktree-");
   const repoDir = path.join(tempRoot, "repo");
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getzentic.local"], {
+  execFileSync("git", ["config", "user.email", "test@getzentlink.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Zentic Test"], {
+  execFileSync("git", ["config", "user.name", "Zentlink Test"], {
     cwd: repoDir,
     stdio: "pipe",
   });
@@ -277,9 +277,9 @@ test("archiveOnFinish=true scheduled run emits a workspace remove", async () => 
 
 test("worktree isolation creates a run worktree and archiveOnFinish removes it", async () => {
   const repoDir = createGitRepo();
-  const expectedRoot = await getZenticWorktreesRoot(
+  const expectedRoot = await getZentlinkWorktreesRoot(
     repoDir,
-    realpathSync(ctx.daemon.zenticHome),
+    realpathSync(ctx.daemon.zentlinkHome),
     ctx.daemon.config.worktreesRoot,
   );
   const schedule = await createNewAgentSchedule({
@@ -325,9 +325,9 @@ test("worktree isolation creates a run worktree and archiveOnFinish removes it",
 
 test("update_schedule patches thinking, archive behavior, and isolation for the next run", async () => {
   const repoDir = createGitRepo();
-  const expectedRoot = await getZenticWorktreesRoot(
+  const expectedRoot = await getZentlinkWorktreesRoot(
     repoDir,
-    realpathSync(ctx.daemon.zenticHome),
+    realpathSync(ctx.daemon.zentlinkHome),
     ctx.daemon.config.worktreesRoot,
   );
   const schedule = await createNewAgentSchedule({

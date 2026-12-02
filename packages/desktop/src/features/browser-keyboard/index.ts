@@ -1,5 +1,5 @@
 import { ipcMain } from "electron";
-import { ZenticBrowserWebviewRegistry } from "../browser-webviews/registry.js";
+import { ZentlinkBrowserWebviewRegistry } from "../browser-webviews/registry.js";
 import {
   type BrowserKeyboardPolicy,
   classifyBrowserReservedShortcut,
@@ -11,12 +11,12 @@ import {
 
 export type { BrowserKeyboardPolicy } from "./policy.js";
 
-const POLICY_INPUT_CHANNEL = "zentic:browser:set-shortcut-policy";
-const POLICY_OUTPUT_CHANNEL = "zentic:browser-keyboard-policy";
-const POLICY_REQUEST_CHANNEL = "zentic:browser-keyboard-policy-request";
-const SHORTCUT_INPUT_CHANNEL = "zentic:browser-shortcut-input";
-const SHORTCUT_OUTPUT_CHANNEL = "zentic:event:browser-shortcut-input";
-const RESERVED_SHORTCUT_OUTPUT_CHANNEL = "zentic:event:browser-shortcut";
+const POLICY_INPUT_CHANNEL = "zentlink:browser:set-shortcut-policy";
+const POLICY_OUTPUT_CHANNEL = "zentlink:browser-keyboard-policy";
+const POLICY_REQUEST_CHANNEL = "zentlink:browser-keyboard-policy-request";
+const SHORTCUT_INPUT_CHANNEL = "zentlink:browser-shortcut-input";
+const SHORTCUT_OUTPUT_CHANNEL = "zentlink:event:browser-shortcut-input";
+const RESERVED_SHORTCUT_OUTPUT_CHANNEL = "zentlink:event:browser-shortcut";
 
 interface BrowserKeyboardContentsIdentity {
   readonly id: number;
@@ -61,7 +61,7 @@ export class BrowserKeyboard {
   private readonly attachedGuestsByWebContentsId = new Map<number, BrowserKeyboardGuest>();
   private readonly policiesByHostWebContentsId = new Map<number, BrowserKeyboardPolicy>();
 
-  public constructor(private readonly browserRegistry: ZenticBrowserWebviewRegistry) {}
+  public constructor(private readonly browserRegistry: ZentlinkBrowserWebviewRegistry) {}
 
   public registerIpc(): void {
     ipcMain.handle(POLICY_INPUT_CHANNEL, (event, rawPolicy: unknown) => {

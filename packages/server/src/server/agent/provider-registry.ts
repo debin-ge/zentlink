@@ -1,5 +1,5 @@
 import type { Logger } from "pino";
-import type { ProviderOptions, ToolPolicy } from "@getzentic/protocol/agent-types";
+import type { ProviderOptions, ToolPolicy } from "@getzentlink/protocol/agent-types";
 
 import type {
   AgentClient,
@@ -56,7 +56,7 @@ import {
   DEV_AGENT_PROVIDER_DEFINITIONS,
   getAgentProviderDefinition,
   type AgentProviderDefinition,
-} from "@getzentic/protocol/provider-manifest";
+} from "@getzentlink/protocol/provider-manifest";
 
 function isNonEmptyStringArray(value: string[]): value is [string, ...string[]] {
   return value.length > 0;

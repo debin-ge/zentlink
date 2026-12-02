@@ -1,4 +1,4 @@
-import type { ToolCallDetail } from "@getzentic/protocol/agent-types";
+import type { ToolCallDetail } from "@getzentlink/protocol/agent-types";
 
 const SHELL_FILE_COMMANDS = new Set([
   "cat",

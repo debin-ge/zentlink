@@ -1,8 +1,8 @@
 # Build a sidebar view
 
-A sidebar view replaces the content between Zentic's header and footer. You receive theme tokens,
+A sidebar view replaces the content between Zentlink's header and footer. You receive theme tokens,
 active entity refs and navigation methods, then render your own React Native UI. Install the
-[sidebar-views example](https://github.com/debin-ge/zentic/tree/main/plugin-examples/sidebar-views)
+[sidebar-views example](https://github.com/debin-ge/zentlink/tree/main/plugin-examples/sidebar-views)
 to try projects, task-based agents, nested agents and label folders.
 
 ## Register a view
@@ -12,8 +12,8 @@ import type {
   PluginClientContext,
   PluginSidebarViewProps,
   WorkspaceRef,
-} from "@getzentic/plugin/client";
-import { useWorkspaces, useWorkspace } from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
+import { useWorkspaces, useWorkspace } from "@getzentlink/plugin/client";
 import { Pressable, ScrollView, Text } from "react-native";
 
 function WorkspaceRow({
@@ -109,7 +109,7 @@ Existing workspace panels can continue passing a host-local string ID to `useWor
 
 Workspace snapshots include `project`, `pinnedAt`, `labels`, `background`, `branch`,
 `lastPromptAt`, `parentAgent` and `createdAt` (null on older hosts). Use `indicator` and the
-localized `indicatorLabel` to display the status Zentic shows. `status` remains the raw daemon
+localized `indicatorLabel` to display the status Zentlink shows. `status` remains the raw daemon
 status. Agent snapshots include their workspace and parent refs, `background`, and
 `backgroundWork.count`. Project snapshots provide
 `displayName`, `rootPath`, `kind` and `iconRevision`.
@@ -129,17 +129,17 @@ changes and reconnects, and releases when its last plugin subscriber leaves.
 
 ## Act on a ref
 
-`useZentic()` routes ref-based actions to the ref's host:
+`useZentlink()` routes ref-based actions to the ref's host:
 
 ```tsx
-const zentic = useZentic();
-await zentic.workspaces.ref(workspaceRef).setPinned(true);
-await zentic.workspaces.ref(workspaceRef).setLabel("Later", { assigned: true });
-await zentic.workspaces.ref(workspaceRef).setLabel("Inbox", { assigned: false });
-zentic.projects.ref(projectRef).open();
-await zentic.projects.ref(projectRef).createWorkspace();
-zentic.terminals.ref(terminalRef).focus();
-await zentic.terminals.ref(terminalRef).kill();
+const zentlink = useZentlink();
+await zentlink.workspaces.ref(workspaceRef).setPinned(true);
+await zentlink.workspaces.ref(workspaceRef).setLabel("Later", { assigned: true });
+await zentlink.workspaces.ref(workspaceRef).setLabel("Inbox", { assigned: false });
+zentlink.projects.ref(projectRef).open();
+await zentlink.projects.ref(projectRef).createWorkspace();
+zentlink.terminals.ref(terminalRef).focus();
+await zentlink.terminals.ref(terminalRef).kill();
 ```
 
 Workspace and agent handles retain their existing methods. Assigning a new label creates it;

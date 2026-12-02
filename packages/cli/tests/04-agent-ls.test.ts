@@ -10,13 +10,13 @@
  * - JSON output format
  *
  * Tests:
- * - zentic --help shows ls command
- * - zentic ls --help shows options
- * - zentic ls returns empty list or error when no daemon
- * - zentic ls --json returns valid JSON (or error)
- * - zentic ls -a flag is accepted
- * - zentic ls -g flag is accepted
- * - zentic ls does not support --ui
+ * - zentlink --help shows ls command
+ * - zentlink ls --help shows options
+ * - zentlink ls returns empty list or error when no daemon
+ * - zentlink ls --json returns valid JSON (or error)
+ * - zentlink ls -a flag is accepted
+ * - zentlink ls -g flag is accepted
+ * - zentlink ls does not support --ui
  */
 
 import assert from "node:assert";
@@ -24,29 +24,29 @@ import { mkdtemp, rm } from "fs/promises";
 import { tmpdir } from "os";
 import { join } from "path";
 import { getAvailablePort } from "./helpers/network.ts";
-import { runLocalZentic } from "./helpers/local-cli.ts";
+import { runLocalZentlink } from "./helpers/local-cli.ts";
 
 console.log("=== LS Command Tests ===\n");
 
 // Allocate an unused endpoint for connection-error and argument-validation checks.
 const port = await getAvailablePort();
-const zenticHome = await mkdtemp(join(tmpdir(), "zentic-test-home-"));
+const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-test-home-"));
 
 try {
-  // Test 1: zentic --help shows ls command
+  // Test 1: zentlink --help shows ls command
   {
-    console.log("Test 1: zentic --help shows ls command");
-    const result = await runLocalZentic(["--help"]);
-    assert.strictEqual(result.exitCode, 0, "zentic --help should exit 0");
+    console.log("Test 1: zentlink --help shows ls command");
+    const result = await runLocalZentlink(["--help"]);
+    assert.strictEqual(result.exitCode, 0, "zentlink --help should exit 0");
     assert(result.stdout.includes("ls"), "help should mention ls command");
-    console.log("✓ zentic --help shows ls command\n");
+    console.log("✓ zentlink --help shows ls command\n");
   }
 
-  // Test 2: zentic ls --help shows options
+  // Test 2: zentlink ls --help shows options
   {
-    console.log("Test 2: zentic ls --help shows options");
-    const result = await runLocalZentic(["ls", "--help"]);
-    assert.strictEqual(result.exitCode, 0, "zentic ls --help should exit 0");
+    console.log("Test 2: zentlink ls --help shows options");
+    const result = await runLocalZentlink(["ls", "--help"]);
+    assert.strictEqual(result.exitCode, 0, "zentlink ls --help should exit 0");
     assert(result.stdout.includes("-a"), "help should mention -a flag");
     assert(result.stdout.includes("--all"), "help should mention --all flag");
     assert(result.stdout.includes("-g"), "help should mention -g flag");
@@ -55,14 +55,14 @@ try {
     assert(!result.stdout.includes("Legacy no-op"), "help should not describe -g as a no-op");
     assert(result.stdout.includes("--host"), "help should mention --host option");
     assert(!result.stdout.includes("--ui"), "help should not mention --ui");
-    console.log("✓ zentic ls --help shows options\n");
+    console.log("✓ zentlink ls --help shows options\n");
   }
 
-  // Test 3: zentic ls returns error when no daemon running
+  // Test 3: zentlink ls returns error when no daemon running
   {
-    console.log("Test 3: zentic ls handles daemon not running");
-    const result = await runLocalZentic(["ls"], {
-      ZENTIC_HOST: `localhost:${port}`,
+    console.log("Test 3: zentlink ls handles daemon not running");
+    const result = await runLocalZentlink(["ls"], {
+      ZENTLINK_HOST: `localhost:${port}`,
     });
     // Should fail because daemon not running
     assert.notStrictEqual(result.exitCode, 0, "should fail when daemon not running");
@@ -77,14 +77,14 @@ try {
       /Check the selected endpoint and credentials/,
       "the recovery message should explain how to check the selected endpoint",
     );
-    console.log("✓ zentic ls handles daemon not running\n");
+    console.log("✓ zentlink ls handles daemon not running\n");
   }
 
-  // Test 4: zentic ls --json returns valid JSON error
+  // Test 4: zentlink ls --json returns valid JSON error
   {
-    console.log("Test 4: zentic ls --json handles errors");
-    const result = await runLocalZentic(["ls", "--json"], {
-      ZENTIC_HOST: `localhost:${port}`,
+    console.log("Test 4: zentlink ls --json handles errors");
+    const result = await runLocalZentlink(["ls", "--json"], {
+      ZENTLINK_HOST: `localhost:${port}`,
     });
     // Should still fail (daemon not running)
     assert.notStrictEqual(result.exitCode, 0, "should fail when daemon not running");
@@ -93,59 +93,59 @@ try {
     if (output.length > 0) {
       try {
         JSON.parse(output);
-        console.log("✓ zentic ls --json outputs valid JSON error\n");
+        console.log("✓ zentlink ls --json outputs valid JSON error\n");
       } catch {
         // Empty or stderr-only output is acceptable
-        console.log("✓ zentic ls --json handled error (output may be in stderr)\n");
+        console.log("✓ zentlink ls --json handled error (output may be in stderr)\n");
       }
     } else {
-      console.log("✓ zentic ls --json handled error gracefully\n");
+      console.log("✓ zentlink ls --json handled error gracefully\n");
     }
   }
 
-  // Test 5: zentic ls -a flag is accepted
+  // Test 5: zentlink ls -a flag is accepted
   {
-    console.log("Test 5: zentic ls -a flag is accepted");
-    const result = await runLocalZentic(["ls", "-a"], {
-      ZENTIC_HOST: `localhost:${port}`,
+    console.log("Test 5: zentlink ls -a flag is accepted");
+    const result = await runLocalZentlink(["ls", "-a"], {
+      ZENTLINK_HOST: `localhost:${port}`,
     });
     // Will fail due to no daemon, but flag should be parsed without error
     // (no "unknown option" error)
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept -a flag");
     assert(!output.includes("error: option"), "should not have option parsing error");
-    console.log("✓ zentic ls -a flag is accepted\n");
+    console.log("✓ zentlink ls -a flag is accepted\n");
   }
 
-  // Test 6: zentic ls -g flag is accepted
+  // Test 6: zentlink ls -g flag is accepted
   {
-    console.log("Test 6: zentic ls -g flag is accepted");
-    const result = await runLocalZentic(["ls", "-g"], {
-      ZENTIC_HOST: `localhost:${port}`,
+    console.log("Test 6: zentlink ls -g flag is accepted");
+    const result = await runLocalZentlink(["ls", "-g"], {
+      ZENTLINK_HOST: `localhost:${port}`,
     });
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept -g flag");
     assert(!output.includes("error: option"), "should not have option parsing error");
-    console.log("✓ zentic ls -g flag is accepted\n");
+    console.log("✓ zentlink ls -g flag is accepted\n");
   }
 
-  // Test 7: zentic ls -ag combined flags are accepted
+  // Test 7: zentlink ls -ag combined flags are accepted
   {
-    console.log("Test 7: zentic ls -ag combined flags are accepted");
-    const result = await runLocalZentic(["ls", "-ag"], {
-      ZENTIC_HOST: `localhost:${port}`,
+    console.log("Test 7: zentlink ls -ag combined flags are accepted");
+    const result = await runLocalZentlink(["ls", "-ag"], {
+      ZENTLINK_HOST: `localhost:${port}`,
     });
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept -ag flags");
     assert(!output.includes("error: option"), "should not have option parsing error");
-    console.log("✓ zentic ls -ag combined flags are accepted\n");
+    console.log("✓ zentlink ls -ag combined flags are accepted\n");
   }
 
   // Test 8: -q (quiet) flag is accepted globally
   {
     console.log("Test 8: -q (quiet) flag is accepted");
-    const result = await runLocalZentic(["-q", "ls"], {
-      ZENTIC_HOST: `localhost:${port}`,
+    const result = await runLocalZentlink(["-q", "ls"], {
+      ZENTLINK_HOST: `localhost:${port}`,
     });
     const output = result.stdout + result.stderr;
     assert(!output.includes("unknown option"), "should accept -q flag");
@@ -153,25 +153,25 @@ try {
     console.log("✓ -q (quiet) flag is accepted\n");
   }
 
-  // Test 9: zentic ls --ui is rejected (flag removed)
+  // Test 9: zentlink ls --ui is rejected (flag removed)
   {
-    console.log("Test 9: zentic ls --ui is rejected");
-    const result = await runLocalZentic(["ls", "--ui"], {
-      ZENTIC_HOST: `localhost:${port}`,
+    console.log("Test 9: zentlink ls --ui is rejected");
+    const result = await runLocalZentlink(["ls", "--ui"], {
+      ZENTLINK_HOST: `localhost:${port}`,
     });
     assert.notStrictEqual(result.exitCode, 0, "should fail for removed --ui flag");
     const output = result.stdout + result.stderr;
     assert(output.includes("unknown option"), "should report unknown option for --ui");
-    console.log("✓ zentic ls --ui is rejected\n");
+    console.log("✓ zentlink ls --ui is rejected\n");
   }
 
   // Test 10: global --host reaches the command handler
   {
     console.log("Test 10: global --host targets the requested daemon");
     const host = `localhost:${port}`;
-    const result = await runLocalZentic(["--host", host, "ls"], {
-      ZENTIC_HOST: "localhost:1",
-      ZENTIC_HOME: zenticHome,
+    const result = await runLocalZentlink(["--host", host, "ls"], {
+      ZENTLINK_HOST: "localhost:1",
+      ZENTLINK_HOME: zentlinkHome,
     });
     const output = result.stdout + result.stderr;
     assert.notStrictEqual(result.exitCode, 0, "should fail when the selected daemon is absent");
@@ -184,7 +184,7 @@ try {
     console.log("Test 11: conflicting explicit --host selectors are rejected");
     const firstHost = `localhost:${port}`;
     const lastHost = `localhost:${await getAvailablePort()}`;
-    const result = await runLocalZentic(["--host", firstHost, "ls", "--host", lastHost]);
+    const result = await runLocalZentlink(["--host", firstHost, "ls", "--host", lastHost]);
     const output = result.stdout + result.stderr;
     assert.notStrictEqual(result.exitCode, 0, "should reject conflicting explicit selectors");
     assert(
@@ -199,7 +199,7 @@ try {
   }
 } finally {
   // Clean up temp directory
-  await rm(zenticHome, { recursive: true, force: true });
+  await rm(zentlinkHome, { recursive: true, force: true });
 }
 
 console.log("=== All ls tests passed ===");

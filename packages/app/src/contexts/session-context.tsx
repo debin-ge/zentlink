@@ -15,17 +15,17 @@ import type { StreamItem } from "@/types/stream";
 import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
 import { requestTimelineReplacement } from "@/timeline/timeline-replacement";
 import { type ViewedTimelineOwner } from "@/timeline/viewed-timeline-sync";
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
-import { parseServerInfoStatusPayload } from "@getzentic/protocol/messages";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
+import { parseServerInfoStatusPayload } from "@getzentlink/protocol/messages";
 import {
   buildAgentAttentionNotificationPayload,
   type AgentAttentionReason,
   type AgentAttentionNotificationPayload,
   type NotificationPermissionRequest,
-} from "@getzentic/protocol/agent-attention-notification";
+} from "@getzentlink/protocol/agent-attention-notification";
 
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { AgentPermissionResponse } from "@getzentic/protocol/agent-types";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { AgentPermissionResponse } from "@getzentlink/protocol/agent-types";
 import { getHostRuntimeStore, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useVoiceAudioEngineOptional, useVoiceRuntimeOptional } from "@/contexts/voice-context";
 import type { AudioPlaybackSource } from "@/audio";

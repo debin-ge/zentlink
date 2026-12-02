@@ -17,8 +17,8 @@ import {
   decodeTerminalStreamFrame,
   encodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getzentic/protocol/terminal-stream-protocol";
-import { CLIENT_CAPS } from "@getzentic/protocol/client-capabilities";
+} from "@getzentlink/protocol/terminal-stream-protocol";
+import { CLIENT_CAPS } from "@getzentlink/protocol/client-capabilities";
 import { APPLICATION_SOCKET_LEASE_MS } from "./websocket/physical-socket.js";
 
 type SocketListener = (...args: unknown[]) => void;
@@ -281,7 +281,7 @@ function createServer(options?: {
     }),
     createStub<AgentStorage>({}),
     createStub<DownloadTokenStore>({}),
-    "/tmp/zentic-test",
+    "/tmp/zentlink-test",
     createStub<DaemonConfigStore>(daemonConfigStore),
     null,
     { allowedOrigins: new Set(), startPaused: options?.startPaused },

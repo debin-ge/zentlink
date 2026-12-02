@@ -1,9 +1,9 @@
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 import type {
   ProjectGithubCloneProtocol,
   ProjectAddResponse,
   WorkspaceProjectDescriptorPayload,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import { normalizeProjectDescriptor, type ProjectDescriptor } from "@/stores/session-store";
 
 type OpenProjectPayload = ProjectAddResponse["payload"];

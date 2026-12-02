@@ -8,7 +8,7 @@ import type { AgentTimelineItem } from "../agent/agent-sdk-types.js";
 import { CodexAppServerAgentClient } from "../agent/providers/codex-app-server-agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createMessageCollector } from "../test-utils/message-collector.js";
-import { createTestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../test-utils/zentlink-daemon.js";
 import type { SessionOutboundMessage } from "../messages.js";
 import { canRunRealProvider } from "./real-provider-test-config.js";
 
@@ -220,7 +220,7 @@ describe("daemon E2E (real codex) - send message during tool call", () => {
   let canRun = false;
   interface SteeringResources {
     cwd: string | null;
-    daemon: Awaited<ReturnType<typeof createTestZenticDaemon>> | null;
+    daemon: Awaited<ReturnType<typeof createTestZentlinkDaemon>> | null;
     client: DaemonClient | null;
     collector: ReturnType<typeof createMessageCollector> | null;
   }
@@ -244,7 +244,7 @@ describe("daemon E2E (real codex) - send message during tool call", () => {
       collector: null,
     };
     try {
-      resources.daemon = await createTestZenticDaemon({
+      resources.daemon = await createTestZentlinkDaemon({
         // Use the installed app-server so this regression exercises the native
         // steering method rather than the broad provider smoke-test path.
         agentClients: { codex: new CodexAppServerAgentClient(logger) },
@@ -386,7 +386,7 @@ describe("daemon E2E (real codex) - send message during tool call", () => {
   test("does not emit an idle agent_update between UI send and the replacement Codex turn", async () => {
     const logger = pino({ level: "silent" });
     const cwd = tmpCwd();
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       agentClients: { codex: new CodexAppServerAgentClient(logger) },
       logger,
     });
@@ -465,7 +465,7 @@ describe("daemon E2E (real codex) - send message during tool call", () => {
   test("does not emit an idle agent_update when a second prompt is sent 200ms after the first", async () => {
     const logger = pino({ level: "silent" });
     const cwd = tmpCwd();
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       agentClients: { codex: new CodexAppServerAgentClient(logger) },
       logger,
     });

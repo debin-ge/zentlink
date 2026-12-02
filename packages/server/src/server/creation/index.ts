@@ -8,7 +8,7 @@ import {
   type AgentSnapshotPayload,
   type CreationSnapshot,
   type WorkspaceDescriptorPayload,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import { writeFileAtomic } from "../atomic-file.js";
 import { generateWorkspaceId } from "../workspace-registry-model.js";
 

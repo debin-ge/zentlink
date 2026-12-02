@@ -3,10 +3,10 @@ import { expect, type Page } from "../fixtures";
 import { buildCreateAgentPreferences, buildSeededHost } from "./daemon-registry";
 import { wsRoutePatternForPort } from "./daemon-port";
 
-const DISABLE_DEFAULT_SEED_ONCE_KEY = "@zentic:e2e-disable-default-seed-once";
-const SEED_NONCE_KEY = "@zentic:e2e-seed-nonce";
-const REGISTRY_KEY = "@zentic:daemon-registry";
-const E2E_KEY = "@zentic:e2e";
+const DISABLE_DEFAULT_SEED_ONCE_KEY = "@zentlink:e2e-disable-default-seed-once";
+const SEED_NONCE_KEY = "@zentlink:e2e-seed-nonce";
+const REGISTRY_KEY = "@zentlink:daemon-registry";
+const E2E_KEY = "@zentlink:e2e";
 const STORAGE_SEED_HTML = "<!doctype html><html><body>storage seed</body></html>";
 
 interface SavedHostInput {
@@ -117,7 +117,10 @@ class StartupScenario {
 
         localStorage.setItem(keys.e2e, "1");
         localStorage.setItem(keys.registry, JSON.stringify(storedRegistry));
-        localStorage.setItem("@zentic:create-agent-preferences", JSON.stringify(storedPreferences));
+        localStorage.setItem(
+          "@zentlink:create-agent-preferences",
+          JSON.stringify(storedPreferences),
+        );
         localStorage.setItem(keys.disableDefaultSeedOnce, nonce);
       },
       {
@@ -203,7 +206,7 @@ class StartupAssertions {
 
 async function installPendingDesktopBridge(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    (window as unknown as { zenticDesktop: unknown }).zenticDesktop = {
+    (window as unknown as { zentlinkDesktop: unknown }).zentlinkDesktop = {
       platform: "darwin",
       invoke: async (command: string) => {
         if (command === "start_desktop_daemon") {

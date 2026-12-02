@@ -32,49 +32,49 @@ try {
 
 # Set EXPO_DEV_URL in the environment so Electron inherits it
 $env:EXPO_DEV_URL = "http://localhost:$($env:EXPO_PORT)"
-$env:EXPO_PUBLIC_ZENTIC_DEV_BUILD_LABEL = (git -C $RootDir branch --show-current).Trim()
+$env:EXPO_PUBLIC_ZENTLINK_DEV_BUILD_LABEL = (git -C $RootDir branch --show-current).Trim()
 
-$env:ZENTIC_DEV_ROOT = $RootDir
-$env:ZENTIC_DEV_RUNTIME_FALLBACK_ROOT = $RootDir
+$env:ZENTLINK_DEV_ROOT = $RootDir
+$env:ZENTLINK_DEV_RUNTIME_FALLBACK_ROOT = $RootDir
 $DevRuntime = node "$ScriptDir\dev-runtime.mjs" | ConvertFrom-Json
-$env:ZENTIC_ELECTRON_FLAGS = $DevRuntime.electronFlags
-$env:ZENTIC_ELECTRON_USER_DATA_DIR = $DevRuntime.userDataDir
-Remove-Item Env:\ZENTIC_DEV_RUNTIME_FALLBACK_ROOT -ErrorAction SilentlyContinue
+$env:ZENTLINK_ELECTRON_FLAGS = $DevRuntime.electronFlags
+$env:ZENTLINK_ELECTRON_USER_DATA_DIR = $DevRuntime.userDataDir
+Remove-Item Env:\ZENTLINK_DEV_RUNTIME_FALLBACK_ROOT -ErrorAction SilentlyContinue
 
 # Allow any origin in dev so Electron on random ports works.
 # SECURITY: wildcard CORS is unsafe in production — only acceptable here because
 # the daemon binds to localhost and this script is never used for production.
-$env:ZENTIC_CORS_ORIGINS = "*"
+$env:ZENTLINK_CORS_ORIGINS = "*"
 
-# Fully isolate the dev instance from a production Zentic install so `npm run dev`
+# Fully isolate the dev instance from a production Zentlink install so `npm run dev`
 # works while the installed app is open. Without this the dev build loses the
 # Electron single-instance lock to the installed app and quits, and ends up
 # pointed at the production daemon, whose CORS allowlist rejects the Metro origin.
-# ZENTIC_HOME defaults to a script-managed dev home. If you override it (to point
+# ZENTLINK_HOME defaults to a script-managed dev home. If you override it (to point
 # dev at real data), we DON'T touch your config.json — only the managed home gets
 # its daemon config seeded below, so we never rewrite a production config.
 $DevStateDir = "$DesktopDir\.dev"
-if (-not $env:ZENTIC_HOME) {
-    $env:ZENTIC_HOME = "$DevStateDir\zentic-home"
-    $ZenticHomeManaged = $true
+if (-not $env:ZENTLINK_HOME) {
+    $env:ZENTLINK_HOME = "$DevStateDir\zentlink-home"
+    $ZentlinkHomeManaged = $true
 } else {
-    $ZenticHomeManaged = $false
+    $ZentlinkHomeManaged = $false
 }
-New-Item -ItemType Directory -Force -Path $env:ZENTIC_HOME, $env:ZENTIC_ELECTRON_USER_DATA_DIR | Out-Null
+New-Item -ItemType Directory -Force -Path $env:ZENTLINK_HOME, $env:ZENTLINK_ELECTRON_USER_DATA_DIR | Out-Null
 
-$DevDaemonPort = if ($env:ZENTIC_DEV_DAEMON_PORT) { $env:ZENTIC_DEV_DAEMON_PORT } else { "6788" }
-if (-not $env:ZENTIC_LISTEN) { $env:ZENTIC_LISTEN = "127.0.0.1:$DevDaemonPort" }
+$DevDaemonPort = if ($env:ZENTLINK_DEV_DAEMON_PORT) { $env:ZENTLINK_DEV_DAEMON_PORT } else { "6788" }
+if (-not $env:ZENTLINK_LISTEN) { $env:ZENTLINK_LISTEN = "127.0.0.1:$DevDaemonPort" }
 
 # Seed the isolated daemon config. The desktop daemon-manager decides whether a
 # daemon is already running by reading `daemon.listen` from this config.json
-# (it does NOT honor the ZENTIC_LISTEN env var) and probing that address. Without
+# (it does NOT honor the ZENTLINK_LISTEN env var) and probing that address. Without
 # this it reads the default 6767, finds a production daemon there, and connects
 # the dev app to prod — whose CORS allowlist then rejects the Metro origin. Pin
 # the dev port + wildcard CORS in the file so the dev app starts its OWN daemon.
-# ONLY seed the script-managed home: never rewrite a user-supplied ZENTIC_HOME
+# ONLY seed the script-managed home: never rewrite a user-supplied ZENTLINK_HOME
 # (that could clobber a production config.json with the dev port + wildcard CORS).
-if ($ZenticHomeManaged) {
-    $env:TMP_CFG_PATH = "$($env:ZENTIC_HOME)/config.json"
+if ($ZentlinkHomeManaged) {
+    $env:TMP_CFG_PATH = "$($env:ZENTLINK_HOME)/config.json"
     $env:TMP_CFG_PORT = $DevDaemonPort
     $TmpScript = [System.IO.Path]::GetTempFileName() + ".js"
     $ScriptContent = @"
@@ -96,17 +96,17 @@ fs.writeFileSync(path, JSON.stringify(cfg, null, 2));
     Remove-Item Env:\TMP_CFG_PATH -ErrorAction SilentlyContinue
     Remove-Item Env:\TMP_CFG_PORT -ErrorAction SilentlyContinue
 } else {
-    Write-Host "  (custom ZENTIC_HOME - leaving its config.json untouched)"
+    Write-Host "  (custom ZENTLINK_HOME - leaving its config.json untouched)"
 }
 
 Write-Host @"
 ======================================================
-  Zentic Desktop Dev (Windows)
+  Zentlink Desktop Dev (Windows)
 ======================================================
   Metro:      http://localhost:$($env:EXPO_PORT)
-  Daemon:     $($env:ZENTIC_LISTEN) (isolated)
-  ZENTIC_HOME: $($env:ZENTIC_HOME)
-  userData:   $($env:ZENTIC_ELECTRON_USER_DATA_DIR)
+  Daemon:     $($env:ZENTLINK_LISTEN) (isolated)
+  ZENTLINK_HOME: $($env:ZENTLINK_HOME)
+  userData:   $($env:ZENTLINK_ELECTRON_USER_DATA_DIR)
 ======================================================
 "@
 
@@ -115,5 +115,5 @@ concurrently `
     --kill-others `
     --names "metro,electron" `
     --prefix-colors "magenta,cyan" `
-    "cd `"$AppDir`" && cross-env ZENTIC_WEB_PLATFORM=electron npx expo start --port $($env:EXPO_PORT)" `
+    "cd `"$AppDir`" && cross-env ZENTLINK_WEB_PLATFORM=electron npx expo start --port $($env:EXPO_PORT)" `
     "npx wait-on tcp:$($env:EXPO_PORT) && npx electron `"$DesktopDir`""

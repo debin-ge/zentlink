@@ -820,7 +820,7 @@ export const es: TranslationResources = {
       },
       routes: {
         public: "Proxy inverso",
-        zentic: "Memorable",
+        zentlink: "Memorable",
         direct: "Directa",
       },
       states: {
@@ -947,7 +947,7 @@ export const es: TranslationResources = {
           mergePrNoGithub:
             "FusionarPRno está disponible en este momento porqueGitHubno está conectado",
           archiveNotWorktree:
-            "El archivo no está disponible aquí porque este espacio de trabajo no se creó como un árbol de trabajoZentic",
+            "El archivo no está disponible aquí porque este espacio de trabajo no se creó como un árbol de trabajoZentlink",
           mergePrNoForge:
             "Fusionar {{noun}} no está disponible en este momento porque {{brand}} no está conectado",
           mergePrMissing:
@@ -1327,7 +1327,7 @@ export const es: TranslationResources = {
       reportIssue: "Informar de un problema",
       github: "Crear incidencia en GitHub",
       whatsNew: "Novedades",
-      appName: "Zentic",
+      appName: "Zentlink",
     },
     sections: {
       sessions: "Historial",
@@ -1478,7 +1478,7 @@ export const es: TranslationResources = {
       close: "Cerrar ventana",
     },
     quitting: {
-      title: "Saliendo deZentic...",
+      title: "Saliendo deZentlink...",
       detail: "Deteniendo el demonio local.",
     },
     daemon: {
@@ -1493,20 +1493,20 @@ export const es: TranslationResources = {
       },
       management: {
         title: "Administrar demonio incorporado",
-        hint: "Deje queZenticinicie y detenga el demonio incorporado",
+        hint: "Deje queZentlinkinicie y detenga el demonio incorporado",
         pauseTitle: "Pausar el demonio incorporado",
         pauseMessage:
           "Esto detendrá el demonio incorporado inmediatamente. Se detendrán los agentes en ejecución y los terminales conectados al demonio integrado.",
         pauseAndStop: "Pausa y para",
         registrationFailed:
-          "Built-in daemon started, but Zentic could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
+          "Built-in daemon started, but Zentlink could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
         pausedStopFailed:
-          "La gestión del demonio integrado se pausó, peroZenticno pudo detener el demonio.",
+          "La gestión del demonio integrado se pausó, peroZentlinkno pudo detener el demonio.",
         updateFailed: "No se puede actualizar la gestión de demonios integrada.",
       },
       keepRunning: {
         title: "Mantener el demonio en ejecución después de salir",
-        hint: "Daemonsigue ejecutándose cuando sales deZentic",
+        hint: "Daemonsigue ejecutándose cuando sales deZentlink",
       },
       logs: {
         title: "Archivo de registro",
@@ -1521,7 +1521,7 @@ export const es: TranslationResources = {
       fullStatus: {
         title: "Estado completo",
         modalTitle: "EstadoDaemon",
-        hint: "Ejecuta`zentic daemon status`y muestra la salida.",
+        hint: "Ejecuta`zentlink daemon status`y muestra la salida.",
         view: "Ver estado",
         copied: "Estado copiado al portapapeles.",
         fetchFailed: "No se pudo recuperar el estado del demonio:{{message}}",
@@ -1576,7 +1576,7 @@ export const es: TranslationResources = {
     },
     rosetta: {
       title: "Descargue la compilaciónApple Silicon",
-      runningIntel: "Estás ejecutando la compilaciónInteldeZenticenRosettaenApple Silicon.",
+      runningIntel: "Estás ejecutando la compilaciónInteldeZentlinkenRosettaenApple Silicon.",
       highCpu:
         "Esto provoca un uso elevado de la CPU. Descargue la compilaciónApple Siliconpara solucionarlo.",
       download: "Descargar",
@@ -1623,7 +1623,7 @@ export const es: TranslationResources = {
         microphone: "El estado del micrófono aún no se ha comprobado.",
       },
       testNotification: {
-        title: "Prueba de notificaciónZentic",
+        title: "Prueba de notificaciónZentlink",
         body: "Si puede ver esto, las notificaciones de escritorio funcionan.",
         notDelivered:
           "La notificación no fue entregada. Verifique Configuración del sistema> Notificaciones.",
@@ -1633,15 +1633,15 @@ export const es: TranslationResources = {
     integrations: {
       cli: {
         statusFailed: "No se puede verificar el estado de instalación deCLI.",
-        installFailed: "No se puede instalar elZenticCLI.",
-        uninstallFailed: "No se pudo desinstalar la CLI de Zentic.",
+        installFailed: "No se puede instalar elZentlinkCLI.",
+        uninstallFailed: "No se pudo desinstalar la CLI de Zentlink.",
         keptForeign:
-          "Se conservó un comando zentic que Zentic no instaló. Elimínalo tú mismo para desinstalarlo.",
+          "Se conservó un comando zentlink que Zentlink no instaló. Elimínalo tú mismo para desinstalarlo.",
       },
     },
   },
   rootError: {
-    title: "Zentic tuvo un problema.",
+    title: "Zentlink tuvo un problema.",
     body: "Vuelve a intentarlo para recargar la app. Si sigue ocurriendo, incluye los detalles de abajo al reportarlo.",
     details: "Detalles",
   },
@@ -1744,7 +1744,7 @@ export const es: TranslationResources = {
   },
   onboarding: {
     setup: {
-      title: "Zentic",
+      title: "Zentlink",
       stepCounter: "Paso {{current}} de {{total}}",
       skip: "Omitir configuración",
       continue: "Continuar",
@@ -1752,13 +1752,13 @@ export const es: TranslationResources = {
       steps: {
         appearance: {
           label: "Apariencia",
-          title: "Te damos la bienvenida a Zentic",
+          title: "Te damos la bienvenida a Zentlink",
           description: "Empecemos por elegir una apariencia",
         },
         providers: {
           label: "Proveedores",
           title: "Tus agentes",
-          description: "Zentic usa las CLI de agentes que ya están en este ordenador",
+          description: "Zentlink usa las CLI de agentes que ya están en este ordenador",
         },
         projects: {
           label: "Proyectos",
@@ -1778,14 +1778,14 @@ export const es: TranslationResources = {
         },
         orchestration: {
           label: "Orquestación",
-          title: "Deja que los agentes usen Zentic",
+          title: "Deja que los agentes usen Zentlink",
           description: "Deja que tus agentes creen espacios de trabajo y hablen con otros agentes",
         },
         phone: {
           label: "Móvil",
           title: "Lleva tus agentes contigo",
           description:
-            "La app móvil nativa completa te permite controlar cualquier ordenador con Zentic desde tu teléfono",
+            "La app móvil nativa completa te permite controlar cualquier ordenador con Zentlink desde tu teléfono",
           appStore: "App Store",
           googlePlay: "Google Play",
           connectTitle: "Elige cómo conectarte",
@@ -1797,7 +1797,7 @@ export const es: TranslationResources = {
         },
       },
     },
-    title: "Bienvenido aZentic",
+    title: "Bienvenido aZentlink",
     subtitle: "Conecte su computadora para comenzar",
     actions: {
       settings: "Ajustes",
@@ -1905,7 +1905,7 @@ export const es: TranslationResources = {
     },
     direct: {
       title: "Conexión directa",
-      helper: "Ingrese la dirección de un servidorZentic.",
+      helper: "Ingrese la dirección de un servidorZentlink.",
       fields: {
         host: "Host",
         port: "Puerto",
@@ -1948,7 +1948,7 @@ export const es: TranslationResources = {
     },
     remoteSsh: {
       title: "SSH remoto",
-      helper: "Conéctate a un daemon de Zentic en el host remoto.",
+      helper: "Conéctate a un daemon de Zentlink en el host remoto.",
       fields: {
         target: "Host SSH",
         password: "Contraseña del daemon",
@@ -2011,7 +2011,7 @@ export const es: TranslationResources = {
       enableDescription:
         "El relé permite conectar este dispositivo desde cualquier lugar. El tráfico de emparejamiento está cifrado de extremo a extremo.",
       relayDocs: "Cómo funciona el relé",
-      relayDocsAccessibility: "Leer cómo funciona el relé de Zentic",
+      relayDocsAccessibility: "Leer cómo funciona el relé de Zentlink",
       enableRelay: "Habilitar relé",
       enablingRelay: "Habilitando...",
       notNow: "Ahora no",
@@ -2019,9 +2019,9 @@ export const es: TranslationResources = {
         "Sin relé, conéctese directamente por TCP, Tailscale u otra VPN. No se crea ningún código QR.",
       tailscaleDocs: "Configurar Tailscale",
       tailscaleDocsAccessibility: "Leer cómo conectarse con Tailscale",
-      updateRequired: "Actualice el host para habilitar el relé desde Zentic Desktop.",
+      updateRequired: "Actualice el host para habilitar el relé desde Zentlink Desktop.",
       unavailable: "Oferta de maridaje no disponible.",
-      hint: "Escanee este códigoQRconZenticen su teléfono o copie el enlace a continuación.",
+      hint: "Escanee este códigoQRconZentlinken su teléfono o copie el enlace a continuación.",
       securityWarning:
         "Trata este enlace de emparejamiento como una contraseña. Cualquiera que lo tenga puede acceder a este daemon.",
       qrUnavailable: "CódigoQRno disponible.",
@@ -2056,7 +2056,7 @@ export const es: TranslationResources = {
   serviceUrl: {
     title: "Servicio abiertoURL",
     message: "¿Abrir{{url}}?",
-    inZentic: "EnZentic",
+    inZentlink: "EnZentlink",
     externalBrowser: "Navegador externo",
     dontAskAgain: "no vuelvas a preguntar",
   },
@@ -2109,7 +2109,7 @@ export const es: TranslationResources = {
         alwaysUseFilename: "Usar siempre para {{filename}}",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Zentic",
+          owner: "Zentlink",
           markdown: "Markdown",
           html: "HTML",
           image: "Imagen",
@@ -2205,9 +2205,9 @@ export const es: TranslationResources = {
       one: "usó {{count}} herramienta adicional",
       other: "usó {{count}} herramientas adicionales",
     },
-    zenticCalls: {
-      one: "llamó a Zentic {{count}} vez",
-      other: "llamó a Zentic {{count}} veces",
+    zentlinkCalls: {
+      one: "llamó a Zentlink {{count}} vez",
+      other: "llamó a Zentlink {{count}} veces",
     },
     and: "y",
   },
@@ -2388,7 +2388,7 @@ export const es: TranslationResources = {
       send: "Enviar",
       sending: "Enviando...",
       sentTitle: "Notificación de prueba enviada",
-      sentDescription: "Zentic entregó la notificación al sistema operativo.",
+      sentDescription: "Zentlink entregó la notificación al sistema operativo.",
       sendFailedTitle: "No se pudo enviar la notificación de prueba",
     },
     hostSections: {
@@ -2408,14 +2408,14 @@ export const es: TranslationResources = {
     metadataGeneration: {
       title: "Generación de metadatos",
       description:
-        "Elige el modelo que Zentic usa para títulos de espacios de trabajo, nombres de ramas, mensajes de commit y borradores de pull requests",
+        "Elige el modelo que Zentlink usa para títulos de espacios de trabajo, nombres de ramas, mensajes de commit y borradores de pull requests",
       selection: "Selección de modelo",
       automatic: "Automática",
       preferred: "Manual",
-      automaticHint: "Zentic elige un modelo rápido disponible",
-      preferredHint: "Elige el modelo que usa Zentic",
+      automaticHint: "Zentlink elige un modelo rápido disponible",
+      preferredHint: "Elige el modelo que usa Zentlink",
       model: "Modelo",
-      modelHint: "Solo se usa este modelo. Si falla, Zentic no prueba otro modelo",
+      modelHint: "Solo se usa este modelo. Si falla, Zentlink no prueba otro modelo",
       docs: "Documentación",
       saveError: "No se pudo actualizar la generación de metadatos",
     },
@@ -2495,7 +2495,7 @@ export const es: TranslationResources = {
         title: "Datos del navegador",
         siteData: "Cookies y datos de sitios",
         description:
-          "Las pestañas del navegador comparten inicios de sesión y datos de sitios en Zentic.",
+          "Las pestañas del navegador comparten inicios de sesión y datos de sitios en Zentlink.",
         clear: "Borrar datos del navegador",
         clearing: "Borrando...",
         confirmTitle: "¿Borrar los datos del navegador?",
@@ -2538,7 +2538,7 @@ export const es: TranslationResources = {
       serviceUrls: {
         options: {
           ask: "Preguntar",
-          inApp: "EnZentic",
+          inApp: "EnZentlink",
           external: "Navegador externo",
         },
       },
@@ -2619,7 +2619,7 @@ export const es: TranslationResources = {
         label: "Actualizaciones de aplicaciones",
         readyToInstall: "Listo para instalar:{{version}}",
         installTitle: "Instalar actualización de escritorio",
-        installMessage: "Esto actualizaZenticen esta computadora.",
+        installMessage: "Esto actualizaZentlinken esta computadora.",
         installConfirm: "Instalar actualización",
         update: "Actualizar",
         updateTo: "Actualización a{{version}}",
@@ -2793,7 +2793,7 @@ export const es: TranslationResources = {
       commandLine: {
         title: "línea de comando",
         description: "Agentes de control y script desde tu terminal",
-        accessibilityLabel: "Instalar la CLI de Zentic",
+        accessibilityLabel: "Instalar la CLI de Zentlink",
       },
     },
     permissions: {
@@ -2871,12 +2871,12 @@ export const es: TranslationResources = {
         ...en.settings.host.skills,
         sectionTitle: "Habilidades de orquestación",
         title: "Habilidades de orquestación",
-        description: "Enseña a tus agentes a usar las herramientas de Zentic",
+        description: "Enseña a tus agentes a usar las herramientas de Zentlink",
         updateAvailable: "Actualización disponible",
-        updateTitle: "¿Actualizar las habilidades deZentic?",
-        uninstallTitle: "¿Desinstalar las habilidadesZentic?",
+        updateTitle: "¿Actualizar las habilidades deZentlink?",
+        uninstallTitle: "¿Desinstalar las habilidadesZentlink?",
         uninstallMessage:
-          "Elimina todas las habilidades de orquestaciónZenticde ~/.agents, ~/.claude, ~/.codex.",
+          "Elimina todas las habilidades de orquestaciónZentlinkde ~/.agents, ~/.claude, ~/.codex.",
         choose: "Elegir habilidades",
         chooseAll: "Todas las habilidades",
         chooseAllHint:
@@ -2910,10 +2910,10 @@ export const es: TranslationResources = {
         title: "Orquestación",
         unavailable: "Conéctese a este host para administrar la orquestación",
         enableTools: {
-          title: "Habilitar herramientasZentic",
+          title: "Habilitar herramientasZentlink",
           hint: "Los agentes podrán gestionar árboles de trabajo, agentes y horarios.",
-          accessibilityLabel: "Inyectar herramientasZentic",
-          updateFailed: "No se pudieron actualizar las herramientas de Zentic.",
+          accessibilityLabel: "Inyectar herramientasZentlink",
+          updateFailed: "No se pudieron actualizar las herramientas de Zentlink.",
         },
         systemPrompt: {
           title: "Aviso del sistema",
@@ -3030,10 +3030,10 @@ export const es: TranslationResources = {
             "Este host no está conectado. Espere a que se conecte antes de reiniciar.",
           offlineTitle: "Hostfuera de línea",
           offlineMessage:
-            "Este anfitrión está desconectado.Zenticse vuelve a conectar automáticamente; espere hasta que vuelva a estar en línea antes de reiniciar.",
+            "Este anfitrión está desconectado.Zentlinkse vuelve a conectar automáticamente; espere hasta que vuelva a estar en línea antes de reiniciar.",
           requestFailedTitle: "Error",
           requestFailedMessage:
-            "No se pudo enviar la solicitud de reinicio.Zenticse vuelve a conectar automáticamente; inténtelo nuevamente una vez que el host se muestre en línea.",
+            "No se pudo enviar la solicitud de reinicio.Zentlinkse vuelve a conectar automáticamente; inténtelo nuevamente una vez que el host se muestre en línea.",
           closeTerminals: "Reiniciar y cerrar terminales",
           closeTerminalsHint:
             "Reinicia y además cierra todas las terminales abiertas en este host.",
@@ -3044,7 +3044,7 @@ export const es: TranslationResources = {
         },
         update: {
           desktopManagedHint:
-            "Este daemon está administrado por Zentic Desktop. Actualiza Zentic Desktop en el host.",
+            "Este daemon está administrado por Zentlink Desktop. Actualiza Zentlink Desktop en el host.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -3226,13 +3226,13 @@ export const es: TranslationResources = {
           },
           openaiBaseUrl: {
             label: "URL base",
-            hint: "Un endpoint compatible con la API Responses de OpenAI. Zentic dirige Codex hacia él.",
+            hint: "Un endpoint compatible con la API Responses de OpenAI. Zentlink dirige Codex hacia él.",
           },
           openaiApiKey: { label: "Clave de API" },
           opencodeConfigDir: { label: "Directorio de configuración" },
           opencodeConfigContent: {
             label: "Configuración en línea (JSON)",
-            hint: "Se combina con la configuración que Zentic añade para su puente.",
+            hint: "Se combina con la configuración que Zentlink añade para su puente.",
           },
           opencodeServerUrl: {
             label: "URL del servidor",
@@ -3260,7 +3260,7 @@ export const es: TranslationResources = {
           xdgStateHome: { label: "XDG_STATE_HOME" },
           sessionDir: {
             label: "Directorio de sesiones para importar",
-            hint: "Dónde están las sesiones iniciadas fuera de Zentic. Solo lo usa Importar sesión.",
+            hint: "Dónde están las sesiones iniciadas fuera de Zentlink. Solo lo usa Importar sesión.",
           },
           rpcTimeoutMs: {
             label: "Tiempo de espera RPC (ms)",
@@ -3287,13 +3287,13 @@ export const es: TranslationResources = {
         savedToast: "Proyecto actualizado",
       },
       readFailures: {
-        invalidTitle: "zentic.json no se pudo analizar",
+        invalidTitle: "zentlink.json no se pudo analizar",
         invalidDescription: "Fije el archivo en el disco y luego vuelva a cargarlo.",
         missingTitle: "Este anfitrión no tiene este proyecto",
         missingSingleHost: "El anfitrión seleccionado no tiene registro de este proyecto.",
-        transportTitle: "No se pudo cargar zentic.json",
+        transportTitle: "No se pudo cargar zentlink.json",
         transportFallback: "El anfitrión no respondió.",
-        failedTitle: "No se pudo cargar zentic.json",
+        failedTitle: "No se pudo cargar zentlink.json",
         failedDescription: "Vuelva a cargar para intentarlo de nuevo.",
       },
       worktree: {
@@ -3304,7 +3304,7 @@ export const es: TranslationResources = {
           "Consulte los documentos para obtener más detalles y las variables de entorno disponibles para estos comandos.",
         setup: "Configuración",
         setupAccessibility: "Comandos de configuración del árbol de trabajo",
-        uncommittedTitle: "Confirma los cambios de zentic.json",
+        uncommittedTitle: "Confirma los cambios de zentlink.json",
         uncommittedDescription:
           "Los árboles de trabajo nuevos usan el script de configuración de la rama base que selecciones.",
         teardown: "Demoler",
@@ -3329,7 +3329,7 @@ export const es: TranslationResources = {
         newScript: "Nuevo guión",
         editScript: "Editar{{name}}",
         runAsService: "Ejecutar como servicio",
-        serviceHint: "Zenticsupervisa el proceso y asigna un puerto vía $ZENTIC_PORT",
+        serviceHint: "Zentlinksupervisa el proceso y asigna un puerto vía $ZENTLINK_PORT",
         actions: {
           add: "Agregar guión",
           edit: "Editar",
@@ -3338,7 +3338,7 @@ export const es: TranslationResources = {
       },
       metadata: {
         title: "Generación de metadatos",
-        info: "Instrucciones específicas del proyecto inyectadas en los mensajes de IA queZenticutiliza para generar metadatos; úselas para hacer cumplir las convenciones de su equipo, como la denominación de ramas, el estilo de confirmación o el formatoPR.",
+        info: "Instrucciones específicas del proyecto inyectadas en los mensajes de IA queZentlinkutiliza para generar metadatos; úselas para hacer cumplir las convenciones de su equipo, como la denominación de ramas, el estilo de confirmación o el formatoPR.",
         branchName: "Nombres de sucursales",
         branchNamePlaceholder: "Prefijo ramas con feat/ o fix/, mb/ para ramas personales",
         commitMessage: "Confirmar mensajes",
@@ -3349,8 +3349,8 @@ export const es: TranslationResources = {
       },
       writeFailures: {
         staleTitle: "Configuración cambiada en el disco",
-        staleDescription: "Vuelva a cargar para obtener el último zentic.json antes de guardar.",
-        failedTitle: "No se pudo guardar zentic.json",
+        staleDescription: "Vuelva a cargar para obtener el último zentlink.json antes de guardar.",
+        failedTitle: "No se pudo guardar zentlink.json",
         failedDescription: "Inténtelo de nuevo o vuelva a cargar la última versión desde el disco.",
       },
       actions: {

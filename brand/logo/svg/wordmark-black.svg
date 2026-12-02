@@ -1,4 +1,4 @@
-<svg width="2634" height="394" viewBox="0 0 2634 394" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="3514" height="394" viewBox="0 0 3514 394" fill="none" xmlns="http://www.w3.org/2000/svg">
   <rect x="0" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="80" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="160" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
@@ -48,22 +48,44 @@
   <rect x="1520" y="240" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="1520" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="1840" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
-  <rect x="1920" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
-  <rect x="2000" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
-  <rect x="1920" y="80" width="74" height="74" rx="10" fill="#0E1312"/>
-  <rect x="1920" y="160" width="74" height="74" rx="10" fill="#0E1312"/>
-  <rect x="1920" y="240" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="1840" y="80" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="1840" y="160" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="1840" y="240" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="1840" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="1920" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="2000" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2080" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="2240" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="2320" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="2400" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
-  <rect x="2160" y="80" width="74" height="74" rx="10" fill="#0E1312"/>
-  <rect x="2160" y="160" width="74" height="74" rx="10" fill="#0E1312"/>
-  <rect x="2160" y="240" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2320" y="80" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2320" y="160" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2320" y="240" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="2240" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="2320" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
   <rect x="2400" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
-  <rect x="2560" y="0" width="74" height="394" rx="10" fill="#3DDC97"/>
+  <rect x="2560" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2880" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2560" y="80" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2640" y="80" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2880" y="80" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2560" y="160" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2720" y="160" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2880" y="160" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2560" y="240" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2800" y="240" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2880" y="240" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2560" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="2880" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="3040" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="3280" y="0" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="3040" y="80" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="3200" y="80" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="3040" y="160" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="3120" y="160" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="3040" y="240" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="3200" y="240" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="3040" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="3280" y="320" width="74" height="74" rx="10" fill="#0E1312"/>
+  <rect x="3440" y="0" width="74" height="394" rx="10" fill="#3DDC97"/>
 </svg>

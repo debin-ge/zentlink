@@ -72,7 +72,7 @@ describe("createSidebarWorkspaceEntry forge threading", () => {
 });
 
 describe("createSidebarWorkspaceEntry workspace directory label", () => {
-  it("uses the daemon-provided slug for a Zentic-owned worktree", () => {
+  it("uses the daemon-provided slug for a Zentlink-owned worktree", () => {
     const descriptor = workspaceWithForge(undefined, "https://github.com/acme/repo/pull/42");
     descriptor.workspaceDirectory = "/worktrees/feature/packages/app";
     descriptor.worktreeSlug = "feature";
@@ -279,19 +279,19 @@ describe("buildSidebarProjectsFromStructure", () => {
           projectKey: "project-1",
           hosts: [
             {
-              serverId: "relay:zentic-host",
+              serverId: "relay:zentlink-host",
               iconWorkingDir: "/repo/project-1",
               worktreeSupport: "supported" as const,
             },
           ],
-          workspaceKeys: ["relay:zentic-host:ws-main"],
+          workspaceKeys: ["relay:zentlink-host:ws-main"],
         }),
       ],
     });
 
     expect(projects[0]?.workspaces[0]).toMatchObject({
-      workspaceKey: "relay:zentic-host:ws-main",
-      serverId: "relay:zentic-host",
+      workspaceKey: "relay:zentlink-host:ws-main",
+      serverId: "relay:zentlink-host",
       workspaceId: "ws-main",
     });
   });
@@ -302,18 +302,18 @@ describe("shared sidebar workspace model", () => {
     const model = buildSidebarWorkspacePlacementModel({
       projects: [
         project({
-          projectKey: "debin-ge/zentic",
-          projectName: "debin-ge/zentic",
-          iconWorkingDir: "/repo/debin-ge/zentic",
+          projectKey: "debin-ge/zentlink",
+          projectName: "debin-ge/zentlink",
+          iconWorkingDir: "/repo/debin-ge/zentlink",
           hosts: [
             {
               serverId: "host-a",
-              iconWorkingDir: "/repo/debin-ge/zentic",
+              iconWorkingDir: "/repo/debin-ge/zentlink",
               worktreeSupport: "supported" as const,
             },
             {
               serverId: "host-b",
-              iconWorkingDir: "/repo/debin-ge/zentic",
+              iconWorkingDir: "/repo/debin-ge/zentlink",
               worktreeSupport: "supported" as const,
             },
           ],
@@ -333,8 +333,8 @@ describe("shared sidebar workspace model", () => {
               workspace({
                 id: "main",
                 name: "main",
-                projectId: "debin-ge/zentic",
-                projectDisplayName: "debin-ge/zentic",
+                projectId: "debin-ge/zentlink",
+                projectDisplayName: "debin-ge/zentlink",
                 status: "done",
               }),
             ],
@@ -349,8 +349,8 @@ describe("shared sidebar workspace model", () => {
               workspace({
                 id: "feature",
                 name: "feature/status-flow",
-                projectId: "debin-ge/zentic",
-                projectDisplayName: "debin-ge/zentic",
+                projectId: "debin-ge/zentlink",
+                projectDisplayName: "debin-ge/zentlink",
                 status: "running",
                 statusEnteredAt: new Date("2026-06-10T00:00:00.000Z"),
               }),
@@ -366,18 +366,18 @@ describe("shared sidebar workspace model", () => {
     ]);
     expect(model.projects).toEqual([
       expect.objectContaining({
-        viewKey: "debin-ge/zentic",
+        viewKey: "debin-ge/zentlink",
         hosts: [
           {
             serverId: "host-a",
-            projectId: "debin-ge/zentic",
-            iconWorkingDir: "/repo/debin-ge/zentic",
+            projectId: "debin-ge/zentlink",
+            iconWorkingDir: "/repo/debin-ge/zentlink",
             worktreeSupport: "supported" as const,
           },
           {
             serverId: "host-b",
-            projectId: "debin-ge/zentic",
-            iconWorkingDir: "/repo/debin-ge/zentic",
+            projectId: "debin-ge/zentlink",
+            iconWorkingDir: "/repo/debin-ge/zentlink",
             worktreeSupport: "supported" as const,
           },
         ],
@@ -405,7 +405,9 @@ describe("shared sidebar workspace model", () => {
       ["host-a:main", "done", "main"],
       ["host-b:feature", "running", "feature/status-flow"],
     ]);
-    expect(model.projectNamesByViewKey).toEqual(new Map([["debin-ge/zentic", "debin-ge/zentic"]]));
+    expect(model.projectNamesByViewKey).toEqual(
+      new Map([["debin-ge/zentlink", "debin-ge/zentlink"]]),
+    );
   });
 
   it("preserves the collection when a retained sidebar reconnects to unchanged entries", () => {
@@ -588,16 +590,16 @@ describe("shouldShowSidebarHostLabels", () => {
     const projects = buildSidebarProjectsFromStructure({
       projects: [
         project({
-          projectKey: "debin-ge/zentic",
+          projectKey: "debin-ge/zentlink",
           hosts: [
             {
               serverId: "host-a",
-              iconWorkingDir: "/repo/zentic",
+              iconWorkingDir: "/repo/zentlink",
               worktreeSupport: "supported" as const,
             },
             {
               serverId: "host-b",
-              iconWorkingDir: "/repo/zentic",
+              iconWorkingDir: "/repo/zentlink",
               worktreeSupport: "supported" as const,
             },
           ],

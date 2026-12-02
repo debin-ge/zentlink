@@ -12,7 +12,7 @@ const issue = {
   priorityLabel: "High",
   state: { name: "In Progress" },
   assignee: { name: "Mohamed" },
-  project: { name: "Zentic" },
+  project: { name: "Zentlink" },
   labels: { nodes: [{ name: "Feature" }] },
 };
 
@@ -88,7 +88,7 @@ describe("Linear issue search", () => {
             "Status: In Progress",
             "Priority: High",
             "Assignee: Mohamed",
-            "Project: Zentic",
+            "Project: Zentlink",
             "Labels: Feature",
             "",
             "Let extensions attach external context.",

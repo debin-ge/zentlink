@@ -1,4 +1,4 @@
-import type { DaemonTransportFactory } from "@getzentic/client/internal/daemon-client-transport-types";
+import type { DaemonTransportFactory } from "@getzentlink/client/internal/daemon-client-transport-types";
 import type { PluginProcessMessage, PluginProcessRequest } from "./plugin-process-protocol.js";
 
 interface PluginProcessPort {
@@ -23,10 +23,10 @@ export function createPluginDaemonTransportFactory(
     const closeHandlers = new Set<(event?: unknown) => void>();
     let isOpen = true;
     const unsubscribe = port.onMessage((message) => {
-      if (message.type === "zentic_frame") {
+      if (message.type === "zentlink_frame") {
         for (const handler of messageHandlers) handler(message.data, message.isBinary);
       }
-      if (message.type === "zentic_close") closeTransport();
+      if (message.type === "zentlink_close") closeTransport();
     });
 
     function closeTransport(): void {
@@ -45,11 +45,11 @@ export function createPluginDaemonTransportFactory(
       send(data) {
         if (!isOpen) throw new Error("Plugin daemon transport is closed");
         const frame = normalizeFrame(data);
-        port.send({ type: "zentic_frame", data: frame, isBinary: typeof frame !== "string" });
+        port.send({ type: "zentlink_frame", data: frame, isBinary: typeof frame !== "string" });
       },
       close() {
         if (!isOpen) return;
-        port.send({ type: "zentic_close" });
+        port.send({ type: "zentlink_close" });
         closeTransport();
       },
       onMessage(handler) {

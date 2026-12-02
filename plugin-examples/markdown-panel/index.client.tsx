@@ -1,4 +1,4 @@
-import type { PluginClientContext } from "@getzentic/plugin/client";
+import type { PluginClientContext } from "@getzentlink/plugin/client";
 import { RichMarkdownPanel } from "./client/rich-markdown";
 
 export default function contribute(client: PluginClientContext) {

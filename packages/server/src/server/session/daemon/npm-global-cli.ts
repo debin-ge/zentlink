@@ -1,9 +1,9 @@
 import { lstatSync } from "node:fs";
-import { getErrorMessage } from "@getzentic/protocol/error-utils";
+import { getErrorMessage } from "@getzentlink/protocol/error-utils";
 import { z } from "zod";
 import { execCommand } from "../../../utils/spawn.js";
 
-export const ZENTIC_CLI_PACKAGE = "@getzentic/cli";
+export const ZENTLINK_CLI_PACKAGE = "@getzentlink/cli";
 
 const NPM_PROBE_TIMEOUT_MS = 10_000;
 const NPM_INSTALL_TIMEOUT_MS = 300_000;
@@ -42,15 +42,15 @@ export interface CommandResult {
   stderr: string;
 }
 
-export interface NpmGlobalZenticInstall {
+export interface NpmGlobalZentlinkInstall {
   version: string;
   packagePath: string;
   globalRootPath: string | null;
   isLinked: boolean;
 }
 
-export interface NpmGlobalZenticCli {
-  inspect(options?: NpmGlobalOptions): Promise<NpmGlobalZenticInstall>;
+export interface NpmGlobalZentlinkCli {
+  inspect(options?: NpmGlobalOptions): Promise<NpmGlobalZentlinkInstall>;
   installLatest(options?: NpmGlobalOptions): Promise<CommandResult>;
 }
 
@@ -89,7 +89,7 @@ async function runExternalCommand(
   }
 }
 
-function parseNpmGlobalZenticInstall(stdout: string): NpmGlobalZenticInstall | null {
+function parseNpmGlobalZentlinkInstall(stdout: string): NpmGlobalZentlinkInstall | null {
   let parsedJson: unknown;
   try {
     parsedJson = JSON.parse(stdout);
@@ -102,7 +102,7 @@ function parseNpmGlobalZenticInstall(stdout: string): NpmGlobalZenticInstall | n
     return null;
   }
 
-  const rawCliPackage = list.data.dependencies?.[ZENTIC_CLI_PACKAGE];
+  const rawCliPackage = list.data.dependencies?.[ZENTLINK_CLI_PACKAGE];
   const cliPackage = NpmGlobalCliPackageSchema.safeParse(rawCliPackage);
   if (!cliPackage.success) {
     return null;
@@ -118,14 +118,14 @@ function parseNpmGlobalZenticInstall(stdout: string): NpmGlobalZenticInstall | n
   };
 }
 
-export class DefaultNpmGlobalZenticCli implements NpmGlobalZenticCli {
+export class DefaultNpmGlobalZentlinkCli implements NpmGlobalZentlinkCli {
   constructor(private readonly runCommand: CommandRunner = runExternalCommand) {}
 
-  async inspect(options: NpmGlobalOptions = {}): Promise<NpmGlobalZenticInstall> {
+  async inspect(options: NpmGlobalOptions = {}): Promise<NpmGlobalZentlinkInstall> {
     const prefixArgs = options.prefix ? ["--prefix", options.prefix] : [];
     const result = await this.runCommand(
       "npm",
-      ["-g", "ls", ZENTIC_CLI_PACKAGE, "--json", "--depth=0", "--long", ...prefixArgs],
+      ["-g", "ls", ZENTLINK_CLI_PACKAGE, "--json", "--depth=0", "--long", ...prefixArgs],
       {
         timeout: NPM_PROBE_TIMEOUT_MS,
         maxBuffer: NPM_MAX_BUFFER_BYTES,
@@ -136,9 +136,9 @@ export class DefaultNpmGlobalZenticCli implements NpmGlobalZenticCli {
       throw new Error(result.stderr.trim() || "npm is not available on this host");
     }
 
-    const install = parseNpmGlobalZenticInstall(result.stdout);
+    const install = parseNpmGlobalZentlinkInstall(result.stdout);
     if (!install) {
-      throw new Error(`${ZENTIC_CLI_PACKAGE} is not installed with npm -g on this host`);
+      throw new Error(`${ZENTLINK_CLI_PACKAGE} is not installed with npm -g on this host`);
     }
     return install;
   }
@@ -147,7 +147,7 @@ export class DefaultNpmGlobalZenticCli implements NpmGlobalZenticCli {
     const prefixArgs = options.prefix ? ["--prefix", options.prefix] : [];
     return this.runCommand(
       "npm",
-      ["install", "-g", `${ZENTIC_CLI_PACKAGE}@latest`, ...prefixArgs],
+      ["install", "-g", `${ZENTLINK_CLI_PACKAGE}@latest`, ...prefixArgs],
       {
         timeout: NPM_INSTALL_TIMEOUT_MS,
         maxBuffer: NPM_MAX_BUFFER_BYTES,
@@ -156,4 +156,4 @@ export class DefaultNpmGlobalZenticCli implements NpmGlobalZenticCli {
   }
 }
 
-export const npmGlobalZenticCli = new DefaultNpmGlobalZenticCli();
+export const npmGlobalZentlinkCli = new DefaultNpmGlobalZentlinkCli();

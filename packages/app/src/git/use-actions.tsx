@@ -20,7 +20,7 @@ import {
   type GitActions,
 } from "@/git/policy";
 import { deriveMergeCapability } from "@/git/merge-capability";
-import type { CheckoutPrMergeMethod } from "@getzentic/protocol/messages";
+import type { CheckoutPrMergeMethod } from "@getzentlink/protocol/messages";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { useToast } from "@/contexts/toast-context";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
@@ -129,7 +129,7 @@ interface DerivedGitActionsState {
   behindOfOrigin: number | null;
   hasPullRequest: boolean;
   hasRemote: boolean;
-  isZenticOwnedWorktree: boolean;
+  isZentlinkOwnedWorktree: boolean;
   isOnBaseBranch: boolean;
   canMergeLocally: boolean;
   shouldPromoteArchive: boolean;
@@ -173,14 +173,14 @@ function deriveGitActionsState(args: DeriveGitActionsStateArgs): DerivedGitActio
     baseRef,
   } = args;
   const actionsDisabled = !isGit || Boolean(status?.error) || isStatusLoading;
-  const isZenticOwnedWorktree = gitStatus?.isZenticOwnedWorktree ?? false;
+  const isZentlinkOwnedWorktree = gitStatus?.isZentlinkOwnedWorktree ?? false;
   const isMergedPullRequest = Boolean(prStatus?.isMerged);
   return {
     actionsDisabled,
     ...extractGitCommitCounts(gitStatus),
     hasPullRequest: Boolean(prStatus?.url),
     hasRemote: gitStatus?.hasRemote ?? false,
-    isZenticOwnedWorktree,
+    isZentlinkOwnedWorktree,
     isOnBaseBranch: isCurrentBranchBase(gitStatus?.currentBranch, baseRef),
     canMergeLocally: canMergeIntoLocalBase(gitStatus?.currentBranch, baseRef),
     shouldPromoteArchive: computeShouldPromoteArchive({
@@ -358,7 +358,7 @@ export function useGitActions({ serverId, cwd, icons }: UseGitActionsInput): Use
     if (!gitStatus?.repoRoot) {
       return null;
     }
-    return `@zentic:changes-ship-default:${gitStatus.repoRoot}`;
+    return `@zentlink:changes-ship-default:${gitStatus.repoRoot}`;
   }, [gitStatus?.repoRoot]);
 
   useEffect(() => {
@@ -668,7 +668,7 @@ export function useGitActions({ serverId, cwd, icons }: UseGitActionsInput): Use
     behindOfOrigin,
     hasPullRequest,
     hasRemote,
-    isZenticOwnedWorktree,
+    isZentlinkOwnedWorktree,
     isOnBaseBranch,
     canMergeLocally,
     shouldPromoteArchive,
@@ -699,7 +699,7 @@ export function useGitActions({ serverId, cwd, icons }: UseGitActionsInput): Use
       pullRequestMergeable: prStatus?.mergeable ?? "UNKNOWN",
       mergeCapability: deriveMergeCapability(prStatus?.forgeSpecific, prStatus?.github),
       hasRemote,
-      isZenticOwnedWorktree,
+      isZentlinkOwnedWorktree,
       isOnBaseBranch,
       canMergeLocally,
       hasUncommittedChanges,
@@ -817,7 +817,7 @@ export function useGitActions({ serverId, cwd, icons }: UseGitActionsInput): Use
     prStatus?.github,
     aheadCount,
     behindBaseCount,
-    isZenticOwnedWorktree,
+    isZentlinkOwnedWorktree,
     isOnBaseBranch,
     canMergeLocally,
     githubFeaturesEnabled,
@@ -1080,7 +1080,7 @@ function translateGitActionUnavailableMessage(
       "workspace.git.actions.unavailable.updateDirty",
     "Merge PR isn't available right now because GitHub isn't connected":
       "workspace.git.actions.unavailable.mergePrNoGithub",
-    "Archive isn't available here because this workspace was not created as a Zentic worktree":
+    "Archive isn't available here because this workspace was not created as a Zentlink worktree":
       "workspace.git.actions.unavailable.archiveNotWorktree",
     "Merge PR isn't available because there isn't a pull request yet":
       "workspace.git.actions.unavailable.mergePrMissing",

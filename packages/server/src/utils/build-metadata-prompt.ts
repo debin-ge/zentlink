@@ -1,5 +1,5 @@
-import { readZenticConfig } from "./zentic-config-file.js";
-import { type ZenticMetadataGeneration } from "@getzentic/protocol/zentic-config-schema";
+import { readZentlinkConfig } from "./zentlink-config-file.js";
+import { type ZentlinkMetadataGeneration } from "@getzentlink/protocol/zentlink-config-schema";
 
 export type MetadataConfigKey = "title" | "branchName" | "commitMessage" | "pullRequest";
 
@@ -8,7 +8,7 @@ export interface RepoRootResolver {
 }
 
 // A style section carries the default guidance for one artifact. The project
-// owner replaces it wholesale via zentic.json metadataGeneration.<configKey>.instructions
+// owner replaces it wholesale via zentlink.json metadataGeneration.<configKey>.instructions
 // — their text is used instead of the default, never appended alongside it, so the
 // two never conflict. The contract block (what to produce, the JSON shape, and any
 // correctness/safety rules) lives outside the sections and is never overridable.
@@ -43,13 +43,13 @@ function renderStyleSection(section: MetadataStyleSection, override: string | un
 
 async function readProjectMetadataOverrides(
   options: Pick<BuildMetadataPromptOptions, "cwd" | "workspaceGitService">,
-): Promise<ZenticMetadataGeneration | undefined> {
+): Promise<ZentlinkMetadataGeneration | undefined> {
   if (!options.workspaceGitService) {
     return undefined;
   }
   try {
     const repoRoot = await options.workspaceGitService.resolveRepoRoot(options.cwd);
-    const result = await readZenticConfig(repoRoot);
+    const result = await readZentlinkConfig(repoRoot);
     return result.ok ? result.config?.metadataGeneration : undefined;
   } catch {
     return undefined;

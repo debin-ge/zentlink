@@ -59,19 +59,19 @@ describe("shared tool-call display mapping", () => {
 
   it("builds display model for worktree setup detail", () => {
     const display = buildToolCallDisplayModel({
-      name: "zentic_worktree_setup",
+      name: "zentlink_worktree_setup",
       status: "running",
       error: null,
       detail: {
         type: "worktree_setup",
-        worktreePath: "/tmp/repo/.zentic/worktrees/repo/branch",
+        worktreePath: "/tmp/repo/.zentlink/worktrees/repo/branch",
         branchName: "feature-branch",
         log: "==> [1/1] Running: npm install\n",
         commands: [
           {
             index: 1,
             command: "npm install",
-            cwd: "/tmp/repo/.zentic/worktrees/repo/branch",
+            cwd: "/tmp/repo/.zentlink/worktrees/repo/branch",
             log: "==> [1/1] Running: npm install\n",
             status: "running",
             exitCode: null,
@@ -135,9 +135,9 @@ describe("shared tool-call display mapping", () => {
     });
   });
 
-  it("humanizes Zentic MCP tool names (Claude Code format)", () => {
+  it("humanizes Zentlink MCP tool names (Claude Code format)", () => {
     const display = buildToolCallDisplayModel({
-      name: "mcp__zentic__create_agent",
+      name: "mcp__zentlink__create_agent",
       status: "running",
       error: null,
       detail: { type: "unknown", input: null, output: null },
@@ -145,9 +145,9 @@ describe("shared tool-call display mapping", () => {
     expect(display.displayName).toBe("Create agent");
   });
 
-  it("humanizes Zentic MCP tool names (Codex format)", () => {
+  it("humanizes Zentlink MCP tool names (Codex format)", () => {
     const display = buildToolCallDisplayModel({
-      name: "zentic.create_agent",
+      name: "zentlink.create_agent",
       status: "running",
       error: null,
       detail: { type: "unknown", input: null, output: null },
@@ -155,9 +155,9 @@ describe("shared tool-call display mapping", () => {
     expect(display.displayName).toBe("Create agent");
   });
 
-  it("humanizes list_agents Zentic tool", () => {
+  it("humanizes list_agents Zentlink tool", () => {
     const display = buildToolCallDisplayModel({
-      name: "mcp__zentic__list_agents",
+      name: "mcp__zentlink__list_agents",
       status: "running",
       error: null,
       detail: { type: "unknown", input: null, output: null },

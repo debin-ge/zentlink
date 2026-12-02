@@ -1,5 +1,5 @@
-import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getzentic/protocol/browser-automation/rpc-schemas";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getzentic/protocol/messages";
+import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getzentlink/protocol/browser-automation/rpc-schemas";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@getzentlink/protocol/messages";
 import { getDesktopHost, type DesktopHostBridge } from "@/desktop/host";
 import {
   ensureResidentBrowserWebview as ensureResidentBrowserWebviewDefault,
@@ -70,7 +70,7 @@ export function mountBrowserAutomationHandler(
 }
 
 export function mountBrowserAutomationDaemonClientHandler(
-  client: import("@getzentic/client/internal/daemon-client").DaemonClient,
+  client: import("@getzentlink/client/internal/daemon-client").DaemonClient,
   options?: { serverId?: string },
 ): () => void {
   const observation = client.registerBrowserHost({

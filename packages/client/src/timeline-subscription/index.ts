@@ -1,4 +1,4 @@
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
 import type { OwnedSubscription, TimelineSubscription } from "../connection/index.js";
 
 type TimelineUpdate = Extract<

@@ -10,11 +10,11 @@ import { ScrollView as GHScrollView } from "react-native-gesture-handler";
 import { StyleSheet } from "react-native-unistyles";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import type { ToolCallDetail } from "@getzentic/protocol/agent-types";
+import type { ToolCallDetail } from "@getzentlink/protocol/agent-types";
 import {
-  buildZenticToolDetailSections,
-  type ZenticToolDetailSection,
-} from "@getzentic/protocol/zentic-tool-presentation/index";
+  buildZentlinkToolDetailSections,
+  type ZentlinkToolDetailSection,
+} from "@getzentlink/protocol/zentlink-tool-presentation/index";
 import { buildLineDiff, parseUnifiedDiff, type DiffLine } from "@/utils/tool-call-parsers";
 import { highlightDiffLines } from "@/utils/diff-highlight";
 import { hasMeaningfulToolCallDetail } from "@/utils/tool-call-detail-state";
@@ -411,20 +411,20 @@ function buildUnknownSections(detail: UnknownDetail, ds: DetailStyles, t: TFunct
   return out;
 }
 
-function ZenticDetailSection({ section }: { section: ZenticToolDetailSection }) {
+function ZentlinkDetailSection({ section }: { section: ZentlinkToolDetailSection }) {
   return (
-    <View style={styles.zenticSection}>
-      <Text style={styles.zenticSectionTitle}>{section.title}</Text>
+    <View style={styles.zentlinkSection}>
+      <Text style={styles.zentlinkSectionTitle}>{section.title}</Text>
       {section.kind === "prose" ? (
-        <Text selectable style={styles.zenticProse}>
+        <Text selectable style={styles.zentlinkProse}>
           {section.text}
         </Text>
       ) : (
-        <View style={styles.zenticFields}>
+        <View style={styles.zentlinkFields}>
           {section.fields.map((field) => (
-            <View key={field.label} style={styles.zenticFieldRow}>
-              <Text style={styles.zenticFieldLabel}>{field.label}</Text>
-              <Text selectable style={styles.zenticFieldValue}>
+            <View key={field.label} style={styles.zentlinkFieldRow}>
+              <Text style={styles.zentlinkFieldLabel}>{field.label}</Text>
+              <Text selectable style={styles.zentlinkFieldValue}>
                 {field.value}
               </Text>
             </View>
@@ -435,14 +435,14 @@ function ZenticDetailSection({ section }: { section: ZenticToolDetailSection }) 
   );
 }
 
-function buildZenticUnknownSections(
+function buildZentlinkUnknownSections(
   toolName: string | undefined,
   detail: UnknownDetail,
 ): ReactNode[] | null {
   if (!toolName) return null;
-  const sections = buildZenticToolDetailSections(toolName, detail.input, detail.output);
+  const sections = buildZentlinkToolDetailSections(toolName, detail.input, detail.output);
   if (!sections) return null;
-  return sections.map((section) => <ZenticDetailSection key={section.title} section={section} />);
+  return sections.map((section) => <ZentlinkDetailSection key={section.title} section={section} />);
 }
 
 function buildDetailSections(
@@ -499,7 +499,7 @@ function buildDetailSections(
     return [<ScrollablePlainTextSection key="plain-text" text={detail.text} ds={ds} />];
   }
   if (detail.type === "unknown") {
-    return buildZenticUnknownSections(toolName, detail) ?? buildUnknownSections(detail, ds, t);
+    return buildZentlinkUnknownSections(toolName, detail) ?? buildUnknownSections(detail, ds, t);
   }
   return [];
 }
@@ -595,39 +595,39 @@ const styles = StyleSheet.create((theme) => {
       fontSize: theme.fontSize.base,
       fontWeight: theme.fontWeight.normal,
     },
-    zenticSection: {
+    zentlinkSection: {
       gap: theme.spacing[3],
       paddingHorizontal: theme.spacing[4],
       paddingVertical: theme.spacing[4],
       borderBottomWidth: theme.borderWidth[1],
       borderBottomColor: theme.colors.border,
     },
-    zenticSectionTitle: {
+    zentlinkSectionTitle: {
       color: theme.colors.foreground,
       fontSize: theme.fontSize.base,
       fontWeight: theme.fontWeight.medium,
     },
-    zenticProse: {
+    zentlinkProse: {
       color: theme.colors.foreground,
       fontSize: theme.fontSize.content,
       lineHeight: Math.round(theme.fontSize.content * 1.5),
       overflowWrap: "anywhere",
     },
-    zenticFields: {
+    zentlinkFields: {
       gap: theme.spacing[3],
     },
-    zenticFieldRow: {
+    zentlinkFieldRow: {
       flexDirection: "row",
       alignItems: "flex-start",
       gap: theme.spacing[4],
     },
-    zenticFieldLabel: {
+    zentlinkFieldLabel: {
       width: 120,
       color: theme.colors.foregroundMuted,
       fontSize: theme.fontSize.sm,
       lineHeight: Math.round(theme.fontSize.base * 1.5),
     },
-    zenticFieldValue: {
+    zentlinkFieldValue: {
       flex: 1,
       minWidth: 0,
       color: theme.colors.foreground,

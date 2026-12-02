@@ -3,11 +3,11 @@ import type pino from "pino";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
 import type { ProjectRegistry } from "../../workspace-registry.js";
 import {
-  readZenticConfigForEdit,
+  readZentlinkConfigForEdit,
   resolveProjectConfigRoot,
-  writeZenticConfigForEdit,
+  writeZentlinkConfigForEdit,
   type ProjectConfigRpcError,
-} from "../../../utils/zentic-config-file.js";
+} from "../../../utils/zentlink-config-file.js";
 import { hasUncommittedWorktreeSetupChanges } from "./worktree-setup-commit-status.js";
 
 export interface ProjectConfigSessionHost {
@@ -21,7 +21,7 @@ export interface ProjectConfigSessionOptions {
 }
 
 /**
- * A client's read/write surface for a project's on-disk zentic.json. Resolves the
+ * A client's read/write surface for a project's on-disk zentlink.json. Resolves the
  * request's repoRoot against the known (non-archived) project roots — accepting a
  * trailing slash or a symlink via realpath — then reads or writes the config
  * substrate and emits the matching response. Reaches no state beyond the injected
@@ -47,7 +47,7 @@ export class ProjectConfigSession {
       return;
     }
 
-    const result = await readZenticConfigForEdit(repoRoot);
+    const result = await readZentlinkConfigForEdit(repoRoot);
     if (!result.ok) {
       this.logger.warn(
         { repoRoot, requestId: msg.requestId, outcome: result.error.code },
@@ -94,7 +94,7 @@ export class ProjectConfigSession {
       { repoRoot, requestId: msg.requestId, outcome: "write_attempt" },
       "Writing project config",
     );
-    const result = await writeZenticConfigForEdit({
+    const result = await writeZentlinkConfigForEdit({
       repoRoot,
       config: msg.config,
       expectedRevision: msg.expectedRevision,

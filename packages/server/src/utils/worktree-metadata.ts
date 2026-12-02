@@ -17,14 +17,14 @@ const ChangeRequestLookupTargetSchema = z.object({
 // baseRefName is the display name; baseRef is the checkout's current exact base
 // ("refs/remotes/upstream/main"). baseRef is optional because worktrees written before it
 // existed only have the name — there are no migrations, so readers fall back.
-const ZenticWorktreeMetadataV1Schema = z.object({
+const ZentlinkWorktreeMetadataV1Schema = z.object({
   version: z.literal(1),
   baseRefName: z.string().min(1),
   baseRef: z.string().min(1).optional(),
   changeRequestLookupTarget: ChangeRequestLookupTargetSchema.optional(),
 });
 
-const ZenticWorktreeMetadataV2Schema = z.object({
+const ZentlinkWorktreeMetadataV2Schema = z.object({
   version: z.literal(2),
   baseRefName: z.string().min(1),
   baseRef: z.string().min(1).optional(),
@@ -49,24 +49,24 @@ const ZenticWorktreeMetadataV2Schema = z.object({
     .optional(),
 });
 
-const ZenticWorktreeMetadataSchema = z.union([
-  ZenticWorktreeMetadataV1Schema,
-  ZenticWorktreeMetadataV2Schema,
+const ZentlinkWorktreeMetadataSchema = z.union([
+  ZentlinkWorktreeMetadataV1Schema,
+  ZentlinkWorktreeMetadataV2Schema,
 ]);
 
-export type ZenticWorktreeMetadata = z.infer<typeof ZenticWorktreeMetadataSchema>;
-export type ZenticWorktreeChangeRequestHint = z.infer<typeof ChangeRequestLookupTargetSchema>;
+export type ZentlinkWorktreeMetadata = z.infer<typeof ZentlinkWorktreeMetadataSchema>;
+export type ZentlinkWorktreeChangeRequestHint = z.infer<typeof ChangeRequestLookupTargetSchema>;
 
-export function createZenticWorktreeChangeRequestHint(
-  input: ZenticWorktreeChangeRequestHint,
-): ZenticWorktreeChangeRequestHint {
+export function createZentlinkWorktreeChangeRequestHint(
+  input: ZentlinkWorktreeChangeRequestHint,
+): ZentlinkWorktreeChangeRequestHint {
   return ChangeRequestLookupTargetSchema.parse(input);
 }
 
-export function getZenticWorktreeChangeRequestHintForBranch(
-  metadata: ZenticWorktreeMetadata | null,
+export function getZentlinkWorktreeChangeRequestHintForBranch(
+  metadata: ZentlinkWorktreeMetadata | null,
   currentBranch: string,
-): ZenticWorktreeChangeRequestHint | null {
+): ZentlinkWorktreeChangeRequestHint | null {
   const target = metadata?.changeRequestLookupTarget;
   if (!target) {
     return null;
@@ -95,19 +95,19 @@ function normalizeLegacyGitHubOwnerForBranch(owner: string): string | null {
   return /^[a-z0-9-]+$/.test(normalized) ? normalized : null;
 }
 
-export async function rebindZenticWorktreeChangeRequestHint(
+export async function rebindZentlinkWorktreeChangeRequestHint(
   worktreeRoot: string,
   previousBranch: string,
   currentBranch: string,
 ): Promise<boolean> {
   return mutateMetadata(worktreeRoot, async (root) => {
     const metadata = await readMetadataFile(root);
-    const target = getZenticWorktreeChangeRequestHintForBranch(metadata, previousBranch);
+    const target = getZentlinkWorktreeChangeRequestHintForBranch(metadata, previousBranch);
     if (!metadata || !target) {
       return false;
     }
 
-    await writeZenticWorktreeMetadataFile(root, {
+    await writeZentlinkWorktreeMetadataFile(root, {
       ...metadata,
       changeRequestLookupTarget: {
         ...target,
@@ -123,7 +123,7 @@ export async function rebindZenticWorktreeChangeRequestHint(
   });
 }
 
-export async function pinZenticWorktreeBranchIdentityIfMissing(
+export async function pinZentlinkWorktreeBranchIdentityIfMissing(
   worktreeRoot: string,
   branch: string,
 ): Promise<boolean> {
@@ -132,11 +132,11 @@ export async function pinZenticWorktreeBranchIdentityIfMissing(
     if (!metadata || metadata.changeRequestLookupTarget) {
       return false;
     }
-    const target = createZenticWorktreeChangeRequestHint({
+    const target = createZentlinkWorktreeChangeRequestHint({
       headRef: branch,
       localBranchName: branch,
     });
-    await writeZenticWorktreeMetadataFile(root, {
+    await writeZentlinkWorktreeMetadataFile(root, {
       ...metadata,
       changeRequestLookupTarget: target,
     });
@@ -165,9 +165,9 @@ async function getGitDirForWorktreeRoot(worktreeRoot: string): Promise<string> {
   return gitPath;
 }
 
-export async function getZenticWorktreeMetadataPath(worktreeRoot: string): Promise<string> {
+export async function getZentlinkWorktreeMetadataPath(worktreeRoot: string): Promise<string> {
   const gitDir = await getGitDirForWorktreeRoot(worktreeRoot);
-  return join(gitDir, "zentic", "worktree.json");
+  return join(gitDir, "zentlink", "worktree.json");
 }
 
 export function isQualifiedRef(ref: string): boolean {
@@ -221,12 +221,12 @@ function assertValidBaseRef(value: string): void {
   }
 }
 
-export async function writeZenticWorktreeMetadata(
+export async function writeZentlinkWorktreeMetadata(
   worktreeRoot: string,
   options: {
     baseRefName: string;
     baseRef?: string;
-    changeRequestLookupTarget?: ZenticWorktreeChangeRequestHint;
+    changeRequestLookupTarget?: ZentlinkWorktreeChangeRequestHint;
   },
 ): Promise<void> {
   return mutateMetadata(worktreeRoot, async (root) => {
@@ -237,7 +237,7 @@ export async function writeZenticWorktreeMetadata(
       assertValidBaseRef(baseRef);
     }
 
-    const metadata: ZenticWorktreeMetadata = {
+    const metadata: ZentlinkWorktreeMetadata = {
       version: 1,
       baseRefName,
       ...(baseRef ? { baseRef } : {}),
@@ -245,18 +245,18 @@ export async function writeZenticWorktreeMetadata(
         ? { changeRequestLookupTarget: options.changeRequestLookupTarget }
         : {}),
     };
-    await writeZenticWorktreeMetadataFile(root, metadata);
+    await writeZentlinkWorktreeMetadataFile(root, metadata);
   });
 }
 
-export async function setZenticWorktreeBaseRef(input: {
+export async function setZentlinkWorktreeBaseRef(input: {
   worktreeRoot: string;
   baseRef: string;
 }): Promise<void> {
   return mutateMetadata(input.worktreeRoot, async (root) => {
     const current = await readMetadataFile(root);
     if (!current) throw new Error("Cannot change base: missing worktree metadata");
-    await writeZenticWorktreeMetadataFile(root, {
+    await writeZentlinkWorktreeMetadataFile(root, {
       ...current,
       baseRefName: branchNameFromRef(input.baseRef),
       baseRef: input.baseRef,
@@ -264,7 +264,7 @@ export async function setZenticWorktreeBaseRef(input: {
   });
 }
 
-export async function writeZenticWorktreeRuntimeMetadata(
+export async function writeZentlinkWorktreeRuntimeMetadata(
   worktreeRoot: string,
   options: { worktreePort: number },
 ): Promise<void> {
@@ -278,18 +278,18 @@ export async function writeZenticWorktreeRuntimeMetadata(
       throw new Error("Cannot persist worktree runtime metadata: missing base metadata");
     }
 
-    const next: ZenticWorktreeMetadata = {
+    const next: ZentlinkWorktreeMetadata = {
       ...current,
       version: 2,
       runtime: {
         worktreePort: options.worktreePort,
       },
     };
-    await writeZenticWorktreeMetadataFile(root, next);
+    await writeZentlinkWorktreeMetadataFile(root, next);
   });
 }
 
-export async function writeZenticWorktreeFirstAgentBranchAutoNameMetadata(
+export async function writeZentlinkWorktreeFirstAgentBranchAutoNameMetadata(
   worktreeRoot: string,
   options: { placeholderBranchName: string },
 ): Promise<void> {
@@ -306,7 +306,7 @@ export async function writeZenticWorktreeFirstAgentBranchAutoNameMetadata(
       );
     }
 
-    await writeZenticWorktreeMetadataFile(root, {
+    await writeZentlinkWorktreeMetadataFile(root, {
       ...current,
       version: 2,
       firstAgentBranchAutoName: {
@@ -317,10 +317,10 @@ export async function writeZenticWorktreeFirstAgentBranchAutoNameMetadata(
   });
 }
 
-export async function markZenticWorktreeFirstAgentBranchAutoNameAttempted(
+export async function markZentlinkWorktreeFirstAgentBranchAutoNameAttempted(
   worktreeRoot: string,
   options: { attemptedAt?: string } = {},
-): Promise<ZenticWorktreeMetadata | null> {
+): Promise<ZentlinkWorktreeMetadata | null> {
   return mutateMetadata(worktreeRoot, async (root) => {
     const current = await readMetadataFile(root);
     if (
@@ -331,7 +331,7 @@ export async function markZenticWorktreeFirstAgentBranchAutoNameAttempted(
       return current;
     }
 
-    const next: ZenticWorktreeMetadata = {
+    const next: ZentlinkWorktreeMetadata = {
       ...current,
       firstAgentBranchAutoName: {
         status: "attempted",
@@ -339,26 +339,26 @@ export async function markZenticWorktreeFirstAgentBranchAutoNameAttempted(
         attemptedAt: options.attemptedAt ?? new Date().toISOString(),
       },
     };
-    await writeZenticWorktreeMetadataFile(root, next);
+    await writeZentlinkWorktreeMetadataFile(root, next);
     return next;
   });
 }
 
-export async function hasZenticWorktreeMetadata(worktreeRoot: string): Promise<boolean> {
+export async function hasZentlinkWorktreeMetadata(worktreeRoot: string): Promise<boolean> {
   try {
-    return (await readZenticWorktreeMetadata(worktreeRoot)) !== null;
+    return (await readZentlinkWorktreeMetadata(worktreeRoot)) !== null;
   } catch {
     return false;
   }
 }
 
 /**
- * Filesystem-only search for a Zentic worktree root at or above cwd: the
+ * Filesystem-only search for a Zentlink worktree root at or above cwd: the
  * first directory containing a .git entry wins, and it only counts when
- * its git admin dir holds the zentic/worktree.json marker. Lets callers
+ * its git admin dir holds the zentlink/worktree.json marker. Lets callers
  * cheaply rule out plain directories before running git ownership checks.
  */
-export async function findZenticWorktreeRootForCwd(cwd: string): Promise<string | null> {
+export async function findZentlinkWorktreeRootForCwd(cwd: string): Promise<string | null> {
   let current = resolve(cwd);
   for (;;) {
     if (
@@ -367,7 +367,7 @@ export async function findZenticWorktreeRootForCwd(cwd: string): Promise<string 
         () => false,
       )
     ) {
-      return (await hasZenticWorktreeMetadata(current)) ? current : null;
+      return (await hasZentlinkWorktreeMetadata(current)) ? current : null;
     }
     const parent = dirname(current);
     if (parent === current) {
@@ -377,18 +377,18 @@ export async function findZenticWorktreeRootForCwd(cwd: string): Promise<string 
   }
 }
 
-export async function readZenticWorktreeMetadata(
+export async function readZentlinkWorktreeMetadata(
   worktreeRoot: string,
-): Promise<ZenticWorktreeMetadata | null> {
+): Promise<ZentlinkWorktreeMetadata | null> {
   const key = await resolveMetadataIdentity(worktreeRoot);
   await metadataMutations.get(key)?.catch(() => {});
   return metadataIo(() => readMetadataFile(key));
 }
 
-async function readMetadataFile(worktreeRoot: string): Promise<ZenticWorktreeMetadata | null> {
-  const metadataPath = await getZenticWorktreeMetadataPath(worktreeRoot);
+async function readMetadataFile(worktreeRoot: string): Promise<ZentlinkWorktreeMetadata | null> {
+  const metadataPath = await getZentlinkWorktreeMetadataPath(worktreeRoot);
   try {
-    return ZenticWorktreeMetadataSchema.parse(JSON.parse(await readBoundedFile(metadataPath)));
+    return ZentlinkWorktreeMetadataSchema.parse(JSON.parse(await readBoundedFile(metadataPath)));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
@@ -403,7 +403,7 @@ async function readBoundedFile(path: string): Promise<string> {
     const info = await file.stat();
     const limit = MAX_WORKTREE_METADATA_BYTES;
     if (!info.isFile() || info.size > limit)
-      throw new Error(`Invalid Zentic worktree metadata file: ${path}`);
+      throw new Error(`Invalid Zentlink worktree metadata file: ${path}`);
     const buffer = Buffer.alloc(limit + 1);
     let length = 0;
     while (length < buffer.length) {
@@ -411,24 +411,26 @@ async function readBoundedFile(path: string): Promise<string> {
       if (bytesRead === 0) break;
       length += bytesRead;
     }
-    if (length > limit) throw new Error(`Invalid Zentic worktree metadata file: ${path}`);
+    if (length > limit) throw new Error(`Invalid Zentlink worktree metadata file: ${path}`);
     return buffer.toString("utf8", 0, length);
   } finally {
     await file.close();
   }
 }
 
-export async function requireZenticWorktreeBaseRefName(worktreeRoot: string): Promise<string> {
-  const metadataPath = await getZenticWorktreeMetadataPath(worktreeRoot);
-  const metadata = await readZenticWorktreeMetadata(worktreeRoot);
+export async function requireZentlinkWorktreeBaseRefName(worktreeRoot: string): Promise<string> {
+  const metadataPath = await getZentlinkWorktreeMetadataPath(worktreeRoot);
+  const metadata = await readZentlinkWorktreeMetadata(worktreeRoot);
   if (!metadata) {
-    throw new Error(`Missing Zentic worktree base metadata: ${metadataPath}`);
+    throw new Error(`Missing Zentlink worktree base metadata: ${metadataPath}`);
   }
   return metadata.baseRefName;
 }
 
-export async function readZenticWorktreeRuntimePort(worktreeRoot: string): Promise<number | null> {
-  const metadata = await readZenticWorktreeMetadata(worktreeRoot);
+export async function readZentlinkWorktreeRuntimePort(
+  worktreeRoot: string,
+): Promise<number | null> {
+  const metadata = await readZentlinkWorktreeMetadata(worktreeRoot);
   if (!metadata) {
     return null;
   }
@@ -438,18 +440,18 @@ export async function readZenticWorktreeRuntimePort(worktreeRoot: string): Promi
   return null;
 }
 
-async function writeZenticWorktreeMetadataFile(
+async function writeZentlinkWorktreeMetadataFile(
   worktreeRoot: string,
-  metadata: ZenticWorktreeMetadata,
+  metadata: ZentlinkWorktreeMetadata,
 ): Promise<void> {
-  const metadataPath = await getZenticWorktreeMetadataPath(worktreeRoot);
+  const metadataPath = await getZentlinkWorktreeMetadataPath(worktreeRoot);
   const contents = `${JSON.stringify(metadata, null, 2)}\n`;
   if (Buffer.byteLength(contents) > MAX_WORKTREE_METADATA_BYTES) {
-    throw new Error(`Invalid Zentic worktree metadata file: ${metadataPath}`);
+    throw new Error(`Invalid Zentlink worktree metadata file: ${metadataPath}`);
   }
   // Never recreate an archived Git directory while a queued mutation is pending.
   try {
-    await mkdir(join(await getGitDirForWorktreeRoot(worktreeRoot), "zentic"));
+    await mkdir(join(await getGitDirForWorktreeRoot(worktreeRoot), "zentlink"));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
   }

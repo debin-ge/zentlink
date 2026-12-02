@@ -1,4 +1,4 @@
-export { createTestZenticDaemon, type TestZenticDaemon } from "./zentic-daemon.js";
+export { createTestZentlinkDaemon, type TestZentlinkDaemon } from "./zentlink-daemon.js";
 export {
   DaemonClient,
   type DaemonClientConfig,

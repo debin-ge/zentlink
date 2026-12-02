@@ -4,7 +4,7 @@ import {
   parseGitHubRemoteIdentity,
   parseGitHubRemoteUrl,
   parseGitRemoteLocation,
-} from "@getzentic/protocol/git-remote";
+} from "@getzentlink/protocol/git-remote";
 import { findExecutable } from "../executable-resolution/executable-resolution.js";
 import { runGitCommand } from "../utils/run-git-command.js";
 import {
@@ -738,7 +738,7 @@ type BatchPollPrNode = z.infer<typeof BatchPollPrNodeSchema>;
 type BatchPollRepository = z.infer<typeof BatchPollRepositorySchema>;
 
 const BATCH_PR_STATUS_FRAGMENT = `
-fragment ZenticPollPullRequest on PullRequest {
+fragment ZentlinkPollPullRequest on PullRequest {
   number
   url
   title
@@ -805,12 +805,12 @@ function buildBatchPullRequestStatusQuery(
       entry.headRef,
     )}, first: ${BATCH_PR_CANDIDATE_LIMIT}, orderBy: {field: CREATED_AT, direction: DESC}) {
       nodes {
-        ...ZenticPollPullRequest
+        ...ZentlinkPollPullRequest
       }
     }
   }`,
   );
-  return `query ZenticBatchPullRequestStatus {
+  return `query ZentlinkBatchPullRequestStatus {
   rateLimit {
     limit
     remaining
@@ -867,7 +867,7 @@ function buildBatchPullRequestChecksQuery(
     }
   }`,
   );
-  return `query ZenticBatchPullRequestChecks {
+  return `query ZentlinkBatchPullRequestChecks {
   rateLimit {
     limit
     remaining

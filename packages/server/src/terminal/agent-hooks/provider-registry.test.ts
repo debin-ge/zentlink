@@ -40,7 +40,7 @@ function createWarningLogger(): WarningLogger {
 
 describe("terminal agent hook provider registry", () => {
   it("continues installing provider hooks after one provider fails", () => {
-    const root = createTempDir("zentic-agent-hook-registry-");
+    const root = createTempDir("zentlink-agent-hook-registry-");
     const badClaudeConfigDir = join(root, "not-a-directory");
     const codexHome = join(root, "codex");
     const opencodeConfigDir = join(root, "opencode");
@@ -59,10 +59,10 @@ describe("terminal agent hook provider registry", () => {
 
     expect(results.map((result) => result.configPath)).toEqual([
       join(codexHome, "hooks.json"),
-      join(opencodeConfigDir, "plugins", "zentic-terminal-activity.js"),
+      join(opencodeConfigDir, "plugins", "zentlink-terminal-activity.js"),
     ]);
     expect(existsSync(join(codexHome, "hooks.json"))).toBe(true);
-    expect(existsSync(join(opencodeConfigDir, "plugins", "zentic-terminal-activity.js"))).toBe(
+    expect(existsSync(join(opencodeConfigDir, "plugins", "zentlink-terminal-activity.js"))).toBe(
       true,
     );
     expect(logger.entries).toEqual([

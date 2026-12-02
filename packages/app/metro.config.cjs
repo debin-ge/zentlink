@@ -5,13 +5,13 @@ const path = require("path");
 const projectRoot = __dirname;
 const appNodeModulesRoot = path.resolve(projectRoot, "node_modules");
 const appSrcRoot = path.resolve(projectRoot, "src");
-const isWatchdogBuild = process.env.ZENTIC_WATCHDOG_BUILD === "1";
-const isFdroidBuild = process.env.ZENTIC_FDROID_BUILD === "1";
+const isWatchdogBuild = process.env.ZENTLINK_WATCHDOG_BUILD === "1";
+const isFdroidBuild = process.env.ZENTLINK_FDROID_BUILD === "1";
 const fdroidModuleOverrides = {
   "expo-camera": path.resolve(appSrcRoot, "fdroid/expo-camera.tsx"),
   "expo-notifications": path.resolve(appSrcRoot, "fdroid/expo-notifications.ts"),
 };
-const customWebPlatform = (process.env.ZENTIC_WEB_PLATFORM ?? "")
+const customWebPlatform = (process.env.ZENTLINK_WEB_PLATFORM ?? "")
   .trim()
   .replace(/^\./, "")
   .toLowerCase();
@@ -27,10 +27,10 @@ config.resolver.useWatchman = false;
 
 // Docker exports need a bounded worker count when transforming generated validators.
 // An empty value means "not set": Docker expands an undeclared build arg to "".
-if (process.env.ZENTIC_METRO_MAX_WORKERS?.trim()) {
-  const maxWorkers = Number(process.env.ZENTIC_METRO_MAX_WORKERS);
+if (process.env.ZENTLINK_METRO_MAX_WORKERS?.trim()) {
+  const maxWorkers = Number(process.env.ZENTLINK_METRO_MAX_WORKERS);
   if (!Number.isSafeInteger(maxWorkers) || maxWorkers < 1) {
-    throw new Error("ZENTIC_METRO_MAX_WORKERS must be a positive integer");
+    throw new Error("ZENTLINK_METRO_MAX_WORKERS must be a positive integer");
   }
   config.maxWorkers = maxWorkers;
 }
@@ -102,7 +102,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   return resolveWithCustomWebOverlay(context, moduleName, platform);
 };
 
-if (process.env.ZENTIC_SERVE_SIM_PREVIEW === "1") {
+if (process.env.ZENTLINK_SERVE_SIM_PREVIEW === "1") {
   const { simMiddleware } = require("serve-sim/middleware");
   const originalEnhanceMiddleware = config.server?.enhanceMiddleware;
   config.server = config.server ?? {};
@@ -112,7 +112,7 @@ if (process.env.ZENTIC_SERVE_SIM_PREVIEW === "1") {
       : metroMiddleware;
     const serveSimulator = simMiddleware({
       basePath: "/.sim",
-      device: process.env.ZENTIC_SERVE_SIM_DEVICE_UDID,
+      device: process.env.ZENTLINK_SERVE_SIM_DEVICE_UDID,
     });
     return (req, res, next) => {
       serveSimulator(req, res, (error) => {

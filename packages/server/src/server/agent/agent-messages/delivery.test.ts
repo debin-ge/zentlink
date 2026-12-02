@@ -266,12 +266,12 @@ test("batches retain each sender's attachment context and image order", async ()
   expect(prompt).toEqual([
     {
       type: "text",
-      text: '<zentic-system version="1" kind="agent-message" source-agent-id="one" message-id="first">\nFirst\n</zentic-system>',
+      text: '<zentlink-system version="1" kind="agent-message" source-agent-id="one" message-id="first">\nFirst\n</zentlink-system>',
     },
     firstImage,
     {
       type: "text",
-      text: '<zentic-system version="1" kind="agent-message" source-agent-id="two" message-id="second">\nSecond\n\nGitHub Issue #42: Context\nhttps://example.com/42\n\nAttached\n</zentic-system>',
+      text: '<zentlink-system version="1" kind="agent-message" source-agent-id="two" message-id="second">\nSecond\n\nGitHub Issue #42: Context\nhttps://example.com/42\n\nAttached\n</zentlink-system>',
     },
     secondImage,
   ]);

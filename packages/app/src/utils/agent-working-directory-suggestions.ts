@@ -4,7 +4,7 @@ export interface AgentWorkingDirectorySource {
   lastActivityAt?: Date | null;
 }
 
-const ZENTIC_WORKTREE_PATH_PATTERN = /(^|\/)\.zentic\/worktrees(\/|$)/;
+const ZENTLINK_WORKTREE_PATH_PATTERN = /(^|\/)\.zentlink\/worktrees(\/|$)/;
 
 export function collectAgentWorkingDirectorySuggestions(
   sources: Iterable<AgentWorkingDirectorySource>,
@@ -16,7 +16,7 @@ export function collectAgentWorkingDirectorySuggestions(
     if (!cwd) {
       continue;
     }
-    if (isZenticOwnedWorktreePath(cwd)) {
+    if (isZentlinkOwnedWorktreePath(cwd)) {
       continue;
     }
 
@@ -38,8 +38,8 @@ export function collectAgentWorkingDirectorySuggestions(
     .map(([cwd]) => cwd);
 }
 
-function isZenticOwnedWorktreePath(cwd: string): boolean {
-  return ZENTIC_WORKTREE_PATH_PATTERN.test(cwd.replace(/\\/g, "/"));
+function isZentlinkOwnedWorktreePath(cwd: string): boolean {
+  return ZENTLINK_WORKTREE_PATH_PATTERN.test(cwd.replace(/\\/g, "/"));
 }
 
 function toEpochMs(date: Date | null | undefined): number {

@@ -1,7 +1,7 @@
 import type pino from "pino";
 import { v4 as uuidv4 } from "uuid";
-import { getErrorMessage, getErrorMessageOr } from "@getzentic/protocol/error-utils";
-import type { AgentConfigApply } from "@getzentic/protocol/messages";
+import { getErrorMessage, getErrorMessageOr } from "@getzentlink/protocol/error-utils";
+import type { AgentConfigApply } from "@getzentlink/protocol/messages";
 import type { AgentProviderNotice } from "../../agent/agent-sdk-types.js";
 import type { ProviderOptionsPatch } from "../../agent/option-controls.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";

@@ -246,9 +246,11 @@ describe("OMP tool call mapper", () => {
   });
 
   test("maps web search and URL reads to search and fetch", () => {
-    expect(mapOmpToolDetail(parseToolArgs("web_search", { query: "Zentic" }), null)).toMatchObject({
+    expect(
+      mapOmpToolDetail(parseToolArgs("web_search", { query: "Zentlink" }), null),
+    ).toMatchObject({
       type: "search",
-      query: "Zentic",
+      query: "Zentlink",
       toolName: "web_search",
     });
     expect(

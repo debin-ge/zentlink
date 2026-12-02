@@ -5,7 +5,10 @@ import path from "node:path";
 
 import { claudeProjectDirSync } from "../agent/providers/claude/project-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 
 // Claude Code resumes a session by id from any working directory and keeps writing to the
 // transcript under the project folder it started in. The agent's cwd can name a different
@@ -30,20 +33,20 @@ function timelineText(entries: ReadonlyArray<{ item: { type: string; text?: stri
 
 describe("daemon E2E - Claude history stored under another project folder", () => {
   let tempRoot: string;
-  let zenticHomeRoot: string;
+  let zentlinkHomeRoot: string;
   let configDir: string;
   let transcriptCwd: string;
   let agentCwd: string;
-  let daemon: TestZenticDaemon | undefined;
+  let daemon: TestZentlinkDaemon | undefined;
   let client: DaemonClient | undefined;
 
   beforeEach(() => {
     tempRoot = mkdtempSync(path.join(tmpdir(), "claude-history-other-project-"));
-    zenticHomeRoot = path.join(tempRoot, "zentic-home");
+    zentlinkHomeRoot = path.join(tempRoot, "zentlink-home");
     configDir = path.join(tempRoot, "claude-config");
     transcriptCwd = path.join(tempRoot, "where-claude-started");
     agentCwd = path.join(tempRoot, "agent-cwd");
-    mkdirSync(zenticHomeRoot, { recursive: true });
+    mkdirSync(zentlinkHomeRoot, { recursive: true });
     mkdirSync(agentCwd, { recursive: true });
 
     const projectDir = claudeProjectDirSync(transcriptCwd, { configDir });
@@ -84,8 +87,8 @@ describe("daemon E2E - Claude history stored under another project folder", () =
   }, 60_000);
 
   async function startDaemon(): Promise<DaemonClient> {
-    daemon = await createTestZenticDaemon({
-      zenticHomeRoot,
+    daemon = await createTestZentlinkDaemon({
+      zentlinkHomeRoot,
       cleanup: false,
       providerOverrides: {
         [PROVIDER_ID]: {

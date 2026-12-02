@@ -1,7 +1,7 @@
 import type {
   ProviderTimelineItem,
   ProviderToolCallDetail,
-} from "@getzentic/plugin/server/provider";
+} from "@getzentlink/plugin/server/provider";
 import type { Step } from "./wire.js";
 
 export function toolItem(

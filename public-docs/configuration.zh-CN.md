@@ -10,19 +10,19 @@ nav: 配置
 
 ## 配置存放在哪里 {#where-config-lives}
 
-Zentic 默认使用 `~/.zentic` 作为主目录。配置文件是：
+Zentlink 默认使用 `~/.zentlink` 作为主目录。配置文件是：
 
 ```bash
-~/.zentic/config.json
+~/.zentlink/config.json
 ```
 
-你可以通过设置 `ZENTIC_HOME` 或在 CLI 命令上使用 `--home` 来更改主目录。
+你可以通过设置 `ZENTLINK_HOME` 或在 CLI 命令上使用 `--home` 来更改主目录。
 
 ## 优先级 {#precedence}
 
 托管的 `start` 和桌面应用先使用默认值，再应用 `config.json`。继承来的 daemon 设置环境变量会从它们的启动环境中移除。
 
-前台的 `zentic daemon run`、Docker 和直接由进程管理器启动的方式会在文件之后应用环境变量。已有的旧版进程管理器参数在 worker 重启后保持其优先级。修改部署覆盖项需要停止并重新启动该部署。列表类设置会在各个来源之间追加，包括主机名和 CORS 来源。
+前台的 `zentlink daemon run`、Docker 和直接由进程管理器启动的方式会在文件之后应用环境变量。已有的旧版进程管理器参数在 worker 重启后保持其优先级。修改部署覆盖项需要停止并重新启动该部署。列表类设置会在各个来源之间追加，包括主机名和 CORS 来源。
 
 ## 示例 {#example}
 
@@ -30,7 +30,7 @@ Zentic 默认使用 `~/.zentic` 作为主目录。配置文件是：
 
 ```json
 {
-  "$schema": "https://zentic.sh/schemas/zentic.config.v1.json",
+  "$schema": "https://zentic.sh/schemas/zentlink.config.v1.json",
   "version": 1,
   "daemon": {
     "listen": "127.0.0.1:6767",
@@ -47,9 +47,9 @@ Zentic 默认使用 `~/.zentic` 作为主目录。配置文件是：
 通过 CLI 编辑所选的文件：
 
 ```bash
-zentic daemon config get daemon.listen --home ~/zentic-test
-zentic daemon config set daemon.listen 127.0.0.1:6800 --home ~/zentic-test
-zentic daemon config unset features.webUi.enabled --home ~/zentic-test
+zentlink daemon config get daemon.listen --home ~/zentlink-test
+zentlink daemon config set daemon.listen 127.0.0.1:6800 --home ~/zentlink-test
+zentlink daemon config unset features.webUi.enabled --home ~/zentlink-test
 ```
 
 `get [path]` 报告已配置的值，并把缺失的字段标记为 unset。它不会创建主目录。`set` 会把输入解析为 JSON，否则当作字符串；`--string` 强制作为字面字符串。`--json` 选择输出格式。对于包含点号的动态键，请使用整个对象的 JSON。未知路径、无效值和无效的现有文件都会被拒绝，不会写入。密码使用 `set-password`。
@@ -59,13 +59,13 @@ zentic daemon config unset features.webUi.enabled --home ~/zentic-test
 直接编辑 `config.json` 后，重新加载它：
 
 ```bash
-zentic reload
+zentlink reload
 ```
 
 daemon 会在应用任何内容之前校验整个文件。它会应用运行时安全的更改，并列出仍然需要重启的设置。如果它报告了需要重启的路径，请运行：
 
 ```bash
-zentic daemon restart
+zentlink daemon restart
 ```
 
 运行时安全的设置包括：中继启用、MCP 设置、浏览器工具、主机名、CORS 来源、受信任的代理、Git 进程限制、Agent 和终端配置、Provider 定义、元数据生成、应用基础 URL、Provider 目录超时，以及全局插件开关。删除其中某个设置会应用该字段缺省时的行为；删除某个 Provider 会把它从之后的启动中移除。
@@ -78,13 +78,13 @@ zentic daemon restart
 
 ## Agent Provider {#agent-providers}
 
-Agent Provider，包括 Zentic 自带的一等 Provider 和你在 `agents.providers` 下添加的自定义条目，都在单独的页面中介绍。
+Agent Provider，包括 Zentlink 自带的一等 Provider 和你在 `agents.providers` 下添加的自定义条目，都在单独的页面中介绍。
 
-心智模型见 [Provider](/docs/providers)，Zentic 可以启动的全部 Agent 见[支持的 Provider](/docs/supported-providers)。要让 Claude 指向兼容 Anthropic 的端点（Z.AI、Alibaba/Qwen）、使用多个配置、自定义二进制文件、ACP Agent，以及了解 `additionalModels` 的合并行为，见[自定义 Provider](/docs/custom-providers)。完整的字段参考在 GitHub 上的 [docs/custom-providers.md](https://github.com/debin-ge/zentic/blob/main/docs/custom-providers.md)。
+心智模型见 [Provider](/docs/providers)，Zentlink 可以启动的全部 Agent 见[支持的 Provider](/docs/supported-providers)。要让 Claude 指向兼容 Anthropic 的端点（Z.AI、Alibaba/Qwen）、使用多个配置、自定义二进制文件、ACP Agent，以及了解 `additionalModels` 的合并行为，见[自定义 Provider](/docs/custom-providers)。完整的字段参考在 GitHub 上的 [docs/custom-providers.md](https://github.com/debin-ge/zentlink/blob/main/docs/custom-providers.md)。
 
 ## 空闲运行时 {#idle-runtimes}
 
-当 daemon 的基础条件允许清理，且 Provider 已实现的安全检查也允许时，Zentic 会在可恢复的 Agent 空闲一小时后释放其进程。你的下一条提示词会恢复同一个会话。要为整个主机禁用此功能，请在 **设置 → 你的主机 → Agents** 中关闭 **释放空闲 Agent**，或设置：
+当 daemon 的基础条件允许清理，且 Provider 已实现的安全检查也允许时，Zentlink 会在可恢复的 Agent 空闲一小时后释放其进程。你的下一条提示词会恢复同一个会话。要为整个主机禁用此功能，请在 **设置 → 你的主机 → Agents** 中关闭 **释放空闲 Agent**，或设置：
 
 ```json
 { "agents": { "idleRuntimeCleanup": false } }
@@ -94,17 +94,17 @@ Agent Provider，包括 Zentic 自带的一等 Provider 和你在 `agents.provid
 
 ## worktree {#worktrees}
 
-新的 worktree 默认创建在 `$ZENTIC_HOME/worktrees` 下。要把新的 worktree 放到其他位置，请设置 `worktrees.root`：
+新的 worktree 默认创建在 `$ZENTLINK_HOME/worktrees` 下。要把新的 worktree 放到其他位置，请设置 `worktrees.root`：
 
 ```json
 {
   "worktrees": {
-    "root": "/mnt/fast/zentic-worktrees"
+    "root": "/mnt/fast/zentlink-worktrees"
   }
 }
 ```
 
-相对路径基于 `ZENTIC_HOME` 解析。已有的 worktree 保持原位；修改此设置只会改变 Zentic 之后创建和发现由 Zentic 管理的 worktree 的位置。
+相对路径基于 `ZENTLINK_HOME` 解析。已有的 worktree 保持原位；修改此设置只会改变 Zentlink 之后创建和发现由 Zentlink 管理的 worktree 的位置。
 
 ## 语音 {#voice}
 
@@ -119,14 +119,14 @@ daemon 可以在同一个 HTTP 服务器上提供浏览器 Web 客户端。官�
 从 CLI 启用它：
 
 ```bash
-zentic daemon config set features.webUi.enabled true
-zentic daemon start
+zentlink daemon config set features.webUi.enabled true
+zentlink daemon start
 ```
 
 或者设置环境变量：
 
 ```bash
-ZENTIC_WEB_UI_ENABLED=true zentic daemon run
+ZENTLINK_WEB_UI_ENABLED=true zentlink daemon run
 ```
 
 或者把它持久化到 `config.json` 中：
@@ -148,7 +148,7 @@ ZENTIC_WEB_UI_ENABLED=true zentic daemon run
 daemon 日志默认使用独立的控制台输出和文件输出：
 
 - 控制台：`info` 及以上
-- 文件（`$ZENTIC_HOME/daemon.log`）：`trace` 及以上
+- 文件（`$ZENTLINK_HOME/daemon.log`）：`trace` 及以上
 - 文件轮转：单个文件最大 `10m`，除当前文件外保留 `3` 个轮转文件
 
 ```json
@@ -179,15 +179,15 @@ daemon 日志默认使用独立的控制台输出和文件输出：
 设置密码最简单的方式是使用 CLI：
 
 ```bash
-zentic daemon set-password
+zentlink daemon set-password
 ```
 
-它会提示你输入密码，把 bcrypt 哈希写入 `config.json`，并提示你重启 daemon。身份验证属于启动设置，因此 `zentic reload` 也会把它报告为需要重启。
+它会提示你输入密码，把 bcrypt 哈希写入 `config.json`，并提示你重启 daemon。身份验证属于启动设置，因此 `zentlink reload` 也会把它报告为需要重启。
 
-或者设置 `ZENTIC_PASSWORD` 环境变量（明文，启动时自动哈希）：
+或者设置 `ZENTLINK_PASSWORD` 环境变量（明文，启动时自动哈希）：
 
 ```bash
-ZENTIC_PASSWORD=my-secret zentic daemon start
+ZENTLINK_PASSWORD=my-secret zentlink daemon start
 ```
 
 或者直接把哈希写入 `config.json`：
@@ -211,23 +211,23 @@ CLI 按以下顺序获取密码：
 1. `tcp://` 主机 URI 上的 `password` 查询参数：
 
    ```bash
-   zentic --host "tcp://192.168.1.10:6767?password=my-secret" ls
+   zentlink --host "tcp://192.168.1.10:6767?password=my-secret" ls
    ```
 
-2. `ZENTIC_PASSWORD` 环境变量，在主机未携带内嵌密码时作为后备使用（适用于 `localhost:6767`、裸的 `host:port`，或不带 `password=` 查询参数的 `tcp://` 主机）：
+2. `ZENTLINK_PASSWORD` 环境变量，在主机未携带内嵌密码时作为后备使用（适用于 `localhost:6767`、裸的 `host:port`，或不带 `password=` 查询参数的 `tcp://` 主机）：
 
    ```bash
-   ZENTIC_PASSWORD=my-secret zentic ls
-   ZENTIC_PASSWORD=my-secret zentic --host 192.168.1.10:6767 ls
+   ZENTLINK_PASSWORD=my-secret zentlink ls
+   ZENTLINK_PASSWORD=my-secret zentlink --host 192.168.1.10:6767 ls
    ```
 
-URI 中的 `password=` 总是优先于环境变量，因此你可以全局设置 `ZENTIC_PASSWORD`，同时通过在 URI 中写明密码来连接另一个 daemon。
+URI 中的 `password=` 总是优先于环境变量，因此你可以全局设置 `ZENTLINK_PASSWORD`，同时通过在 URI 中写明密码来连接另一个 daemon。
 
 在移动应用中，在直接连接的设置界面输入密码。
 
 ## 中继 {#relay}
 
-新的主目录会写入 `daemon.relay.enabled: false`。配对设备时，Zentic 会先询问再启用中继；已有的主目录保留其已保存的值。选择和配置连接方式见[连接方式](/docs/connectivity)，中继的加密模型见[安全](/docs/security)。
+新的主目录会写入 `daemon.relay.enabled: false`。配对设备时，Zentlink 会先询问再启用中继；已有的主目录保留其已保存的值。选择和配置连接方式见[连接方式](/docs/connectivity)，中继的加密模型见[安全](/docs/security)。
 
 在 `config.json` 中设置持久化的值：
 
@@ -241,41 +241,41 @@ URI 中的 `password=` 总是优先于环境变量，因此你可以全局设置
 }
 ```
 
-`ZENTIC_RELAY_ENABLED=true|false` 会为前台部署覆盖文件中的值。托管的 `start` 使用文件中的值。在通过应用或 `zentic daemon pair --relay` 修改中继之前，请结束并重新启动部署以移除它的覆盖项。
+`ZENTLINK_RELAY_ENABLED=true|false` 会为前台部署覆盖文件中的值。托管的 `start` 使用文件中的值。在通过应用或 `zentlink daemon pair --relay` 修改中继之前，请结束并重新启动部署以移除它的覆盖项。
 
 ## 常用环境变量 {#common-env-vars}
 
-- `ZENTIC_HOME`，设置 Zentic 主目录
-- `ZENTIC_HOST`，设置 CLI 命令的 daemon 目标
-- `ZENTIC_PASSWORD`，在 daemon 上表示要求的密码（明文，启动时哈希）；在 CLI 上表示主机 URI 未包含密码时用于连接的密码
-- `ZENTIC_LISTEN`，覆盖 `daemon.listen`
-- `ZENTIC_RELAY_ENABLED`，为本次 daemon 启动启用或关闭出站中继
-- `ZENTIC_HOSTNAMES`，覆盖或扩展 `daemon.hostnames`
-- `ZENTIC_ALLOWED_HOSTS`，`ZENTIC_HOSTNAMES` 的已弃用别名
-- `ZENTIC_WEB_UI_ENABLED`，启用或关闭由 daemon 提供的 Web UI
-- `ZENTIC_WEB_UI_DIST_DIR`，覆盖 daemon Web UI 的构建目录
-- `ZENTIC_TRUSTED_PROXIES`，为 `X-Forwarded-*` 请求头配置受信任的反向代理范围
-- `ZENTIC_LOG_CONSOLE_LEVEL`，覆盖 `log.console.level`
-- `ZENTIC_LOG_FILE_LEVEL`，覆盖 `log.file.level`
-- `ZENTIC_LOG_FILE_PATH`，覆盖 `log.file.path`
-- `ZENTIC_LOG_FILE_ROTATE_SIZE`，覆盖 `log.file.rotate.maxSize`
-- `ZENTIC_LOG_FILE_ROTATE_COUNT`，覆盖 `log.file.rotate.maxFiles`
-- `ZENTIC_LOG`、`ZENTIC_LOG_FORMAT`，旧版日志覆盖项（仍受支持）
+- `ZENTLINK_HOME`，设置 Zentlink 主目录
+- `ZENTLINK_HOST`，设置 CLI 命令的 daemon 目标
+- `ZENTLINK_PASSWORD`，在 daemon 上表示要求的密码（明文，启动时哈希）；在 CLI 上表示主机 URI 未包含密码时用于连接的密码
+- `ZENTLINK_LISTEN`，覆盖 `daemon.listen`
+- `ZENTLINK_RELAY_ENABLED`，为本次 daemon 启动启用或关闭出站中继
+- `ZENTLINK_HOSTNAMES`，覆盖或扩展 `daemon.hostnames`
+- `ZENTLINK_ALLOWED_HOSTS`，`ZENTLINK_HOSTNAMES` 的已弃用别名
+- `ZENTLINK_WEB_UI_ENABLED`，启用或关闭由 daemon 提供的 Web UI
+- `ZENTLINK_WEB_UI_DIST_DIR`，覆盖 daemon Web UI 的构建目录
+- `ZENTLINK_TRUSTED_PROXIES`，为 `X-Forwarded-*` 请求头配置受信任的反向代理范围
+- `ZENTLINK_LOG_CONSOLE_LEVEL`，覆盖 `log.console.level`
+- `ZENTLINK_LOG_FILE_LEVEL`，覆盖 `log.file.level`
+- `ZENTLINK_LOG_FILE_PATH`，覆盖 `log.file.path`
+- `ZENTLINK_LOG_FILE_ROTATE_SIZE`，覆盖 `log.file.rotate.maxSize`
+- `ZENTLINK_LOG_FILE_ROTATE_COUNT`，覆盖 `log.file.rotate.maxFiles`
+- `ZENTLINK_LOG`、`ZENTLINK_LOG_FORMAT`，旧版日志覆盖项（仍受支持）
 - `OPENAI_API_KEY`，覆盖 OpenAI Provider 密钥
 - `OPENAI_STT_API_KEY`、`OPENAI_STT_BASE_URL`，OpenAI 语音转文字端点（听写和语音模式 STT）
 - `OPENAI_TTS_API_KEY`、`OPENAI_TTS_BASE_URL`，OpenAI 文字转语音端点（语音模式 TTS）
-- `ZENTIC_VOICE_LLM_PROVIDER`，覆盖语音 LLM Provider（`claude`、`codex`、`opencode`）
-- `ZENTIC_DICTATION_STT_PROVIDER`、`ZENTIC_VOICE_STT_PROVIDER`、`ZENTIC_VOICE_TTS_PROVIDER`，覆盖语音 Provider 的选择（`local` 或 `openai`）
-- `ZENTIC_LOCAL_MODELS_DIR`，控制本地模型目录
-- `ZENTIC_DICTATION_LOCAL_STT_MODEL`，覆盖本地听写 STT 模型
-- `ZENTIC_VOICE_LOCAL_STT_MODEL`、`ZENTIC_VOICE_LOCAL_TTS_MODEL`，覆盖本地语音 STT/TTS 模型
-- `ZENTIC_DICTATION_LANGUAGE`、`ZENTIC_VOICE_LANGUAGE`，覆盖听写和语音 STT 的语言
-- `ZENTIC_VOICE_LOCAL_TTS_SPEAKER_ID`、`ZENTIC_VOICE_LOCAL_TTS_SPEED`，可选的本地语音 TTS 调优
+- `ZENTLINK_VOICE_LLM_PROVIDER`，覆盖语音 LLM Provider（`claude`、`codex`、`opencode`）
+- `ZENTLINK_DICTATION_STT_PROVIDER`、`ZENTLINK_VOICE_STT_PROVIDER`、`ZENTLINK_VOICE_TTS_PROVIDER`，覆盖语音 Provider 的选择（`local` 或 `openai`）
+- `ZENTLINK_LOCAL_MODELS_DIR`，控制本地模型目录
+- `ZENTLINK_DICTATION_LOCAL_STT_MODEL`，覆盖本地听写 STT 模型
+- `ZENTLINK_VOICE_LOCAL_STT_MODEL`、`ZENTLINK_VOICE_LOCAL_TTS_MODEL`，覆盖本地语音 STT/TTS 模型
+- `ZENTLINK_DICTATION_LANGUAGE`、`ZENTLINK_VOICE_LANGUAGE`，覆盖听写和语音 STT 的语言
+- `ZENTLINK_VOICE_LOCAL_TTS_SPEAKER_ID`、`ZENTLINK_VOICE_LOCAL_TTS_SPEED`，可选的本地语音 TTS 调优
 
 ## Schema {#schema}
 
 要在编辑器中获得自动补全和校验，请把 `$schema` 设为：
 
 ```
-https://zentic.sh/schemas/zentic.config.v1.json
+https://zentic.sh/schemas/zentlink.config.v1.json
 ```

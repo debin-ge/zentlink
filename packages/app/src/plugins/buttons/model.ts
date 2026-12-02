@@ -6,7 +6,7 @@ import type {
   PluginButtonRegistration,
   PluginHeaderButtonContribution,
   PluginComposerPillContribution,
-} from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
 import type { InstalledPlugin } from "../types";
 import {
   requireButtonId,

@@ -10,15 +10,15 @@ import {
   deriveAgentStateBucket,
   getWorkspaceStateBucketPriority,
   type WorkspaceStateBucket,
-} from "@getzentic/protocol/agent-state-bucket";
-import { getParentAgentIdFromLabels } from "@getzentic/protocol/agent-labels";
+} from "@getzentlink/protocol/agent-state-bucket";
+import { getParentAgentIdFromLabels } from "@getzentlink/protocol/agent-labels";
 import { SortablePager } from "./pagination/sortable-pager.js";
 import type { PersistedProjectRecord, PersistedWorkspaceRecord } from "./workspace-registry.js";
 import { resolveProjectDisplayName } from "./workspace-registry.js";
 import {
   deriveTerminalActivityStatusBucket,
   type TerminalActivity,
-} from "@getzentic/protocol/terminal-activity";
+} from "@getzentlink/protocol/terminal-activity";
 import type { ProviderSubagentDescriptor } from "./agent/provider-subagents/store.js";
 
 const FETCH_WORKSPACES_SORT_KEYS = [

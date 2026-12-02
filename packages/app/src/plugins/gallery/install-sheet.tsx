@@ -1,11 +1,11 @@
-import { brandDocsUrl } from "@getzentic/protocol/brand-domains";
+import { brandDocsUrl } from "@getzentlink/protocol/brand-domains";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { PluginListItem } from "@getzentic/protocol/messages";
-import type { PluginListing } from "@getzentic/protocol/plugin-registry";
+import type { PluginListItem } from "@getzentlink/protocol/messages";
+import type { PluginListing } from "@getzentlink/protocol/plugin-registry";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { SettingsCard, SettingsRow } from "@/components/settings";
 import { Alert } from "@/components/ui/alert";

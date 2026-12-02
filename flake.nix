@@ -1,5 +1,5 @@
 {
-  description = "Zentic - self-hosted daemon for AI coding agents";
+  description = "Zentlink - self-hosted daemon for AI coding agents";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -25,8 +25,8 @@
         system:
         let
           pkgs = pkgsFor system;
-          zentic = pkgs.callPackage ./nix/package.nix { };
-          versionParts = pkgs.lib.splitString "." zentic.version;
+          zentlink = pkgs.callPackage ./nix/package.nix { };
+          versionParts = pkgs.lib.splitString "." zentlink.version;
           sourceRevision = if self ? revCount && self.revCount != null then self.revCount else 0;
           buildRevision = sourceRevision - (sourceRevision / 10000) * 10000;
           desktopBuildVersion = pkgs.lib.concatStringsSep "." [
@@ -36,10 +36,10 @@
           ];
         in
         {
-          default = zentic;
-          zentic = zentic;
+          default = zentlink;
+          zentlink = zentlink;
           desktop = pkgs.callPackage ./nix/desktop-package.nix {
-            inherit zentic;
+            inherit zentlink;
             buildVersion = desktopBuildVersion;
           };
         }
@@ -54,18 +54,18 @@
         in
         {
           license-metadata =
-            assert packages.zentic.meta.license.spdxId == license;
+            assert packages.zentlink.meta.license.spdxId == license;
             assert packages.desktop.meta.license.spdxId == license;
-            pkgs.runCommand "zentic-license-metadata" { } "touch $out";
+            pkgs.runCommand "zentlink-license-metadata" { } "touch $out";
         }
       );
 
-      nixosModules.default = self.nixosModules.zentic;
-      nixosModules.zentic =
+      nixosModules.default = self.nixosModules.zentlink;
+      nixosModules.zentlink =
         { pkgs, lib, ... }:
         {
           imports = [ ./nix/module.nix ];
-          services.zentic.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+          services.zentlink.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.default;
         };
 
       devShells = forAllSystems (

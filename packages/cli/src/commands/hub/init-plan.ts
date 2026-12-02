@@ -26,7 +26,7 @@ export interface HubInitScaffold {
 }
 
 export function hubLoginResumeCommand(step: "connect" | "init", origin: string): string {
-  return step === "connect" ? `zentic hub connect ${origin}` : "zentic hub init";
+  return step === "connect" ? `zentlink hub connect ${origin}` : "zentlink hub init";
 }
 
 export function resolveHubInitConnection(
@@ -51,7 +51,7 @@ export function resolveHubInitConnection(
 export function createHubInitScaffold(input: HubInitScaffoldInput): HubInitScaffold {
   const provider = providerScaffold(input.provider, input.providerFilters);
   return {
-    triggerPath: `.zentic/triggers/${input.provider}-help.yml`,
+    triggerPath: `.zentlink/triggers/${input.provider}-help.yml`,
     trigger: YAML.stringify(
       triggerDocument({
         ...provider,
@@ -87,8 +87,8 @@ function providerScaffold(
       name: "github-help",
       event: "github.issue_comment",
       connection,
-      filters: { repo, contains: "@zentic", from_users: [user] },
-      testAction: `Comment \`@zentic have a look\` on ${repo}.`,
+      filters: { repo, contains: "@zentlink", from_users: [user] },
+      testAction: `Comment \`@zentlink have a look\` on ${repo}.`,
     };
   }
 
@@ -100,7 +100,7 @@ function providerScaffold(
       connection,
       filters: { from_users: [user] },
       reply: "slack.reply",
-      testAction: "Mention `@Zentic have a look` in Slack.",
+      testAction: "Mention `@Zentlink have a look` in Slack.",
     };
   }
 
@@ -110,7 +110,7 @@ function providerScaffold(
     connection,
     filters: { from_users: [user] },
     reply: "discord.reply",
-    testAction: "Mention `@Zentic have a look` in Discord.",
+    testAction: "Mention `@Zentlink have a look` in Discord.",
   };
 }
 
@@ -135,7 +135,7 @@ function triggerDocument(input: {
       continuation: { mode: "conversation" },
       max_runtime: "90m",
       idle_timeout: "10m",
-      prompt: `${replyInstruction}complete this request and call hub.finish_execution when done.\n\n<user-prompt>\n\${{ zentic.prompt }}\n</user-prompt>\n`,
+      prompt: `${replyInstruction}complete this request and call hub.finish_execution when done.\n\n<user-prompt>\n\${{ zentlink.prompt }}\n</user-prompt>\n`,
       ...(input.reply === undefined
         ? {}
         : { outputs: { [input.reply]: { max: 1, required: true } } }),

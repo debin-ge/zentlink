@@ -1,9 +1,9 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { afterEach, expect, test, vi } from "vitest";
-import { createZenticApi, createZenticClient } from "./index.js";
+import { createZentlinkApi, createZentlinkClient } from "./index.js";
 import { DaemonClient } from "./daemon-client.js";
-import type { ZenticAgent, ZenticClient, ZenticWorkspace } from "./index.js";
+import type { ZentlinkAgent, ZentlinkClient, ZentlinkWorkspace } from "./index.js";
 
 type FakeWebSocketHandler = (...args: unknown[]) => void;
 
@@ -101,8 +101,8 @@ async function connectClient(
     providersSnapshotCwd: true,
     ownedSubscriptions: true,
   },
-): Promise<{ client: ZenticClient; ws: FakeWebSocket }> {
-  const client = createZenticClient({
+): Promise<{ client: ZentlinkClient; ws: FakeWebSocket }> {
+  const client = createZentlinkClient({
     url: "ws://daemon.test",
     webSocketFactory: (url) => new FakeWebSocket(url),
     reconnect: { enabled: false },
@@ -117,7 +117,7 @@ async function connectClient(
     clientType: "cli",
     protocolVersion: 1,
   });
-  expect(hello.clientId).toEqual(expect.stringMatching(/^zentic-sdk-/));
+  expect(hello.clientId).toEqual(expect.stringMatching(/^zentlink-sdk-/));
   ws.message(
     sessionMessage({
       type: "status",
@@ -150,13 +150,13 @@ function acknowledgeObservation(ws: FakeWebSocket, subscriptionId: string): void
   );
 }
 
-async function observeAgents(client: ZenticClient, ws: FakeWebSocket): Promise<string> {
+async function observeAgents(client: ZentlinkClient, ws: FakeWebSocket): Promise<string> {
   const ready = client.agents.list({ subscribe: {} });
   acknowledgeObservation(ws, "agents-sdk");
   return (await ready).subscriptionId!;
 }
 
-function createWorkspace(input: Partial<ZenticWorkspace> = {}): ZenticWorkspace {
+function createWorkspace(input: Partial<ZentlinkWorkspace> = {}): ZentlinkWorkspace {
   return {
     id: "workspace_sdk",
     projectId: "project_sdk",
@@ -177,7 +177,7 @@ function createWorkspace(input: Partial<ZenticWorkspace> = {}): ZenticWorkspace 
   };
 }
 
-function createAgent(input: Partial<ZenticAgent> = {}): ZenticAgent {
+function createAgent(input: Partial<ZentlinkAgent> = {}): ZentlinkAgent {
   return {
     id: "agent_sdk",
     provider: "codex",
@@ -209,7 +209,7 @@ function createAgent(input: Partial<ZenticAgent> = {}): ZenticAgent {
   };
 }
 
-test("createZenticClient exposes workspace list through the daemon client", async () => {
+test("createZentlinkClient exposes workspace list through the daemon client", async () => {
   const { client, ws } = await connectClient();
 
   const listPromise = client.workspaces.list({
@@ -254,16 +254,16 @@ test("createZenticClient exposes workspace list through the daemon client", asyn
   await client.close();
 });
 
-test("createZenticApi borrows daemon capabilities without exposing connection ownership", () => {
+test("createZentlinkApi borrows daemon capabilities without exposing connection ownership", () => {
   const daemonClient = new DaemonClient({
     url: "ws://daemon.test",
     clientId: "borrowed-api",
     reconnect: { enabled: false },
   });
 
-  const zentic = createZenticApi(daemonClient);
+  const zentlink = createZentlinkApi(daemonClient);
 
-  expect(Object.keys(zentic).sort()).toEqual([
+  expect(Object.keys(zentlink).sort()).toEqual([
     "agents",
     "config",
     "dispose",
@@ -274,9 +274,9 @@ test("createZenticApi borrows daemon capabilities without exposing connection ow
     "terminals",
     "workspaces",
   ]);
-  expect("connect" in zentic).toBe(false);
-  expect("close" in zentic).toBe(false);
-  expect("skills" in zentic.agents).toBe(false);
+  expect("connect" in zentlink).toBe(false);
+  expect("close" in zentlink).toBe(false);
+  expect("skills" in zentlink.agents).toBe(false);
 });
 
 test("agent handles send permission responses for their agent", async () => {
@@ -473,7 +473,7 @@ test("agent actions list the daemon directory without exposing the low-level cli
                 isGit: false,
                 currentBranch: null,
                 remoteUrl: null,
-                isZenticOwnedWorktree: false,
+                isZentlinkOwnedWorktree: false,
                 mainRepoRoot: null,
               },
             },
@@ -1790,14 +1790,14 @@ test("agent config requires provider/model syntax", async () => {
 test("canceled timeline handles and captured state are collectible while their API stays alive", async () => {
   const source = `
     import assert from "node:assert/strict";
-    import { createZenticApi } from ${JSON.stringify(new URL("./index.ts", import.meta.url).href)};
+    import { createZentlinkApi } from ${JSON.stringify(new URL("./index.ts", import.meta.url).href)};
     import { DaemonClient } from ${JSON.stringify(new URL("./daemon-client.ts", import.meta.url).href)};
     const drivers = [], apis = [];
     let errors = 0;
     async function batch(mode) {
       const driver = new DaemonClient({ url: "ws://127.0.0.1:1/ws", clientId: mode, reconnect: { enabled: false } });
       const scope = new AbortController();
-      const api = createZenticApi(driver, { signal: scope.signal });
+      const api = createZentlinkApi(driver, { signal: scope.signal });
       drivers.push(driver); apis.push(api);
       const refs = [], ready = [];
       for (let i = 0; i < 100; i++) {
@@ -1837,7 +1837,7 @@ test("canceled timeline handles and captured state are collectible while their A
   `;
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
-      ([key]) => !/^(ZENTIC_|EXPO_|E2E_|AGENT_BROWSER_)/.test(key),
+      ([key]) => !/^(ZENTLINK_|EXPO_|E2E_|AGENT_BROWSER_)/.test(key),
     ),
   );
   const result = await promisify(execFile)(
@@ -1863,8 +1863,8 @@ test("qualified parents preserve foreign identity without resolving an equal loc
   expect(request).toMatchObject({
     labels: {
       task: "preserved",
-      "zentic.parent-agent-id": "same-parent",
-      "zentic.parent-server-id": "srv_parent_elsewhere",
+      "zentlink.parent-agent-id": "same-parent",
+      "zentlink.parent-server-id": "srv_parent_elsewhere",
     },
   });
   ws.message(

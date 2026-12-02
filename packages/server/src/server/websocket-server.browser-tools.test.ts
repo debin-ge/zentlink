@@ -6,9 +6,9 @@ import type {
   BrowserAutomationCommandName,
   BrowserAutomationExecuteRequest,
   BrowserAutomationExecuteResponse,
-} from "@getzentic/protocol/browser-automation/rpc-schemas";
-import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getzentic/protocol/browser-automation/rpc-schemas";
-import { CLIENT_CAPS } from "@getzentic/protocol/client-capabilities";
+} from "@getzentlink/protocol/browser-automation/rpc-schemas";
+import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getzentlink/protocol/browser-automation/rpc-schemas";
+import { CLIENT_CAPS } from "@getzentlink/protocol/client-capabilities";
 import type pino from "pino";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -302,7 +302,7 @@ function createVoiceAssistantWebSocketServer(params: {
     createStub<AgentManager>(agentManager),
     createStub<AgentStorage>({}),
     createStub<DownloadTokenStore>({}),
-    "/tmp/zentic-browser-tools-websocket-test",
+    "/tmp/zentlink-browser-tools-websocket-test",
     createStub<DaemonConfigStore>(daemonConfigStore),
     null,
     { allowedOrigins: new Set(["*"]) },

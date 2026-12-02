@@ -1,4 +1,4 @@
-import type { PluginTimelineTransformerContribution } from "@getzentic/plugin/client";
+import type { PluginTimelineTransformerContribution } from "@getzentlink/plugin/client";
 import { z } from "zod";
 import { piTaskListSchema } from "../shared/pi-tasks";
 

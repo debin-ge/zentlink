@@ -1,4 +1,4 @@
-import type { AgentAddress } from "@getzentic/protocol/addresses";
+import type { AgentAddress } from "@getzentlink/protocol/addresses";
 import { useHosts } from "@/runtime/host-runtime";
 import { useCallback, useMemo, type ReactElement, type ReactNode } from "react";
 import { Text, View } from "react-native";
@@ -113,7 +113,7 @@ export function SubagentsTrack({
       ) : null}
       {rows.map((row, index) => (
         <SubagentsTrackRow
-          key={row.kind === "zentic" ? `${row.address.serverId}:${row.id}` : row.id}
+          key={row.kind === "zentlink" ? `${row.address.serverId}:${row.id}` : row.id}
           row={row}
           serverId={serverId}
           onOpenSubagent={onOpenSubagent}
@@ -207,7 +207,7 @@ function SubagentsTrackRow({
 }: SubagentsTrackRowProps): ReactElement {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
-  const rowServerId = row.kind === "zentic" ? row.address.serverId : serverId;
+  const rowServerId = row.kind === "zentlink" ? row.address.serverId : serverId;
   const hostLabel = useHosts().find((host) => host.serverId === rowServerId)?.label ?? rowServerId;
   const presentation = useRowPresentation(row, rowServerId);
   const displayLabel =
@@ -220,10 +220,10 @@ function SubagentsTrackRow({
     }
   }, [onOpenProviderSubagent, onOpenSubagent, row]);
   const handleArchivePress = useCallback(() => {
-    if (row.kind === "zentic") onArchiveSubagent(row.address);
+    if (row.kind === "zentlink") onArchiveSubagent(row.address);
   }, [onArchiveSubagent, row]);
   const handleDetachPress = useCallback(() => {
-    if (row.kind === "zentic") onDetachSubagent?.(row.address);
+    if (row.kind === "zentlink") onDetachSubagent?.(row.address);
   }, [onDetachSubagent, row]);
   const actionsAlwaysVisible = isNative || isCompact;
 
@@ -235,16 +235,16 @@ function SubagentsTrackRow({
           <Text style={styles.rowTitle} numberOfLines={1}>
             {displayLabel}
           </Text>
-          {row.kind === "zentic" ? (
+          {row.kind === "zentlink" ? (
             <>
               <SubagentFacts rowId={row.id} text={rowServerId !== serverId ? hostLabel : ""} />
-              <ZenticSubagentFacts serverId={rowServerId} agentId={row.id} />
+              <ZentlinkSubagentFacts serverId={rowServerId} agentId={row.id} />
             </>
           ) : (
             <SubagentFacts rowId={row.id} text={presentation.subtitle} />
           )}
         </View>
-        {row.kind === "zentic" ? (
+        {row.kind === "zentlink" ? (
           <SubagentRowActions
             rowId={row.id}
             displayLabel={displayLabel}
@@ -285,7 +285,7 @@ function SubagentsTrackRow({
 }
 
 /** The same facts line the agent's sheet shows when it opens without its composer. */
-function ZenticSubagentFacts({ serverId, agentId }: { serverId: string; agentId: string }) {
+function ZentlinkSubagentFacts({ serverId, agentId }: { serverId: string; agentId: string }) {
   const text = useAgentFactsLine(serverId, agentId);
   return <SubagentFacts rowId={agentId} text={text} />;
 }

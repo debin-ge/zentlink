@@ -52,13 +52,15 @@ function summarizeTurn(
 }
 
 function hasWork(tools: OverviewSummary): boolean {
-  const { zenticActions, thoughtCount: _thoughtCount, ...counts } = tools;
-  return Object.keys(zenticActions).length > 0 || Object.values(counts).some((count) => count > 0);
+  const { zentlinkActions, thoughtCount: _thoughtCount, ...counts } = tools;
+  return (
+    Object.keys(zentlinkActions).length > 0 || Object.values(counts).some((count) => count > 0)
+  );
 }
 
 function hasSameWork(a: OverviewSummary, b: OverviewSummary): boolean {
-  const { zenticActions: actionsA, ...countsA } = a;
-  const { zenticActions: actionsB, ...countsB } = b;
+  const { zentlinkActions: actionsA, ...countsA } = a;
+  const { zentlinkActions: actionsB, ...countsB } = b;
   return hasSameCounts(countsA, countsB) && hasSameCounts(actionsA, actionsB);
 }
 

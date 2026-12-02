@@ -9,7 +9,7 @@ interface HardwareKeyboardModule {
     handler: (event: HardwareKeyboardEvent) => void,
   ): { remove(): void };
 }
-const module = requireNativeModule<HardwareKeyboardModule>("ZenticHardwareKeyboard");
+const module = requireNativeModule<HardwareKeyboardModule>("ZentlinkHardwareKeyboard");
 export function subscribeHardwareKeyboard(
   handler: (event: HardwareKeyboardEvent) => void,
 ): () => void {

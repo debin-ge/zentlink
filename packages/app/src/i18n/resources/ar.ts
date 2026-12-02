@@ -812,7 +812,7 @@ export const ar: TranslationResources = {
       },
       routes: {
         public: "الوكيل العكسي",
-        zentic: "Memorable",
+        zentlink: "Memorable",
         direct: "مباشر",
       },
       states: {
@@ -923,7 +923,7 @@ export const ar: TranslationResources = {
           updateCurrent: "التحديث غير متاح لأن هذا الفرع محدث بالفعل باستخدام{{baseRef}}",
           mergePrNoGithub: "دمج PR غير متاح الآن لأن GitHub غير متصل",
           archiveNotWorktree:
-            "الأرشيف غير متاح هنا لأنه لم يتم إنشاء مساحة العمل هذه كشجرة عمل Zentic",
+            "الأرشيف غير متاح هنا لأنه لم يتم إنشاء مساحة العمل هذه كشجرة عمل Zentlink",
           mergePrNoForge: "دمج {{noun}} غير متاح الآن لأن {{brand}} غير متصل",
           mergePrMissing: "دمج PR غير متاح لأنه لا يوجد طلب سحب حتى الآن",
           mergePrDraft: "دمج PR غير متاح لأن طلب السحب لا يزال مسودة",
@@ -1291,7 +1291,7 @@ export const ar: TranslationResources = {
       reportIssue: "الإبلاغ عن مشكلة",
       github: "إنشاء مشكلة على GitHub",
       whatsNew: "ما الجديد",
-      appName: "Zentic",
+      appName: "Zentlink",
     },
     sections: {
       sessions: "السجل",
@@ -1442,7 +1442,7 @@ export const ar: TranslationResources = {
       close: "إغلاق النافذة",
     },
     quitting: {
-      title: "جارٍ إنهاء Zentic...",
+      title: "جارٍ إنهاء Zentlink...",
       detail: "إيقاف البرنامج الخفي المحلي.",
     },
     daemon: {
@@ -1457,20 +1457,20 @@ export const ar: TranslationResources = {
       },
       management: {
         title: "إدارة البرنامج الخفي المدمج",
-        hint: "اسمح لـ Zentic ببدء تشغيل البرنامج الخفي المدمج وإيقافه",
+        hint: "اسمح لـ Zentlink ببدء تشغيل البرنامج الخفي المدمج وإيقافه",
         pauseTitle: "وقفة المدمج في البرنامج الخفي",
         pauseMessage:
           "سيؤدي هذا إلى إيقاف البرنامج الخفي المدمج على الفور. سيتم إيقاف تشغيل الوكلاء والمحطات الطرفية المتصلة بالبرنامج الخفي المدمج.",
         pauseAndStop: "وقفة وتوقف",
         registrationFailed:
-          "Built-in daemon started, but Zentic could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
+          "Built-in daemon started, but Zentlink could not save the localhost connection. Toggle daemon management off and on again, or add localhost manually.",
         pausedStopFailed:
-          "تم إيقاف إدارة البرنامج الخفي المضمنة مؤقتًا، لكن لم يتمكن Zentic من إيقاف البرنامج الخفي.",
+          "تم إيقاف إدارة البرنامج الخفي المضمنة مؤقتًا، لكن لم يتمكن Zentlink من إيقاف البرنامج الخفي.",
         updateFailed: "غير قادر على تحديث إدارة البرنامج الخفي المضمنة.",
       },
       keepRunning: {
         title: "استمر في تشغيل البرنامج الخفي بعد الإقلاع عن التدخين",
-        hint: "يستمر تشغيل Daemon عند إنهاء Zentic",
+        hint: "يستمر تشغيل Daemon عند إنهاء Zentlink",
       },
       logs: {
         title: "ملف السجل",
@@ -1485,7 +1485,7 @@ export const ar: TranslationResources = {
       fullStatus: {
         title: "الوضع الكامل",
         modalTitle: "حالة Daemon",
-        hint: "يقوم بتشغيل`zentic daemon status`ويظهر الإخراج",
+        hint: "يقوم بتشغيل`zentlink daemon status`ويظهر الإخراج",
         view: "عرض الحالة",
         copied: "تم نسخ الحالة إلى الحافظة.",
         fetchFailed: "فشل جلب حالة البرنامج الخفي:{{message}}",
@@ -1536,7 +1536,7 @@ export const ar: TranslationResources = {
     },
     rosetta: {
       title: "قم بتنزيل نسخة Apple Silicon",
-      runningIntel: "أنت تقوم بتشغيل إصدار Intel من Zentic ضمن Rosetta على Apple Silicon.",
+      runningIntel: "أنت تقوم بتشغيل إصدار Intel من Zentlink ضمن Rosetta على Apple Silicon.",
       highCpu:
         "يؤدي هذا إلى ارتفاع استخدام وحدة المعالجة المركزية. قم بتنزيل إصدار Apple Silicon لإصلاحه.",
       download: "تحميل",
@@ -1579,7 +1579,7 @@ export const ar: TranslationResources = {
         microphone: "لم يتم التحقق من حالة الميكروفون بعد.",
       },
       testNotification: {
-        title: "اختبار الإخطار Zentic",
+        title: "اختبار الإخطار Zentlink",
         body: "إذا كان بإمكانك رؤية ذلك، فهذا يعني أن إشعارات سطح المكتب تعمل.",
         notDelivered: "لم يتم تسليم الإخطار. تحقق من إعدادات النظام > الإشعارات.",
         failed: "فشل في إرسال الإخطار.",
@@ -1588,14 +1588,14 @@ export const ar: TranslationResources = {
     integrations: {
       cli: {
         statusFailed: "غير قادر على التحقق من حالة تثبيت CLI.",
-        installFailed: "غير قادر على تثبيت ZenticCLI.",
-        uninstallFailed: "تعذر إلغاء تثبيت Zentic CLI.",
-        keptForeign: "تم الإبقاء على أمر zentic لم يثبته Zentic. احذفه بنفسك لإلغاء تثبيته.",
+        installFailed: "غير قادر على تثبيت ZentlinkCLI.",
+        uninstallFailed: "تعذر إلغاء تثبيت Zentlink CLI.",
+        keptForeign: "تم الإبقاء على أمر zentlink لم يثبته Zentlink. احذفه بنفسك لإلغاء تثبيته.",
       },
     },
   },
   rootError: {
-    title: "واجه Zentic مشكلة.",
+    title: "واجه Zentlink مشكلة.",
     body: "جرّب مرة أخرى لإعادة تحميل التطبيق. إذا استمر حدوث ذلك، فأرفق التفاصيل أدناه عند الإبلاغ عنه.",
     details: "التفاصيل",
   },
@@ -1697,7 +1697,7 @@ export const ar: TranslationResources = {
   },
   onboarding: {
     setup: {
-      title: "Zentic",
+      title: "Zentlink",
       stepCounter: "الخطوة {{current}} من {{total}}",
       skip: "تخطي الإعداد",
       continue: "متابعة",
@@ -1705,13 +1705,13 @@ export const ar: TranslationResources = {
       steps: {
         appearance: {
           label: "المظهر",
-          title: "مرحبًا بك في Zentic",
+          title: "مرحبًا بك في Zentlink",
           description: "لنبدأ باختيار المظهر",
         },
         providers: {
           label: "المزوّدون",
           title: "وكلاؤك",
-          description: "يشغّل Zentic أدوات CLI للوكلاء المثبتة على هذا الكمبيوتر",
+          description: "يشغّل Zentlink أدوات CLI للوكلاء المثبتة على هذا الكمبيوتر",
         },
         projects: {
           label: "المشاريع",
@@ -1731,14 +1731,14 @@ export const ar: TranslationResources = {
         },
         orchestration: {
           label: "التنسيق",
-          title: "اسمح للوكلاء باستخدام Zentic",
+          title: "اسمح للوكلاء باستخدام Zentlink",
           description: "اسمح لوكلائك بإنشاء مساحات عمل والتحدث مع وكلاء آخرين",
         },
         phone: {
           label: "الجوال",
           title: "خذ وكلاءك معك",
           description:
-            "يتيح لك تطبيق الجوال الأصلي كامل الميزات التحكم في أي كمبيوتر يعمل عليه Zentic من هاتفك",
+            "يتيح لك تطبيق الجوال الأصلي كامل الميزات التحكم في أي كمبيوتر يعمل عليه Zentlink من هاتفك",
           appStore: "App Store",
           googlePlay: "Google Play",
           connectTitle: "اختر طريقة الاتصال",
@@ -1750,7 +1750,7 @@ export const ar: TranslationResources = {
         },
       },
     },
-    title: "مرحبا بكم في Zentic",
+    title: "مرحبا بكم في Zentlink",
     subtitle: "قم بتوصيل جهاز الكمبيوتر الخاص بك للبدء",
     actions: {
       settings: "إعدادات",
@@ -1858,7 +1858,7 @@ export const ar: TranslationResources = {
     },
     direct: {
       title: "اتصال مباشر",
-      helper: "أدخل عنوان خادم Zentic.",
+      helper: "أدخل عنوان خادم Zentlink.",
       fields: {
         host: "Host",
         port: "ميناء",
@@ -1901,7 +1901,7 @@ export const ar: TranslationResources = {
     },
     remoteSsh: {
       title: "SSH عن بُعد",
-      helper: "الاتصال بخادم Zentic يعمل على المضيف البعيد.",
+      helper: "الاتصال بخادم Zentlink يعمل على المضيف البعيد.",
       fields: {
         target: "مضيف SSH",
         password: "كلمة مرور الدايمون",
@@ -1962,7 +1962,7 @@ export const ar: TranslationResources = {
       enableDescription:
         "يتيح التتابع لهذا الجهاز الاتصال من أي مكان. حركة مرور الإقران مشفرة من طرف إلى طرف.",
       relayDocs: "كيفية عمل التتابع",
-      relayDocsAccessibility: "اقرأ كيفية عمل تتابع Zentic",
+      relayDocsAccessibility: "اقرأ كيفية عمل تتابع Zentlink",
       enableRelay: "تمكين التتابع",
       enablingRelay: "جارٍ التمكين...",
       notNow: "ليس الآن",
@@ -1970,9 +1970,9 @@ export const ar: TranslationResources = {
         "بدون التتابع، اتصل مباشرة عبر TCP أو Tailscale أو شبكة VPN أخرى. لن يتم إنشاء رمز QR.",
       tailscaleDocs: "إعداد Tailscale",
       tailscaleDocsAccessibility: "اقرأ كيفية الاتصال عبر Tailscale",
-      updateRequired: "حدّث المضيف لتمكين التتابع من Zentic Desktop.",
+      updateRequired: "حدّث المضيف لتمكين التتابع من Zentlink Desktop.",
       unavailable: "عرض الاقتران غير متاح.",
-      hint: "قم بمسح رمز QR هذا باستخدام Zentic على هاتفك، أو انسخ الرابط أدناه.",
+      hint: "قم بمسح رمز QR هذا باستخدام Zentlink على هاتفك، أو انسخ الرابط أدناه.",
       securityWarning:
         "تعامل مع رابط الاقتران هذا ككلمة مرور. يمكن لأي شخص يملكه الوصول إلى هذا البرنامج الخفي.",
       qrUnavailable: "رمز QR غير متاح.",
@@ -2007,7 +2007,7 @@ export const ar: TranslationResources = {
   serviceUrl: {
     title: "افتح الخدمة URL",
     message: "افتح{{url}}؟",
-    inZentic: "في Zentic",
+    inZentlink: "في Zentlink",
     externalBrowser: "متصفح خارجي",
     dontAskAgain: "لا تسأل مرة أخرى",
   },
@@ -2060,7 +2060,7 @@ export const ar: TranslationResources = {
         alwaysUseFilename: "استخدام دائمًا لـ {{filename}}",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Zentic",
+          owner: "Zentlink",
           markdown: "Markdown",
           html: "HTML",
           image: "صورة",
@@ -2156,9 +2156,9 @@ export const ar: TranslationResources = {
       one: "استخدم {{count}} أداة أخرى",
       other: "استخدم {{count}} أدوات أخرى",
     },
-    zenticCalls: {
-      one: "استدعى Zentic {{count}} مرة",
-      other: "استدعى Zentic {{count}} مرات",
+    zentlinkCalls: {
+      one: "استدعى Zentlink {{count}} مرة",
+      other: "استدعى Zentlink {{count}} مرات",
     },
     and: "و",
   },
@@ -2375,7 +2375,7 @@ export const ar: TranslationResources = {
       send: "إرسال",
       sending: "جارٍ الإرسال...",
       sentTitle: "تم إرسال إشعار الاختبار",
-      sentDescription: "سلّم Zentic الإشعار إلى نظام التشغيل.",
+      sentDescription: "سلّم Zentlink الإشعار إلى نظام التشغيل.",
       sendFailedTitle: "تعذر إرسال إشعار الاختبار",
     },
     hostSections: {
@@ -2395,14 +2395,14 @@ export const ar: TranslationResources = {
     metadataGeneration: {
       title: "إنشاء البيانات الوصفية",
       description:
-        "اختر النموذج الذي يستخدمه Zentic لعناوين مساحات العمل وأسماء الفروع ورسائل الالتزام ومسودات طلبات السحب",
+        "اختر النموذج الذي يستخدمه Zentlink لعناوين مساحات العمل وأسماء الفروع ورسائل الالتزام ومسودات طلبات السحب",
       selection: "اختيار النموذج",
       automatic: "تلقائي",
       preferred: "يدوي",
-      automaticHint: "يختار Zentic نموذجًا سريعًا متاحًا",
-      preferredHint: "اختر النموذج الذي يستخدمه Zentic",
+      automaticHint: "يختار Zentlink نموذجًا سريعًا متاحًا",
+      preferredHint: "اختر النموذج الذي يستخدمه Zentlink",
       model: "النموذج",
-      modelHint: "يُستخدم هذا النموذج فقط. إذا فشل، لا يجرّب Zentic نموذجًا آخر",
+      modelHint: "يُستخدم هذا النموذج فقط. إذا فشل، لا يجرّب Zentlink نموذجًا آخر",
       docs: "الوثائق",
       saveError: "تعذر تحديث إنشاء البيانات الوصفية",
     },
@@ -2480,7 +2480,7 @@ export const ar: TranslationResources = {
       browserData: {
         title: "بيانات المتصفح",
         siteData: "ملفات تعريف الارتباط وبيانات المواقع",
-        description: "تتشارك علامات تبويب المتصفح تسجيلات الدخول وبيانات المواقع عبر Zentic.",
+        description: "تتشارك علامات تبويب المتصفح تسجيلات الدخول وبيانات المواقع عبر Zentlink.",
         clear: "مسح بيانات المتصفح",
         clearing: "جارٍ المسح...",
         confirmTitle: "هل تريد مسح بيانات المتصفح؟",
@@ -2519,7 +2519,7 @@ export const ar: TranslationResources = {
       serviceUrls: {
         options: {
           ask: "بسأل",
-          inApp: "في Zentic",
+          inApp: "في Zentlink",
           external: "متصفح خارجي",
         },
       },
@@ -2599,7 +2599,7 @@ export const ar: TranslationResources = {
         label: "تحديثات التطبيق",
         readyToInstall: "جاهز للتثبيت:{{version}}",
         installTitle: "تثبيت تحديث سطح المكتب",
-        installMessage: "يؤدي هذا إلى تحديث Zentic على هذا الكمبيوتر",
+        installMessage: "يؤدي هذا إلى تحديث Zentlink على هذا الكمبيوتر",
         installConfirm: "تثبيت التحديث",
         update: "تحديث",
         updateTo: "التحديث إلى{{version}}",
@@ -2770,7 +2770,7 @@ export const ar: TranslationResources = {
       commandLine: {
         title: "سطر الأوامر",
         description: "وكلاء التحكم والبرنامج النصي من المحطة الطرفية الخاصة بك",
-        accessibilityLabel: "تثبيت Zentic CLI",
+        accessibilityLabel: "تثبيت Zentlink CLI",
       },
     },
     permissions: {
@@ -2848,11 +2848,11 @@ export const ar: TranslationResources = {
         ...en.settings.host.skills,
         sectionTitle: "مهارات التنسيق",
         title: "مهارات التنسيق",
-        description: "علّم وكلاءك كيفية استخدام أدوات Zentic",
+        description: "علّم وكلاءك كيفية استخدام أدوات Zentlink",
         updateAvailable: "التحديث متاح",
-        updateTitle: "تحديث مهارات Zentic ؟",
-        uninstallTitle: "إلغاء تثبيت مهارات Zentic ؟",
-        uninstallMessage: "يزيل جميع مهارات تنسيق Zentic من ~/.agents ، ~/.claude ، ~/.codex.",
+        updateTitle: "تحديث مهارات Zentlink ؟",
+        uninstallTitle: "إلغاء تثبيت مهارات Zentlink ؟",
+        uninstallMessage: "يزيل جميع مهارات تنسيق Zentlink من ~/.agents ، ~/.claude ، ~/.codex.",
         choose: "اختيار المهارات",
         chooseAll: "كل المهارات",
         chooseAllHint: "أبقِ جميع المهارات المرفقة مثبتة، بما فيها ما يُضاف لاحقًا.",
@@ -2885,10 +2885,10 @@ export const ar: TranslationResources = {
         title: "التنسيق",
         unavailable: "اتصل بهذا المضيف لإدارة التنسيق",
         enableTools: {
-          title: "تمكين أدوات Zentic",
+          title: "تمكين أدوات Zentlink",
           hint: "سيتمكن الوكلاء من إدارة أشجار العمل والوكلاء والجداول الزمنية",
-          accessibilityLabel: "حقن أدوات Zentic",
-          updateFailed: "تعذر تحديث أدوات Zentic.",
+          accessibilityLabel: "حقن أدوات Zentlink",
+          updateFailed: "تعذر تحديث أدوات Zentlink.",
         },
         systemPrompt: {
           title: "موجه النظام",
@@ -3003,10 +3003,10 @@ export const ar: TranslationResources = {
             "هذا المضيف غير متصل. انتظر حتى يصبح متصلاً بالإنترنت قبل إعادة التشغيل.",
           offlineTitle: "Host غير متصل",
           offlineMessage:
-            "هذا المضيف غير متصل.  يقوم Zentic بإعادة الاتصال تلقائيًا - انتظر حتى يتم الاتصال بالإنترنت مرة أخرى قبل إعادة التشغيل.",
+            "هذا المضيف غير متصل.  يقوم Zentlink بإعادة الاتصال تلقائيًا - انتظر حتى يتم الاتصال بالإنترنت مرة أخرى قبل إعادة التشغيل.",
           requestFailedTitle: "خطأ",
           requestFailedMessage:
-            "فشل في إرسال طلب إعادة التشغيل.  يقوم Zentic بإعادة الاتصال تلقائيًا - حاول مرة أخرى بمجرد ظهور المضيف على أنه متصل بالإنترنت.",
+            "فشل في إرسال طلب إعادة التشغيل.  يقوم Zentlink بإعادة الاتصال تلقائيًا - حاول مرة أخرى بمجرد ظهور المضيف على أنه متصل بالإنترنت.",
           closeTerminals: "إعادة التشغيل وإغلاق الطرفيات",
           closeTerminalsHint: "يعيد التشغيل ويغلق أيضًا كل الطرفيات المفتوحة على هذا المضيف.",
           closeTerminalsConfirmMessage:
@@ -3015,7 +3015,7 @@ export const ar: TranslationResources = {
         },
         update: {
           desktopManagedHint:
-            "يدير Zentic Desktop هذا البرنامج الخفي. حدّث Zentic Desktop على المضيف.",
+            "يدير Zentlink Desktop هذا البرنامج الخفي. حدّث Zentlink Desktop على المضيف.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -3197,13 +3197,13 @@ export const ar: TranslationResources = {
           },
           openaiBaseUrl: {
             label: "العنوان الأساسي",
-            hint: "نقطة نهاية متوافقة مع OpenAI Responses API. يوجّه Zentic طلبات Codex إليها.",
+            hint: "نقطة نهاية متوافقة مع OpenAI Responses API. يوجّه Zentlink طلبات Codex إليها.",
           },
           openaiApiKey: { label: "مفتاح API" },
           opencodeConfigDir: { label: "مجلد الإعداد" },
           opencodeConfigContent: {
             label: "إعداد مضمَّن (JSON)",
-            hint: "يُدمج مع الإعداد الذي يضيفه Zentic للجسر.",
+            hint: "يُدمج مع الإعداد الذي يضيفه Zentlink للجسر.",
           },
           opencodeServerUrl: {
             label: "عنوان الخادم",
@@ -3225,7 +3225,7 @@ export const ar: TranslationResources = {
           xdgStateHome: { label: "XDG_STATE_HOME" },
           sessionDir: {
             label: "مجلد الجلسات للاستيراد",
-            hint: "مكان الجلسات التي بدأت خارج Zentic. يُستخدم فقط عند استيراد جلسة.",
+            hint: "مكان الجلسات التي بدأت خارج Zentlink. يُستخدم فقط عند استيراد جلسة.",
           },
           rpcTimeoutMs: {
             label: "مهلة RPC (مللي ثانية)",
@@ -3252,13 +3252,13 @@ export const ar: TranslationResources = {
         savedToast: "تم تحديث المشروع",
       },
       readFailures: {
-        invalidTitle: "تعذر تحليل zentic.json",
+        invalidTitle: "تعذر تحليل zentlink.json",
         invalidDescription: "قم بإصلاح الملف على القرص، ثم أعد تحميله.",
         missingTitle: "هذا المضيف ليس لديه هذا المشروع",
         missingSingleHost: "المضيف المحدد ليس لديه سجل لهذا المشروع.",
-        transportTitle: "تعذر تحميل zentic.json",
+        transportTitle: "تعذر تحميل zentlink.json",
         transportFallback: "المضيف لم يستجب.",
-        failedTitle: "تعذر تحميل zentic.json",
+        failedTitle: "تعذر تحميل zentlink.json",
         failedDescription: "أعد التحميل للمحاولة مرة أخرى.",
       },
       worktree: {
@@ -3268,7 +3268,7 @@ export const ar: TranslationResources = {
         docsTooltip: "راجع المستندات لمزيد من التفاصيل ومتغيرات البيئة المتاحة لهذه الأوامر",
         setup: "يثبت",
         setupAccessibility: "أوامر إعداد شجرة العمل",
-        uncommittedTitle: "ثبّت تغييرات zentic.json",
+        uncommittedTitle: "ثبّت تغييرات zentlink.json",
         uncommittedDescription:
           "تستخدم أشجار العمل الجديدة نص الإعداد البرمجي من الفرع الأساسي الذي تحدده.",
         teardown: "هدم",
@@ -3293,7 +3293,7 @@ export const ar: TranslationResources = {
         newScript: "نص جديد",
         editScript: "تحرير{{name}}",
         runAsService: "تشغيل كخدمة",
-        serviceHint: "يشرف Zentic على العملية ويعين منفذًا عبر $ZENTIC_PORT",
+        serviceHint: "يشرف Zentlink على العملية ويعين منفذًا عبر $ZENTLINK_PORT",
         actions: {
           add: "إضافة البرنامج النصي",
           edit: "يحرر",
@@ -3302,7 +3302,7 @@ export const ar: TranslationResources = {
       },
       metadata: {
         title: "توليد البيانات الوصفية",
-        info: "تعليمات خاصة بالمشروع يتم إدخالها في الذكاء الاصطناعي الذي يستخدمه Zentic لإنشاء بيانات التعريف - استخدمها لفرض اصطلاحات فريقك مثل تسمية الفرع أو نمط الالتزام أو تنسيق PR",
+        info: "تعليمات خاصة بالمشروع يتم إدخالها في الذكاء الاصطناعي الذي يستخدمه Zentlink لإنشاء بيانات التعريف - استخدمها لفرض اصطلاحات فريقك مثل تسمية الفرع أو نمط الالتزام أو تنسيق PR",
         branchName: "اسماء الفروع",
         branchNamePlaceholder: "بادئة الفروع بـ fet/ أو Fix/, mb/ للفروع الشخصية",
         commitMessage: "ارتكاب الرسائل",
@@ -3312,8 +3312,8 @@ export const ar: TranslationResources = {
       },
       writeFailures: {
         staleTitle: "تم تغيير التكوين على القرص",
-        staleDescription: "أعد التحميل لجلب أحدث ملف zentic.json قبل الحفظ.",
-        failedTitle: "تعذر حفظ zentic.json",
+        staleDescription: "أعد التحميل لجلب أحدث ملف zentlink.json قبل الحفظ.",
+        failedTitle: "تعذر حفظ zentlink.json",
         failedDescription: "حاول مرة أخرى، أو أعد تحميل الإصدار الأحدث من القرص.",
       },
       actions: {

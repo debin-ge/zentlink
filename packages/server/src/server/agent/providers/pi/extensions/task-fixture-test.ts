@@ -83,7 +83,7 @@ export async function verifyTaskFixture(path: URL, expectedStatuses: string[]): 
   const client = new PiRpcAgentClient({ logger: pino({ level: "silent" }), runtime: pi });
   const session = await client.createSession({
     provider: "pi",
-    cwd: "/tmp/zentic-pi-task-fixture",
+    cwd: "/tmp/zentlink-pi-task-fixture",
   });
   const live: AgentStreamEvent[] = [];
   session.subscribe((event) => live.push(event));

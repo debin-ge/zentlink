@@ -1,4 +1,4 @@
-import { TerminalStreamOpcode } from "@getzentic/protocol/binary-frames/index";
+import { TerminalStreamOpcode } from "@getzentlink/protocol/binary-frames/index";
 import { describe, expect, test } from "vitest";
 
 import { TerminalStreamRouter, type TerminalStreamEvent } from "./terminal-stream-router.js";

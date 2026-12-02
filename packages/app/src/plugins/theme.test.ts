@@ -1,6 +1,6 @@
-import { PluginTranslationRuntime } from "@getzentic/plugin/client/host";
+import { PluginTranslationRuntime } from "@getzentlink/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
-import type { PluginThemeContribution } from "@getzentic/plugin";
+import type { PluginThemeContribution } from "@getzentlink/plugin";
 import { describe, expect, it } from "vitest";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { contrastRatio } from "@/utils/color";
@@ -60,7 +60,7 @@ function installed(serverId: string, themes: PluginThemeContribution[]): Install
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => () => {} }),
     queryClient: new QueryClient(),
-    zentic: {} as InstalledPlugin["zentic"],
+    zentlink: {} as InstalledPlugin["zentlink"],
     invoke: async () => undefined,
     subscribe: () => {
       throw new Error("Subscriptions are not used here");

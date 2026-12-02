@@ -4,14 +4,14 @@ import {
   isGitHubHost,
   parseGitHubRemoteIdentity,
   parseGitRemoteLocation,
-} from "@getzentic/protocol/git-remote";
-import { pluginOverviewUrl } from "@getzentic/protocol/plugin-overview";
+} from "@getzentlink/protocol/git-remote";
+import { pluginOverviewUrl } from "@getzentlink/protocol/plugin-overview";
 import {
   pluginMediaKind,
   type PublishedPluginDetailSchema,
   type PublishedPluginSchema,
-} from "@getzentic/protocol/plugin-registry";
-import { scoreTextFields } from "@getzentic/protocol/search/text-match";
+} from "@getzentlink/protocol/plugin-registry";
+import { scoreTextFields } from "@getzentlink/protocol/search/text-match";
 import { DEFAULT_LOCALE, type Locale } from "~/i18n";
 import type { LocalizedMarkdown } from "~/markdown-content";
 import { CATEGORIES, type CategorySlug } from "./categories";
@@ -77,7 +77,7 @@ export function getPluginsByAuthor(plugins: Plugin[], owner: string): Plugin[] {
   return plugins.filter((plugin) => pluginOwner(plugin) === owner);
 }
 export function installCommand(plugin: Plugin): string {
-  return `zentic plugin add ${plugin.id}`;
+  return `zentlink plugin add ${plugin.id}`;
 }
 export function pluginVersion(plugin: Plugin): string {
   return plugin.artifact.kind === "npm"

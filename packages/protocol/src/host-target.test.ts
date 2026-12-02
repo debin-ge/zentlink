@@ -5,8 +5,8 @@ test.each([
   ["127.0.0.1:6767", "tcp://127.0.0.1:6767"],
   ["4321", "tcp://127.0.0.1:4321"],
   ["[::1]:4321", "tcp://[::1]:4321"],
-  ["unix:///tmp/zentic.sock", "unix:///tmp/zentic.sock"],
-  ["pipe://\\\\.\\pipe\\zentic", "pipe://\\\\.\\pipe\\zentic"],
+  ["unix:///tmp/zentlink.sock", "unix:///tmp/zentlink.sock"],
+  ["pipe://\\\\.\\pipe\\zentlink", "pipe://\\\\.\\pipe\\zentlink"],
   ["wss://example.com/custom?token=secret", "wss://example.com"],
   ["tcp://example.com:6767?password=secret", "tcp://example.com:6767"],
 ])(

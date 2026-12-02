@@ -18,7 +18,7 @@ import type {
   AgentTimelineItem,
   ToolCallDetail,
 } from "../../../packages/server/src/server/agent/agent-sdk-types.js";
-import { getAgentProviderDefinition } from "@getzentic/protocol/provider-manifest";
+import { getAgentProviderDefinition } from "@getzentlink/protocol/provider-manifest";
 
 export type ScriptStep =
   | { kind: "say"; text: string }

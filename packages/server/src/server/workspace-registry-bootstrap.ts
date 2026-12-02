@@ -15,7 +15,7 @@ import {
   type ProjectRegistry,
   type WorkspaceRegistry,
 } from "./workspace-registry.js";
-import { pinZenticWorktreeBranchIdentityIfMissing } from "../utils/worktree-metadata.js";
+import { pinZentlinkWorktreeBranchIdentityIfMissing } from "../utils/worktree-metadata.js";
 
 function minIsoDate(left: string | null, right: string | null): string | null {
   if (!left) {
@@ -47,7 +47,7 @@ function resolveAgentUpdatedAt(record: StoredAgentRecord): string {
 
 export async function bootstrapWorkspaceRegistries(options: {
   serverId?: string;
-  zenticHome: string;
+  zentlinkHome: string;
   agentStorage: AgentStorage;
   projectRegistry: ProjectRegistry;
   workspaceRegistry: WorkspaceRegistry;
@@ -67,14 +67,14 @@ export async function bootstrapWorkspaceRegistries(options: {
   for (const workspace of await options.workspaceRegistry.listActive()) {
     if (
       workspace.archivedAt ||
-      !workspace.isZenticOwnedWorktree ||
+      !workspace.isZentlinkOwnedWorktree ||
       !workspace.worktreeRoot ||
       !workspace.branch
     ) {
       continue;
     }
     try {
-      await pinZenticWorktreeBranchIdentityIfMissing(workspace.worktreeRoot, workspace.branch);
+      await pinZentlinkWorktreeBranchIdentityIfMissing(workspace.worktreeRoot, workspace.branch);
     } catch (error) {
       options.logger.warn(
         { err: error, workspaceId: workspace.workspaceId },
@@ -211,8 +211,8 @@ export async function bootstrapWorkspaceRegistries(options: {
 
   options.logger.info(
     {
-      projectsFile: path.join(options.zenticHome, "projects", "projects.json"),
-      workspacesFile: path.join(options.zenticHome, "projects", "workspaces.json"),
+      projectsFile: path.join(options.zentlinkHome, "projects", "projects.json"),
+      workspacesFile: path.join(options.zentlinkHome, "projects", "workspaces.json"),
       materializedProjects: projectRanges.size,
       materializedWorkspaces: recordsByDirectoryKey.size,
     },

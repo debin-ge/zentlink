@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 
-import graphemeRows from "../../../modules/zentic-terminal/android/src/androidTest/assets/grapheme-rows.json";
-import { ZENTIC_TERMINAL_STYLE_FLAGS } from "../../../modules/zentic-terminal/contract";
-import { encodeTerminalFrame } from "../../../modules/zentic-terminal/frame-encoding";
+import graphemeRows from "../../../modules/zentlink-terminal/android/src/androidTest/assets/grapheme-rows.json";
+import { ZENTLINK_TERMINAL_STYLE_FLAGS } from "../../../modules/zentlink-terminal/contract";
+import { encodeTerminalFrame } from "../../../modules/zentlink-terminal/frame-encoding";
 import {
   createTerminalCellStyleResolver,
   DEFAULT_TERMINAL_THEME,
@@ -124,7 +124,7 @@ describe("native terminal frame", () => {
       1,
       FOREGROUND,
       0,
-      ZENTIC_TERMINAL_STYLE_FLAGS.bold | ZENTIC_TERMINAL_STYLE_FLAGS.underline,
+      ZENTLINK_TERMINAL_STYLE_FLAGS.bold | ZENTLINK_TERMINAL_STYLE_FLAGS.underline,
     ]);
   });
 
@@ -140,7 +140,7 @@ describe("native terminal frame", () => {
       1,
       (((Math.round(255 * 0.65) & 0xff) << 24) | (FOREGROUND & 0xffffff)) >>> 0,
       0,
-      ZENTIC_TERMINAL_STYLE_FLAGS.dim,
+      ZENTLINK_TERMINAL_STYLE_FLAGS.dim,
     ]);
   });
 

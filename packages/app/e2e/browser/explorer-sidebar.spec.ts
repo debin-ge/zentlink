@@ -366,11 +366,11 @@ test("updates populated code and diff appearance without losing the editor insta
     await writeFile(`${workspace.repoPath}/appearance.ts`, source);
     await page.addInitScript(() => {
       localStorage.setItem(
-        "@zentic:app-settings",
+        "@zentlink:app-settings",
         JSON.stringify({ codeFontSize: 13, theme: "light" }),
       );
       localStorage.setItem(
-        "@zentic:changes-preferences",
+        "@zentlink:changes-preferences",
         JSON.stringify({ inlineDiff: true, layout: "unified" }),
       );
     });

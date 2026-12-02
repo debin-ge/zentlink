@@ -407,7 +407,7 @@ function createObserver(): FileObserver {
 }
 
 async function createRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), "zentic-file-observer-"));
+  const root = await mkdtemp(join(tmpdir(), "zentlink-file-observer-"));
   roots.add(root);
   return root;
 }

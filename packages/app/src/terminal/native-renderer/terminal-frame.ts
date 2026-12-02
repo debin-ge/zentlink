@@ -1,8 +1,8 @@
 import type {
-  ZenticTerminalFrame,
-  ZenticTerminalRow,
-  ZenticTerminalSelection,
-} from "../../../modules/zentic-terminal/contract";
+  ZentlinkTerminalFrame,
+  ZentlinkTerminalRow,
+  ZentlinkTerminalSelection,
+} from "../../../modules/zentlink-terminal/contract";
 import type { TerminalCellStyleResolver } from "./colors";
 import type { NativeTerminalCell, TerminalViewportState } from "./headless-terminal-state";
 import type { TerminalSelectionRange } from "./terminal-selection";
@@ -18,7 +18,7 @@ export function buildTerminalFrame(input: {
   columns: number;
   resolver: TerminalCellStyleResolver;
   selection: TerminalSelectionRange | null;
-}): ZenticTerminalFrame {
+}): ZentlinkTerminalFrame {
   const grid = input.state.grid as NativeTerminalCell[][];
   return {
     columns: input.columns,
@@ -38,7 +38,7 @@ function buildRow(input: {
   cells: NativeTerminalCell[];
   columns: number;
   resolver: TerminalCellStyleResolver;
-}): ZenticTerminalRow {
+}): ZentlinkTerminalRow {
   let text = "";
   const cells: number[] = [];
   const styles: number[] = [];
@@ -74,7 +74,7 @@ function buildRow(input: {
 function toFrameSelection(input: {
   range: TerminalSelectionRange;
   firstRow: number;
-}): ZenticTerminalSelection {
+}): ZentlinkTerminalSelection {
   return {
     startRow: input.range.start.row - input.firstRow,
     startCol: input.range.start.col,

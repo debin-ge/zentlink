@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defineSettings } from "@getzentic/plugin";
+import { defineSettings } from "@getzentlink/plugin";
 import { z } from "zod";
 import { createDeviceSettings } from "./device";
 

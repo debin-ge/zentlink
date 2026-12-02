@@ -1,3 +1,3 @@
-import { createEntityRefs } from "@getzentic/plugin/client/host";
+import { createEntityRefs } from "@getzentlink/plugin/client/host";
 
 export const entityRefs = createEntityRefs();

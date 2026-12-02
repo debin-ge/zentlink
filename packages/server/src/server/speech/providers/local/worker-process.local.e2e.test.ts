@@ -18,8 +18,9 @@ import type {
 import { bufferToWorkerBytes } from "./worker-bytes.js";
 
 const modelsDir =
-  process.env.ZENTIC_LOCAL_MODELS_DIR ?? path.join(homedir(), ".zentic", "models", "local-speech");
-const shouldDownload = process.env.ZENTIC_SPEECH_E2E_DOWNLOAD === "1";
+  process.env.ZENTLINK_LOCAL_MODELS_DIR ??
+  path.join(homedir(), ".zentlink", "models", "local-speech");
+const shouldDownload = process.env.ZENTLINK_SPEECH_E2E_DOWNLOAD === "1";
 const workerSpeechTest = hasParakeetModel(modelsDir) || shouldDownload ? test : test.skip;
 
 function hasParakeetModel(dir: string): boolean {
@@ -59,7 +60,7 @@ function resolveWorkerExecArgv(): string[] {
 }
 
 function forkWorker(): ChildProcess {
-  const env = { ...process.env, ZENTIC_LOG_LEVEL: "silent" };
+  const env = { ...process.env, ZENTLINK_LOG_LEVEL: "silent" };
   applySherpaLoaderEnv(env);
   const worker = fork(fileURLToPath(resolveWorkerUrl()), [], {
     env,

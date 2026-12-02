@@ -130,8 +130,8 @@ describe("native terminal selection", () => {
 
   it("expands a long-press coordinate to the whole terminal word", async () => {
     const terminal = createNativeHeadlessTerminal({ rows: 4, cols: 32, scrollbackLines: 20 });
-    await terminal.write("before ZENTIC_TARGET after\r\n");
-    const row = rowWithText(terminal, "before ZENTIC_TARGET after");
+    await terminal.write("before ZENTLINK_TARGET after\r\n");
+    const row = rowWithText(terminal, "before ZENTLINK_TARGET after");
 
     const selection = resolveTerminalWordSelection({
       terminal,
@@ -144,10 +144,10 @@ describe("native terminal selection", () => {
     }).toEqual({
       selection: {
         start: { row, col: 7 },
-        end: { row, col: 19 },
+        end: { row, col: 21 },
         coordinateEpoch: terminal.getBufferBounds().coordinateEpoch,
       },
-      text: "ZENTIC_TARGET",
+      text: "ZENTLINK_TARGET",
     });
   });
 

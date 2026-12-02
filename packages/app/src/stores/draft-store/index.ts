@@ -36,7 +36,7 @@ import {
 } from "./migration";
 import { createDraftPersistStorage } from "./persistence";
 import { createValidatedPersistStorage } from "@/storage/validated-persist-storage";
-import type { JsonValue } from "@getzentic/protocol/agent-types";
+import type { JsonValue } from "@getzentlink/protocol/agent-types";
 import { applyMetadataPatch } from "@/composer/draft/metadata";
 import { hasDraftContent } from "@/composer/draft/input-draft-core";
 
@@ -486,7 +486,7 @@ export const useDraftStore = create<DraftStore>()(
       },
     }),
     {
-      name: "zentic-drafts",
+      name: "zentlink-drafts",
       version: DRAFT_STORE_VERSION,
       storage: draftPersistStorage,
       partialize: ({ drafts, createModalDraft }) => ({ drafts, createModalDraft }),

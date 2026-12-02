@@ -1,34 +1,34 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { initializeEnvironmentProxy } from "./network/index.js";
-import { createZenticDaemon, formatListenTarget } from "./bootstrap.js";
+import { createZentlinkDaemon, formatListenTarget } from "./bootstrap.js";
 import { loadConfig } from "./config.js";
-import { resolveZenticHome } from "./zentic-home.js";
+import { resolveZentlinkHome } from "./zentlink-home.js";
 import { createRootLogger } from "./logger.js";
 import type { DaemonLifecycleIntent } from "./bootstrap.js";
 import { getProcessDiagnostics } from "./process-diagnostics.js";
 
-process.title = "Zentic Daemon";
+process.title = "Zentlink Daemon";
 
 type SupervisorLifecycleMessage =
   | {
-      type: "zentic:shutdown";
+      type: "zentlink:shutdown";
       reason: string;
       keepTerminals: boolean;
     }
   | {
-      type: "zentic:ready";
+      type: "zentlink:ready";
       listen: string;
       serverId: string;
     }
   | {
-      type: "zentic:restart";
+      type: "zentlink:restart";
       reason?: string;
       keepTerminals: boolean;
     };
 
 interface BootstrapResult {
-  zenticHome: string;
+  zentlinkHome: string;
   logger: ReturnType<typeof createRootLogger>;
   config: ReturnType<typeof loadConfig>;
 }
@@ -46,12 +46,12 @@ function isPidAlive(pid: number): boolean {
 }
 
 function writeWorkerLifecycleLog(
-  zenticHome: string,
+  zentlinkHome: string,
   message: string,
   fields: Record<string, unknown> = {},
 ): void {
   try {
-    const logPath = path.join(zenticHome, "daemon.log");
+    const logPath = path.join(zentlinkHome, "daemon.log");
     mkdirSync(path.dirname(logPath), { recursive: true });
     appendFileSync(
       logPath,
@@ -72,10 +72,10 @@ function writeWorkerLifecycleLog(
 
 function bootstrapFromEnvironment(): BootstrapResult {
   try {
-    const zenticHome = resolveZenticHome();
-    const config = loadConfig(zenticHome);
-    const logger = createRootLogger({ log: config.log }, { zenticHome, file: false });
-    return { zenticHome, logger, config };
+    const zentlinkHome = resolveZentlinkHome();
+    const config = loadConfig(zentlinkHome);
+    const logger = createRootLogger({ log: config.log }, { zentlinkHome, file: false });
+    return { zentlinkHome, logger, config };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     process.stderr.write(`${message}\n`);
@@ -132,13 +132,13 @@ function applyCliFlagOverrides(config: ReturnType<typeof loadConfig>): void {
 }
 
 async function main() {
-  const { zenticHome, logger, config } = bootstrapFromEnvironment();
+  const { zentlinkHome, logger, config } = bootstrapFromEnvironment();
   for (const variable of initializeEnvironmentProxy()) {
-    writeWorkerLifecycleLog(zenticHome, "Ignoring invalid or unsupported HTTP proxy variable", {
+    writeWorkerLifecycleLog(zentlinkHome, "Ignoring invalid or unsupported HTTP proxy variable", {
       variable,
     });
   }
-  let daemon: Awaited<ReturnType<typeof createZenticDaemon>> | null = null;
+  let daemon: Awaited<ReturnType<typeof createZentlinkDaemon>> | null = null;
   let shutdownPromise: Promise<number> | null = null;
   let exitHookInstalled = false;
 
@@ -229,7 +229,7 @@ async function main() {
     if (intent.type === "shutdown") {
       logger.warn(fields, "Shutdown requested via websocket");
       const sent = sendSupervisorLifecycleMessage({
-        type: "zentic:shutdown",
+        type: "zentlink:shutdown",
         reason: intent.reason,
         keepTerminals: intent.keepTerminals,
       });
@@ -246,7 +246,7 @@ async function main() {
 
     logger.warn(fields, "Restart requested via websocket");
     const sent = sendSupervisorLifecycleMessage({
-      type: "zentic:restart",
+      type: "zentlink:restart",
       ...(intent.reason ? { reason: intent.reason } : {}),
       keepTerminals: intent.keepTerminals,
     });
@@ -264,7 +264,7 @@ async function main() {
   // Written straight to daemon.log: the pino stream goes through the supervisor's pipe, which
   // a paused or busy supervisor does not drain. Tests synchronize on this line.
   const recordLifecycleIntentDispatched = (type: string, fields: Record<string, unknown>) => {
-    writeWorkerLifecycleLog(zenticHome, "Lifecycle intent dispatched", { type, ...fields });
+    writeWorkerLifecycleLog(zentlinkHome, "Lifecycle intent dispatched", { type, ...fields });
   };
 
   const installSupervisorLivenessGuard = () => {
@@ -281,7 +281,7 @@ async function main() {
       }
       supervisorExitRequested = true;
 
-      writeWorkerLifecycleLog(zenticHome, "Supervisor liveness lost; worker exiting", {
+      writeWorkerLifecycleLog(zentlinkHome, "Supervisor liveness lost; worker exiting", {
         reason,
         ...getProcessDiagnostics(),
         supervisorPid,
@@ -301,11 +301,11 @@ async function main() {
         return;
       }
       const type = (message as { type?: unknown }).type;
-      if (type === "zentic:supervisor-heartbeat") {
+      if (type === "zentlink:supervisor-heartbeat") {
         lastSupervisorHeartbeatAt = Date.now();
         return;
       }
-      if (type === "zentic:graceful-shutdown") {
+      if (type === "zentlink:graceful-shutdown") {
         const { reason, keepTerminals } = message as { reason?: unknown; keepTerminals?: unknown };
         beginShutdown("Supervisor shutdown request", {
           reason: typeof reason === "string" ? reason : "supervisor_requested_shutdown",
@@ -338,7 +338,7 @@ async function main() {
   installSupervisorLivenessGuard();
 
   try {
-    daemon = await createZenticDaemon(
+    daemon = await createZentlinkDaemon(
       {
         ...config,
         onLifecycleIntent: handleLifecycleIntent,
@@ -358,7 +358,7 @@ async function main() {
       throw new Error("Daemon did not expose a listen target after startup");
     }
     sendSupervisorLifecycleMessage({
-      type: "zentic:ready",
+      type: "zentlink:ready",
       listen,
       serverId: daemon.getServerId(),
     });

@@ -1,9 +1,9 @@
 import { ipcMain } from "electron";
-import { BrowserAutomationExecuteRequestSchema } from "@getzentic/protocol/browser-automation/rpc-schemas";
+import { BrowserAutomationExecuteRequestSchema } from "@getzentlink/protocol/browser-automation/rpc-schemas";
 import type {
   BrowserAutomationConsoleLogEntry,
   BrowserAutomationDialogEvent,
-} from "@getzentic/protocol/browser-automation/rpc-schemas";
+} from "@getzentlink/protocol/browser-automation/rpc-schemas";
 import type { TabContents, BrowserRegistry, TabImage } from "./service.js";
 import type { IsolatedKeyboardInputEvent } from "./trusted-input.js";
 import { CdpSessionQueue } from "./cdp-session-queue.js";
@@ -18,11 +18,11 @@ import {
 import { BrowserTabClosedError, executeAutomationCommand } from "./service.js";
 import { BrowserSnapshotEngine } from "./snapshot-engine.js";
 import {
-  listRegisteredZenticBrowserIds,
-  listRegisteredZenticBrowserIdsForWorkspace,
-  getZenticBrowserWebContentsForHostWindow,
-  getWorkspaceActiveZenticBrowserIdForHostWindow,
-  getZenticBrowserWorkspaceId,
+  listRegisteredZentlinkBrowserIds,
+  listRegisteredZentlinkBrowserIdsForWorkspace,
+  getZentlinkBrowserWebContentsForHostWindow,
+  getWorkspaceActiveZentlinkBrowserIdForHostWindow,
+  getZentlinkBrowserWorkspaceId,
 } from "../browser-webviews/index.js";
 
 const MAX_CONSOLE_MESSAGES_PER_TAB = 200;
@@ -435,15 +435,15 @@ function normalizeConsoleMessage(input: {
 
 function createRegistry(hostWebContentsId: number): BrowserRegistry {
   return {
-    listRegisteredBrowserIds: listRegisteredZenticBrowserIds,
-    listRegisteredBrowserIdsForWorkspace: listRegisteredZenticBrowserIdsForWorkspace,
+    listRegisteredBrowserIds: listRegisteredZentlinkBrowserIds,
+    listRegisteredBrowserIdsForWorkspace: listRegisteredZentlinkBrowserIdsForWorkspace,
     getTabContents(browserId: string): TabContents | null {
-      const contents = getZenticBrowserWebContentsForHostWindow(browserId, hostWebContentsId);
+      const contents = getZentlinkBrowserWebContentsForHostWindow(browserId, hostWebContentsId);
       return contents ? adaptWebContents(contents) : null;
     },
-    getBrowserWorkspaceId: getZenticBrowserWorkspaceId,
+    getBrowserWorkspaceId: getZentlinkBrowserWorkspaceId,
     getWorkspaceActiveBrowserId(workspaceId: string): string | null {
-      return getWorkspaceActiveZenticBrowserIdForHostWindow(workspaceId, hostWebContentsId);
+      return getWorkspaceActiveZentlinkBrowserIdForHostWindow(workspaceId, hostWebContentsId);
     },
   };
 }
@@ -451,7 +451,7 @@ function createRegistry(hostWebContentsId: number): BrowserRegistry {
 export function registerBrowserAutomationIpc(options?: { ipc?: IpcHandlerRegistry }): void {
   const ipc = options?.ipc ?? ipcMain;
 
-  ipc.handle("zentic:browser:execute-automation-command", async (event, rawRequest: unknown) => {
+  ipc.handle("zentlink:browser:execute-automation-command", async (event, rawRequest: unknown) => {
     const hostContents = (event as { sender?: HostWebContents }).sender;
     const hostWebContentsId = hostContents?.id;
     if (!hostContents || typeof hostWebContentsId !== "number") {

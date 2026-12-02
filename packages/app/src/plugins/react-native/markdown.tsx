@@ -1,4 +1,4 @@
-import type { MarkdownProps } from "@getzentic/plugin/client/ui";
+import type { MarkdownProps } from "@getzentlink/plugin/client/ui";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 
 export function Markdown({ children }: MarkdownProps) {

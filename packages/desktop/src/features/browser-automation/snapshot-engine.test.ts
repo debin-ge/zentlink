@@ -38,9 +38,9 @@ class SnapshotFixture implements SnapshotPage {
   }
 
   public async executeJavaScript(code: string): Promise<unknown> {
-    if (code.includes("__ZENTIC_ARIA_SNAPSHOT__")) {
+    if (code.includes("__ZENTLINK_ARIA_SNAPSHOT__")) {
       return JSON.stringify({
-        marker: "__ZENTIC_ARIA_SNAPSHOT__",
+        marker: "__ZENTLINK_ARIA_SNAPSHOT__",
         root: {
           kind: "role",
           role: "document",

@@ -1,4 +1,4 @@
-import type { PluginClientContext } from "@getzentic/plugin/client";
+import type { PluginClientContext } from "@getzentlink/plugin/client";
 import { Workspaces } from "./client/workspaces";
 import { Agents } from "./client/agents";
 import { Nested } from "./client/nested";

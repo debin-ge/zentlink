@@ -116,7 +116,7 @@ export function getRealProviderRuntimeSettings(provider: RealProvider): Provider
         },
       };
     case "opencode": {
-      const root = mkdtempSync(path.join(tmpdir(), "zentic-real-opencode-"));
+      const root = mkdtempSync(path.join(tmpdir(), "zentlink-real-opencode-"));
       return {
         env: {
           OPENROUTER_API_KEY: apiKey,

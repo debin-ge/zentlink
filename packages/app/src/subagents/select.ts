@@ -1,15 +1,15 @@
-import type { AgentAddress } from "@getzentic/protocol/addresses";
-import { getParentAddressFromLabels } from "@getzentic/protocol/agent-labels";
+import type { AgentAddress } from "@getzentlink/protocol/addresses";
+import { getParentAddressFromLabels } from "@getzentlink/protocol/agent-labels";
 import { useEffect, useMemo } from "react";
 import { usePendingArchiveAgentKeys } from "@/hooks/use-archive-agent";
 import equal from "fast-deep-equal";
 import { useStoreWithEqualityFn } from "zustand/traditional";
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import { refreshProviderSubagents, useProviderSubagentStore } from "./provider-store";
-import type { ProviderSubagentDescriptorPayload } from "@getzentic/protocol/messages";
+import type { ProviderSubagentDescriptorPayload } from "@getzentlink/protocol/messages";
 
-export interface ZenticSubagentRow {
-  kind: "zentic";
+export interface ZentlinkSubagentRow {
+  kind: "zentlink";
   address: AgentAddress;
   id: Agent["id"];
   provider: Agent["provider"];
@@ -41,7 +41,7 @@ export interface ProviderSubagentRow {
   createdAt: Date;
 }
 
-export type SubagentRow = ZenticSubagentRow | ProviderSubagentRow;
+export type SubagentRow = ZentlinkSubagentRow | ProviderSubagentRow;
 
 type SessionStoreSnapshot = ReturnType<typeof useSessionStore.getState>;
 type ProviderSubagentStoreSnapshot = ReturnType<typeof useProviderSubagentStore.getState>;
@@ -58,7 +58,7 @@ const EMPTY_PROVIDER_SUBAGENT_ROWS: ProviderSubagentRow[] = [];
 
 function toSubagentRow(agent: Agent): SubagentRow {
   return {
-    kind: "zentic",
+    kind: "zentlink",
     address: { serverId: agent.serverId, agentId: agent.id },
     id: agent.id,
     provider: agent.provider,
@@ -174,11 +174,11 @@ export function selectProviderSubagentsForParent(
 export function useSubagentsForParent(params: SelectSubagentsParams): SubagentRow[] {
   const { serverId, parentAgentId } = params;
   const pendingArchiveIds = usePendingArchiveAgentKeys();
-  const selectZenticRows = useMemo(
+  const selectZentlinkRows = useMemo(
     () => createSubagentsForParentSelector({ serverId, parentAgentId }, pendingArchiveIds),
     [serverId, parentAgentId, pendingArchiveIds],
   );
-  const zenticRows = useStoreWithEqualityFn(useSessionStore, selectZenticRows, equal);
+  const zentlinkRows = useStoreWithEqualityFn(useSessionStore, selectZentlinkRows, equal);
   const supported = useSessionStore(
     (state) => state.sessions[params.serverId]?.serverInfo?.features?.providerSubagents === true,
   );
@@ -202,9 +202,9 @@ export function useSubagentsForParent(params: SelectSubagentsParams): SubagentRo
 
   return useMemo(() => {
     if (params.providerParentSubagentId) return providerRows;
-    if (providerRows.length === 0) return zenticRows;
-    const rows = [...zenticRows, ...providerRows];
+    if (providerRows.length === 0) return zentlinkRows;
+    const rows = [...zentlinkRows, ...providerRows];
     rows.sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime());
     return rows;
-  }, [params.providerParentSubagentId, zenticRows, providerRows]);
+  }, [params.providerParentSubagentId, zentlinkRows, providerRows]);
 }

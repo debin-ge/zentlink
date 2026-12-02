@@ -15,7 +15,7 @@ import type {
   SettingsSelectProps,
   SettingsInputProps,
   SettingsActionProps,
-} from "@getzentic/plugin/client/ui";
+} from "@getzentlink/plugin/client/ui";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";

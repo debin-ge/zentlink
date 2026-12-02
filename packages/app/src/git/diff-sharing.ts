@@ -1,6 +1,6 @@
 import { replaceEqualDeep } from "@tanstack/react-query";
 import type { CheckoutDiffSnapshot } from "./diff-snapshot";
-import type { ParsedDiffFile } from "@getzentic/protocol/messages";
+import type { ParsedDiffFile } from "@getzentlink/protocol/messages";
 
 type DiffPayload = CheckoutDiffSnapshot;
 

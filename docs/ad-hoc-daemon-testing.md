@@ -4,7 +4,7 @@ Spin up an isolated in-process daemon test harness without touching the main dae
 
 This is for test code only. Executable daemon processes must start through
 `scripts/supervisor-entrypoint.ts` or `dist/scripts/supervisor-entrypoint.js`;
-do not use `createZenticDaemon` as a product launch path.
+do not use `createZentlinkDaemon` as a product launch path.
 
 ## Quick start
 
@@ -13,26 +13,26 @@ import os from "node:os";
 import path from "node:path";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import pino from "pino";
-import { createZenticDaemon } from "./bootstrap.js";
+import { createZentlinkDaemon } from "./bootstrap.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
 
 const logger = pino({ level: "warn" });
-const zenticHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-test-"));
-const zenticHome = path.join(zenticHomeRoot, ".zentic");
-await mkdir(zenticHome, { recursive: true });
-const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
+const zentlinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-test-"));
+const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+await mkdir(zentlinkHome, { recursive: true });
+const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
 
-const daemon = await createZenticDaemon(
+const daemon = await createZentlinkDaemon(
   {
     listen: "127.0.0.1:0", // OS picks a free port
-    zenticHome,
+    zentlinkHome,
     corsAllowedOrigins: [],
     hostnames: true,
     mcpEnabled: false,
     staticDir,
     mcpDebug: false,
     agentClients: {},
-    agentStoragePath: path.join(zenticHome, "agents"),
+    agentStoragePath: path.join(zentlinkHome, "agents"),
     relayEnabled: false,
     relayEndpoint: "relay.zentic.sh:443",
     appBaseUrl: "https://app.zentic.sh",
@@ -57,7 +57,7 @@ await client.fetchAgents({ subscribe: {} });
 
 await client.close();
 await daemon.stop();
-await rm(zenticHomeRoot, { recursive: true, force: true });
+await rm(zentlinkHomeRoot, { recursive: true, force: true });
 await rm(staticDir, { recursive: true, force: true });
 ```
 
@@ -69,13 +69,13 @@ npx tsx packages/server/src/server/your-script.ts
 
 ## Using the test helper
 
-For simpler cases, `createTestZenticDaemon` + `DaemonClient` handles temp dirs and port selection:
+For simpler cases, `createTestZentlinkDaemon` + `DaemonClient` handles temp dirs and port selection:
 
 ```typescript
-import { createTestZenticDaemon } from "./test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "./test-utils/zentlink-daemon.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
 
-const daemon = await createTestZenticDaemon();
+const daemon = await createTestZentlinkDaemon();
 const client = new DaemonClient({
   url: `ws://127.0.0.1:${daemon.port}/ws`,
   appVersion: "0.1.70",
@@ -89,7 +89,7 @@ await client.close();
 await daemon.close(); // stops daemon + cleans up temp dirs
 ```
 
-The test helper does **not** expose `providerOverrides`. In test harnesses, use `createZenticDaemon` directly when you need it (see quick start above).
+The test helper does **not** expose `providerOverrides`. In test harnesses, use `createZentlinkDaemon` directly when you need it (see quick start above).
 
 ## Common client methods
 
@@ -156,7 +156,7 @@ try {
 } finally {
   await client.close();
   await daemon.stop().catch(() => undefined);
-  await rm(zenticHomeRoot, { recursive: true, force: true });
+  await rm(zentlinkHomeRoot, { recursive: true, force: true });
 }
 ```
 

@@ -11,19 +11,19 @@ import {
   resolveAdapter,
   withLegacyProfileFeatureValues,
 } from "./agent/option-controls.js";
-import type { AgentProfile } from "@getzentic/protocol/agent-profile";
+import type { AgentProfile } from "@getzentlink/protocol/agent-profile";
 import {
   MutableDaemonConfigSchema,
   MutableDaemonConfigPatchSchema,
-} from "@getzentic/protocol/messages";
-import type { AgentSkillSelection } from "@getzentic/protocol/messages";
-import type { SpeechSettingsPatch } from "@getzentic/protocol/speech/rpc-schemas";
+} from "@getzentlink/protocol/messages";
+import type { AgentSkillSelection } from "@getzentlink/protocol/messages";
+import type { SpeechSettingsPatch } from "@getzentlink/protocol/speech/rpc-schemas";
 import { mergeSpeechSettingsPatch, type SpeechSettingsOwner } from "./speech/speech-settings.js";
 
-export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getzentic/protocol/messages";
+export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getzentlink/protocol/messages";
 
-type MutableDaemonConfig = import("@getzentic/protocol/messages").MutableDaemonConfig;
-type MutableDaemonConfigPatch = import("@getzentic/protocol/messages").MutableDaemonConfigPatch;
+type MutableDaemonConfig = import("@getzentlink/protocol/messages").MutableDaemonConfig;
+type MutableDaemonConfigPatch = import("@getzentlink/protocol/messages").MutableDaemonConfigPatch;
 type ProviderOverride = import("./agent/provider-launch-config.js").ProviderOverride;
 
 interface SupportedMutableConfigPatch {
@@ -416,11 +416,11 @@ export function applyMutableProviderConfigToOverrides(
     nextOverrides[providerId] = {
       ...previousOverride,
       ...parsedOverride,
-      ...(parsedOverride.zenticTools
+      ...(parsedOverride.zentlinkTools
         ? {
-            zenticTools: {
-              ...previousOverride?.zenticTools,
-              ...parsedOverride.zenticTools,
+            zentlinkTools: {
+              ...previousOverride?.zentlinkTools,
+              ...parsedOverride.zentlinkTools,
             },
           }
         : {}),
@@ -486,7 +486,7 @@ function applyProviderPatchToOverrides(
 export class DaemonConfigStore {
   private mutations: Promise<unknown> = Promise.resolve();
   private current: MutableDaemonConfig;
-  private readonly zenticHome: string;
+  private readonly zentlinkHome: string;
   private readonly logger: LoggerLike | undefined;
   private readonly changeListeners = new Set<ConfigListener>();
   private readonly applyListeners = new Set<ConfigApplyListener>();
@@ -498,7 +498,7 @@ export class DaemonConfigStore {
   private lastKnownPersisted: PersistedConfig;
 
   constructor(
-    zenticHome: string,
+    zentlinkHome: string,
     initial: MutableDaemonConfig,
     logger?: LoggerLike,
     options: {
@@ -508,13 +508,13 @@ export class DaemonConfigStore {
       speech?: SpeechSettingsOwner;
     } = {},
   ) {
-    this.zenticHome = zenticHome;
+    this.zentlinkHome = zentlinkHome;
     this.logger = getLogger(logger);
     this.relayEnabledMutable = options.relayEnabledMutable ?? true;
     this.reloadSource = options.reloadSource;
     this.speechOwner = options.speech;
     this.startupPersisted =
-      options.startupPersisted ?? loadPersistedConfig(zenticHome, this.logger);
+      options.startupPersisted ?? loadPersistedConfig(zentlinkHome, this.logger);
     this.lastKnownPersisted = this.startupPersisted;
     this.current = MutableDaemonConfigSchema.parse({
       ...foldConfigProfiles({ config: initial, providers: initial.providers, source: "stored" }),
@@ -566,7 +566,7 @@ export class DaemonConfigStore {
   ): Promise<MutableDaemonConfig> {
     if (parsedPatch.relay?.enabled !== undefined && !this.relayEnabledMutable) {
       throw new Error(
-        "Relay is controlled by a daemon launch override. Remove ZENTIC_RELAY_ENABLED or the relay CLI flag before changing it here.",
+        "Relay is controlled by a daemon launch override. Remove ZENTLINK_RELAY_ENABLED or the relay CLI flag before changing it here.",
       );
     }
     const { removeProviders = [], ...submittedPatch } = parsedPatch;
@@ -612,7 +612,7 @@ export class DaemonConfigStore {
       try {
         this.applyReplacement(next, { removedProviders });
       } catch (error) {
-        await savePersistedConfigAsync(this.zenticHome, persistedBeforePatch, this.logger);
+        await savePersistedConfigAsync(this.zentlinkHome, persistedBeforePatch, this.logger);
         throw error;
       }
     }
@@ -652,7 +652,7 @@ export class DaemonConfigStore {
       throw new Error("Daemon config reload is unavailable for this daemon instance");
     }
 
-    const persisted = await loadPersistedConfigAsync(this.zenticHome, this.logger);
+    const persisted = await loadPersistedConfigAsync(this.zentlinkHome, this.logger);
     const resolved = this.reloadSource.resolve(persisted);
     // Plugin source changes require the plugin lifecycle operation or a daemon
     // restart. The global switch is independently reloadable.
@@ -827,7 +827,7 @@ export class DaemonConfigStore {
   public readServicePorts(): Promise<NonNullable<PersistedConfig["worktrees"]>["servicePorts"]> {
     return this.enqueue(
       async () =>
-        (await loadPersistedConfigAsync(this.zenticHome, this.logger)).worktrees?.servicePorts,
+        (await loadPersistedConfigAsync(this.zentlinkHome, this.logger)).worktrees?.servicePorts,
     );
   }
 
@@ -835,7 +835,7 @@ export class DaemonConfigStore {
     patch: Omit<SupportedMutableConfigPatch, "removeProviders">,
     removeProviders: readonly string[],
   ): Promise<{ previous: PersistedConfig; knownNext: PersistedConfig }> {
-    const persisted = await loadPersistedConfigAsync(this.zenticHome, this.logger);
+    const persisted = await loadPersistedConfigAsync(this.zentlinkHome, this.logger);
     const merge = (source: PersistedConfig) =>
       mergeMutablePatchIntoPersistedConfig({
         persisted: source,
@@ -845,7 +845,7 @@ export class DaemonConfigStore {
       });
     const nextPersisted = merge(persisted);
     const knownNext = merge(this.lastKnownPersisted);
-    await savePersistedConfigAsync(this.zenticHome, nextPersisted, this.logger);
+    await savePersistedConfigAsync(this.zentlinkHome, nextPersisted, this.logger);
     return { previous: persisted, knownNext };
   }
 }

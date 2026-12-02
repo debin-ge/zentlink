@@ -7,16 +7,19 @@ import {
 import {
   ChunkedTransport,
   ChunkedTransportProtocolError,
-} from "@getzentic/protocol/chunked-transport";
+} from "@getzentlink/protocol/chunked-transport";
 import {
   HOST_ROUTE_OPCODE,
   encodeHostRouteFrame,
   decodeHostRouteFrame,
   type HostRouteFrame,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 import { messageTooLargeError } from "./daemon-client-transport-utils.js";
-import type { HostAdd, HostUpdate, HostDirectory } from "@getzentic/protocol/hosts";
-import type { PluginListingDetail, PluginListingIndex } from "@getzentic/protocol/plugin-registry";
+import type { HostAdd, HostUpdate, HostDirectory } from "@getzentlink/protocol/hosts";
+import type {
+  PluginListingDetail,
+  PluginListingIndex,
+} from "@getzentlink/protocol/plugin-registry";
 import { legacyUsageIcon } from "./legacy-usage-icons.js";
 import { subscribeTimeline, type TimelineMessage } from "./timeline-subscription/index.js";
 import { ProviderSnapshotUpdates } from "./provider-snapshots/index.js";
@@ -27,14 +30,14 @@ import {
   type TimelineSubscription,
 } from "./connection/index.js";
 import { CreationClient } from "./creation/index.js";
-import type { CreationSnapshot } from "@getzentic/protocol/messages";
-import type { JsonValue } from "@getzentic/protocol/agent-types";
+import type { CreationSnapshot } from "@getzentlink/protocol/messages";
+import type { JsonValue } from "@getzentlink/protocol/agent-types";
 import type { z } from "zod";
-import type { SessionEventSubscription } from "@getzentic/protocol/messages";
-import type { LocalSpeechModel } from "@getzentic/protocol/speech/rpc-schemas";
-import { CLIENT_CAPS, type ClientCapability } from "@getzentic/protocol/client-capabilities";
-import type { AgentAttentionNotificationPayload } from "@getzentic/protocol/agent-attention-notification";
-import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@getzentic/protocol/websocket-message-limit";
+import type { SessionEventSubscription } from "@getzentlink/protocol/messages";
+import type { LocalSpeechModel } from "@getzentlink/protocol/speech/rpc-schemas";
+import { CLIENT_CAPS, type ClientCapability } from "@getzentlink/protocol/client-capabilities";
+import type { AgentAttentionNotificationPayload } from "@getzentlink/protocol/agent-attention-notification";
+import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@getzentlink/protocol/websocket-message-limit";
 import {
   AgentCreateFailedStatusPayloadSchema,
   AgentCreatedStatusPayloadSchema,
@@ -49,15 +52,15 @@ import {
   SessionInboundMessageSchema,
   type ActiveTurnBehavior,
   type ServerInfoStatusPayload,
-} from "@getzentic/protocol/messages";
-import { validateWSOutboundMessage } from "@getzentic/protocol/validation/ws-outbound";
+} from "@getzentlink/protocol/messages";
+import { validateWSOutboundMessage } from "@getzentlink/protocol/validation/ws-outbound";
 import type {
   AgentStreamEventPayload,
   AgentSnapshotPayload,
   ProjectPlacementPayload,
   AgentPermissionResolvedMessage,
   CreateAgentRequestMessage,
-  CreateZenticWorktreeRequest,
+  CreateZentlinkWorktreeRequest,
   FileDownloadTokenResponse,
   FileUploadResponse,
   FileExplorerResponse,
@@ -95,8 +98,8 @@ import type {
   GitHubSearchResponse,
   GitHubSearchRequest,
   DirectorySuggestionsResponse,
-  ZenticWorktreeListResponse,
-  ZenticWorktreeArchiveResponse,
+  ZentlinkWorktreeListResponse,
+  ZentlinkWorktreeArchiveResponse,
   ProjectIconSource,
   ProjectIconResponse,
   ProjectIconGetResponse,
@@ -135,8 +138,8 @@ import type {
   SessionInboundMessage,
   SessionOutboundMessage,
   SendAgentMessageRequest,
-  ZenticConfigRaw,
-  ZenticConfigRevision,
+  ZentlinkConfigRaw,
+  ZentlinkConfigRevision,
   WorkspaceCreateRequest,
   WorkspaceRecoveryState,
   PluginListItem,
@@ -150,7 +153,7 @@ import type {
   AgentSkillSelection,
   AgentSkillsStatus,
   AgentSkillsSaveResult,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import type {
   AgentOptionControl,
   AgentPermissionRequest,
@@ -159,13 +162,13 @@ import type {
   AgentProviderNotice,
   AgentProvider,
   AgentSessionConfig,
-} from "@getzentic/protocol/agent-types";
+} from "@getzentlink/protocol/agent-types";
 import type {
   AgentConfigApply,
   MutableDaemonConfig,
   MutableDaemonConfigPatch,
-} from "@getzentic/protocol/messages";
-import { isRelayClientWebSocketUrl } from "@getzentic/protocol/daemon-endpoints";
+} from "@getzentlink/protocol/messages";
+import { isRelayClientWebSocketUrl } from "@getzentlink/protocol/daemon-endpoints";
 import {
   asUint8Array,
   decodeFileTransferFrame,
@@ -179,7 +182,7 @@ import {
   encodePluginInputFrame,
   isPluginFrameOpcode,
   PluginFrameOpcode,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 import {
   createRelayE2eeTransportFactory,
   createRelayUpgradeTransportFactory,
@@ -207,7 +210,7 @@ import { TerminalStreamRouter, type TerminalStreamEvent } from "./terminal-strea
 import type {
   BrowserAutomationExecuteRequest,
   BrowserAutomationExecuteResponse,
-} from "@getzentic/protocol/browser-automation/rpc-schemas";
+} from "@getzentlink/protocol/browser-automation/rpc-schemas";
 
 export interface Logger {
   debug(obj: object, msg?: string): void;
@@ -301,7 +304,7 @@ function chooseConnectionAuth(
   return {
     helloAuth,
     headers,
-    ...(compatibleBearer ? { protocols: [`zentic.bearer.${compatibleBearer}`] } : {}),
+    ...(compatibleBearer ? { protocols: [`zentlink.bearer.${compatibleBearer}`] } : {}),
   };
 }
 
@@ -437,7 +440,7 @@ export interface DaemonClientConfig {
   /** Deliver compact bodies/hash references to a caller-owned snapshot cache.
    * The default keeps public SDK snapshot entries expanded. */
   providerSnapshots?: "wire";
-  sessionPermissions?: import("@getzentic/protocol/messages").DaemonPermission[];
+  sessionPermissions?: import("@getzentlink/protocol/messages").DaemonPermission[];
   url: string;
   clientId: string;
   /** Create one cache for the confirmed daemon identity, retained for this client lifetime. */
@@ -547,8 +550,8 @@ export interface CreateWorkspaceRequestOptions {
   requestId?: string;
 }
 
-export interface CreateZenticWorktreeInput extends Pick<
-  CreateZenticWorktreeRequest,
+export interface CreateZentlinkWorktreeInput extends Pick<
+  CreateZentlinkWorktreeRequest,
   | "cwd"
   | "projectId"
   | "worktreeSlug"
@@ -589,11 +592,11 @@ type BranchSuggestionsPayload = BranchSuggestionsResponse["payload"];
 type ForgeSearchPayload = ForgeSearchResponse["payload"];
 type GitHubSearchPayload = GitHubSearchResponse["payload"];
 type DirectorySuggestionsPayload = DirectorySuggestionsResponse["payload"];
-type ZenticWorktreeListPayload = ZenticWorktreeListResponse["payload"];
-type ZenticWorktreeArchivePayload = ZenticWorktreeArchiveResponse["payload"];
-type CreateZenticWorktreePayload = Extract<
+type ZentlinkWorktreeListPayload = ZentlinkWorktreeListResponse["payload"];
+type ZentlinkWorktreeArchivePayload = ZentlinkWorktreeArchiveResponse["payload"];
+type CreateZentlinkWorktreePayload = Extract<
   SessionOutboundMessage,
-  { type: "create_zentic_worktree_response" }
+  { type: "create_zentlink_worktree_response" }
 >["payload"];
 type WorkspaceCreatePayload = Extract<
   SessionOutboundMessage,
@@ -653,8 +656,8 @@ type ListCommandsDraftConfig = Pick<
 >;
 export interface WriteProjectConfigInput {
   repoRoot: string;
-  config: ZenticConfigRaw;
-  expectedRevision: ZenticConfigRevision | null;
+  config: ZentlinkConfigRaw;
+  expectedRevision: ZentlinkConfigRevision | null;
   requestId?: string;
 }
 interface ListCommandsOptions {
@@ -1357,7 +1360,7 @@ export class TerminalKeepUnsupportedError extends Error {
 
   constructor(target: string, version: string | null) {
     super(
-      `The daemon at ${target}${version ? ` (v${version})` : ""} closes terminals when it stops. Update it first, or run \`zentic daemon stop\` to stop it and close them.`,
+      `The daemon at ${target}${version ? ` (v${version})` : ""} closes terminals when it stops. Update it first, or run \`zentlink daemon stop\` to stop it and close them.`,
     );
     this.name = "TerminalKeepUnsupportedError";
     this.version = version;
@@ -1679,7 +1682,7 @@ export class DaemonClient {
 
       this.transportCleanup = [
         transport.onOpen(() => {
-          this.traceInstant("zentic.connection.open");
+          this.traceInstant("zentlink.connection.open");
           if (this.pendingGenericTransportErrorTimeout) {
             clearTimeout(this.pendingGenericTransportErrorTimeout);
             this.pendingGenericTransportErrorTimeout = null;
@@ -1688,7 +1691,7 @@ export class DaemonClient {
           void this.sendHelloMessage();
         }),
         transport.onClose((event) => {
-          this.traceInstant("zentic.connection.close", {
+          this.traceInstant("zentlink.connection.close", {
             code: String(
               event && typeof event === "object" && "code" in event ? event.code : "unknown",
             ),
@@ -1716,7 +1719,7 @@ export class DaemonClient {
           });
         }),
         transport.onError((event) => {
-          this.traceInstant("zentic.connection.error");
+          this.traceInstant("zentlink.connection.error");
           this.resetConnectTimeout();
           const reason = describeTransportError(event);
           const isGeneric = reason === "Transport error";
@@ -2141,8 +2144,8 @@ export class DaemonClient {
   private beginSessionDispatchTrace(message: SessionOutboundMessage): boolean {
     if (!this.config.trace?.isEnabled()) return false;
     const fields = { messageType: message.type, ...describeRequestIdentity(message) };
-    this.traceInstant("zentic.ws.message.inbound", { envelopeType: "session", ...fields });
-    return this.beginTraceSection("zentic.ws.dispatch", fields);
+    this.traceInstant("zentlink.ws.message.inbound", { envelopeType: "session", ...fields });
+    return this.beginTraceSection("zentlink.ws.dispatch", fields);
   }
 
   private sendJsonMessage(
@@ -2153,7 +2156,7 @@ export class DaemonClient {
   ): Promise<void> {
     const isOpen =
       this.config.trace?.isEnabled() === true &&
-      this.beginTraceSection("zentic.ws.message.outbound", {
+      this.beginTraceSection("zentlink.ws.message.outbound", {
         envelopeType,
         messageType,
         ...describeRequestIdentity(message),
@@ -2184,7 +2187,7 @@ export class DaemonClient {
     }
     // The daemon closes the connection on an oversized message, and creations resubmit on reconnect.
     assertTransportFrameFits(frame);
-    const isOpen = this.beginTraceSection("zentic.ws.frame.outbound", {
+    const isOpen = this.beginTraceSection("zentlink.ws.frame.outbound", {
       kind: typeof frame === "string" ? "text" : "binary",
       size: String(getTransportFrameSize(frame)),
       sizeUnit: typeof frame === "string" ? "utf16-code-units" : "bytes",
@@ -2229,7 +2232,7 @@ export class DaemonClient {
       throw new Error(`Transport not connected (status: ${this.connectionState.status})`);
     }
     try {
-      this.traceInstant("zentic.ws.message.outbound", {
+      this.traceInstant("zentlink.ws.message.outbound", {
         envelopeType: "binary",
         messageType: "binary",
       });
@@ -3998,7 +4001,7 @@ export class DaemonClient {
 
   async appendAgentTimelineItem(
     agentId: string,
-    item: Omit<import("@getzentic/protocol/agent-types").PluginTimelineItem, "pluginId">,
+    item: Omit<import("@getzentlink/protocol/agent-types").PluginTimelineItem, "pluginId">,
   ): Promise<{ seq: number; epoch: string }> {
     const requestId = this.createRequestId();
     const payload = await this.sendCorrelatedSessionRequest({
@@ -4247,13 +4250,13 @@ export class DaemonClient {
       options.sourceAgentId &&
       this.lastServerInfoMessage?.features?.agentMessageProvenance !== true
     ) {
-      throw new Error("Update the Zentic host to send messages with agent provenance.");
+      throw new Error("Update the Zentlink host to send messages with agent provenance.");
     }
     if (
       options.sourceAgentServerId &&
       this.lastServerInfoMessage?.features?.agentMessageBatching !== true
     ) {
-      throw new Error("Update the Zentic host to send messages with a qualified agent address.");
+      throw new Error("Update the Zentlink host to send messages with a qualified agent address.");
     }
     const requestId = this.createRequestId();
     const messageId = options.messageId ?? crypto.randomUUID();
@@ -5361,7 +5364,7 @@ export class DaemonClient {
 
   async stashList(
     cwd: string,
-    options?: { zenticOnly?: boolean },
+    options?: { zentlinkOnly?: boolean },
     requestId?: string,
   ): Promise<StashListPayload> {
     return this.sendCorrelatedSessionRequest({
@@ -5369,28 +5372,28 @@ export class DaemonClient {
       message: {
         type: "stash_list_request",
         cwd,
-        zenticOnly: options?.zenticOnly,
+        zentlinkOnly: options?.zentlinkOnly,
       },
       responseType: "stash_list_response",
     });
   }
 
-  async getZenticWorktreeList(
+  async getZentlinkWorktreeList(
     input: { cwd?: string; repoRoot?: string },
     requestId?: string,
-  ): Promise<ZenticWorktreeListPayload> {
+  ): Promise<ZentlinkWorktreeListPayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
       message: {
-        type: "zentic_worktree_list_request",
+        type: "zentlink_worktree_list_request",
         cwd: input.cwd,
         repoRoot: input.repoRoot,
       },
-      responseType: "zentic_worktree_list_response",
+      responseType: "zentlink_worktree_list_response",
     });
   }
 
-  async archiveZenticWorktree(
+  async archiveZentlinkWorktree(
     input: {
       worktreePath?: string;
       repoRoot?: string;
@@ -5399,29 +5402,29 @@ export class DaemonClient {
       scope?: "workspace" | "worktree";
     },
     requestId?: string,
-  ): Promise<ZenticWorktreeArchivePayload> {
+  ): Promise<ZentlinkWorktreeArchivePayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
       message: {
-        type: "zentic_worktree_archive_request",
+        type: "zentlink_worktree_archive_request",
         worktreePath: input.worktreePath,
         repoRoot: input.repoRoot,
         branchName: input.branchName,
         ...(input.workspaceId !== undefined ? { workspaceId: input.workspaceId } : {}),
         ...(input.scope !== undefined ? { scope: input.scope } : {}),
       },
-      responseType: "zentic_worktree_archive_response",
+      responseType: "zentlink_worktree_archive_response",
     });
   }
 
-  async createZenticWorktree(
-    input: CreateZenticWorktreeInput,
+  async createZentlinkWorktree(
+    input: CreateZentlinkWorktreeInput,
     requestId?: string,
-  ): Promise<CreateZenticWorktreePayload> {
+  ): Promise<CreateZentlinkWorktreePayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
       message: {
-        type: "create_zentic_worktree_request",
+        type: "create_zentlink_worktree_request",
         cwd: input.cwd,
         ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
         worktreeSlug: input.worktreeSlug,
@@ -5433,7 +5436,7 @@ export class DaemonClient {
         ...(input.checkoutSource !== undefined ? { checkoutSource: input.checkoutSource } : {}),
         ...(input.githubPrNumber !== undefined ? { githubPrNumber: input.githubPrNumber } : {}),
       },
-      responseType: "create_zentic_worktree_response",
+      responseType: "create_zentlink_worktree_response",
     });
   }
 
@@ -7429,7 +7432,7 @@ export class DaemonClient {
     }
 
     const isOpen = this.beginTraceSection(
-      "zentic.ws.frame.inbound",
+      "zentlink.ws.frame.inbound",
       describeInboundTransportFrame(rawData),
     );
     try {
@@ -7452,20 +7455,20 @@ export class DaemonClient {
     const bytes = rawBytesLength ?? payload.length;
     const startMs = perfNow();
     let parsedJson: unknown;
-    const parseTraceOpen = this.beginTraceSection("zentic.ws.json.parse", {
+    const parseTraceOpen = this.beginTraceSection("zentlink.ws.json.parse", {
       size: String(bytes),
       sizeUnit: rawBytesLength === undefined ? "utf16-code-units" : "bytes",
     });
     try {
       parsedJson = JSON.parse(payload);
     } catch {
-      this.traceInstant("zentic.ws.json.invalid");
+      this.traceInstant("zentlink.ws.json.invalid");
       return;
     } finally {
       this.endTraceSection(parseTraceOpen);
     }
 
-    const validationTrace = this.beginTraceSection("zentic.ws.validate");
+    const validationTrace = this.beginTraceSection("zentlink.ws.validate");
     let parsed: ReturnType<typeof validateWSOutboundMessage>;
     try {
       parsed = validateWSOutboundMessage(parsedJson);
@@ -7473,7 +7476,7 @@ export class DaemonClient {
       this.endTraceSection(validationTrace);
     }
     if (!parsed.success) {
-      this.traceInstant("zentic.ws.validation.failed");
+      this.traceInstant("zentlink.ws.validation.failed");
       const responseIdentity = extractCorrelatedResponseIdentity(parsedJson);
       const envelopeType =
         parsedJson != null &&
@@ -7496,7 +7499,7 @@ export class DaemonClient {
     this.consecutiveLivenessFailures = 0;
 
     if (parsed.data.type === "pong") {
-      this.traceInstant("zentic.ws.message.inbound", {
+      this.traceInstant("zentlink.ws.message.inbound", {
         envelopeType: "pong",
         messageType: "pong",
       });
@@ -7507,7 +7510,7 @@ export class DaemonClient {
     }
 
     if (parsed.data.type === "hello.rejected") {
-      this.traceInstant("zentic.connection.rejected", { reason: parsed.data.reason });
+      this.traceInstant("zentlink.connection.rejected", { reason: parsed.data.reason });
       const reasonMessage = {
         password_required: "Password required",
         incorrect_password: "Incorrect password",
@@ -7570,7 +7573,7 @@ export class DaemonClient {
     }
     const fileFrame = decodeFileTransferFrame(rawBytes);
     if (fileFrame) {
-      this.traceInstant("zentic.ws.message.inbound", {
+      this.traceInstant("zentlink.ws.message.inbound", {
         envelopeType: "binary",
         messageType: "file",
         opcode: String(fileFrame.opcode),
@@ -7586,7 +7589,7 @@ export class DaemonClient {
     if (!frame) {
       return false;
     }
-    this.traceInstant("zentic.ws.message.inbound", {
+    this.traceInstant("zentlink.ws.message.inbound", {
       envelopeType: "binary",
       messageType: "terminal",
       opcode: String(frame.opcode),
@@ -7709,7 +7712,7 @@ export class DaemonClient {
       next.status === "disconnected" && typeof next.reason === "string" ? next.reason : null;
     const reason = metadata?.reason ?? reasonFromNext;
     const reasonCode = metadata?.reasonCode ?? toReasonCode(reason);
-    this.traceInstant("zentic.connection.state", {
+    this.traceInstant("zentlink.connection.state", {
       from: previous.status,
       to: next.status,
       event: metadata?.event ?? "STATE_UPDATE",
@@ -7847,7 +7850,7 @@ export class DaemonClient {
     const baseDelay = this.config.reconnect?.baseDelayMs ?? DEFAULT_RECONNECT_BASE_DELAY_MS;
     const maxDelay = this.config.reconnect?.maxDelayMs ?? DEFAULT_RECONNECT_MAX_DELAY_MS;
     const delay = Math.min(baseDelay * 2 ** attempt, maxDelay);
-    this.traceInstant("zentic.connection.reconnect", {
+    this.traceInstant("zentlink.connection.reconnect", {
       attempt: String(attempt),
       delayMs: String(delay),
     });

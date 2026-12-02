@@ -1,9 +1,9 @@
-import { parseHostTarget } from "@getzentic/protocol/host-target";
+import { parseHostTarget } from "@getzentlink/protocol/host-target";
 import { test, expect } from "vitest";
 import { selectDaemonTarget, describeDaemonTarget } from "./daemon-target.js";
 import {
   resolveDaemonCredential,
-  resolveClientZenticHome,
+  resolveClientZentlinkHome,
   buildDaemonConnectionCommandError,
 } from "./client.js";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 
 test("explicit selectors win over both environment selectors", () => {
-  const env = { ZENTIC_HOME: "/tmp/a", ZENTIC_HOST: "unused:12345" };
+  const env = { ZENTLINK_HOME: "/tmp/a", ZENTLINK_HOST: "unused:12345" };
   expect(selectDaemonTarget({ home: "/tmp/b" }, env)).toEqual({ kind: "instance", home: "/tmp/b" });
   expect(selectDaemonTarget({ host: "chosen:23456" }, env)).toEqual({
     kind: "endpoint",
@@ -21,18 +21,18 @@ test("explicit selectors win over both environment selectors", () => {
   expect(() => selectDaemonTarget({ home: "/tmp/b", host: "chosen:23456" }, {})).toThrow();
 });
 
-test("endpoint connections resolve local credentials from ZENTIC_HOME", () => {
+test("endpoint connections resolve local credentials from ZENTLINK_HOME", () => {
   expect(
-    resolveClientZenticHome(
+    resolveClientZentlinkHome(
       { kind: "endpoint", host: "localhost:6767" },
-      { ZENTIC_HOME: "/tmp/custom-home" },
+      { ZENTLINK_HOME: "/tmp/custom-home" },
     ),
   ).toBe("/tmp/custom-home");
 });
 
 test("local operations ignore routing environment but reject an explicit endpoint", () => {
   expect(
-    selectDaemonTarget({}, { ZENTIC_HOME: "/tmp/b", ZENTIC_HOST: "unused:12345" }, true),
+    selectDaemonTarget({}, { ZENTLINK_HOME: "/tmp/b", ZENTLINK_HOST: "unused:12345" }, true),
   ).toEqual({ kind: "instance", home: "/tmp/b" });
   expect(() => selectDaemonTarget({ host: "chosen:23456" }, {}, true)).toThrow();
 });
@@ -75,12 +75,12 @@ test("malformed endpoint diagnostics never expose the supplied credential", () =
 });
 
 test("CLI selects an explicit password before a matching local credential and never sends the latter remotely", async () => {
-  const home = await mkdtemp(join(tmpdir(), "zentic-cli-credential-"));
-  const previousPassword = process.env.ZENTIC_PASSWORD;
-  delete process.env.ZENTIC_PASSWORD;
+  const home = await mkdtemp(join(tmpdir(), "zentlink-cli-credential-"));
+  const previousPassword = process.env.ZENTLINK_PASSWORD;
+  delete process.env.ZENTLINK_PASSWORD;
   try {
     const token = "a".repeat(43);
-    await writeFile(join(home, "zentic.pid"), JSON.stringify({ listen: "127.0.0.1:6767" }));
+    await writeFile(join(home, "zentlink.pid"), JSON.stringify({ listen: "127.0.0.1:6767" }));
     await writeFile(join(home, "local-credential"), token);
     expect(resolveDaemonCredential("tcp://localhost:6767", home)).toEqual({
       kind: "localCredential",
@@ -92,13 +92,13 @@ test("CLI selects an explicit password before a matching local credential and ne
       password: "explicit",
     });
   } finally {
-    if (previousPassword === undefined) delete process.env.ZENTIC_PASSWORD;
-    else process.env.ZENTIC_PASSWORD = previousPassword;
+    if (previousPassword === undefined) delete process.env.ZENTLINK_PASSWORD;
+    else process.env.ZENTLINK_PASSWORD = previousPassword;
     await rm(home, { recursive: true, force: true });
   }
 });
 
-test.each(["/tmp/zentic.sock", "\\\\.\\pipe\\zentic", "localhost:6767", "[::1]:6767", "6767"])(
+test.each(["/tmp/zentlink.sock", "\\\\.\\pipe\\zentlink", "localhost:6767", "[::1]:6767", "6767"])(
   "validated bare target %s keeps its spelling in command hints",
   (host) => {
     expect(describeDaemonTarget({ kind: "endpoint", host })).toBe(host);

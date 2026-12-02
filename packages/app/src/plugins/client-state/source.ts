@@ -1,6 +1,9 @@
 import { i18n } from "@/i18n/i18next";
-import type { PluginClientSnapshot, PluginClientStateSource } from "@getzentic/plugin/client/host";
-import type { PluginTerminalSnapshot } from "@getzentic/plugin";
+import type {
+  PluginClientSnapshot,
+  PluginClientStateSource,
+} from "@getzentlink/plugin/client/host";
+import type { PluginTerminalSnapshot } from "@getzentlink/plugin";
 import { useCreateFlowStore } from "@/stores/create-flow-store";
 import { useSessionStore, type SessionState } from "@/stores/session-store";
 import { normalizeWorkspaceOpaqueId } from "@/utils/workspace-identity";

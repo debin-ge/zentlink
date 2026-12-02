@@ -1,20 +1,20 @@
 # Worktree placement
 
 Place worktrees next to their source checkout, using the repository directory name and branch.
-For `/home/me/src/zentic` on branch `feature/x`, the new worktree is
-`/home/me/src/zentic.feature-x`. Slashes in branch names become hyphens.
+For `/home/me/src/zentlink` on branch `feature/x`, the new worktree is
+`/home/me/src/zentlink.feature-x`. Slashes in branch names become hyphens.
 
-Install on Zentic 0.14.0-beta.1 or newer with plugins enabled:
+Install on Zentlink 0.14.0-beta.1 or newer with plugins enabled:
 
 ```bash
-zentic plugin install /absolute/path/to/plugin-examples/worktree-placement
+zentlink plugin install /absolute/path/to/plugin-examples/worktree-placement
 ```
 
 The plugin is one file, `index.server.ts`:
 
 ```ts
 import { basename, dirname, join } from "node:path";
-import type { PluginServerContext } from "@getzentic/plugin/server";
+import type { PluginServerContext } from "@getzentlink/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   return server.addHook("worktree.create.before", async ({ request }) => ({
@@ -27,7 +27,7 @@ export default function contribute(server: PluginServerContext) {
 }
 ```
 
-Zentic validates the returned path and refuses an existing one. It creates, lists, restores,
+Zentlink validates the returned path and refuses an existing one. It creates, lists, restores,
 and removes the worktree through the normal workspace workflow. Restoring uses the recorded
 path without running the hook. Git can choose a unique branch name after this hook runs;
 the path retains the branch name received by the hook.

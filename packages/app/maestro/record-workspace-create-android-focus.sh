@@ -11,15 +11,15 @@ REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 FLOW_TEMPLATE_DIR="$REPO_ROOT/packages/app/maestro"
 SETUP_TEMPLATE="$REPO_ROOT/packages/app/maestro/workspace-create-android-ready-sidebar.yaml"
 FOCUS_TEMPLATE="$REPO_ROOT/packages/app/maestro/workspace-create-android-create-focused.yaml"
-OUT_DIR="/tmp/zentic-workspace-create-android-focus-$(date +%s)"
-VIDEO_DIR="/tmp/zentic-maestro-videos"
-DEVICE_VIDEO="/sdcard/zentic-maestro-workspace-create-focused.mp4"
-LOCAL_VIDEO="$VIDEO_DIR/zentic-maestro-workspace-create-focused.mp4"
+OUT_DIR="/tmp/zentlink-workspace-create-android-focus-$(date +%s)"
+VIDEO_DIR="/tmp/zentlink-maestro-videos"
+DEVICE_VIDEO="/sdcard/zentlink-maestro-workspace-create-focused.mp4"
+LOCAL_VIDEO="$VIDEO_DIR/zentlink-maestro-workspace-create-focused.mp4"
 CLIENT_EXPORTS="$REPO_ROOT/packages/client/dist/daemon-client.js"
 
-export ZENTIC_MAESTRO_APP_ID="${ZENTIC_MAESTRO_APP_ID:-sh.zentic.debug}"
-export ZENTIC_MAESTRO_DIRECT_ENDPOINT="${ZENTIC_MAESTRO_DIRECT_ENDPOINT:-127.0.0.1:6767}"
-export ZENTIC_MAESTRO_DAEMON_WS_URL="${ZENTIC_MAESTRO_DAEMON_WS_URL:-ws://127.0.0.1:6767/ws}"
+export ZENTLINK_MAESTRO_APP_ID="${ZENTLINK_MAESTRO_APP_ID:-sh.zentlink.debug}"
+export ZENTLINK_MAESTRO_DIRECT_ENDPOINT="${ZENTLINK_MAESTRO_DIRECT_ENDPOINT:-127.0.0.1:6767}"
+export ZENTLINK_MAESTRO_DAEMON_WS_URL="${ZENTLINK_MAESTRO_DAEMON_WS_URL:-ws://127.0.0.1:6767/ws}"
 
 require_command() {
   if ! command -v "$1" >/dev/null 2>&1; then
@@ -33,9 +33,9 @@ render_flow() {
   local target="$2"
   mkdir -p "$(dirname "$target")"
   perl -0pe '
-    s/\$\{ZENTIC_MAESTRO_APP_ID\}/$ENV{ZENTIC_MAESTRO_APP_ID}/g;
-    s/\$\{ZENTIC_MAESTRO_DIRECT_ENDPOINT\}/$ENV{ZENTIC_MAESTRO_DIRECT_ENDPOINT}/g;
-    s/\$\{ZENTIC_MAESTRO_PROJECT_NAME\}/$ENV{ZENTIC_MAESTRO_PROJECT_NAME}/g;
+    s/\$\{ZENTLINK_MAESTRO_APP_ID\}/$ENV{ZENTLINK_MAESTRO_APP_ID}/g;
+    s/\$\{ZENTLINK_MAESTRO_DIRECT_ENDPOINT\}/$ENV{ZENTLINK_MAESTRO_DIRECT_ENDPOINT}/g;
+    s/\$\{ZENTLINK_MAESTRO_PROJECT_NAME\}/$ENV{ZENTLINK_MAESTRO_PROJECT_NAME}/g;
   ' "$source" > "$target"
 }
 
@@ -62,21 +62,21 @@ if [ ! -f "$CLIENT_EXPORTS" ]; then
   exit 1
 fi
 
-if [ -z "${ZENTIC_MAESTRO_PROJECT_PATH:-}" ]; then
-  PROJECT_PARENT="$(mktemp -d /tmp/zentic-maestro-project-XXXXXX)"
+if [ -z "${ZENTLINK_MAESTRO_PROJECT_PATH:-}" ]; then
+  PROJECT_PARENT="$(mktemp -d /tmp/zentlink-maestro-project-XXXXXX)"
   PROJECT_BASENAME="aaa-workspace-create-android-$(basename "$PROJECT_PARENT")"
-  export ZENTIC_MAESTRO_PROJECT_PATH="$PROJECT_PARENT/$PROJECT_BASENAME"
-  mkdir -p "$ZENTIC_MAESTRO_PROJECT_PATH"
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" init >/dev/null
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" checkout -b main >/dev/null 2>&1 || true
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" config user.name "Zentic Maestro"
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" config user.email "maestro@getzentic.local"
-  printf "# Workspace create Android focused recording\n" > "$ZENTIC_MAESTRO_PROJECT_PATH/README.md"
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" add README.md
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" commit -m "Initial commit" >/dev/null
+  export ZENTLINK_MAESTRO_PROJECT_PATH="$PROJECT_PARENT/$PROJECT_BASENAME"
+  mkdir -p "$ZENTLINK_MAESTRO_PROJECT_PATH"
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" init >/dev/null
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" checkout -b main >/dev/null 2>&1 || true
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" config user.name "Zentlink Maestro"
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" config user.email "maestro@getzentlink.local"
+  printf "# Workspace create Android focused recording\n" > "$ZENTLINK_MAESTRO_PROJECT_PATH/README.md"
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" add README.md
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" commit -m "Initial commit" >/dev/null
 fi
 
-export ZENTIC_MAESTRO_PROJECT_NAME="${ZENTIC_MAESTRO_PROJECT_NAME:-$(basename "$ZENTIC_MAESTRO_PROJECT_PATH")}"
+export ZENTLINK_MAESTRO_PROJECT_NAME="${ZENTLINK_MAESTRO_PROJECT_NAME:-$(basename "$ZENTLINK_MAESTRO_PROJECT_PATH")}"
 
 SETUP_FLOW="$OUT_DIR/workspace-create-android-ready-sidebar.rendered.yaml"
 FOCUS_FLOW="$OUT_DIR/workspace-create-android-create-focused.rendered.yaml"
@@ -85,8 +85,8 @@ render_flow_tree
 echo "=== Focused Android Workspace Create Recording ==="
 echo "Output dir: $OUT_DIR"
 echo "Video: $LOCAL_VIDEO"
-echo "Project: $ZENTIC_MAESTRO_PROJECT_PATH"
-echo "Project name: $ZENTIC_MAESTRO_PROJECT_NAME"
+echo "Project: $ZENTLINK_MAESTRO_PROJECT_PATH"
+echo "Project name: $ZENTLINK_MAESTRO_PROJECT_NAME"
 
 adb reverse tcp:6767 tcp:6767 >/dev/null
 
@@ -97,8 +97,8 @@ import { pathToFileURL } from "node:url";
 import WebSocket from "ws";
 
 const repoRoot = process.env.REPO_ROOT;
-const projectPath = process.env.ZENTIC_MAESTRO_PROJECT_PATH;
-const daemonUrl = process.env.ZENTIC_MAESTRO_DAEMON_WS_URL;
+const projectPath = process.env.ZENTLINK_MAESTRO_PROJECT_PATH;
+const daemonUrl = process.env.ZENTLINK_MAESTRO_DAEMON_WS_URL;
 if (!repoRoot || !projectPath || !daemonUrl) {
   throw new Error("Missing required environment for daemon project setup.");
 }

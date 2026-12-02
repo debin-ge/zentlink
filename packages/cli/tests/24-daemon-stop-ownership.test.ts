@@ -1,7 +1,7 @@
 #!/usr/bin/env npx tsx
 
 /**
- * Regression: `zentic daemon stop` must only act on daemon ownership state and
+ * Regression: `zentlink daemon stop` must only act on daemon ownership state and
  * must not discover/kill processes via home-scoped `ps` command heuristics.
  */
 
@@ -15,9 +15,9 @@ import { $ } from "zx";
 $.verbose = false;
 
 const testEnv = {
-  ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
-  ZENTIC_DICTATION_ENABLED: process.env.ZENTIC_DICTATION_ENABLED ?? "0",
-  ZENTIC_VOICE_MODE_ENABLED: process.env.ZENTIC_VOICE_MODE_ENABLED ?? "0",
+  ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
+  ZENTLINK_DICTATION_ENABLED: process.env.ZENTLINK_DICTATION_ENABLED ?? "0",
+  ZENTLINK_VOICE_MODE_ENABLED: process.env.ZENTLINK_VOICE_MODE_ENABLED ?? "0",
 };
 
 function sleep(ms: number): Promise<void> {
@@ -52,7 +52,7 @@ async function waitForRunning(pid: number, timeoutMs: number): Promise<void> {
 
 console.log("=== Daemon Stop Ownership Regression ===\n");
 
-const zenticHome = await mkdtemp(join(tmpdir(), "zentic-stop-ownership-"));
+const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-stop-ownership-"));
 let decoyProcess: ChildProcess | null = null;
 
 try {
@@ -69,7 +69,7 @@ try {
     {
       env: {
         ...process.env,
-        ZENTIC_HOME: zenticHome,
+        ZENTLINK_HOME: zentlinkHome,
       },
       stdio: "ignore",
       detached: process.platform !== "win32",
@@ -85,7 +85,7 @@ try {
   console.log("Test 2: daemon stop should report not_running and leave decoy untouched");
 
   const stopResult =
-    await $`ZENTIC_HOME=${zenticHome} ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTIC_DICTATION_ENABLED=${testEnv.ZENTIC_DICTATION_ENABLED} ZENTIC_VOICE_MODE_ENABLED=${testEnv.ZENTIC_VOICE_MODE_ENABLED} npx zentic daemon stop --home ${zenticHome} --json`.nothrow();
+    await $`ZENTLINK_HOME=${zentlinkHome} ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTLINK_DICTATION_ENABLED=${testEnv.ZENTLINK_DICTATION_ENABLED} ZENTLINK_VOICE_MODE_ENABLED=${testEnv.ZENTLINK_VOICE_MODE_ENABLED} npx zentlink daemon stop --home ${zentlinkHome} --json`.nothrow();
   assert.strictEqual(stopResult.exitCode, 0, `stop should succeed: ${stopResult.stderr}`);
 
   const parsed = JSON.parse(stopResult.stdout) as { action?: unknown };
@@ -114,8 +114,8 @@ try {
     }
   }
 
-  await $`ZENTIC_HOME=${zenticHome} npx zentic daemon stop --home ${zenticHome} --force`.nothrow();
-  await rm(zenticHome, { recursive: true, force: true });
+  await $`ZENTLINK_HOME=${zentlinkHome} npx zentlink daemon stop --home ${zentlinkHome} --force`.nothrow();
+  await rm(zentlinkHome, { recursive: true, force: true });
 }
 
 console.log("=== Daemon stop ownership regression test passed ===");

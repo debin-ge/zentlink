@@ -50,10 +50,10 @@ describe("desktop-updates helpers", () => {
     const { parseLocalDaemonVersionResult } = await loadModuleForPlatform("web");
 
     expect(
-      parseLocalDaemonVersionResult({ version: null, error: "zentic command not found in PATH" }),
+      parseLocalDaemonVersionResult({ version: null, error: "zentlink command not found in PATH" }),
     ).toEqual({
       version: null,
-      error: "zentic command not found in PATH",
+      error: "zentlink command not found in PATH",
     });
   });
 
@@ -115,7 +115,7 @@ describe("desktop-updates helpers", () => {
     const { buildMacAppleSiliconDownloadUrl } = await loadModuleForPlatform("web");
 
     expect(buildMacAppleSiliconDownloadUrl("v0.1.64")).toBe(
-      "https://github.com/debin-ge/zentic/releases/download/v0.1.64/Zentic-0.1.64-arm64.dmg",
+      "https://github.com/debin-ge/zentlink/releases/download/v0.1.64/Zentlink-0.1.64-arm64.dmg",
     );
     expect(buildMacAppleSiliconDownloadUrl(null)).toBeNull();
   });

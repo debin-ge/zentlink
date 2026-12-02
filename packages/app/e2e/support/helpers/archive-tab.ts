@@ -139,7 +139,7 @@ export async function primeAdditionalPage(page: Page): Promise<void> {
   });
   await page.addInitScript(
     ({ daemon: seededDaemon, preferences: seededPreferences, seedNonce: nonce }) => {
-      const disableOnceKey = "@zentic:e2e-disable-default-seed-once";
+      const disableOnceKey = "@zentlink:e2e-disable-default-seed-once";
       const disableValue = localStorage.getItem(disableOnceKey);
       if (disableValue) {
         localStorage.removeItem(disableOnceKey);
@@ -148,11 +148,11 @@ export async function primeAdditionalPage(page: Page): Promise<void> {
         }
       }
 
-      localStorage.setItem("@zentic:e2e", "1");
-      localStorage.setItem("@zentic:e2e-seed-nonce", nonce);
-      localStorage.setItem("@zentic:daemon-registry", JSON.stringify([seededDaemon]));
-      localStorage.removeItem("@zentic:settings");
-      localStorage.setItem("@zentic:create-agent-preferences", JSON.stringify(seededPreferences));
+      localStorage.setItem("@zentlink:e2e", "1");
+      localStorage.setItem("@zentlink:e2e-seed-nonce", nonce);
+      localStorage.setItem("@zentlink:daemon-registry", JSON.stringify([seededDaemon]));
+      localStorage.removeItem("@zentlink:settings");
+      localStorage.setItem("@zentlink:create-agent-preferences", JSON.stringify(seededPreferences));
     },
     { daemon, preferences, seedNonce },
   );
@@ -165,10 +165,10 @@ export async function resetSeededPageState(page: Page): Promise<void> {
   await page.evaluate(
     ({ daemon: seededDaemon, preferences: seededPreferences }) => {
       localStorage.clear();
-      localStorage.setItem("@zentic:e2e", "1");
-      localStorage.setItem("@zentic:daemon-registry", JSON.stringify([seededDaemon]));
-      localStorage.setItem("@zentic:create-agent-preferences", JSON.stringify(seededPreferences));
-      localStorage.removeItem("@zentic:settings");
+      localStorage.setItem("@zentlink:e2e", "1");
+      localStorage.setItem("@zentlink:daemon-registry", JSON.stringify([seededDaemon]));
+      localStorage.setItem("@zentlink:create-agent-preferences", JSON.stringify(seededPreferences));
+      localStorage.removeItem("@zentlink:settings");
     },
     { daemon, preferences },
   );

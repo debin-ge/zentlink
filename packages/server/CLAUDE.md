@@ -1,10 +1,10 @@
-# AGENTS.md — Zentic Server Development Guide
+# AGENTS.md — Zentlink Server Development Guide
 
 For AI coding agents working in `packages/server`. Supplements [CLAUDE.md](../CLAUDE.md) at the repo root.
 
 ## Project Overview
 
-Zentic is a mobile + CLI app for monitoring and controlling local AI coding agents (Claude Code, Codex, GitHub Copilot, OpenCode, Pi). The daemon runs on your machine, manages agent processes, and streams their output over WebSocket to clients.
+Zentlink is a mobile + CLI app for monitoring and controlling local AI coding agents (Claude Code, Codex, GitHub Copilot, OpenCode, Pi). The daemon runs on your machine, manages agent processes, and streams their output over WebSocket to clients.
 
 ---
 
@@ -169,15 +169,15 @@ packages/server/src/
 ├── relay-transport.ts        # Outbound relay connection
 ```
 
-Agent state persists to `$ZENTIC_HOME/agents/{cwd-with-dashes}/{agent-id}.json`  
-Daemon logs: `$ZENTIC_HOME/daemon.log`
+Agent state persists to `$ZENTLINK_HOME/agents/{cwd-with-dashes}/{agent-id}.json`  
+Daemon logs: `$ZENTLINK_HOME/daemon.log`
 
 ---
 
 ## Debugging
 
 ```bash
-tail -f $ZENTIC_HOME/daemon.log      # Daemon logs
+tail -f $ZENTLINK_HOME/daemon.log      # Daemon logs
 npm run test:ui                     # Vitest browser UI at localhost:51204
 npm run cli -- inspect <agent-id>   # Detailed agent info
 npm run db:query -- "SELECT * FROM agent_timeline_rows..."

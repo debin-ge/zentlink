@@ -1,6 +1,6 @@
 import appPackage from "../../../package.json";
 import { describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 import { pluginRegistry } from "../registry";
 import { panelTargetSupportsHost, resolvePluginPanelOpenLocation } from "./locations";
 
@@ -11,7 +11,7 @@ vi.mock("../navigation", () => ({
 }));
 vi.mock("../client-runtime", () => ({
   createPluginClientRuntime: () => ({
-    zentic: {},
+    zentlink: {},
     rpc: async () => undefined,
     openSurface: () => undefined,
     openPanel: () => undefined,
@@ -36,7 +36,7 @@ function install(locations: readonly ("workspace" | "explorer")[]) {
   })`;
   pluginRegistry.installCatalog(
     "host-1",
-    [{ id: "review", requirements: { zentic: `>=${appPackage.version}` }, clientBundle: bundle }],
+    [{ id: "review", requirements: { zentlink: `>=${appPackage.version}` }, clientBundle: bundle }],
     {
       client: {} as DaemonClient,
       audio,

@@ -68,7 +68,7 @@ npm dist-tags are independent pointers:
   newest stable.
 - A stable release publishes to `latest`. Move `beta` to it as well when the stable version is
   newer than the version `beta` points to, which covers promotions and direct stable releases, so
-  `@getzentic/cli@beta` users never sit behind stable. A stable hotfix on an older line leaves
+  `@getzentlink/cli@beta` users never sit behind stable. A stable hotfix on an older line leaves
   `beta` on the active newer beta.
 
 ## Release base and source
@@ -86,7 +86,7 @@ base plus any approved cherry-picks, and every source, diff, and CI check uses i
 An explicit user instruction can select another base.
 
 1. Fetch `origin` with tags and resolve the base to one commit.
-2. Create the release workspace through Zentic MCP on a new branch from the base, named
+2. Create the release workspace through Zentlink MCP on a new branch from the base, named
    `release/vX.Y.Z` or `release/vX.Y.Z-beta.N` for the version being cut. Run the release from
    this workspace: `release:push` pushes `HEAD` to the current branch.
 3. Cherry-pick the approved commits in their `main` order with `git cherry-pick -x`, so each
@@ -148,7 +148,7 @@ development on `main`:
 - No claims about unshipped work: a shipped entry describes only the tagged content, and notes
   `main` holds for changes that have not shipped stay out of it.
 
-Delete the release branch once the PR merges. The tag is the record of shipped source; Zentic
+Delete the release branch once the PR merges. The tag is the record of shipped source; Zentlink
 maintains no release track besides `main`.
 
 ## ACP catalog updates
@@ -182,7 +182,7 @@ version:
 The release agent selects patch or minor during preparation and presents the
 target version with the changelog for approval. Agents never select a major
 version autonomously. A major release requires an explicit user instruction and
-approval; Zentic remains on major version zero until that deliberate decision.
+approval; Zentlink remains on major version zero until that deliberate decision.
 
 Version bumps are never used to retry a failed build. Retry the existing version
 as described in **Fixing a failed release build**.
@@ -203,23 +203,23 @@ npm run release:minor
 
 This bumps the version across all workspaces, runs checks, publishes to npm, and pushes the branch + tag. The tag push triggers `Desktop Release`, `Android APK Release`, and `Docker` on GitHub Actions. `Desktop Release` creates the GitHub Release as a draft and fills its body from `CHANGELOG.md` while the builds run. EAS picks up the same tag via the EAS GitHub app and starts the iOS + Android store builds in parallel (see "Mobile builds (EAS)" below) — there is no mobile-release workflow under `.github/workflows`.
 
-After the stable release succeeds, check `npm view @getzentic/cli dist-tags`. When the new stable
+After the stable release succeeds, check `npm view @getzentlink/cli dist-tags`. When the new stable
 is newer than `beta`, move `beta` to it for every published package. This changes dist-tags only;
 do not republish the packages:
 
 ```bash
-ZENTIC_VERSION=$(node -p "require('./package.json').version")
+ZENTLINK_VERSION=$(node -p "require('./package.json').version")
 for package in highlight relay protocol client plugin server cli; do
-  npm dist-tag add "@getzentic/$package@$ZENTIC_VERSION" beta
+  npm dist-tag add "@getzentlink/$package@$ZENTLINK_VERSION" beta
 done
 ```
 
-Verify `latest` resolves to `ZENTIC_VERSION`, and `beta` resolves to `ZENTIC_VERSION` or the
+Verify `latest` resolves to `ZENTLINK_VERSION`, and `beta` resolves to `ZENTLINK_VERSION` or the
 active newer beta, before considering the stable release complete.
 
-The Docker workflow builds images from the checked-out source tree. It does not run on pushes to `main` or on pull requests; a manual run without `publish` is a non-publishing check. Stable `vX.Y.Z` tag pushes publish `ghcr.io/debin-ge/zentic:X.Y.Z` and `ghcr.io/debin-ge/zentic:latest`; beta `vX.Y.Z-beta.N` tag pushes publish only `ghcr.io/debin-ge/zentic:X.Y.Z-beta.N` and never move `latest`.
+The Docker workflow builds images from the checked-out source tree. It does not run on pushes to `main` or on pull requests; a manual run without `publish` is a non-publishing check. Stable `vX.Y.Z` tag pushes publish `ghcr.io/debin-ge/zentlink:X.Y.Z` and `ghcr.io/debin-ge/zentlink:latest`; beta `vX.Y.Z-beta.N` tag pushes publish only `ghcr.io/debin-ge/zentlink:X.Y.Z-beta.N` and never move `latest`.
 
-The production relay is the Elixir service in [debin-ge/zentic-relay](https://github.com/debin-ge/zentic-relay), with its own deployment process. Zentic releases and pushes to this repository do not deploy it. The Cloudflare relay code and workflow in this repository are legacy and are not used in production.
+The production relay is the Elixir service in [debin-ge/zentlink-relay](https://github.com/debin-ge/zentlink-relay), with its own deployment process. Zentlink releases and pushes to this repository do not deploy it. The Cloudflare relay code and workflow in this repository are legacy and are not used in production.
 
 **Stable means stable.** If the user says "stable" or "ship stable", do not ask whether they want a beta first. They picked stable; treat it as a direct stable release. Only run the beta flow when the user explicitly says "beta".
 
@@ -247,9 +247,9 @@ npm run release:promote          # Promote X.Y.Z-beta.N to stable X.Y.Z
 ```
 
 - Beta tags are published GitHub prereleases like `v0.1.41-beta.1`
-- Betas publish npm packages with `--tag beta`, so `npm install @getzentic/cli@beta` opts in while plain `npm install @getzentic/cli` stays on `latest`
-- The user-facing beta instructions, including the public TestFlight join link for the `Zentic Beta` group, live in `public-docs/updates.md` and its `zh-CN` pair. Update them when a beta path is added or removed.
-- Betas publish desktop assets and APKs for testing. They also build iOS, upload it to TestFlight, add it to the `Zentic Beta` external group, and submit it for Beta App Review. They do not submit mobile builds to the production stores.
+- Betas publish npm packages with `--tag beta`, so `npm install @getzentlink/cli@beta` opts in while plain `npm install @getzentlink/cli` stays on `latest`
+- The user-facing beta instructions, including the public TestFlight join link for the `Zentlink Beta` group, live in `public-docs/updates.md` and its `zh-CN` pair. Update them when a beta path is added or removed.
+- Betas publish desktop assets and APKs for testing. They also build iOS, upload it to TestFlight, add it to the `Zentlink Beta` external group, and submit it for Beta App Review. They do not submit mobile builds to the production stores.
 - `release:promote` creates a fresh stable tag like `v0.1.41`; the final release never reuses the beta tag
 - Desktop assets now come from the Electron package at `packages/desktop`
 - Require the Linux artifact CI checks with both restricted and usable user namespaces to pass before publication; see [packaged desktop smoke](testing.md#packaged-desktop-smoke). Keep the installed-package and AppImage checks together.
@@ -316,15 +316,14 @@ macOS 13 maps to Darwin 22. The two values use different version domains; do not
 
 ## Mobile builds (EAS)
 
-iOS and Android store builds are not in `.github/workflows`. They are triggered by the EAS GitHub app the moment the `v*` tag is pushed:
+iOS store builds are not in `.github/workflows`. They are triggered by the EAS GitHub app the moment the `v*` tag is pushed:
 
-- **Android (Play Store)** — EAS builds with profile `production` and auto-submits to the Play Store via `eas submit` (EAS-managed credentials). A Fastlane lane then replaces the store screenshots.
-- **iOS (TestFlight + App Store)** — EAS builds with profile `production`, uploads once through a `testflight` job, distributes the build to the `Zentic Beta` external group with Beta App Review submission, and a Fastlane lane uploads the store screenshots and submits that same build for App Store review.
-- **Android APK (GitHub Release asset)** — separate, via `.github/workflows/android-apk-release.yml`. This is the only Android-related workflow that lives in this repo.
+- **iOS (TestFlight + App Store)** — EAS builds with profile `production`, uploads once through a `testflight` job, distributes the build to the `Zentlink Beta` external group with Beta App Review submission, and a Fastlane lane uploads the store screenshots and submits that same build for App Store review.
+- **Android APK (GitHub Release asset)** — separate, via `.github/workflows/android-apk-release.yml`. No release workflow builds an Android store binary or submits to the Play Store.
 
 EAS uses the local app version source. `packages/app/app.config.js` derives the native version from the package version. Android `versionCode` is `major * 1_000_000 + minor * 1_000 + patch`. iOS reserves 1,000 build slots per app version: beta `N` uses slot `N`, and stable uses slot `999`. For example, `0.2.6-beta.2` appears in App Store Connect as version `0.2.6` build `2006002`; stable uses build `2006999`. Rebuilding the same tag produces the same native build number; if a store has already accepted a binary and you need a different binary, cut the next beta or patch instead of relying on EAS remote auto-increment.
 
-Stable tags run `Release Mobile`; beta tags run `Release iOS Beta`. Both distribute to the persistent `Zentic Beta` external group and submit for Beta App Review, so testers receive stable releases as well as betas. Testers, the group, and required TestFlight test information are managed once in App Store Connect.
+Stable tags run `Release Mobile`; beta tags run `Release iOS Beta`. Both distribute to the persistent `Zentlink Beta` external group and submit for Beta App Review, so testers receive stable releases as well as betas. Testers, the group, and required TestFlight test information are managed once in App Store Connect.
 
 Stable iOS releases use one binary for two Apple review paths: Beta App Review for external TestFlight distribution and App Store review. [Apple says](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers) the first submitted build requires a full TestFlight review; later builds for the same version might not. Do not assume a stable patch skips review.
 
@@ -336,7 +335,7 @@ Each stable release publishes the screenshots committed under `assets/store-scre
 
 - **App Store:** `submit_review` uploads `output/apple/` and `output/apple-ipad/` to the version it submits, replacing that version's `en-US` screenshots. Apple ties screenshots to an app version, so a version that is already live keeps the ones it shipped with. `Resubmit iOS for App Store review` uploads them again.
   - When `submit_review` fails with `appStoreVersions … is not in valid state`, the reason is in the API error's `meta.associatedErrors`, which fastlane does not print. Read it with a `POST /v1/reviewSubmissionItems` against the version. A required age-rating question that Apple added, such as `socialMedia`, fails this way; answer it under App Information > Age Rating in App Store Connect, then resubmit.
-- **Google Play:** `upload_android_screenshots` runs `fastlane android upload_screenshots` after `submit_android`. It replaces only the `en-US` phone and 10-inch tablet screenshots, never the listing text or changelogs, and skips images whose checksum already matches. The lane stages only `en-US`: supply uploads every locale folder in one edit, and Play rejects F-Droid locales such as `ja`, which fails the whole edit. `Upload Google Play screenshots` reruns the step for the current release without a rebuild.
+- **Google Play:** no release workflow touches the Play listing. The manual EAS workflow `Upload Google Play screenshots` runs `fastlane android upload_screenshots`, which replaces only the `en-US` phone and 10-inch tablet screenshots, never the listing text or changelogs, and skips images whose checksum already matches. The lane stages only `en-US`: supply uploads every locale folder in one edit, and Play rejects F-Droid locales such as `ja`, which fails the whole edit.
 - **F-Droid:** reads the same files as Google Play. `fastlane/metadata/android/en-US/images/phoneScreenshots/` and `tenInchScreenshots/` hold symlinks to the Google renders. `render.mjs` rewrites them on every render, so added or renamed panels reach Google Play and F-Droid as well.
 
 Fastlane cannot use the Play key Expo stores for `eas submit`. The Play lane reads its own copy of the same service-account key from the `GOOGLE_PLAY_JSON_KEY` file secret in the EAS `production` environment, and that service account needs the Play Console permission **Manage store presence**.
@@ -361,8 +360,8 @@ npx eas build:list --platform android --limit 5 --non-interactive --json
 # Inspect a specific build.
 npx eas build:view <build-id>
 
-# Inspect the full release workflow, including distribute_ios, submit_android,
-# and submit_ios_for_review.
+# Inspect the full release workflow, including distribute_ios and
+# submit_ios_for_review.
 npx eas workflow:view <workflow-run-id> --json
 
 # Read failed submit/review job logs.
@@ -374,20 +373,17 @@ npx eas build:view <build-id> --json | jq '.logFiles[]'
 
 A build's `gitCommitHash` must match the release tag commit. `status` walks through `NEW` → `IN_QUEUE` → `IN_PROGRESS` → `FINISHED` (or `ERRORED`/`CANCELED`). The EAS workflow run's `gitCommitHash` and `trigger` must also match the release tag.
 
-Once a build is `FINISHED`, EAS still has release-critical work to do: Android must submit to the Play Store, and iOS must distribute to the external TestFlight group with Beta App Review submission **and** submit the same build for App Store review. The release is not done until all platforms are on their way through the stores.
+Once a build is `FINISHED`, EAS still has release-critical work to do: iOS must distribute to the external TestFlight group with Beta App Review submission **and** submit the same build for App Store review. The release is not done until the build is on its way through App Store review.
 
 For the `Release Mobile` EAS workflow, these jobs must pass:
 
 - `build_ios` — iOS binary built
-- `distribute_ios` — iOS binary uploaded once, added to `Zentic Beta`, and submitted for Beta App Review
+- `distribute_ios` — iOS binary uploaded once, added to `Zentlink Beta`, and submitted for Beta App Review
 - `submit_ios_for_review` — iOS build submitted for App Store review via Fastlane
-- `build_android` — Android store binary built
-- `submit_android` — Android binary submitted to the Play Store
-- `upload_android_screenshots` — Google Play screenshots replaced from the repo
 
 Do not treat `build_ios: SUCCESS` or `distribute_ios: SUCCESS` as a completed iOS release. `submit_ios_for_review: FAILURE` means the iOS release is blocked even if the build is visible in TestFlight.
 
-To confirm the submission landed, inspect the EAS workflow with `npx eas workflow:view <workflow-run-id> --json`. App Store Connect (review state for the matching version/build) and the Play Console track are the final ground truth.
+To confirm the submission landed, inspect the EAS workflow with `npx eas workflow:view <workflow-run-id> --json`. App Store Connect (review state for the matching version/build) is the final ground truth.
 
 ## Release completion and heartbeat
 
@@ -418,14 +414,14 @@ then report the release as shipped.
 Pattern:
 
 ```jsonc
-// mcp__zentic__create_heartbeat arguments
+// mcp__zentlink__create_heartbeat arguments
 {
   "name": "vX.Y.Z release babysit heartbeat",
   "cron": "*/10 * * * *",
   "timezone": "UTC",
   "maxRuns": 120,
   "expiresIn": "24h",
-  "prompt": "Resume the vX.Y.Z release babysit for commit <sha>. Check npm tags; every GitHub Actions run for the release branch and tag; the published GitHub Release body, expected desktop/APK assets, and channel manifests; the Docker image; and the matching EAS workflow. Completion requires every applicable checklist item. For stable, require build_ios, distribute_ios (Zentic Beta external distribution and Beta App Review submission), submit_ios_for_review, build_android, and submit_android to succeed. For beta, require the beta TestFlight distribution and Beta App Review path. If work is pending, wait for the next heartbeat. If a failure can be retried safely for the same version, follow the failed-release procedure; otherwise report the blocker. When every applicable completion-checklist item passes, delete THIS heartbeat, report shipped, and stop.",
+  "prompt": "Resume the vX.Y.Z release babysit for commit <sha>. Check npm tags; every GitHub Actions run for the release branch and tag; the published GitHub Release body, expected desktop/APK assets, and channel manifests; the Docker image; and the matching EAS workflow. Completion requires every applicable checklist item. For stable, require build_ios, distribute_ios (Zentlink Beta external distribution and Beta App Review submission), and submit_ios_for_review to succeed. For beta, require the beta TestFlight distribution and Beta App Review path. If work is pending, wait for the next heartbeat. If a failure can be retried safely for the same version, follow the failed-release procedure; otherwise report the blocker. When every applicable completion-checklist item passes, delete THIS heartbeat, report shipped, and stop.",
 }
 ```
 
@@ -437,7 +433,7 @@ later transitions and stops itself when the release is complete.
 `Desktop Release` fills the GitHub Release body: its `create-release` job runs `scripts/sync-release-notes-from-changelog.mjs`, which mirrors the changelog entry for the tag into the release body. Keep `CHANGELOG.md` correct and don't write release notes on GitHub by hand. To re-sync after a changelog fix, run the script yourself:
 
 ```bash
-node scripts/sync-release-notes-from-changelog.mjs --repo debin-ge/zentic --tag vX.Y.Z
+node scripts/sync-release-notes-from-changelog.mjs --repo debin-ge/zentlink --tag vX.Y.Z
 ```
 
 ## Website behavior
@@ -448,7 +444,7 @@ node scripts/sync-release-notes-from-changelog.mjs --repo debin-ge/zentic --tag 
 - The default download target only moves when you publish the final stable release tag like `v0.1.41`.
 - The public `/changelog` page renders `CHANGELOG.md` as-is, so the in-flight `-beta.N` entry shows there once it lands on `main` — that's intended, it's where beta users check what's coming. Only the **default download target** stays pinned to the latest stable; the download links read GitHub's releases API, not the changelog, so a `-beta.N` heading on top never affects them.
 - The download page's "What's new" link deep-links the **minor group** anchor (`/changelog#release-0.3`), not the exact entry: the beta entry is renamed on each beta and on promotion, so the minor group remains the durable target. A version with no entry in the bundled changelog — a tag whose changelog commit hasn't redeployed the site yet — links the plain `/changelog` instead of a dead anchor.
-- No workflow deploys the website. Deploy it by hand with `npm run deploy --workspace=@getzentic/website` after a stable release publishes.
+- No workflow deploys the website. Deploy it by hand with `npm run deploy --workspace=@getzentlink/website` after a stable release publishes.
 
 ## Fixing a failed release build
 
@@ -463,13 +459,13 @@ and EAS mobile release builds. Use the Docker workflow dispatch instead:
 ```bash
 gh workflow run docker.yml \
   --ref main \
-  -f zentic_version=X.Y.Z-beta.N \
+  -f zentlink_version=X.Y.Z-beta.N \
   -f publish=true
 ```
 
-This replaces `ghcr.io/debin-ge/zentic:X.Y.Z-beta.N` in place without touching
+This replaces `ghcr.io/debin-ge/zentlink:X.Y.Z-beta.N` in place without touching
 desktop, APK, or EAS release builders. The Docker exception is safe because the
-dispatch runs from `--ref main` and uses the explicit `zentic_version`; it does
+dispatch runs from `--ref main` and uses the explicit `zentlink_version`; it does
 not check out or move the `v*` release tag.
 
 To retry a failed non-Docker release workflow, push a retry tag on the commit
@@ -517,12 +513,12 @@ If you decide to publish a release without working desktop builds, inspect its
 assets first, then publish it manually:
 
 ```bash
-RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo debin-ge/zentic --tag vX.Y.Z)
+RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo debin-ge/zentlink --tag vX.Y.Z)
 gh release view "$RELEASE_LOOKUP" --json isDraft,isPrerelease,assets
 gh release edit "$RELEASE_LOOKUP" --tag vX.Y.Z --draft=false
 
 # Keep a beta marked as a prerelease:
-RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo debin-ge/zentic --tag vX.Y.Z-beta.N)
+RELEASE_LOOKUP=$(node scripts/github-release.mjs --repo debin-ge/zentlink --tag vX.Y.Z-beta.N)
 gh release edit "$RELEASE_LOOKUP" --tag vX.Y.Z-beta.N --draft=false --prerelease
 ```
 
@@ -531,7 +527,7 @@ intentionally unavailable to desktop updater clients.
 
 ## Notes
 
-- `version:all:*` bumps root + syncs workspace versions and `@getzentic/*` dependency versions
+- `version:all:*` bumps root + syncs workspace versions and `@getzentlink/*` dependency versions
 - The npm `version` lifecycle regenerates F-Droid changelog files from `CHANGELOG.md` for stable releases only (`npm run fdroid:changelogs`) and stages them, so the release tag carries them. Betas are a no-op. A stable run **aborts the release** if `CHANGELOG.md` has no entry for the version being cut — commit the changelog entry first. See [docs/android.md](android.md) for why these files are generated per ABI.
 - `release:prepare` refreshes workspace `node_modules` links to prevent stale types
 - `npm run dev:desktop` and `npm run build:desktop` target the Electron desktop package in `packages/desktop`
@@ -579,13 +575,13 @@ Older prerelease bodies on GitHub keep the notes they were synced with; the sync
 
 ## Changelog wording
 
-The changelog is shown on the Zentic homepage. Each bullet is a compact factual record of
+The changelog is shown on the Zentlink homepage. Each bullet is a compact factual record of
 product behavior that changed.
 
 - **Name the exact change.** Prefer `Added <capability>`, `Removed <behavior>`,
   `Changed <behavior>`, or `Fixed <failure> when <condition>`.
 - **Keep the scope exact.** A conditional bug is not a general reliability problem. Do not
-  broaden one failure into claims that Zentic is now faster, smoother, responsive, or reliable.
+  broaden one failure into claims that Zentlink is now faster, smoother, responsive, or reliable.
 - **Use concrete product and runtime terms.** Git polling, persisted cache, provider catalog,
   and WebSocket reconnects can identify the affected behavior. Component names, internal
   modules, code symbols, and implementation techniques cannot: omit `WorkingIndicator`,
@@ -597,7 +593,7 @@ product behavior that changed.
 
 | Avoid                                                        | Write                                                 |
 | ------------------------------------------------------------ | ----------------------------------------------------- |
-| Zentic stays responsive with many idle Git workspaces        | Removed periodic Git polling for idle workspaces      |
+| Zentlink stays responsive with many idle Git workspaces      | Removed periodic Git polling for idle workspaces      |
 | Incompatible saved app data no longer crashes after upgrades | Fixed crash when persisted cache was incompatible     |
 | Splitting layouts no longer remounts the active agent        | Fixed scroll position resetting when splitting a pane |
 | Mobile model selector is faster and more straightforward     | Added search to the mobile model selector             |
@@ -632,7 +628,7 @@ reader who stops after the highlights should have missed nothing they would ask 
 ```markdown
 ## 0.16.0 - 2026-11-20
 
-- **Undo workspace archive:** Archiving a workspace in the app now shows a "Workspace archived" toast for six seconds. Undo, or Cmd/Ctrl+Z, restores the workspace with its tabs and agents. ([#8904](https://github.com/debin-ge/zentic/pull/8904))
+- **Undo workspace archive:** Archiving a workspace in the app now shows a "Workspace archived" toast for six seconds. Undo, or Cmd/Ctrl+Z, restores the workspace with its tabs and agents. ([#8904](https://github.com/debin-ge/zentlink/pull/8904))
 
 ### Added
 ```
@@ -640,10 +636,10 @@ reader who stops after the highlights should have missed nothing they would ask 
 - **The lead-in names what is new in four words at most.** Bold it, colon inside the bold. A reader
   who sees only the bold words should know what this release added or changed. A category lead-in
   such as `**Polish:**` gathers several related changes.
-- **The lead-in is not a place or something Zentic already had.** A device, screen or area names
-  where the change landed. A feature name that was true of the last release hides the news: Zentic
+- **The lead-in is not a place or something Zentlink already had.** A device, screen or area names
+  where the change landed. A feature name that was true of the last release hides the news: Zentlink
   already had keyboard shortcuts, so the lead-in says they now work on mobile.
-- **The first sentence says the plain thing.** Write what a user would tell a friend: Zentic now
+- **The first sentence says the plain thing.** Write what a user would tell a friend: Zentlink now
   shows the background tasks an agent is running. Leave out the conditions and mechanics that make
   it true.
 - **Describe the new behavior, not the old one.** Say what is faster or better now, and do not
@@ -666,7 +662,7 @@ reader who stops after the highlights should have missed nothing they would ask 
 | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | `**iPad and touch screens:**`                                                              | `**Touch-sized tablet controls:**`                                                                               |
 | `**Hardware keyboard shortcuts:**`                                                         | `**Keyboard shortcuts on mobile:**`                                                                              |
-| When an agent ends its turn while shells it started are still running, a pill lists them   | Zentic now shows the background tasks an agent is running                                                        |
+| When an agent ends its turn while shells it started are still running, a pill lists them   | Zentlink now shows the background tasks an agent is running                                                      |
 | A diff no longer waits 4 to 40 seconds behind worktree scans                               | Opening Changes shows the file tree right away, and diffs load about 6 times sooner on hosts with many worktrees |
 | The same shortcuts as desktop: command center, file picker, new workspace, workspace jumps | The same shortcuts as desktop, including your custom bindings                                                    |
 
@@ -677,20 +673,20 @@ new?" without its description, and each must outrank the one below it.
 
 Every changelog bullet must credit contributors and link to the PR(s) that delivered the change. This is not one-PR-per-line — a single bullet describes a user-facing change and may reference multiple PRs.
 
-Format: append `([#123](https://github.com/debin-ge/zentic/pull/123) by [@user](https://github.com/user))` at the end of each bullet. For changes spanning multiple PRs or contributors:
+Format: append `([#123](https://github.com/debin-ge/zentlink/pull/123) by [@user](https://github.com/user))` at the end of each bullet. For changes spanning multiple PRs or contributors:
 
 ```markdown
-- Voice mode now works on tablets with proper microphone permissions. ([#210](https://github.com/debin-ge/zentic/pull/210), [#215](https://github.com/debin-ge/zentic/pull/215) by [@alice](https://github.com/alice), [@bob](https://github.com/bob))
+- Voice mode now works on tablets with proper microphone permissions. ([#210](https://github.com/debin-ge/zentlink/pull/210), [#215](https://github.com/debin-ge/zentlink/pull/215) by [@alice](https://github.com/alice), [@bob](https://github.com/bob))
 ```
 
 Rules:
 
-- **Always link the PR number** as `[#N](https://github.com/debin-ge/zentic/pull/N)`.
+- **Always link the PR number** as `[#N](https://github.com/debin-ge/zentlink/pull/N)`.
 - **Always link the contributor's GitHub profile** as `[@user](https://github.com/user)`.
 - **One bullet = one user-facing change**, regardless of how many PRs went into it. Group related PRs on the same bullet.
 - **De-duplicate contributors.** If the same person authored multiple PRs in one bullet, list them once.
-- **Only credit external contributors.** Skip attribution for [@boudra](https://github.com/boudra). The changelog credits community contributions — core team work is the default.
-- **Credit the commit author, not the PR opener.** A maintainer often opens a PR that lands work authored by someone else (cherry-pick, rebase of a contributor's branch, manual extraction from a stacked PR). The squash commit preserves the original commit's author, but `gh pr view N --json author` returns the PR opener — using that field will silently mis-credit the work to the maintainer (and then the "skip @boudra" rule drops the attribution entirely). Always resolve attribution from commit authors.
+- **Only credit external contributors.** Skip attribution for [@debin-ge](https://github.com/debin-ge). The changelog credits community contributions — core team work is the default.
+- **Credit the commit author, not the PR opener.** A maintainer often opens a PR that lands work authored by someone else (cherry-pick, rebase of a contributor's branch, manual extraction from a stacked PR). The squash commit preserves the original commit's author, but `gh pr view N --json author` returns the PR opener — using that field will silently mis-credit the work to the maintainer (and then the "skip @debin-ge" rule drops the attribution entirely). Always resolve attribution from commit authors.
 
   Use this command to get the GitHub logins for each PR:
 
@@ -799,9 +795,7 @@ Every entry covers `previous stable release → release source`: first beta, lat
 - [ ] The release body on GitHub matches the stable changelog entry
 - [ ] EAS `Release Mobile` workflow for the same tag is green
 - [ ] EAS iOS `build_ios` completes for the same tag
-- [ ] EAS iOS `distribute_ios` succeeds, uploading the binary once, distributing it to `Zentic Beta`, and submitting it for Beta App Review
+- [ ] EAS iOS `distribute_ios` succeeds, uploading the binary once, distributing it to `Zentlink Beta`, and submitting it for Beta App Review
 - [ ] EAS iOS `submit_ios_for_review` succeeds, putting the build into App Store review
-- [ ] EAS Android `build_android` completes for the same tag
-- [ ] EAS Android `submit_android` succeeds, putting the build on its Play Store track
 - [ ] The [reconcile PR](#reconcile-main) brought the shipped changelog entries and version into `main`
 - [ ] The release heartbeat was created after the tag push and deleted only after every item above passed

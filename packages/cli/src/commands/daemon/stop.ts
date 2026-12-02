@@ -2,8 +2,8 @@ import { Command } from "commander";
 import {
   requireTerminalKeepCapability,
   type DaemonClient,
-} from "@getzentic/client/internal/daemon-client";
-import { stopDaemonInstance, type DaemonInstance } from "@getzentic/server/daemon-control";
+} from "@getzentlink/client/internal/daemon-client";
+import { stopDaemonInstance, type DaemonInstance } from "@getzentlink/server/daemon-control";
 import { connectToDaemon, type ConnectOptions } from "../../utils/client.js";
 import { withOutput, type CommandOptions } from "../../output/index.js";
 import { addJsonAndDaemonHostOptions } from "../../utils/command-options.js";

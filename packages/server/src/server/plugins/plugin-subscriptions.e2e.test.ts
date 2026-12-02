@@ -6,20 +6,23 @@ import {
   DaemonClient,
   type OwnedSubscription,
   type WebSocketLike,
-} from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/client/internal/daemon-client";
 import { afterEach, expect, test } from "vitest";
-import { defineRpc } from "@getzentic/plugin";
-import { callPluginRpc } from "@getzentic/plugin/client/host";
+import { defineRpc } from "@getzentlink/plugin";
+import { callPluginRpc } from "@getzentlink/plugin/client/host";
 import { z } from "zod";
 import { resolveDaemonVersion } from "../daemon-version.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 
 const PLUGIN_ID = "subscriptions";
 
 // Written as an author writes a plugin: one contract per name, handlers that read like English.
 const SERVER_ENTRY = `
-import { defineRpc, defineSubscription } from "@getzentic/plugin";
-import type { PluginServerContext } from "@getzentic/plugin/server";
+import { defineRpc, defineSubscription } from "@getzentlink/plugin";
+import type { PluginServerContext } from "@getzentlink/plugin/server";
 import { z } from "zod";
 
 const ticks = defineSubscription({
@@ -114,18 +117,21 @@ afterEach(async () => {
 });
 
 interface Harness {
-  daemon: TestZenticDaemon;
+  daemon: TestZentlinkDaemon;
   client: DaemonClient;
   sockets: WebSocket[];
   close(): Promise<void>;
 }
 
 async function writePlugin(id: string, serverEntry: string): Promise<string> {
-  const pluginDirectory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-subscriptions-"));
+  const pluginDirectory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-subscriptions-"));
   roots.push(pluginDirectory);
   await writeFile(
-    path.join(pluginDirectory, "zentic-plugin.json"),
-    JSON.stringify({ id, requirements: { zentic: `>=${resolveDaemonVersion(import.meta.url)}` } }),
+    path.join(pluginDirectory, "zentlink-plugin.json"),
+    JSON.stringify({
+      id,
+      requirements: { zentlink: `>=${resolveDaemonVersion(import.meta.url)}` },
+    }),
   );
   await writeFile(path.join(pluginDirectory, "index.server.ts"), serverEntry);
   return pluginDirectory;
@@ -133,7 +139,7 @@ async function writePlugin(id: string, serverEntry: string): Promise<string> {
 
 async function startHarness(): Promise<Harness> {
   const pluginDirectory = await writePlugin(PLUGIN_ID, SERVER_ENTRY);
-  const daemon = await createTestZenticDaemon({ mcpEnabled: false });
+  const daemon = await createTestZentlinkDaemon({ mcpEnabled: false });
   const sockets: WebSocket[] = [];
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
@@ -344,8 +350,8 @@ test("one name cannot serve both an RPC and a subscription", async () => {
     const directory = await writePlugin(
       "collision",
       `
-import { defineRpc, defineSubscription } from "@getzentic/plugin";
-import type { PluginServerContext } from "@getzentic/plugin/server";
+import { defineRpc, defineSubscription } from "@getzentlink/plugin";
+import type { PluginServerContext } from "@getzentlink/plugin/server";
 import { z } from "zod";
 
 export default function contribute(server: PluginServerContext) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { AgentModelDefinition } from "@getzentic/protocol/agent-types";
-import type { AgentProviderDefinition } from "@getzentic/protocol/provider-manifest";
+import type { AgentModelDefinition } from "@getzentlink/protocol/agent-types";
+import type { AgentProviderDefinition } from "@getzentlink/protocol/provider-manifest";
 import {
   draftControlsRequest,
   openDraftOptions,

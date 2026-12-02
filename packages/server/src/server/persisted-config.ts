@@ -1,6 +1,6 @@
-import { BRAND_APP_URL } from "@getzentic/protocol/brand-domains";
+import { BRAND_APP_URL } from "@getzentlink/protocol/brand-domains";
 import { readFile } from "node:fs/promises";
-import { PluginRegistriesSchema } from "@getzentic/protocol/plugin-registry";
+import { PluginRegistriesSchema } from "@getzentlink/protocol/plugin-registry";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -17,10 +17,10 @@ import {
   writePrivateFileAtomic,
   writePrivateFileAtomicSync,
 } from "./private-files.js";
-import { AgentProfileSchema, AgentSkillSelectionSchema } from "@getzentic/protocol/agent-profile";
-import { PluginIdSchema, PluginSourceSchema } from "@getzentic/protocol/plugin-config";
-import { TerminalProfileSchema } from "@getzentic/protocol/terminal-profile";
-import { ZenticServicePortAllocationSchema } from "@getzentic/protocol/zentic-config-schema";
+import { AgentProfileSchema, AgentSkillSelectionSchema } from "@getzentlink/protocol/agent-profile";
+import { PluginIdSchema, PluginSourceSchema } from "@getzentlink/protocol/plugin-config";
+import { TerminalProfileSchema } from "@getzentlink/protocol/terminal-profile";
+import { ZentlinkServicePortAllocationSchema } from "@getzentlink/protocol/zentlink-config-schema";
 
 export const LogLevelSchema = z.enum(["trace", "debug", "info", "warn", "error", "fatal"]);
 export const LogFormatSchema = z.enum(["pretty", "json"]);
@@ -71,7 +71,7 @@ const ProvidersSchema = z
 const WorktreesConfigSchema = z
   .object({
     root: z.string().min(1).optional(),
-    servicePorts: ZenticServicePortAllocationSchema.optional(),
+    servicePorts: ZentlinkServicePortAllocationSchema.optional(),
   })
   .strict();
 
@@ -402,8 +402,8 @@ interface LoggerLike {
   warn?(...args: unknown[]): void;
 }
 
-function getConfigPath(zenticHome: string): string {
-  return path.join(zenticHome, CONFIG_FILENAME);
+function getConfigPath(zentlinkHome: string): string {
+  return path.join(zentlinkHome, CONFIG_FILENAME);
 }
 
 function getLogger(logger: LoggerLike | undefined): LoggerLike | undefined {
@@ -500,9 +500,9 @@ function warnDiscardedSpeechKeys(
   }
 }
 
-export function loadPersistedConfig(zenticHome: string, logger?: LoggerLike): PersistedConfig {
+export function loadPersistedConfig(zentlinkHome: string, logger?: LoggerLike): PersistedConfig {
   const log = getLogger(logger);
-  const configPath = getConfigPath(zenticHome);
+  const configPath = getConfigPath(zentlinkHome);
 
   if (!existsSync(configPath)) {
     try {
@@ -535,11 +535,11 @@ export function loadPersistedConfig(zenticHome: string, logger?: LoggerLike): Pe
 
 /** Runtime config IO. Startup and offline CLI consumers retain their synchronous entry points. */
 export async function loadPersistedConfigAsync(
-  zenticHome: string,
+  zentlinkHome: string,
   logger?: LoggerLike,
 ): Promise<PersistedConfig> {
   const log = getLogger(logger);
-  const configPath = getConfigPath(zenticHome);
+  const configPath = getConfigPath(zentlinkHome);
   let raw: string;
   await ensurePrivateFileAsync(configPath);
   try {
@@ -569,10 +569,10 @@ export async function loadPersistedConfigAsync(
 
 /** Observe the file without initializing a home, identity, or default configuration. */
 export function readPersistedConfig(
-  zenticHome: string,
+  zentlinkHome: string,
   options: { defaultsIfMissing?: boolean } = {},
 ): PersistedConfig {
-  const configPath = getConfigPath(zenticHome);
+  const configPath = getConfigPath(zentlinkHome);
   let raw: string;
   try {
     raw = readFileSync(configPath, "utf8");
@@ -648,7 +648,7 @@ export function getPersistedConfigValue(config: PersistedConfig, field: string):
 }
 
 export function editPersistedConfig(
-  zenticHome: string,
+  zentlinkHome: string,
   field: string,
   edit: { value: unknown } | { unset: true },
 ): PersistedConfig {
@@ -656,7 +656,7 @@ export function editPersistedConfig(
   if (field === "daemon.auth" || field.startsWith("daemon.auth.")) {
     throw new Error("Use daemon set-password to change the daemon password.");
   }
-  const config = readPersistedConfig(zenticHome, { defaultsIfMissing: true });
+  const config = readPersistedConfig(zentlinkHome, { defaultsIfMissing: true });
   let object = config as Record<string, unknown>;
   for (const part of parts.slice(0, -1)) {
     object[part] ??= {};
@@ -674,17 +674,17 @@ export function editPersistedConfig(
   }
   if ("unset" in edit) delete object[key];
   else object[key] = edit.value;
-  savePersistedConfig(zenticHome, config);
+  savePersistedConfig(zentlinkHome, config);
   return config;
 }
 
 export function savePersistedConfig(
-  zenticHome: string,
+  zentlinkHome: string,
   config: PersistedConfig,
   logger?: LoggerLike,
 ): void {
   const log = getLogger(logger);
-  const configPath = getConfigPath(zenticHome);
+  const configPath = getConfigPath(zentlinkHome);
 
   const data = serializePersistedConfig(config);
 
@@ -712,11 +712,11 @@ function serializePersistedConfig(config: PersistedConfig): string {
 }
 
 export async function savePersistedConfigAsync(
-  zenticHome: string,
+  zentlinkHome: string,
   config: PersistedConfig,
   logger?: LoggerLike,
 ): Promise<void> {
-  const configPath = getConfigPath(zenticHome);
+  const configPath = getConfigPath(zentlinkHome);
   const data = serializePersistedConfig(config);
   try {
     await writePrivateFileAtomic(configPath, data);

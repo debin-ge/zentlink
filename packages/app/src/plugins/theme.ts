@@ -1,4 +1,4 @@
-import type { PluginTheme } from "@getzentic/plugin";
+import type { PluginTheme } from "@getzentlink/plugin";
 import type { Theme } from "@/styles/theme";
 
 export function toPluginTheme(theme: Theme): PluginTheme {

@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import type { HostSummary, HostUpdate } from "@getzentic/client";
+import type { HostSummary, HostUpdate } from "@getzentlink/client";
 import {
   withOutput,
   type CommandOptions,

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { type RewindMode, useRewindCapabilities } from "./use-rewind-capabilities";
-import type { AgentCapabilityFlags } from "@getzentic/protocol/agent-types";
+import type { AgentCapabilityFlags } from "@getzentlink/protocol/agent-types";
 
 export type { RewindMode };
 

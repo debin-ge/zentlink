@@ -1,4 +1,4 @@
-import type { SpeechSettings, SpeechSettingsPatch } from "@getzentic/protocol/speech/rpc-schemas";
+import type { SpeechSettings, SpeechSettingsPatch } from "@getzentlink/protocol/speech/rpc-schemas";
 
 import {
   PersistedConfigSchema,
@@ -23,15 +23,15 @@ export interface SpeechSettingsOwner {
 }
 
 export function createSpeechSettingsOwner(params: {
-  zenticHome: string;
+  zentlinkHome: string;
   env: NodeJS.ProcessEnv;
   speechService: Pick<SpeechService, "reconfigure">;
 }): SpeechSettingsOwner {
-  const { zenticHome, env, speechService } = params;
+  const { zentlinkHome, env, speechService } = params;
   return {
     read: (persisted) => readSpeechSettings(persisted, env),
     apply: (persisted) => {
-      const resolved = resolveSpeechConfig({ zenticHome, env, persisted });
+      const resolved = resolveSpeechConfig({ zentlinkHome, env, persisted });
       speechService.reconfigure({ openaiConfig: resolved.openai, speechConfig: resolved.speech });
     },
   };
@@ -47,10 +47,10 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
     const name = names.find((candidate) => env[candidate]?.trim());
     if (name) envOverrides[path] = name;
   };
-  recordOverride("features.dictation.enabled", ["ZENTIC_DICTATION_ENABLED"]);
-  recordOverride("features.voiceMode.enabled", ["ZENTIC_VOICE_MODE_ENABLED"]);
+  recordOverride("features.dictation.enabled", ["ZENTLINK_DICTATION_ENABLED"]);
+  recordOverride("features.voiceMode.enabled", ["ZENTLINK_VOICE_MODE_ENABLED"]);
   recordOverride("features.voiceMode.turnDetection.provider", [
-    "ZENTIC_VOICE_TURN_DETECTION_PROVIDER",
+    "ZENTLINK_VOICE_TURN_DETECTION_PROVIDER",
   ]);
 
   function readSite(
@@ -69,8 +69,8 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
     if (kind === "stt") {
       const languageVars =
         path === "features.dictation.stt"
-          ? ["ZENTIC_DICTATION_LANGUAGE"]
-          : ["ZENTIC_VOICE_LANGUAGE", "ZENTIC_DICTATION_LANGUAGE"];
+          ? ["ZENTLINK_DICTATION_LANGUAGE"]
+          : ["ZENTLINK_VOICE_LANGUAGE", "ZENTLINK_DICTATION_LANGUAGE"];
       recordOverride(`${path}.language`, languageVars);
     }
     if (provider === "openai") {
@@ -88,8 +88,8 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
         recordOverride(`${path}.confidenceThreshold`, ["STT_CONFIDENCE_THRESHOLD"]);
       } else recordOverride(`${path}.voice`, ["TTS_VOICE"]);
     } else if (kind === "tts") {
-      recordOverride(`${path}.speakerId`, ["ZENTIC_VOICE_LOCAL_TTS_SPEAKER_ID"]);
-      recordOverride(`${path}.speed`, ["ZENTIC_VOICE_LOCAL_TTS_SPEED"]);
+      recordOverride(`${path}.speakerId`, ["ZENTLINK_VOICE_LOCAL_TTS_SPEAKER_ID"]);
+      recordOverride(`${path}.speed`, ["ZENTLINK_VOICE_LOCAL_TTS_SPEED"]);
     }
     return {
       ...fields,
@@ -109,8 +109,8 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
           providers.dictationStt.provider,
           "features.dictation.stt",
           "stt",
-          "ZENTIC_DICTATION_STT_PROVIDER",
-          "ZENTIC_DICTATION_LOCAL_STT_MODEL",
+          "ZENTLINK_DICTATION_STT_PROVIDER",
+          "ZENTLINK_DICTATION_LOCAL_STT_MODEL",
         ),
       },
       voiceMode: {
@@ -129,16 +129,16 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
           providers.voiceStt.provider,
           "features.voiceMode.stt",
           "stt",
-          "ZENTIC_VOICE_STT_PROVIDER",
-          "ZENTIC_VOICE_LOCAL_STT_MODEL",
+          "ZENTLINK_VOICE_STT_PROVIDER",
+          "ZENTLINK_VOICE_LOCAL_STT_MODEL",
         ),
         tts: readSite(
           voiceMode?.tts,
           providers.voiceTts.provider,
           "features.voiceMode.tts",
           "tts",
-          "ZENTIC_VOICE_TTS_PROVIDER",
-          "ZENTIC_VOICE_LOCAL_TTS_MODEL",
+          "ZENTLINK_VOICE_TTS_PROVIDER",
+          "ZENTLINK_VOICE_LOCAL_TTS_MODEL",
         ),
       },
     },

@@ -1,4 +1,4 @@
-import type { TerminalState } from "@getzentic/protocol/messages";
+import type { TerminalState } from "@getzentlink/protocol/messages";
 import { createHeadlessTerminal } from "../headless-terminal.js";
 import type { LocalTerminalSession } from "../terminal.js";
 

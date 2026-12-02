@@ -1,12 +1,12 @@
-// Small shared bits for the mobile mockups. The Zentic mark is the app icon
+// Small shared bits for the mobile mockups. The Zentlink mark is the app icon
 // (packages/website/public/favicon.svg) with the plate dropped, so it can be
 // tinted and placed on any tile. Tile fills are the app's identity palette —
 // packages/app/src/styles/identity-colors.ts — surfaced as
 // `--color-mock-tile-*` tokens in styles.css.
 
-import { ZENTIC_CELLS } from "../icons";
+import { ZENTLINK_CELLS } from "../icons";
 
-export function ZenticMark({ size = 20, className }: { size?: number; className?: string }) {
+export function ZentlinkMark({ size = 20, className }: { size?: number; className?: string }) {
   return (
     <svg
       width={size}
@@ -16,7 +16,7 @@ export function ZenticMark({ size = 20, className }: { size?: number; className?
       className={className}
       aria-hidden="true"
     >
-      {ZENTIC_CELLS.map(([x, y, opacity]) => (
+      {ZENTLINK_CELLS.map(([x, y, opacity]) => (
         <rect key={`${x}-${y}`} x={x} y={y} width="70" height="70" rx="16" fillOpacity={opacity} />
       ))}
     </svg>
@@ -47,11 +47,11 @@ const TILE_TONE = {
   teal: "bg-mock-tile-teal",
 } as const;
 
-/** The Zentic project tile — white pixel Z on the black app plate. */
-export function ZenticTile() {
+/** The Zentlink project tile — white pixel Z on the black app plate. */
+export function ZentlinkTile() {
   return (
     <span className="flex size-[18px] shrink-0 items-center justify-center rounded-[5px] bg-black text-white">
-      <ZenticMark size={14} />
+      <ZentlinkMark size={14} />
     </span>
   );
 }

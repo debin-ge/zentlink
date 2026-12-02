@@ -16,7 +16,10 @@ import {
   formatOmpVersionSupport,
 } from "../agent/providers/omp/agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 import { createRealProviderClients, getRealProviderConfig } from "./real-provider-test-config.js";
 
 const execFileAsync = promisify(execFile);
@@ -26,10 +29,10 @@ const SHELL_TOOL_PATTERN = /(?:bash|shell|%!)/i;
 const roots = new Set<string>();
 
 interface Harness {
-  daemon: TestZenticDaemon;
+  daemon: TestZentlinkDaemon;
   client: DaemonClient;
   cwd: string;
-  zenticHomeRoot: string;
+  zentlinkHomeRoot: string;
   staticDir: string;
 }
 
@@ -54,7 +57,7 @@ async function preflight(): Promise<void> {
 // OMP exits at startup when no model is usable at all, so the home offers one offline
 // model, and an agent on any other provider's model has no credentials.
 function createOfflineOmpHome(): string {
-  const home = mkdtempSync(path.join(tmpdir(), "zentic-real-omp-offline-"));
+  const home = mkdtempSync(path.join(tmpdir(), "zentlink-real-omp-offline-"));
   roots.add(home);
   const agentDir = path.join(home, ".omp", "agent");
   mkdirSync(agentDir, { recursive: true });
@@ -82,12 +85,12 @@ function createOfflineOmpHome(): string {
 }
 
 async function createHarness(options: { ompHome?: string } = {}): Promise<Harness> {
-  const cwd = mkdtempSync(path.join(tmpdir(), "zentic-real-omp-"));
-  const zenticHomeRoot = mkdtempSync(path.join(tmpdir(), "zentic-real-omp-home-"));
-  const staticDir = mkdtempSync(path.join(tmpdir(), "zentic-real-omp-static-"));
-  for (const root of [cwd, zenticHomeRoot, staticDir]) roots.add(root);
+  const cwd = mkdtempSync(path.join(tmpdir(), "zentlink-real-omp-"));
+  const zentlinkHomeRoot = mkdtempSync(path.join(tmpdir(), "zentlink-real-omp-home-"));
+  const staticDir = mkdtempSync(path.join(tmpdir(), "zentlink-real-omp-static-"));
+  for (const root of [cwd, zentlinkHomeRoot, staticDir]) roots.add(root);
   const logger = pino({ level: process.env.OMP_E2E_LOG_LEVEL ?? "silent" });
-  const daemon = await createTestZenticDaemon({
+  const daemon = await createTestZentlinkDaemon({
     agentClients: options.ompHome
       ? {
           omp: new OmpAgentClient({
@@ -100,7 +103,7 @@ async function createHarness(options: { ompHome?: string } = {}): Promise<Harnes
       : createRealProviderClients(["omp"], logger),
     providerOverrides: { omp: { enabled: true } },
     logger,
-    zenticHomeRoot,
+    zentlinkHomeRoot,
     staticDir,
     cleanup: false,
   });
@@ -112,13 +115,13 @@ async function createHarness(options: { ompHome?: string } = {}): Promise<Harnes
   await client.fetchAgents({
     subscribe: {},
   });
-  return { daemon, client, cwd, zenticHomeRoot, staticDir };
+  return { daemon, client, cwd, zentlinkHomeRoot, staticDir };
 }
 
 async function closeHarness(harness: Harness): Promise<void> {
   await harness.client.close().catch(() => undefined);
   await harness.daemon.close().catch(() => undefined);
-  for (const root of [harness.cwd, harness.zenticHomeRoot, harness.staticDir]) {
+  for (const root of [harness.cwd, harness.zentlinkHomeRoot, harness.staticDir]) {
     rmSync(root, { recursive: true, force: true });
     roots.delete(root);
   }
@@ -638,7 +641,7 @@ describe("daemon E2E (real OMP)", () => {
   );
 
   test(
-    "native Zentic host tools execute through RPC-UI",
+    "native Zentlink host tools execute through RPC-UI",
     async () => {
       const harness = await createHarness();
       try {
@@ -646,7 +649,7 @@ describe("daemon E2E (real OMP)", () => {
         const items = await promptAndFinish(
           harness,
           agent.id,
-          "Use the Zentic host tool list_agents exactly once. Find the agent titled native-host-tool in the result, then reply exactly HOST_TOOL_OK:<its id>.",
+          "Use the Zentlink host tool list_agents exactly once. Find the agent titled native-host-tool in the result, then reply exactly HOST_TOOL_OK:<its id>.",
         );
         const hostTools = completedTools(items, /^list_agents$/i);
         expect(hostTools).toHaveLength(1);
@@ -668,7 +671,7 @@ describe("daemon E2E (real OMP)", () => {
     "a compaction shows as a compaction row after a daemon restart",
     async () => {
       const harness = await createHarness();
-      let restarted: TestZenticDaemon | null = null;
+      let restarted: TestZentlinkDaemon | null = null;
       let restartedClient: DaemonClient | null = null;
       try {
         const agent = await createAgent(harness, "compact-restart");
@@ -684,11 +687,11 @@ describe("daemon E2E (real OMP)", () => {
 
         await harness.client.close();
         await harness.daemon.close();
-        restarted = await createTestZenticDaemon({
+        restarted = await createTestZentlinkDaemon({
           agentClients: createRealProviderClients(["omp"], pino({ level: "silent" })),
           providerOverrides: { omp: { enabled: true } },
           logger: pino({ level: "silent" }),
-          zenticHomeRoot: harness.zenticHomeRoot,
+          zentlinkHomeRoot: harness.zentlinkHomeRoot,
           staticDir: harness.staticDir,
           cleanup: false,
         });

@@ -1,13 +1,13 @@
-import { defineRpc } from "@getzentic/plugin";
-import { createZenticApi } from "@getzentic/client";
-import { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import { PluginTranslationRuntime } from "@getzentic/plugin/client/host";
+import { defineRpc } from "@getzentlink/plugin";
+import { createZentlinkApi } from "@getzentlink/client";
+import { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import { PluginTranslationRuntime } from "@getzentlink/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { providersSnapshotQueryRoot } from "@/data/providers-snapshot";
 import { queryClient } from "@/data/query-client";
-import type { ProviderSnapshotEntry } from "@getzentic/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@getzentlink/protocol/agent-types";
 import { useDraftStore } from "@/stores/draft-store";
 import { useSessionStore, type Agent, type WorkspaceDescriptor } from "@/stores/session-store";
 import { createPluginClientStateSource } from "../client-state/source";
@@ -27,7 +27,7 @@ function plugin(): InstalledPlugin {
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => () => {} }),
     queryClient: new QueryClient(),
-    zentic: createZenticApi(
+    zentlink: createZentlinkApi(
       new DaemonClient({
         url: "ws://127.0.0.1:1",
         clientId: "plugin-composer-test",

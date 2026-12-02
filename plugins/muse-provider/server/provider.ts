@@ -7,10 +7,10 @@ import {
   type ProviderLaunch,
   type ProviderRegistration,
   type ProviderStatus,
-} from "@getzentic/plugin/server/provider";
+} from "@getzentlink/plugin/server/provider";
 import { serveArgs } from "./options.js";
 import { Usage } from "./usage.js";
-import { execCommand } from "@getzentic/plugin/server";
+import { execCommand } from "@getzentlink/plugin/server";
 import { Catalog, launchKey } from "./catalog.js";
 import { MspConnection } from "./connection.js";
 import { MuseError, actionableError } from "./errors.js";

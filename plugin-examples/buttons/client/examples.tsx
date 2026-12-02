@@ -4,7 +4,7 @@ import {
   type PluginButtonIconProps,
   type PluginClientContext,
   useWorkspace,
-} from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
 import { useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -78,8 +78,8 @@ export function createButtonExamples(
   let refreshes = 0;
 
   async function refreshWorkspace() {
-    // Return the real operation's promise: Zentic supplies pending, double-press prevention, and errors.
-    await client.zentic.workspaces.ref(workspaceId).refresh();
+    // Return the real operation's promise: Zentlink supplies pending, double-press prevention, and errors.
+    await client.zentlink.workspaces.ref(workspaceId).refresh();
     refreshes += 1;
     if (mode === "action") {
       header.update({ title: `Refresh workspace (${refreshes})` });

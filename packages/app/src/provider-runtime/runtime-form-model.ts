@@ -1,4 +1,4 @@
-import type { MutableDaemonConfigPatch } from "@getzentic/protocol/messages";
+import type { MutableDaemonConfigPatch } from "@getzentlink/protocol/messages";
 import { listRuntimeFields, type ProviderRuntimeSpec, type RuntimeField } from "./fields";
 
 type ProviderPatch = NonNullable<MutableDaemonConfigPatch["providers"]>[string];

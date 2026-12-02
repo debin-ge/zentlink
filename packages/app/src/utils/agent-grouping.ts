@@ -7,10 +7,10 @@ import { isSidebarActiveAgent } from "@/utils/sidebar-agent-state";
  * For regular repos/directories, returns the cwd.
  */
 export function deriveProjectKey(cwd: string): string {
-  const worktreeMarker = ".zentic/worktrees/";
+  const worktreeMarker = ".zentlink/worktrees/";
   const idx = cwd.indexOf(worktreeMarker);
   if (idx !== -1) {
-    // Return parent repo path (before .zentic/worktrees/)
+    // Return parent repo path (before .zentlink/worktrees/)
     return cwd.slice(0, idx).replace(/\/$/, "");
   }
   return cwd;

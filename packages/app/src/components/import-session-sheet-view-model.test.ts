@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FetchRecentProviderSessionEntry } from "@getzentic/client/internal/daemon-client";
+import type { FetchRecentProviderSessionEntry } from "@getzentlink/client/internal/daemon-client";
 import {
   aggregateSessionEntries,
   ALL_FILTER_VALUE,
@@ -27,7 +27,7 @@ function entry(
     providerId: "claude",
     providerLabel: "Claude Code",
     providerHandleId: "thread-1",
-    cwd: "/repo/zentic",
+    cwd: "/repo/zentlink",
     title: null,
     firstPromptPreview: null,
     lastPromptPreview: null,
@@ -245,23 +245,27 @@ describe("hasMoreSessions", () => {
 
 describe("resolveDirectoryLabel", () => {
   const projects = [
-    { rootPath: "/home/me/zentic", name: "zentic" },
-    { rootPath: "/home/me/zentic/packages/app", name: "zentic app" },
+    { rootPath: "/home/me/zentlink", name: "zentlink" },
+    { rootPath: "/home/me/zentlink/packages/app", name: "zentlink app" },
   ];
 
   it("names the project root after the project alone", () => {
-    expect(resolveDirectoryLabel("/home/me/zentic", projects)).toEqual({ name: "zentic" });
+    expect(resolveDirectoryLabel("/home/me/zentlink", projects)).toEqual({ name: "zentlink" });
   });
 
   it("qualifies a worktree under the project with its path below the root", () => {
     expect(
-      resolveDirectoryLabel("/home/me/zentic/.dev/worktrees/abc/zebra", [projects[0]!]),
-    ).toEqual({ name: "zentic", detail: ".dev/worktrees/abc/zebra" });
+      resolveDirectoryLabel("/home/me/zentlink/.dev/worktrees/abc/zebra", [projects[0]!]),
+    ).toEqual({ name: "zentlink", detail: ".dev/worktrees/abc/zebra" });
   });
 
   it("tells two worktrees of the same project apart", () => {
-    const zebra = resolveDirectoryLabel("/home/me/zentic/.dev/worktrees/abc/zebra", [projects[0]!]);
-    const otter = resolveDirectoryLabel("/home/me/zentic/.dev/worktrees/def/otter", [projects[0]!]);
+    const zebra = resolveDirectoryLabel("/home/me/zentlink/.dev/worktrees/abc/zebra", [
+      projects[0]!,
+    ]);
+    const otter = resolveDirectoryLabel("/home/me/zentlink/.dev/worktrees/def/otter", [
+      projects[0]!,
+    ]);
     expect(zebra).not.toEqual(otter);
     expect([zebra.detail, otter.detail]).toEqual([
       ".dev/worktrees/abc/zebra",
@@ -270,21 +274,21 @@ describe("resolveDirectoryLabel", () => {
   });
 
   it("picks the most specific project root containing the directory", () => {
-    expect(resolveDirectoryLabel("/home/me/zentic/packages/app/src", projects)).toEqual({
-      name: "zentic app",
+    expect(resolveDirectoryLabel("/home/me/zentlink/packages/app/src", projects)).toEqual({
+      name: "zentlink app",
       detail: "src",
     });
   });
 
   it("ignores trailing slashes on both sides", () => {
     expect(
-      resolveDirectoryLabel("/home/me/zentic/", [{ rootPath: "/home/me/zentic/", name: "p" }]),
+      resolveDirectoryLabel("/home/me/zentlink/", [{ rootPath: "/home/me/zentlink/", name: "p" }]),
     ).toEqual({ name: "p" });
   });
 
   it("does not match a project root that is only a string prefix", () => {
-    expect(resolveDirectoryLabel("/home/me/zentic-fork", projects)).toEqual({
-      name: "/home/me/zentic-fork",
+    expect(resolveDirectoryLabel("/home/me/zentlink-fork", projects)).toEqual({
+      name: "/home/me/zentlink-fork",
     });
   });
 
@@ -295,12 +299,12 @@ describe("resolveDirectoryLabel", () => {
 
 describe("formatDirectoryLabel", () => {
   it("shows the project name alone at its root", () => {
-    expect(formatDirectoryLabel({ name: "zentic" })).toBe("zentic");
+    expect(formatDirectoryLabel({ name: "zentlink" })).toBe("zentlink");
   });
 
   it("appends the path under the root so worktrees of one project read apart", () => {
-    expect(formatDirectoryLabel({ name: "zentic", detail: ".dev/worktrees/zebra" })).toBe(
-      "zentic · .dev/worktrees/zebra",
+    expect(formatDirectoryLabel({ name: "zentlink", detail: ".dev/worktrees/zebra" })).toBe(
+      "zentlink · .dev/worktrees/zebra",
     );
   });
 });
@@ -309,8 +313,8 @@ describe("resolveImportTarget", () => {
   it("trusts a scoped listing, whose rows the daemon already matched realpath-aware", () => {
     expect(
       resolveImportTarget({
-        entryCwd: "/private/repo/zentic",
-        workspaceCwd: "/repo/zentic",
+        entryCwd: "/private/repo/zentlink",
+        workspaceCwd: "/repo/zentlink",
         workspaceId: "ws-1",
         isScopedListing: true,
       }),
@@ -320,8 +324,8 @@ describe("resolveImportTarget", () => {
   it("keeps the current workspace for a Show-all row in that workspace's directory", () => {
     expect(
       resolveImportTarget({
-        entryCwd: "/repo/zentic/",
-        workspaceCwd: "/repo/zentic",
+        entryCwd: "/repo/zentlink/",
+        workspaceCwd: "/repo/zentlink",
         workspaceId: "ws-1",
         isScopedListing: false,
       }),
@@ -332,7 +336,7 @@ describe("resolveImportTarget", () => {
     expect(
       resolveImportTarget({
         entryCwd: "/repo/other",
-        workspaceCwd: "/repo/zentic",
+        workspaceCwd: "/repo/zentlink",
         workspaceId: "ws-1",
         isScopedListing: false,
       }),
@@ -340,7 +344,7 @@ describe("resolveImportTarget", () => {
   });
 
   it("treats a sheet with no workspace as cross-workspace", () => {
-    expect(resolveImportTarget({ entryCwd: "/repo/zentic", isScopedListing: false })).toEqual({
+    expect(resolveImportTarget({ entryCwd: "/repo/zentlink", isScopedListing: false })).toEqual({
       crossWorkspace: true,
     });
   });

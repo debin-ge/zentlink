@@ -5,9 +5,9 @@ import {
   AgentTimelineItemPayloadSchema,
   ForgeWebSchema,
   WorkspaceGitHubRuntimePayloadSchema,
-} from "@getzentic/protocol/messages";
-import { AgentProviderSchema } from "@getzentic/protocol/provider-manifest";
-import type { PluginTimelineData } from "@getzentic/plugin";
+} from "@getzentlink/protocol/messages";
+import { AgentProviderSchema } from "@getzentlink/protocol/provider-manifest";
+import type { PluginTimelineData } from "@getzentlink/plugin";
 import {
   normalizeProjectDescriptor,
   normalizeWorkspaceDescriptor,
@@ -195,7 +195,7 @@ const StoredProjectCheckoutSchema = z.union([
     currentBranch: z.null(),
     remoteUrl: z.null(),
     worktreeRoot: z.null(),
-    isZenticOwnedWorktree: z.literal(false),
+    isZentlinkOwnedWorktree: z.literal(false),
     mainRepoRoot: z.null(),
   }),
   z.strictObject({
@@ -204,7 +204,7 @@ const StoredProjectCheckoutSchema = z.union([
     currentBranch: z.string().nullable(),
     remoteUrl: z.string().nullable(),
     worktreeRoot: z.string(),
-    isZenticOwnedWorktree: z.literal(false),
+    isZentlinkOwnedWorktree: z.literal(false),
     mainRepoRoot: z.string().nullable(),
   }),
   z.strictObject({
@@ -213,7 +213,7 @@ const StoredProjectCheckoutSchema = z.union([
     currentBranch: z.string().nullable(),
     remoteUrl: z.string().nullable(),
     worktreeRoot: z.string(),
-    isZenticOwnedWorktree: z.literal(true),
+    isZentlinkOwnedWorktree: z.literal(true),
     mainRepoRoot: z.string(),
   }),
 ]);
@@ -294,7 +294,7 @@ const WorkspaceGitRuntimeSchema = z
   .strictObject({
     currentBranch: z.string().nullable().optional(),
     remoteUrl: z.string().nullable().optional(),
-    isZenticOwnedWorktree: z.boolean().optional(),
+    isZentlinkOwnedWorktree: z.boolean().optional(),
     isDirty: z.boolean().nullable().optional(),
     aheadBehind: z.strictObject({ ahead: z.number(), behind: z.number() }).nullable().optional(),
     aheadOfOrigin: z.number().nullable().optional(),

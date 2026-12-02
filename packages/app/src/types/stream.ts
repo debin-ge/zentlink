@@ -1,12 +1,12 @@
-import type { AgentMessage } from "@getzentic/protocol/agent-message";
+import type { AgentMessage } from "@getzentlink/protocol/agent-message";
 import type {
   AgentProvider,
   AgentTimelineItem,
   JsonValue,
   ToolCallDetail,
-} from "@getzentic/protocol/agent-types";
-import { timelineItemIdentity } from "@getzentic/protocol/timeline-identity";
-import type { AgentAttachment, AgentStreamEventPayload } from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/agent-types";
+import { timelineItemIdentity } from "@getzentlink/protocol/timeline-identity";
+import type { AgentAttachment, AgentStreamEventPayload } from "@getzentlink/protocol/messages";
 import type { AttachmentMetadata } from "@/attachments/types";
 import type { OverviewSummary } from "@/tool-calls/detail-level/overview/model";
 import { extractTaskEntriesFromToolCall } from "../utils/tool-call-parsers";

@@ -29,15 +29,15 @@ import {
 } from "../utils/worktree.js";
 import { toCheckoutError } from "./checkout-git-utils.js";
 import type {
-  CreateZenticWorktreeInput,
-  CreateZenticWorktreeResult,
-} from "./zentic-worktree-service.js";
+  CreateZentlinkWorktreeInput,
+  CreateZentlinkWorktreeResult,
+} from "./zentlink-worktree-service.js";
 import type { ArchiveDependencies } from "./workspace-archive-service.js";
 import { toWorktreeWireError } from "./worktree-errors.js";
 import {
   archiveCommand,
-  createZenticWorktreeCommand,
-  listZenticWorktreesCommand,
+  createZentlinkWorktreeCommand,
+  listZentlinkWorktreesCommand,
 } from "./worktree/commands.js";
 import type { WorkspaceSetupOperation } from "./workspace-setup-runtime.js";
 import {
@@ -49,8 +49,8 @@ const SAFE_GIT_REF_PATTERN = /^[A-Za-z0-9._/-]+$/;
 
 type EmitSessionMessage = (message: SessionOutboundMessage) => void;
 
-interface CreateZenticWorktreeInBackgroundDependencies {
-  zenticHome?: string;
+interface CreateZentlinkWorktreeInBackgroundDependencies {
+  zentlinkHome?: string;
   worktreesRoot?: string;
   emitWorkspaceUpdateForWorkspaceId: (workspaceId: string) => Promise<void>;
   cacheWorkspaceSetupSnapshot: (workspaceId: string, snapshot: WorkspaceSetupSnapshot) => void;
@@ -65,13 +65,13 @@ interface CreateZenticWorktreeInBackgroundDependencies {
   onScriptsChanged: ((workspaceId: string, workspaceDirectory: string) => void) | null;
 }
 
-interface CreateZenticWorktreeWorkflowDependencies extends CreateZenticWorktreeInBackgroundDependencies {
-  createZenticWorktree: (
-    input: CreateZenticWorktreeInput,
+interface CreateZentlinkWorktreeWorkflowDependencies extends CreateZentlinkWorktreeInBackgroundDependencies {
+  createZentlinkWorktree: (
+    input: CreateZentlinkWorktreeInput,
     options?: {
       resolveDefaultBranch?: (repoRoot: string) => Promise<string>;
     },
-  ) => Promise<CreateZenticWorktreeResult>;
+  ) => Promise<CreateZentlinkWorktreeResult>;
   warmWorkspaceGitData: (workspace: PersistedWorkspaceRecord) => Promise<void>;
   autoNameWorkspaceBranchForFirstAgent: (input: {
     workspace: PersistedWorkspaceRecord;
@@ -81,14 +81,14 @@ interface CreateZenticWorktreeWorkflowDependencies extends CreateZenticWorktreeI
   assertWorkspaceAutomationAllowed?: (workspaceId: string) => Promise<void>;
 }
 
-export type CreateZenticWorktreeWorkflowResult = CreateZenticWorktreeResult;
+export type CreateZentlinkWorktreeWorkflowResult = CreateZentlinkWorktreeResult;
 
-export type CreateZenticWorktreeWorkflowFn = (
-  input: CreateZenticWorktreeInput,
+export type CreateZentlinkWorktreeWorkflowFn = (
+  input: CreateZentlinkWorktreeInput,
   options?: {
     resolveDefaultBranch?: (repoRoot: string) => Promise<string>;
   },
-) => Promise<CreateZenticWorktreeWorkflowResult>;
+) => Promise<CreateZentlinkWorktreeWorkflowResult>;
 
 interface HandleWorkspaceSetupStatusRequestDependencies {
   emit: EmitSessionMessage;
@@ -96,27 +96,27 @@ interface HandleWorkspaceSetupStatusRequestDependencies {
   getWorkspace: (workspaceId: string) => Promise<PersistedWorkspaceRecord | null>;
 }
 
-interface HandleWorkspaceSetupRunRequestDependencies extends CreateZenticWorktreeInBackgroundDependencies {
+interface HandleWorkspaceSetupRunRequestDependencies extends CreateZentlinkWorktreeInBackgroundDependencies {
   getWorkspace: (workspaceId: string) => Promise<PersistedWorkspaceRecord | null>;
   clearAutomationBlock: (workspaceId: string) => Promise<boolean>;
   startWorkspaceSetup: (workspaceId: string, operation: WorkspaceSetupOperation) => void;
 }
 
-interface HandleCreateZenticWorktreeRequestDependencies {
-  zenticHome?: string;
+interface HandleCreateZentlinkWorktreeRequestDependencies {
+  zentlinkHome?: string;
   worktreesRoot?: string;
   describeWorkspaceRecord: (
-    result: CreateZenticWorktreeResult,
+    result: CreateZentlinkWorktreeResult,
   ) => Promise<WorkspaceDescriptorPayload>;
   emit: EmitSessionMessage;
   sessionLogger: Logger;
-  createZenticWorktreeWorkflow: (
-    input: CreateZenticWorktreeInput,
-  ) => Promise<CreateZenticWorktreeWorkflowResult>;
+  createZentlinkWorktreeWorkflow: (
+    input: CreateZentlinkWorktreeInput,
+  ) => Promise<CreateZentlinkWorktreeWorkflowResult>;
 }
 
 function normalizeFirstAgentContext(
-  request: Extract<SessionInboundMessage, { type: "create_zentic_worktree_request" }>,
+  request: Extract<SessionInboundMessage, { type: "create_zentlink_worktree_request" }>,
 ): FirstAgentContext | undefined {
   if (request.firstAgentContext) {
     return request.firstAgentContext;
@@ -138,19 +138,19 @@ export function assertSafeGitRef(ref: string, label: string): void {
   }
 }
 
-export async function handleZenticWorktreeListRequest(
+export async function handleZentlinkWorktreeListRequest(
   dependencies: {
     emit: EmitSessionMessage;
-    zenticHome?: string;
+    zentlinkHome?: string;
     workspaceGitService: WorkspaceGitService;
   },
-  msg: Extract<SessionInboundMessage, { type: "zentic_worktree_list_request" }>,
+  msg: Extract<SessionInboundMessage, { type: "zentlink_worktree_list_request" }>,
 ): Promise<void> {
   const { requestId } = msg;
   const cwd = msg.repoRoot ?? msg.cwd;
   if (!cwd) {
     dependencies.emit({
-      type: "zentic_worktree_list_response",
+      type: "zentlink_worktree_list_response",
       payload: {
         worktrees: [],
         error: { code: "UNKNOWN", message: "cwd or repoRoot is required" },
@@ -161,12 +161,12 @@ export async function handleZenticWorktreeListRequest(
   }
 
   try {
-    const worktrees = await listZenticWorktreesCommand(
+    const worktrees = await listZentlinkWorktreesCommand(
       { workspaceGitService: dependencies.workspaceGitService },
       { cwd },
     );
     dependencies.emit({
-      type: "zentic_worktree_list_response",
+      type: "zentlink_worktree_list_response",
       payload: {
         worktrees: worktrees.map((entry) => ({
           worktreePath: entry.path,
@@ -180,7 +180,7 @@ export async function handleZenticWorktreeListRequest(
     });
   } catch (error) {
     dependencies.emit({
-      type: "zentic_worktree_list_response",
+      type: "zentlink_worktree_list_response",
       payload: {
         worktrees: [],
         error: toCheckoutError(error),
@@ -190,7 +190,7 @@ export async function handleZenticWorktreeListRequest(
   }
 }
 
-export async function handleZenticWorktreeArchiveRequest(
+export async function handleZentlinkWorktreeArchiveRequest(
   dependencies: Omit<
     ArchiveDependencies,
     "emitWorkspaceUpdatesForWorkspaceIds" | "workspaceGitService"
@@ -202,7 +202,7 @@ export async function handleZenticWorktreeArchiveRequest(
     >;
     emitWorkspaceUpdatesForWorkspaceIds: (workspaceIds: Iterable<string>) => Promise<void>;
   },
-  msg: Extract<SessionInboundMessage, { type: "zentic_worktree_archive_request" }>,
+  msg: Extract<SessionInboundMessage, { type: "zentlink_worktree_archive_request" }>,
 ): Promise<void> {
   const { requestId } = msg;
 
@@ -217,7 +217,7 @@ export async function handleZenticWorktreeArchiveRequest(
     });
     if (!result.ok) {
       dependencies.emit({
-        type: "zentic_worktree_archive_response",
+        type: "zentlink_worktree_archive_response",
         payload: {
           success: false,
           removedAgents: result.removedAgents,
@@ -232,7 +232,7 @@ export async function handleZenticWorktreeArchiveRequest(
     }
 
     dependencies.emit({
-      type: "zentic_worktree_archive_response",
+      type: "zentlink_worktree_archive_response",
       payload: {
         success: true,
         removedAgents: result.removedAgents,
@@ -242,7 +242,7 @@ export async function handleZenticWorktreeArchiveRequest(
     });
   } catch (error) {
     dependencies.emit({
-      type: "zentic_worktree_archive_response",
+      type: "zentlink_worktree_archive_response",
       payload: {
         success: false,
         removedAgents: [],
@@ -253,16 +253,16 @@ export async function handleZenticWorktreeArchiveRequest(
   }
 }
 
-export async function handleCreateZenticWorktreeRequest(
-  dependencies: HandleCreateZenticWorktreeRequestDependencies,
-  request: Extract<SessionInboundMessage, { type: "create_zentic_worktree_request" }>,
+export async function handleCreateZentlinkWorktreeRequest(
+  dependencies: HandleCreateZentlinkWorktreeRequestDependencies,
+  request: Extract<SessionInboundMessage, { type: "create_zentlink_worktree_request" }>,
 ): Promise<void> {
   try {
-    const commandResult = await createZenticWorktreeCommand(
+    const commandResult = await createZentlinkWorktreeCommand(
       {
-        zenticHome: dependencies.zenticHome,
+        zentlinkHome: dependencies.zentlinkHome,
         worktreesRoot: dependencies.worktreesRoot,
-        createZenticWorktreeWorkflow: dependencies.createZenticWorktreeWorkflow,
+        createZentlinkWorktreeWorkflow: dependencies.createZentlinkWorktreeWorkflow,
       },
       {
         cwd: request.cwd,
@@ -282,7 +282,7 @@ export async function handleCreateZenticWorktreeRequest(
         "Failed to create worktree",
       );
       dependencies.emit({
-        type: "create_zentic_worktree_response",
+        type: "create_zentlink_worktree_response",
         payload: {
           workspace: null,
           error: commandResult.error.message,
@@ -297,7 +297,7 @@ export async function handleCreateZenticWorktreeRequest(
     const createdWorktree = commandResult.createdWorktree;
     const descriptor = await dependencies.describeWorkspaceRecord(createdWorktree);
     dependencies.emit({
-      type: "create_zentic_worktree_response",
+      type: "create_zentlink_worktree_response",
       payload: {
         workspace: descriptor,
         error: null,
@@ -326,7 +326,7 @@ export async function handleCreateZenticWorktreeRequest(
       "Failed to create worktree",
     );
     dependencies.emit({
-      type: "create_zentic_worktree_response",
+      type: "create_zentlink_worktree_response",
       payload: {
         workspace: null,
         error: wireError.message,
@@ -338,18 +338,18 @@ export async function handleCreateZenticWorktreeRequest(
   }
 }
 
-export async function createZenticWorktreeWorkflow(
-  dependencies: CreateZenticWorktreeWorkflowDependencies,
-  input: CreateZenticWorktreeInput,
+export async function createZentlinkWorktreeWorkflow(
+  dependencies: CreateZentlinkWorktreeWorkflowDependencies,
+  input: CreateZentlinkWorktreeInput,
   options?: {
     resolveDefaultBranch?: (repoRoot: string) => Promise<string>;
   },
-): Promise<CreateZenticWorktreeWorkflowResult> {
-  const createdWorktree = await dependencies.createZenticWorktree(
+): Promise<CreateZentlinkWorktreeWorkflowResult> {
+  const createdWorktree = await dependencies.createZentlinkWorktree(
     {
       ...input,
 
-      zenticHome: input.zenticHome ?? dependencies.zenticHome,
+      zentlinkHome: input.zentlinkHome ?? dependencies.zentlinkHome,
       worktreesRoot: input.worktreesRoot ?? dependencies.worktreesRoot,
     },
     options?.resolveDefaultBranch
@@ -505,7 +505,7 @@ export async function handleWorkspaceSetupRunRequest(
 }
 
 export async function runWorktreeSetupInBackground(
-  dependencies: CreateZenticWorktreeInBackgroundDependencies,
+  dependencies: CreateZentlinkWorktreeInBackgroundDependencies,
   options: {
     requestCwd: string;
     repoRoot: string;

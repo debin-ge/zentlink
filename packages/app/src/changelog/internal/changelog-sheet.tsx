@@ -1,4 +1,4 @@
-import { brandWebsiteUrl } from "@getzentic/protocol/brand-domains";
+import { brandWebsiteUrl } from "@getzentlink/protocol/brand-domains";
 import { memo, useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { ExternalLink, Gift } from "lucide-react-native";

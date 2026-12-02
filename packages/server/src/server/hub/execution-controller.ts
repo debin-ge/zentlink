@@ -6,7 +6,7 @@ import type {
   HubExecutionAgentValidationIssue,
   HubExecutionControlRequest,
   SessionOutboundMessage,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import {
   ProviderOptionsValidationError,
   ToolPolicyUnsupportedError,

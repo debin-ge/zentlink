@@ -1,4 +1,4 @@
-import type { FetchAgentsEntry } from "@getzentic/client/internal/daemon-client";
+import type { FetchAgentsEntry } from "@getzentlink/client/internal/daemon-client";
 import type { AgentDirectoryDelta } from "./agent-directory-sync";
 import { acceptAgentDirectoryUpdate } from "./agent-directory-update-policy";
 
@@ -29,7 +29,7 @@ export function reconcileAgentDirectory(input: {
           currentBranch: null,
           remoteUrl: null,
           worktreeRoot: null,
-          isZenticOwnedWorktree: false,
+          isZentlinkOwnedWorktree: false,
           mainRepoRoot: null,
         },
       },

@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 import {
-  clearZenticBrowserProfile,
-  getLegacyZenticBrowserProfileSession,
-  getZenticBrowserProfileSessions,
-  listZenticBrowserProfileGuests,
-  readLegacyZenticBrowserIds,
+  clearZentlinkBrowserProfile,
+  getLegacyZentlinkBrowserProfileSession,
+  getZentlinkBrowserProfileSessions,
+  listZentlinkBrowserProfileGuests,
+  readLegacyZentlinkBrowserIds,
 } from "./browser-profile.js";
 
 class FakeProfileSession {
@@ -65,7 +65,7 @@ class FakeWebContents extends FakeLiveGuest {
   }
 }
 
-describe("listZenticBrowserProfileGuests", () => {
+describe("listZentlinkBrowserProfileGuests", () => {
   test("returns every live webview and popup in the shared profile", () => {
     const profileSession = {};
     const firstWindowGuest = new FakeWebContents(1, profileSession, "webview");
@@ -74,7 +74,7 @@ describe("listZenticBrowserProfileGuests", () => {
     const popupWindow = new FakeWebContents(4, profileSession, "window");
     const destroyedGuest = new FakeWebContents(5, profileSession, "webview", true);
 
-    const guests = listZenticBrowserProfileGuests({
+    const guests = listZentlinkBrowserProfileGuests({
       profileSession,
       webContents: [
         firstWindowGuest,
@@ -93,7 +93,7 @@ describe("legacy browser profiles", () => {
   test("accepts only unique saved browser ids and resolves their old partitions", () => {
     const uuid = "123e4567-e89b-42d3-a456-426614174000";
     const fallbackId = "1700000000000-abcd";
-    const browserIds = readLegacyZenticBrowserIds([
+    const browserIds = readLegacyZentlinkBrowserIds([
       uuid,
       fallbackId,
       uuid,
@@ -101,7 +101,7 @@ describe("legacy browser profiles", () => {
       123,
     ]);
     const partitions: string[] = [];
-    const sessions = getZenticBrowserProfileSessions(
+    const sessions = getZentlinkBrowserProfileSessions(
       {
         fromPartition: (partition) => {
           partitions.push(partition);
@@ -112,9 +112,9 @@ describe("legacy browser profiles", () => {
     );
 
     expect(partitions).toEqual([
-      "persist:zentic-browser",
-      `persist:zentic-browser-${uuid}`,
-      `persist:zentic-browser-${fallbackId}`,
+      "persist:zentlink-browser",
+      `persist:zentlink-browser-${uuid}`,
+      `persist:zentlink-browser-${fallbackId}`,
     ]);
     expect(sessions).toHaveLength(3);
   });
@@ -128,13 +128,13 @@ describe("legacy browser profiles", () => {
       },
     };
 
-    expect(getLegacyZenticBrowserProfileSession(sessions, "1700000000000-abcd")).not.toBeNull();
-    expect(getLegacyZenticBrowserProfileSession(sessions, "invalid")).toBeNull();
-    expect(partitions).toEqual(["persist:zentic-browser-1700000000000-abcd"]);
+    expect(getLegacyZentlinkBrowserProfileSession(sessions, "1700000000000-abcd")).not.toBeNull();
+    expect(getLegacyZentlinkBrowserProfileSession(sessions, "invalid")).toBeNull();
+    expect(partitions).toEqual(["persist:zentlink-browser-1700000000000-abcd"]);
   });
 });
 
-describe("clearZenticBrowserProfile", () => {
+describe("clearZentlinkBrowserProfile", () => {
   test("clears site data, HTTP cache, and auth before reloading live guests", async () => {
     const profile = new FakeProfileSession();
     const legacyProfile = new FakeProfileSession();
@@ -145,7 +145,7 @@ describe("clearZenticBrowserProfile", () => {
     const firstGuest = new FakeLiveGuest(1);
     const secondGuest = new FakeLiveGuest(2);
 
-    const clearing = clearZenticBrowserProfile({
+    const clearing = clearZentlinkBrowserProfile({
       profileSessions: [profile, legacyProfile],
       listGuests: () => [firstGuest, secondGuest],
       logReloadError: () => {},
@@ -185,7 +185,7 @@ describe("clearZenticBrowserProfile", () => {
     const failedGuest = new FakeLiveGuest(2, false, reloadError);
     const reloadErrors: Array<{ guestId: number; error: unknown }> = [];
 
-    await clearZenticBrowserProfile({
+    await clearZentlinkBrowserProfile({
       profileSessions: [profile],
       listGuests: () => [destroyedGuest, failedGuest],
       logReloadError: (guestId, error) => reloadErrors.push({ guestId, error }),
@@ -203,7 +203,7 @@ describe("clearZenticBrowserProfile", () => {
     const guest = new FakeLiveGuest(1);
 
     await expect(
-      clearZenticBrowserProfile({
+      clearZentlinkBrowserProfile({
         profileSessions: [profile],
         listGuests: () => [guest],
         logReloadError: () => {},

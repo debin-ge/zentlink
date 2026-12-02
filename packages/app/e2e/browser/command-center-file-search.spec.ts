@@ -33,7 +33,7 @@ const FILE_NAME = "needle-layout-stability-command-center.tsx";
 const FILE_DIRECTORY =
   "packages/app/src/command-center/features/workspace-file-search/layout-stability";
 
-function zenticSizedFiles(): Array<{ path: string; content: string }> {
+function zentlinkSizedFiles(): Array<{ path: string; content: string }> {
   const files = Array.from({ length: 120 }, (_, index) => ({
     path: `packages/app/src/features/feature-${String(index).padStart(3, "0")}/index.ts`,
     content: `export const feature${index} = ${index};\n`,
@@ -64,8 +64,8 @@ test("workspace file search stays geometrically stable through delayed loading a
   test.setTimeout(120_000);
   const seeded = await seedWorkspace({
     repoPrefix: "command-center-file-search-",
-    title: "Zentic-shaped file search",
-    repo: { files: zenticSizedFiles() },
+    title: "Zentlink-shaped file search",
+    repo: { files: zentlinkSizedFiles() },
   });
 
   try {
@@ -226,7 +226,7 @@ test("manual scrolling cancels a pending file-search reveal and query editing re
   const seeded = await seedWorkspace({
     repoPrefix: "command-center-delayed-scroll-",
     title: "Delayed file search scroll",
-    repo: { files: zenticSizedFiles() },
+    repo: { files: zentlinkSizedFiles() },
   });
   try {
     const responses = await holdDirectorySuggestionResponses(page);

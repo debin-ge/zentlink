@@ -15,7 +15,7 @@ import {
   type PackageInfo,
 } from "./package-paths.js";
 
-const SERVER_PACKAGE_NAME = "@getzentic/server";
+const SERVER_PACKAGE_NAME = "@getzentlink/server";
 
 const esmRequire = createRequire(__filename);
 
@@ -45,7 +45,7 @@ export function resolveDaemonRunnerEntrypoint(): NodeEntrypointSpec {
         filePath: path.join(
           resolvePackagedAsarPath(),
           "node_modules",
-          "@getzentic",
+          "@getzentlink",
           "server",
           "dist",
           "scripts",

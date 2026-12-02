@@ -17,9 +17,9 @@ import { createWorktree, type WorktreeConfig } from "../../utils/worktree.js";
 import type { ForgeService } from "../../../services/forge-service.js";
 import type { StoredAgentRecord } from "../agent/agent-storage.js";
 
-const CWD = "/tmp/zentic/worktrees/repo/branch";
-const ZENTIC_HOME = "/tmp/zentic";
-const WORKTREES_ROOT = "/tmp/zentic/worktrees/repo";
+const CWD = "/tmp/zentlink/worktrees/repo/branch";
+const ZENTLINK_HOME = "/tmp/zentlink";
+const WORKTREES_ROOT = "/tmp/zentlink/worktrees/repo";
 
 function createPullRequest(
   overrides?: Partial<NonNullable<WorkspaceGitRuntimeSnapshot["forge"]["pullRequest"]>>,
@@ -49,7 +49,7 @@ function createSnapshot(overrides?: {
       currentBranch: "feature",
       headSha: "same-head",
       remoteUrl: "https://github.com/acme/repo.git",
-      isZenticOwnedWorktree: true,
+      isZentlinkOwnedWorktree: true,
       isDirty: false,
       baseRef: "main",
       aheadBehind: { ahead: 0, behind: 0 },
@@ -83,7 +83,7 @@ function createLogger(): Logger {
 function createHarness(overrides?: {
   autoArchivedChangeRequestUrl?: string | null;
   snapshot?: WorkspaceGitRuntimeSnapshot;
-  isZenticOwnedWorktreeCwd?: ArchiveIfSafeDependencies["isZenticOwnedWorktreeCwd"];
+  isZentlinkOwnedWorktreeCwd?: ArchiveIfSafeDependencies["isZentlinkOwnedWorktreeCwd"];
   archiveByScope?: ArchiveIfSafeDependencies["archiveByScope"];
 }) {
   const getSnapshot = vi.fn(async () =>
@@ -93,7 +93,7 @@ function createHarness(overrides?: {
     getSnapshot,
   } as unknown as AutoArchiveArchiveOptions["workspaceGitService"];
   const options: AutoArchiveArchiveOptions = {
-    zenticHome: ZENTIC_HOME,
+    zentlinkHome: ZENTLINK_HOME,
     daemonConfigStore: {
       get: () => ({ autoArchiveAfterMerge: true }),
     } as unknown as AutoArchiveArchiveOptions["daemonConfigStore"],
@@ -121,18 +121,18 @@ function createHarness(overrides?: {
           removedDirectory: false,
         }) satisfies ArchiveResult),
   ) as unknown as ArchiveIfSafeDependencies["archiveByScope"];
-  const isZenticOwnedWorktreeCwd = vi.fn(
-    overrides?.isZenticOwnedWorktreeCwd ??
+  const isZentlinkOwnedWorktreeCwd = vi.fn(
+    overrides?.isZentlinkOwnedWorktreeCwd ??
       (async () => ({
         allowed: true,
         repoRoot: "/tmp/repo",
         worktreeRoot: WORKTREES_ROOT,
         worktreePath: CWD,
       })),
-  ) as unknown as ArchiveIfSafeDependencies["isZenticOwnedWorktreeCwd"];
+  ) as unknown as ArchiveIfSafeDependencies["isZentlinkOwnedWorktreeCwd"];
   const deps: ArchiveIfSafeDependencies = {
     archiveByScope,
-    isZenticOwnedWorktreeCwd,
+    isZentlinkOwnedWorktreeCwd,
     killTerminalsForWorkspace: vi.fn(),
   };
   const log = createLogger();
@@ -174,11 +174,11 @@ function createGitRepo(): { tempDir: string; repoDir: string } {
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
-  execFileSync("git", ["config", "user.email", "test@getzentic.local"], {
+  execFileSync("git", ["config", "user.email", "test@getzentlink.local"], {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Zentic Test"], {
+  execFileSync("git", ["config", "user.name", "Zentlink Test"], {
     cwd: repoDir,
     stdio: "pipe",
   });
@@ -189,9 +189,9 @@ function createGitRepo(): { tempDir: string; repoDir: string } {
   return { tempDir, repoDir };
 }
 
-async function createZenticOwnedWorktree(
+async function createZentlinkOwnedWorktree(
   repoDir: string,
-  zenticHome: string,
+  zentlinkHome: string,
   worktreeSlug: string,
 ): Promise<WorktreeConfig> {
   return createWorktree({
@@ -203,7 +203,7 @@ async function createZenticOwnedWorktree(
       branchName: worktreeSlug,
     },
 
-    zenticHome,
+    zentlinkHome,
   });
 }
 
@@ -248,7 +248,7 @@ function createGitHubServiceStub(): ForgeService {
 }
 
 function createRealOutcomeHarness(input: {
-  zenticHome: string;
+  zentlinkHome: string;
   repoDir: string;
   worktreePath: string;
   activeWorkspaces: ActiveWorkspaceRef[];
@@ -262,7 +262,7 @@ function createRealOutcomeHarness(input: {
   vi.spyOn(logger, "error").mockImplementation(() => undefined);
 
   const options: AutoArchiveArchiveOptions = {
-    zenticHome: input.zenticHome,
+    zentlinkHome: input.zentlinkHome,
     daemonConfigStore: {
       get: () => ({ autoArchiveAfterMerge: true }),
     } as unknown as AutoArchiveArchiveOptions["daemonConfigStore"],
@@ -276,7 +276,7 @@ function createRealOutcomeHarness(input: {
             mainRepoRoot: input.repoDir,
             currentBranch: "feature",
             remoteUrl: "https://github.com/acme/repo.git",
-            isZenticOwnedWorktree: true,
+            isZentlinkOwnedWorktree: true,
             isDirty: false,
             baseRef: "main",
             aheadBehind: { ahead: 0, behind: 0 },
@@ -387,7 +387,7 @@ describe("archiveIfSafe", () => {
 
     await runArchiveIfSafe(harness);
 
-    expect(harness.deps.isZenticOwnedWorktreeCwd).not.toHaveBeenCalled();
+    expect(harness.deps.isZentlinkOwnedWorktreeCwd).not.toHaveBeenCalled();
     expect(harness.deps.archiveByScope).not.toHaveBeenCalled();
   });
 
@@ -398,7 +398,7 @@ describe("archiveIfSafe", () => {
 
     await runArchiveIfSafe(harness);
 
-    expect(harness.deps.isZenticOwnedWorktreeCwd).not.toHaveBeenCalled();
+    expect(harness.deps.isZentlinkOwnedWorktreeCwd).not.toHaveBeenCalled();
     expect(harness.deps.archiveByScope).not.toHaveBeenCalled();
   });
 
@@ -412,15 +412,15 @@ describe("archiveIfSafe", () => {
     expect(harness.deps.archiveByScope).toHaveBeenCalledTimes(1);
   });
 
-  test("does nothing when the cwd is not a Zentic-owned worktree", async () => {
+  test("does nothing when the cwd is not a Zentlink-owned worktree", async () => {
     const harness = createHarness({
-      isZenticOwnedWorktreeCwd: async () => ({ allowed: false, worktreePath: CWD }),
+      isZentlinkOwnedWorktreeCwd: async () => ({ allowed: false, worktreePath: CWD }),
     });
 
     await runArchiveIfSafe(harness);
 
-    expect(harness.deps.isZenticOwnedWorktreeCwd).toHaveBeenCalledWith(CWD, {
-      zenticHome: ZENTIC_HOME,
+    expect(harness.deps.isZentlinkOwnedWorktreeCwd).toHaveBeenCalledWith(CWD, {
+      zentlinkHome: ZENTLINK_HOME,
     });
     expect(harness.deps.archiveByScope).not.toHaveBeenCalled();
   });
@@ -440,7 +440,7 @@ describe("archiveIfSafe", () => {
     );
   });
 
-  test("archives a clean Zentic-owned worktree after merge", async () => {
+  test("archives a clean Zentlink-owned worktree after merge", async () => {
     const harness = createHarness();
 
     await runArchiveIfSafe(harness);
@@ -448,7 +448,7 @@ describe("archiveIfSafe", () => {
     expect(harness.deps.archiveByScope).toHaveBeenCalledTimes(1);
     expect(harness.deps.archiveByScope).toHaveBeenCalledWith(
       expect.objectContaining({
-        zenticHome: ZENTIC_HOME,
+        zentlinkHome: ZENTLINK_HOME,
         workspaceGitService: harness.options.workspaceGitService,
       }),
       {
@@ -530,14 +530,18 @@ describe("archiveIfSafe", () => {
 
   test("real outcome: keeps sibling workspace and directory on last reference", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const zenticHome = path.join(tempDir, ".zentic");
-    const worktree = await createZenticOwnedWorktree(repoDir, zenticHome, "merged-with-sibling");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
+    const worktree = await createZentlinkOwnedWorktree(
+      repoDir,
+      zentlinkHome,
+      "merged-with-sibling",
+    );
     const workspaceA = "ws-merged-with-sibling-a";
     const workspaceB = "ws-merged-with-sibling-b";
     const archivedWorkspaceIds = new Set<string>();
 
     const harness = createRealOutcomeHarness({
-      zenticHome,
+      zentlinkHome,
       repoDir,
       worktreePath: worktree.worktreePath,
       activeWorkspaces: [
@@ -561,13 +565,13 @@ describe("archiveIfSafe", () => {
 
   test("real outcome: removes directory when no sibling workspace remains", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const zenticHome = path.join(tempDir, ".zentic");
-    const worktree = await createZenticOwnedWorktree(repoDir, zenticHome, "merged-last-ref");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
+    const worktree = await createZentlinkOwnedWorktree(repoDir, zentlinkHome, "merged-last-ref");
     const workspaceA = "ws-merged-last-ref";
     const archivedWorkspaceIds = new Set<string>();
 
     const harness = createRealOutcomeHarness({
-      zenticHome,
+      zentlinkHome,
       repoDir,
       worktreePath: worktree.worktreePath,
       activeWorkspaces: [{ workspaceId: workspaceA, cwd: worktree.worktreePath, kind: "worktree" }],
@@ -587,8 +591,12 @@ describe("archiveIfSafe", () => {
 
   test("real outcome: an unarchived workspace is not archived again for the same merged PR", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const zenticHome = path.join(tempDir, ".zentic");
-    const worktree = await createZenticOwnedWorktree(repoDir, zenticHome, "merged-then-unarchived");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
+    const worktree = await createZentlinkOwnedWorktree(
+      repoDir,
+      zentlinkHome,
+      "merged-then-unarchived",
+    );
     const workspace = {
       workspaceId: "ws-merged-then-unarchived",
       cwd: worktree.worktreePath,
@@ -601,7 +609,7 @@ describe("archiveIfSafe", () => {
     };
     const archivedWorkspaceIds = new Set<string>();
     const harness = createRealOutcomeHarness({
-      zenticHome,
+      zentlinkHome,
       repoDir,
       worktreePath: worktree.worktreePath,
       activeWorkspaces: [workspace, sibling],

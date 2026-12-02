@@ -1,12 +1,12 @@
 import type pino from "pino";
 import type { SessionDelivery } from "../owned-subscriptions/index.js";
-import type { FileVersion } from "@getzentic/protocol/messages";
-import { getErrorMessage } from "@getzentic/protocol/error-utils";
+import type { FileVersion } from "@getzentlink/protocol/messages";
+import { getErrorMessage } from "@getzentlink/protocol/error-utils";
 import {
   encodeFileTransferFrame,
   FileTransferOpcode,
   type FileTransferFrame,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 import type {
   FileDownloadTokenRequest,
   FileEntryCreateRequest,
@@ -52,7 +52,7 @@ export interface WorkspaceFilesSessionHost {
 export interface WorkspaceFilesSessionOptions {
   host: WorkspaceFilesSessionHost;
   downloadTokenStore: DownloadTokenStore;
-  zenticHome: string;
+  zentlinkHome: string;
   logger: pino.Logger;
   fileObserver?: FileObserver;
 }
@@ -75,7 +75,7 @@ export class WorkspaceFilesSession {
     this.host = options.host;
     this.downloadTokenStore = options.downloadTokenStore;
     this.logger = options.logger;
-    this.fileUploads = new FileUploadStore({ zenticHome: options.zenticHome });
+    this.fileUploads = new FileUploadStore({ zentlinkHome: options.zentlinkHome });
     this.fileObserver = options.fileObserver ?? workspaceFileObserver;
   }
 

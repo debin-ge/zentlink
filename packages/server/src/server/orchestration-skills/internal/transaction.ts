@@ -51,12 +51,12 @@ interface CapturedDirectory {
   backupPath: string | null;
 }
 
-const MANIFEST_OWNER = "zentic-skills-transaction";
+const MANIFEST_OWNER = "zentlink-skills-transaction";
 const MANIFEST_FILENAME = "transaction.json";
-const TRANSACTION_PREFIX = ".zentic-skills-transaction-";
-const RECOVERED_PREFIX = ".zentic-skills-recovered-";
+const TRANSACTION_PREFIX = ".zentlink-skills-transaction-";
+const RECOVERED_PREFIX = ".zentlink-skills-recovered-";
 const BACKUP_DIRNAME = "backup";
-const MANAGED_FILES_MANIFEST = ".zentic-managed-files.json";
+const MANAGED_FILES_MANIFEST = ".zentlink-managed-files.json";
 
 async function isDirectory(target: string): Promise<boolean> {
   const info = await stat(target).catch(() => null);

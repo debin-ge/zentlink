@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgentModelDefinition } from "@getzentic/protocol/agent-types";
+import type { AgentModelDefinition } from "@getzentlink/protocol/agent-types";
 import {
   resolveProviderDiscoveredModels,
   type ProviderDiscoveredModelsCache,

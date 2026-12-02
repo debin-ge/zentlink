@@ -2,7 +2,7 @@ import equal from "fast-deep-equal";
 import type {
   ScriptStatusUpdateMessage,
   SessionOutboundMessage,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import {
   normalizeProjectDescriptor,
   normalizeWorkspaceDescriptor,

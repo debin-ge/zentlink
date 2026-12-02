@@ -1,4 +1,4 @@
-import type { PluginServerContext } from "@getzentic/plugin/server";
+import type { PluginServerContext } from "@getzentlink/plugin/server";
 import { inputSchema } from "./shared/input.js";
 import { fetchUsage, discover } from "./server/usage.js";
 

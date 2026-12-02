@@ -69,11 +69,6 @@ function BlogPost() {
       <div className="mb-8">
         <h1 className="text-4xl font-bold mb-4">{post.frontmatter.title}</h1>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span className="flex items-center gap-3 text-foreground">
-            <img src="/9viSwGkz_400x400.jpg" alt="Mo Boudra" className="size-6 rounded-full" />
-            <span className="font-medium">Mo Boudra</span>
-          </span>
-          <span>·</span>
           <span className="tabular-nums">{formatDate(new Date(post.frontmatter.date))}</span>
         </div>
       </div>

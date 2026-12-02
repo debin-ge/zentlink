@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { FetchAgentsEntry } from "@getzentic/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getzentic/protocol/messages";
+import type { FetchAgentsEntry } from "@getzentlink/client/internal/daemon-client";
+import type { AgentSnapshotPayload } from "@getzentlink/protocol/messages";
 import { reconcileAgentDirectory } from "./agent-directory-reconciliation";
 
 function snapshot(id: string, status: AgentSnapshotPayload["status"]): AgentSnapshotPayload {
@@ -42,7 +42,7 @@ function entry(id: string, status: AgentSnapshotPayload["status"]): FetchAgentsE
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isZenticOwnedWorktree: false,
+        isZentlinkOwnedWorktree: false,
         mainRepoRoot: null,
       },
     },

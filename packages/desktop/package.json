@@ -1,17 +1,17 @@
 {
-  "name": "@getzentic/desktop",
+  "name": "@getzentlink/desktop",
   "version": "0.16.0-beta.2",
   "private": true,
-  "description": "Zentic desktop app (Electron wrapper)",
+  "description": "Zentlink desktop app (Electron wrapper)",
   "homepage": "https://zentic.sh",
   "license": "Apache-2.0",
   "author": {
-    "name": "Mohamed Boudra",
-    "email": "hello@moboudra.com"
+    "name": "YOUR NAME",
+    "email": "you@example.com"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/debin-ge/zentic.git"
+    "url": "https://github.com/debin-ge/zentlink.git"
   },
   "main": "dist/main.js",
   "scripts": {
@@ -29,8 +29,8 @@
     "test:e2e:window-startup": "npm run build:main && node ./e2e/window-startup.e2e.mjs"
   },
   "dependencies": {
-    "@getzentic/cli": "*",
-    "@getzentic/server": "*",
+    "@getzentlink/cli": "*",
+    "@getzentlink/server": "*",
     "electron-log": "^5.4.3",
     "electron-updater": "^6.6.2",
     "ws": "^8.14.2",
@@ -46,5 +46,5 @@
     "vitest": "^4.1.6",
     "wait-on": "8.0.5"
   },
-  "desktopName": "Zentic.desktop"
+  "desktopName": "Zentlink.desktop"
 }

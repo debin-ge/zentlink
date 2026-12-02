@@ -1,17 +1,17 @@
-import { createZenticApi, type ZenticApi } from "@getzentic/client";
-import { createHostClient } from "@getzentic/client/node";
+import { createZentlinkApi, type ZentlinkApi } from "@getzentlink/client";
+import { createHostClient } from "@getzentlink/client/node";
 import { hashSync } from "bcryptjs";
 import { once } from "node:events";
 import {
   decodeTerminalStreamFrame,
   encodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 import {
   getDaemonAuthFailureReason,
   DaemonClient as HostClient,
-} from "@getzentic/client/internal/daemon-client";
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
+} from "@getzentlink/client/internal/daemon-client";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
 import { describe, expect, test } from "vitest";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
@@ -27,14 +27,14 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 
 import { generateLocalPairingOffer } from "../pairing-offer.js";
-import { createTestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../test-utils/zentlink-daemon.js";
 import { FILE_EXPLORER_STREAM_CHUNK_BYTES } from "../file-explorer/service.js";
 import {
   createClientChannel,
   openClientSecureChannel,
   type SecureChannel,
   type Transport,
-} from "@getzentic/relay/e2ee";
+} from "@getzentlink/relay/e2ee";
 import {
   deriveSharedKey,
   decrypt,
@@ -42,10 +42,10 @@ import {
   exportPublicKey,
   generateKeyPair,
   importPublicKey,
-} from "@getzentic/relay";
-import { buildRelayWebSocketUrl } from "@getzentic/protocol/daemon-endpoints";
-import { ConnectionOfferSchema } from "@getzentic/protocol/connection-offer";
-import { WSOutboundMessageSchema } from "@getzentic/protocol/messages";
+} from "@getzentlink/relay";
+import { buildRelayWebSocketUrl } from "@getzentlink/protocol/daemon-endpoints";
+import { ConnectionOfferSchema } from "@getzentlink/protocol/connection-offer";
+import { WSOutboundMessageSchema } from "@getzentlink/protocol/messages";
 
 const nodeMajor = Number((process.versions.node ?? "0").split(".")[0] ?? "0");
 const shouldRunRelayE2e = process.env.FORCE_RELAY_E2E === "1" || nodeMajor < 25;
@@ -63,7 +63,7 @@ function createCapturingLogger() {
 }
 
 async function getPairingOfferUrl(args: {
-  zenticHome: string;
+  zentlinkHome: string;
   relayEnabled?: boolean;
   relayEndpoint?: string;
   relayPublicEndpoint?: string;
@@ -71,7 +71,7 @@ async function getPairingOfferUrl(args: {
   appBaseUrl?: string;
 }): Promise<string> {
   const pairing = await generateLocalPairingOffer({
-    zenticHome: args.zenticHome,
+    zentlinkHome: args.zentlinkHome,
     relayEnabled: args.relayEnabled,
     relayEndpoint: args.relayEndpoint,
     relayPublicEndpoint: args.relayPublicEndpoint,
@@ -321,9 +321,9 @@ async function waitForCapturedLog(
   let relayPort: number;
   let relayProcess: ChildProcess | null = null;
   let relayStdoutLines: string[] = [];
-  // ZENTIC_RELAY_E2E_PORT points at an already-running relay (for example the
+  // ZENTLINK_RELAY_E2E_PORT points at an already-running relay (for example the
   // Elixir relay) so the same daemon/client exchanges run against both.
-  const externalRelayPort = Number(process.env.ZENTIC_RELAY_E2E_PORT ?? "");
+  const externalRelayPort = Number(process.env.ZENTLINK_RELAY_E2E_PORT ?? "");
   const usesExternalRelay = Number.isInteger(externalRelayPort) && externalRelayPort > 0;
 
   const startRelay = async (options: { useLocalRelay?: boolean; port?: number } = {}) => {
@@ -347,7 +347,7 @@ async function waitForCapturedLog(
       "--show-interactive-dev-session=false",
     ];
     if (options.useLocalRelay) {
-      relayArgs.push("--var", "ZENTIC_RELAY_UPSTREAM:");
+      relayArgs.push("--var", "ZENTLINK_RELAY_UPSTREAM:");
     }
     relayProcess = spawn(
       process.execPath,
@@ -403,30 +403,30 @@ async function waitForCapturedLog(
   test.skipIf(usesExternalRelay)(
     "connected hosts route RPC and binary traffic through local E2EE relay and recover scopes",
     async () => {
-      let a: Awaited<ReturnType<typeof createTestZenticDaemon>> | undefined;
-      let b: Awaited<ReturnType<typeof createTestZenticDaemon>> | undefined;
+      let a: Awaited<ReturnType<typeof createTestZentlinkDaemon>> | undefined;
+      let b: Awaited<ReturnType<typeof createTestZentlinkDaemon>> | undefined;
       let origin: ReturnType<typeof createHostClient> | undefined;
-      let api: ZenticApi | undefined;
-      let remote: ZenticApi | undefined;
-      let sibling: ZenticApi | undefined;
+      let api: ZentlinkApi | undefined;
+      let remote: ZentlinkApi | undefined;
+      let sibling: ZentlinkApi | undefined;
       let terminalRoute: Awaited<ReturnType<typeof openConnectedHostTerminal>> | undefined;
       let wire: Awaited<ReturnType<typeof relayWire>> | undefined;
       try {
         await startRelay({ useLocalRelay: true });
         const port = relayPort;
-        b = await createTestZenticDaemon({
+        b = await createTestZentlinkDaemon({
           relayEnabled: true,
           relayEndpoint: `127.0.0.1:${port}`,
           relayUseTls: false,
           relayPublicUseTls: false,
           auth: { password: hashSync("relay-password", 4) },
         });
-        a = await createTestZenticDaemon();
+        a = await createTestZentlinkDaemon();
         origin = createHostClient(`127.0.0.1:${a.port}`, { clientId: crypto.randomUUID() });
         await origin.connect();
-        api = createZenticApi(origin);
+        api = createZentlinkApi(origin);
         const offerUrl = await getPairingOfferUrl({
-          zenticHome: b.zenticHome,
+          zentlinkHome: b.zentlinkHome,
           relayEnabled: true,
           relayEndpoint: b.config.relayEndpoint,
         });
@@ -522,7 +522,7 @@ async function waitForCapturedLog(
         });
         try {
           await direct.connect();
-          const directApi = createZenticApi(direct);
+          const directApi = createZentlinkApi(direct);
           expect((await directApi.workspaces.list()).entries).toHaveLength(1);
           await directApi.dispose();
         } finally {
@@ -544,11 +544,11 @@ async function waitForCapturedLog(
   );
 
   test("password-protected daemon refuses a relay client without the password", async () => {
-    let daemon: Awaited<ReturnType<typeof createTestZenticDaemon>> | undefined;
+    let daemon: Awaited<ReturnType<typeof createTestZentlinkDaemon>> | undefined;
     const clients: HostClient[] = [];
     try {
       await startRelay({ useLocalRelay: true });
-      daemon = await createTestZenticDaemon({
+      daemon = await createTestZentlinkDaemon({
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relayPort}`,
         relayUseTls: false,
@@ -556,7 +556,7 @@ async function waitForCapturedLog(
         auth: { password: hashSync("relay-password", 4) },
       });
       const offerUrl = await getPairingOfferUrl({
-        zenticHome: daemon.zenticHome,
+        zentlinkHome: daemon.zentlinkHome,
         relayEnabled: true,
         relayEndpoint: daemon.config.relayEndpoint,
       });
@@ -582,7 +582,7 @@ async function waitForCapturedLog(
       await expect(connectOverRelay("wrong-password")).rejects.toThrow("Incorrect password");
 
       await connectOverRelay("relay-password");
-      expect((await createZenticApi(clients.at(-1)!).workspaces.list()).entries).toEqual([]);
+      expect((await createZentlinkApi(clients.at(-1)!).workspaces.list()).entries).toEqual([]);
     } finally {
       try {
         await Promise.all(clients.map((client) => client.close()));
@@ -597,7 +597,7 @@ async function waitForCapturedLog(
     "large messages cross the relay with unpaced upload admission preserved (supportsDrain=%s)",
     async (supportsDrain) => {
       await startRelay({ useLocalRelay: true });
-      const daemon = await createTestZenticDaemon({
+      const daemon = await createTestZentlinkDaemon({
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relayPort}`,
         relayUseTls: false,
@@ -606,7 +606,7 @@ async function waitForCapturedLog(
       let client: HostClient | null = null;
       try {
         const offerUrl = await getPairingOfferUrl({
-          zenticHome: daemon.zenticHome,
+          zentlinkHome: daemon.zentlinkHome,
           relayEnabled: true,
           relayEndpoint: daemon.config.relayEndpoint,
         });
@@ -701,12 +701,12 @@ async function waitForCapturedLog(
   );
 
   test("daemon connects to relay and client ping/pong works through relay", async () => {
-    process.env.ZENTIC_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.ZENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
     await startRelay();
 
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       listen: "127.0.0.1",
       logger,
       relayEnabled: true,
@@ -715,7 +715,7 @@ async function waitForCapturedLog(
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        zenticHome: daemon.zenticHome,
+        zentlinkHome: daemon.zentlinkHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -842,12 +842,12 @@ async function waitForCapturedLog(
   }, 90000);
 
   test("updated client negotiates protected endpoint security through the relay", async () => {
-    process.env.ZENTIC_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.ZENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
     await startRelay();
 
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       listen: "127.0.0.1",
       logger,
       relayEnabled: true,
@@ -856,7 +856,7 @@ async function waitForCapturedLog(
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        zenticHome: daemon.zenticHome,
+        zentlinkHome: daemon.zentlinkHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -897,12 +897,12 @@ async function waitForCapturedLog(
   }, 90000);
 
   test("daemon requiring protected security rejects a legacy relay client and admits an updated one", async () => {
-    process.env.ZENTIC_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.ZENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
     await startRelay();
 
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       listen: "127.0.0.1",
       logger,
       relayEnabled: true,
@@ -912,7 +912,7 @@ async function waitForCapturedLog(
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        zenticHome: daemon.zenticHome,
+        zentlinkHome: daemon.zentlinkHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -1004,12 +1004,12 @@ async function waitForCapturedLog(
   test.skipIf(usesExternalRelay)(
     "daemon closes a relay client that sends an unsupported handshake key",
     async () => {
-      process.env.ZENTIC_PRIMARY_LAN_IP = "192.168.1.12";
+      process.env.ZENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
       const { logger, lines } = createCapturingLogger();
       await startRelay({ useLocalRelay: true });
 
-      const daemon = await createTestZenticDaemon({
+      const daemon = await createTestZentlinkDaemon({
         listen: "127.0.0.1",
         logger,
         relayEnabled: true,
@@ -1018,7 +1018,7 @@ async function waitForCapturedLog(
 
       try {
         const offerUrl = await getPairingOfferUrl({
-          zenticHome: daemon.zenticHome,
+          zentlinkHome: daemon.zentlinkHome,
           relayEnabled: daemon.config.relayEnabled,
           relayEndpoint: daemon.config.relayEndpoint,
           relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -1122,12 +1122,12 @@ async function waitForCapturedLog(
   );
 
   test("daemon keeps relay socket open while idle (no handshake timeout loop)", async () => {
-    process.env.ZENTIC_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.ZENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
     await startRelay();
 
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       listen: "127.0.0.1",
       logger,
       relayEnabled: true,
@@ -1136,7 +1136,7 @@ async function waitForCapturedLog(
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        zenticHome: daemon.zenticHome,
+        zentlinkHome: daemon.zentlinkHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -1268,12 +1268,12 @@ async function waitForCapturedLog(
   }, 90000);
 
   test("daemon accepts a relay client that pipelines app hello after E2EE hello", async () => {
-    process.env.ZENTIC_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.ZENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
     await startRelay();
 
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       listen: "127.0.0.1",
       logger,
       relayEnabled: true,
@@ -1282,7 +1282,7 @@ async function waitForCapturedLog(
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        zenticHome: daemon.zenticHome,
+        zentlinkHome: daemon.zentlinkHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -1408,10 +1408,10 @@ async function waitForCapturedLog(
   }, 90000);
 
   test("reads a workspace file over the E2EE relay session byte-for-byte", async () => {
-    process.env.ZENTIC_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.ZENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
-    let daemon: Awaited<ReturnType<typeof createTestZenticDaemon>> | null = null;
+    let daemon: Awaited<ReturnType<typeof createTestZentlinkDaemon>> | null = null;
     let workspaceDir: string | null = null;
     const fileName = "rapport données.bin";
     const source = randomBytes(4 * FILE_EXPLORER_STREAM_CHUNK_BYTES + 123);
@@ -1419,16 +1419,16 @@ async function waitForCapturedLog(
 
     try {
       await startRelay({ useLocalRelay: true });
-      daemon = await createTestZenticDaemon({
+      daemon = await createTestZentlinkDaemon({
         listen: "127.0.0.1",
         logger,
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relayPort}`,
       });
-      workspaceDir = await mkdtemp(path.join(os.tmpdir(), "zentic-relay-download-"));
+      workspaceDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-relay-download-"));
       await writeFile(path.join(workspaceDir, fileName), source);
       const offerUrl = await getPairingOfferUrl({
-        zenticHome: daemon.zenticHome,
+        zentlinkHome: daemon.zentlinkHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,

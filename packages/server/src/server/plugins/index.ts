@@ -3,7 +3,7 @@ import type { PluginLifecycle } from "./lifecycle/index.js";
 import path from "node:path";
 import { stat, rm } from "node:fs/promises";
 import type pino from "pino";
-import type { ProviderRegistration } from "@getzentic/plugin/server/provider";
+import type { ProviderRegistration } from "@getzentlink/plugin/server/provider";
 import {
   PluginIdSchema,
   type PluginLogEntry,
@@ -15,10 +15,10 @@ import {
   type PluginUpdateProposal,
   type PluginUpdatePreview,
   type PluginUpdateResult,
-} from "@getzentic/protocol/messages";
-import { parsePluginSourceReference } from "@getzentic/protocol/plugin-source-reference";
-import { assertPluginCompatibility } from "@getzentic/protocol/plugin-requirements";
-import { BUILTIN_PROVIDER_IDS } from "@getzentic/protocol/provider-manifest";
+} from "@getzentlink/protocol/messages";
+import { parsePluginSourceReference } from "@getzentlink/protocol/plugin-source-reference";
+import { assertPluginCompatibility } from "@getzentlink/protocol/plugin-requirements";
+import { BUILTIN_PROVIDER_IDS } from "@getzentlink/protocol/provider-manifest";
 import type { DaemonConfigStore } from "../daemon-config-store.js";
 import { type ManagedPluginCandidate, ManagedPluginSources } from "./managed-source.js";
 import { readPluginManifest } from "./manifest.js";
@@ -65,7 +65,9 @@ interface PluginRuntimePort {
   stopPluginById(pluginId: string): Promise<boolean>;
   stopAll(): Promise<void>;
   subscribe(listener: (pluginId: string, error?: string) => void): () => void;
-  bindZenticSessionHost(sessionHost: Parameters<PluginRuntime["bindZenticSessionHost"]>[0]): void;
+  bindZentlinkSessionHost(
+    sessionHost: Parameters<PluginRuntime["bindZentlinkSessionHost"]>[0],
+  ): void;
 }
 
 interface PluginServiceDependencies {
@@ -196,8 +198,10 @@ export class PluginService {
     return () => this.listeners.delete(listener);
   }
 
-  bindZenticSessionHost(sessionHost: Parameters<PluginRuntime["bindZenticSessionHost"]>[0]): void {
-    this.runtime.bindZenticSessionHost(sessionHost);
+  bindZentlinkSessionHost(
+    sessionHost: Parameters<PluginRuntime["bindZentlinkSessionHost"]>[0],
+  ): void {
+    this.runtime.bindZentlinkSessionHost(sessionHost);
   }
 
   getProviderRegistrations(): readonly ProviderRegistration[] {

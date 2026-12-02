@@ -73,7 +73,7 @@ function destroyWebviewSelector(webview: ElementSelectorWebview, sessionToken: s
   const token = JSON.stringify(sessionToken);
   void executeWebviewJavaScript(
     webview,
-    `if (window.__zenticSelector?.sessionToken === ${token}) window.__zenticSelector.destroy();`,
+    `if (window.__zentlinkSelector?.sessionToken === ${token}) window.__zentlinkSelector.destroy();`,
   ).catch(ignoreWebviewJavaScriptError);
 }
 
@@ -81,7 +81,7 @@ function clearWebviewSelector(webview: ElementSelectorWebview, sessionToken: str
   const token = JSON.stringify(sessionToken);
   void executeWebviewJavaScript(
     webview,
-    `if (window.__zenticSelector?.sessionToken === ${token}) window.__zenticSelector.destroy(); if (window.__zenticSelectorResult?.__zenticSessionToken === ${token}) window.__zenticSelectorResult = null;`,
+    `if (window.__zentlinkSelector?.sessionToken === ${token}) window.__zentlinkSelector.destroy(); if (window.__zentlinkSelectorResult?.__zentlinkSessionToken === ${token}) window.__zentlinkSelectorResult = null;`,
   ).catch(ignoreWebviewJavaScriptError);
 }
 
@@ -121,7 +121,7 @@ function startSelectorResultPolling(input: {
       try {
         const raw = await executeWebviewJavaScript(
           webview,
-          `JSON.stringify(window.__zenticSelectorResult?.__zenticSessionToken === ${token} ? window.__zenticSelectorResult : null)`,
+          `JSON.stringify(window.__zentlinkSelectorResult?.__zentlinkSessionToken === ${token} ? window.__zentlinkSelectorResult : null)`,
         );
         const result = typeof raw === "string" ? JSON.parse(raw) : null;
         if (!result) {
@@ -131,11 +131,11 @@ function startSelectorResultPolling(input: {
         stopped = true;
         await executeWebviewJavaScript(
           webview,
-          `if (window.__zenticSelectorResult?.__zenticSessionToken === ${token}) window.__zenticSelectorResult = null;`,
+          `if (window.__zentlinkSelectorResult?.__zentlinkSessionToken === ${token}) window.__zentlinkSelectorResult = null;`,
         ).catch(ignoreWebviewJavaScriptError);
         const cancelled = result.__cancelled === true;
         delete result.__cancelled;
-        delete result.__zenticSessionToken;
+        delete result.__zentlinkSessionToken;
         onResult(cancelled ? null : (result as BrowserElementSelection));
       } catch {
         schedule();
@@ -160,26 +160,26 @@ function buildElementSelectorScript(sessionToken: string): string {
       if (document.readyState === 'loading' || !document.head || !document.documentElement) {
         return { installed: false, reason: 'document-loading', sessionToken: sessionToken };
       }
-      if (window.__zenticSelector) { window.__zenticSelector.destroy(); }
-      window.__zenticSelectorResult = null;
+      if (window.__zentlinkSelector) { window.__zentlinkSelector.destroy(); }
+      window.__zentlinkSelectorResult = null;
       var style = document.createElement('style');
       style.textContent = [
-        '.__zentic-hover { outline: 2px solid #3b82f6 !important; outline-offset: 2px !important; cursor: crosshair !important; }',
-        '.__zentic-select-mode, .__zentic-select-mode * { cursor: crosshair !important; pointer-events: auto !important; user-select: none !important; }',
-        '.__zentic-select-mode *, .__zentic-select-mode *::before, .__zentic-select-mode *::after { animation: none !important; transition: none !important; }',
-        '.__zentic-select-mode a, .__zentic-select-mode button, .__zentic-select-mode input, .__zentic-select-mode select, .__zentic-select-mode textarea, .__zentic-select-mode [role="button"], .__zentic-select-mode [onclick] { pointer-events: none !important; }',
-        '.__zentic-select-mode iframe, .__zentic-select-mode video, .__zentic-select-mode audio { pointer-events: none !important; }',
-        '.__zentic-hover-label { position: fixed; z-index: 2147483647; pointer-events: none; max-width: 360px; padding: 4px 8px; border-radius: 6px; background: rgba(24,24,27,0.96); color: #fff; font: 500 11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; box-shadow: 0 2px 10px rgba(0,0,0,0.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
-        '.__zentic-hover-label .__zentic-tag { color: #93c5fd; }',
-        '.__zentic-hover-label .__zentic-id { color: #fca5a5; }',
-        '.__zentic-hover-label .__zentic-cls { color: #fcd34d; }',
-        '.__zentic-hover-label .__zentic-dim { color: #a1a1aa; margin-left: 6px; }',
-        '.__zentic-hover-label .__zentic-comp { color: #86efac; margin-left: 6px; }',
+        '.__zentlink-hover { outline: 2px solid #3b82f6 !important; outline-offset: 2px !important; cursor: crosshair !important; }',
+        '.__zentlink-select-mode, .__zentlink-select-mode * { cursor: crosshair !important; pointer-events: auto !important; user-select: none !important; }',
+        '.__zentlink-select-mode *, .__zentlink-select-mode *::before, .__zentlink-select-mode *::after { animation: none !important; transition: none !important; }',
+        '.__zentlink-select-mode a, .__zentlink-select-mode button, .__zentlink-select-mode input, .__zentlink-select-mode select, .__zentlink-select-mode textarea, .__zentlink-select-mode [role="button"], .__zentlink-select-mode [onclick] { pointer-events: none !important; }',
+        '.__zentlink-select-mode iframe, .__zentlink-select-mode video, .__zentlink-select-mode audio { pointer-events: none !important; }',
+        '.__zentlink-hover-label { position: fixed; z-index: 2147483647; pointer-events: none; max-width: 360px; padding: 4px 8px; border-radius: 6px; background: rgba(24,24,27,0.96); color: #fff; font: 500 11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; box-shadow: 0 2px 10px rgba(0,0,0,0.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+        '.__zentlink-hover-label .__zentlink-tag { color: #93c5fd; }',
+        '.__zentlink-hover-label .__zentlink-id { color: #fca5a5; }',
+        '.__zentlink-hover-label .__zentlink-cls { color: #fcd34d; }',
+        '.__zentlink-hover-label .__zentlink-dim { color: #a1a1aa; margin-left: 6px; }',
+        '.__zentlink-hover-label .__zentlink-comp { color: #86efac; margin-left: 6px; }',
       ].join('\\n');
       document.head.appendChild(style);
-      document.documentElement.classList.add('__zentic-select-mode');
+      document.documentElement.classList.add('__zentlink-select-mode');
       var hoverLabel = document.createElement('div');
-      hoverLabel.className = '__zentic-hover-label';
+      hoverLabel.className = '__zentlink-hover-label';
       hoverLabel.style.display = 'none';
       document.documentElement.appendChild(hoverLabel);
       var last = null;
@@ -190,23 +190,23 @@ function buildElementSelectorScript(sessionToken: string): string {
       }
       function describeElement(el) {
         var tag = el.tagName ? el.tagName.toLowerCase() : 'node';
-        var parts = ['<span class="__zentic-tag">' + escapeHtml(tag) + '</span>'];
+        var parts = ['<span class="__zentlink-tag">' + escapeHtml(tag) + '</span>'];
         if (el.id) {
-          parts.push('<span class="__zentic-id">#' + escapeHtml(el.id) + '</span>');
+          parts.push('<span class="__zentlink-id">#' + escapeHtml(el.id) + '</span>');
         }
         if (el.classList && el.classList.length) {
           var cls = Array.prototype.slice.call(el.classList, 0, 2)
-            .filter(function(c) { return c.indexOf('__zentic') !== 0; })
+            .filter(function(c) { return c.indexOf('__zentlink') !== 0; })
             .map(function(c) { return '.' + escapeHtml(c); })
             .join('');
-          if (cls) parts.push('<span class="__zentic-cls">' + cls + '</span>');
+          if (cls) parts.push('<span class="__zentlink-cls">' + cls + '</span>');
         }
         var comp = getReactSource(el);
         if (comp && comp.componentName) {
-          parts.push('<span class="__zentic-comp">&lt;' + escapeHtml(comp.componentName) + '&gt;</span>');
+          parts.push('<span class="__zentlink-comp">&lt;' + escapeHtml(comp.componentName) + '&gt;</span>');
         }
         var rect = el.getBoundingClientRect();
-        parts.push('<span class="__zentic-dim">' + Math.round(rect.width) + '×' + Math.round(rect.height) + '</span>');
+        parts.push('<span class="__zentlink-dim">' + Math.round(rect.width) + '×' + Math.round(rect.height) + '</span>');
         return { html: parts.join(''), rect: rect };
       }
       function positionLabel(rect, e) {
@@ -224,9 +224,9 @@ function buildElementSelectorScript(sessionToken: string): string {
       function onMove(e) {
         e.preventDefault();
         e.stopPropagation();
-        if (last) last.classList.remove('__zentic-hover');
+        if (last) last.classList.remove('__zentlink-hover');
         var el = e.target;
-        el.classList.add('__zentic-hover');
+        el.classList.add('__zentlink-hover');
         last = el;
         try {
           var info = describeElement(el);
@@ -311,7 +311,7 @@ function buildElementSelectorScript(sessionToken: string): string {
         e.stopPropagation();
         e.stopImmediatePropagation();
         var el = e.target;
-        if (last) last.classList.remove('__zentic-hover');
+        if (last) last.classList.remove('__zentlink-hover');
         hoverLabel.style.display = 'none';
         var attrs = {};
         for (var i = 0; i < el.attributes.length; i++) {
@@ -326,19 +326,19 @@ function buildElementSelectorScript(sessionToken: string): string {
           url: location.href,
           outerHTML: el.outerHTML.substring(0, 2000),
           computedStyles: getRelevantStyles(el),
-          __zenticSessionToken: sessionToken,
+          __zentlinkSessionToken: sessionToken,
           boundingRect: { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) },
           reactSource: getReactSource(el),
           parentChain: getParentChain(el, 5),
           children: getChildSummary(el, 8)
         };
         destroy();
-        window.__zenticSelectorResult = result;
+        window.__zentlinkSelectorResult = result;
       }
       function onKey(e) {
         if (e.key === 'Escape') {
           destroy();
-          window.__zenticSelectorResult = { __cancelled: true, __zenticSessionToken: sessionToken };
+          window.__zentlinkSelectorResult = { __cancelled: true, __zentlinkSessionToken: sessionToken };
         }
       }
       function blockEvent(e) {
@@ -358,11 +358,11 @@ function buildElementSelectorScript(sessionToken: string): string {
         document.removeEventListener('touchend', blockEvent, true);
         document.removeEventListener('focus', blockEvent, true);
         document.removeEventListener('submit', blockEvent, true);
-        document.documentElement.classList.remove('__zentic-select-mode');
-        if (last) last.classList.remove('__zentic-hover');
+        document.documentElement.classList.remove('__zentlink-select-mode');
+        if (last) last.classList.remove('__zentlink-hover');
         if (hoverLabel.parentNode) hoverLabel.parentNode.removeChild(hoverLabel);
         style.remove();
-        window.__zenticSelector = null;
+        window.__zentlinkSelector = null;
       }
       document.addEventListener('mousemove', onMove, true);
       document.addEventListener('click', onClick, true);
@@ -375,7 +375,7 @@ function buildElementSelectorScript(sessionToken: string): string {
       document.addEventListener('touchend', blockEvent, true);
       document.addEventListener('focus', blockEvent, true);
       document.addEventListener('submit', blockEvent, true);
-      window.__zenticSelector = { destroy: destroy, sessionToken: sessionToken };
+      window.__zentlinkSelector = { destroy: destroy, sessionToken: sessionToken };
       return { installed: true, sessionToken: sessionToken };
     })()
   `;

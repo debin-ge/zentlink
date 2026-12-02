@@ -8,8 +8,8 @@ import type {
   ManagedImportableProviderSession,
 } from "./agent-manager.js";
 import { AgentStorage, type StoredAgentRecord } from "./agent-storage.js";
-import type { FetchRecentProviderSessionsRequestMessage } from "@getzentic/protocol/messages";
-import { PARENT_AGENT_ID_LABEL } from "@getzentic/protocol/agent-labels";
+import type { FetchRecentProviderSessionsRequestMessage } from "@getzentlink/protocol/messages";
+import { PARENT_AGENT_ID_LABEL } from "@getzentlink/protocol/agent-labels";
 import type { AgentTimelineItem } from "./agent-sdk-types.js";
 import { createPersistedWorkspaceRecord } from "../workspace-registry.js";
 import type { WorkspaceProvisioningService } from "../session/workspace-provisioning/workspace-provisioning-service.js";
@@ -379,7 +379,7 @@ test("listImportableProviderSessions requests a bounded deep scan for search res
   ]);
 });
 
-test("listImportableProviderSessions includes a provider session after its Zentic agent is archived", async () => {
+test("listImportableProviderSessions includes a provider session after its Zentlink agent is archived", async () => {
   const cwd = "/tmp/project";
   const archivedSession = makeImportableSession({
     provider: "claude",
@@ -500,7 +500,7 @@ test("listImportableProviderSessions filters out metadata generation sessions", 
 });
 
 test("listImportableProviderSessions keeps realpath-equivalent cwd matches", async () => {
-  const root = mkdtempSync(path.join(tmpdir(), "zentic-import-cwd-"));
+  const root = mkdtempSync(path.join(tmpdir(), "zentlink-import-cwd-"));
   const realCwd = path.join(root, "real-project");
   const linkedCwd = path.join(root, "linked-project");
   mkdirSync(realCwd, { recursive: true });

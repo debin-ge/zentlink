@@ -9,7 +9,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
 
 import type { AgentTimelineItem } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 import { canRunRealProvider, createRealProviderClients } from "./real-provider-test-config.js";
 import {
   closeRewindSession,
@@ -20,7 +23,7 @@ import {
 
 interface PiRewindHarness {
   client: DaemonClient;
-  daemon: TestZenticDaemon;
+  daemon: TestZentlinkDaemon;
 }
 
 interface PiRewindSession {
@@ -76,7 +79,7 @@ interface PiTurn {
 
 function piPrompt(input: PiTurn): string {
   return [
-    `ZENTIC_PI_REWIND_PROMPT_${input.promptToken}.`,
+    `ZENTLINK_PI_REWIND_PROMPT_${input.promptToken}.`,
     "Remember this marker for the conversation.",
     ...(input.filler ? [`Ignore this filler: ${input.filler}`] : []),
     `Reply exactly: ${input.doneToken}`,
@@ -153,7 +156,7 @@ describe("daemon E2E (real pi) - rewind", () => {
       return;
     }
     const logger = pino({ level: "silent" });
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       agentClients: createRealProviderClients(["pi"], logger),
       logger,
     });
@@ -312,13 +315,13 @@ describe("daemon E2E (real pi) - rewind", () => {
 
   test("keeps a rewind after the daemon restarts", async () => {
     const cwd = tmpRewindCwd("daemon-real-pi-rewind-");
-    const zenticHomeRoot = mkdtempSync(path.join(tmpdir(), "daemon-real-pi-rewind-home-"));
+    const zentlinkHomeRoot = mkdtempSync(path.join(tmpdir(), "daemon-real-pi-rewind-home-"));
     const logger = pino({ level: "silent" });
     const startDaemon = async (): Promise<PiRewindHarness> => {
-      const daemon = await createTestZenticDaemon({
+      const daemon = await createTestZentlinkDaemon({
         agentClients: createRealProviderClients(["pi"], logger),
         logger,
-        zenticHomeRoot,
+        zentlinkHomeRoot,
         cleanup: false,
       });
       const client = new DaemonClient({
@@ -363,7 +366,7 @@ describe("daemon E2E (real pi) - rewind", () => {
       expectTimeline(await fetchTimelineItems(current.client, agent.id), rewound);
     } finally {
       await stopDaemon(current);
-      rmSync(zenticHomeRoot, { recursive: true, force: true });
+      rmSync(zentlinkHomeRoot, { recursive: true, force: true });
       rmSync(cwd, { recursive: true, force: true });
     }
   }, 900_000);
@@ -479,10 +482,10 @@ test("seeded compacted Pi history survives daemon reload, native rewind and Fork
   ];
   await writeFile(file, records.map((record) => JSON.stringify(record)).join("\n") + "\n");
   const logger = pino({ level: "silent" });
-  const daemon = await createTestZenticDaemon({
+  const daemon = await createTestZentlinkDaemon({
     agentClients: { pi: new PiRpcAgentClient({ logger }) },
     logger,
-    zenticHomeRoot: path.join(root, "home"),
+    zentlinkHomeRoot: path.join(root, "home"),
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -538,7 +541,7 @@ test("seeded compacted Pi history survives daemon reload, native rewind and Fork
           id: "fork-leaf",
           parentId: "a1",
           timestamp,
-          customType: "zentic_rewind",
+          customType: "zentlink_rewind",
           data: { targetId: "a1" },
         },
       ]

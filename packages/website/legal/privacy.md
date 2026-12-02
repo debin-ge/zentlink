@@ -1,28 +1,28 @@
 ---
 title: "Privacy Policy"
-description: "What stays on your machines, what the encrypted relay can see, and what Zentic Hub stores."
+description: "What stays on your machines, what the encrypted relay can see, and what Zentlink Hub stores."
 lastUpdated: "2026-08-29"
 ---
 
-Zentic is local-first. Installing or using the open-source software does not send us your code, prompts, files, terminal output, or agent conversations. This policy explains the separate data boundaries for local Zentic, the optional official relay, the hosted Zentic Hub, and zentic.sh.
+Zentlink is local-first. Installing or using the open-source software does not send us your code, prompts, files, terminal output, or agent conversations. This policy explains the separate data boundaries for local Zentlink, the optional official relay, the hosted Zentlink Hub, and zentic.sh.
 
 ## Who is responsible
 
-**Mohamed Boudra Ziani**, operating as Zentic\
-NIF/VAT ID: ES26617095T\
-Roc Boronat 48, Bajos 2\
-08005 Barcelona, Spain\
-Email: [hello@moboudra.com](mailto:hello@moboudra.com)
+**[YOUR LEGAL NAME]**, operating as Zentlink\
+Tax ID: [YOUR TAX ID]\
+[STREET ADDRESS]\
+[POSTAL CODE, CITY, COUNTRY]\
+Email: [contact@example.com](mailto:contact@example.com)
 
-Mohamed Boudra Ziani is the data controller for personal data processed through the official Zentic website, relay, and hosted Hub. Independently self-hosted daemons, Hubs, and relays are controlled by their operators and are not covered by this policy.
+[YOUR LEGAL NAME] is the data controller for personal data processed through the official Zentlink website, relay, and hosted Hub. Independently self-hosted daemons, Hubs, and relays are controlled by their operators and are not covered by this policy.
 
-## Local Zentic apps and daemons
+## Local Zentlink apps and daemons
 
-Zentic runs on your machines. It does not send us analytics, telemetry, advertising identifiers, or crash reports.
+Zentlink runs on your machines. It does not send us analytics, telemetry, advertising identifiers, or crash reports.
 
 Packaged desktop apps check GitHub Releases for updates. GitHub receives the ordinary network information needed to answer that request under its own privacy policy.
 
-Agents such as Claude Code, Codex, and OpenCode communicate with their providers using credentials on your machine. Zentic does not manage or intercept those provider API calls.
+Agents such as Claude Code, Codex, and OpenCode communicate with their providers using credentials on your machine. Zentlink does not manage or intercept those provider API calls.
 
 ## The official relay
 
@@ -35,7 +35,7 @@ The relay is optional. To connect your client and daemon, it processes:
 
 Your client and daemon encrypt application traffic end-to-end with NaCl box encryption. The relay carries ciphertext and cannot read your code, prompts, terminal output, or agent conversations. Payloads exist in relay memory only while being forwarded. We do not store message contents. Infrastructure may retain limited operational logs and aggregate metrics for security, capacity planning, and troubleshooting.
 
-## Zentic Hub
+## Zentlink Hub
 
 When you create or use a hosted Hub account, we process:
 
@@ -50,7 +50,7 @@ Your repositories, local files, and agent-provider credentials remain on your in
 
 ## Who controls workflow data
 
-Zentic controls account, billing, security, and service-operation data. When an organization uses Hub to process personal data in its workflows, that organization decides why the data is processed and Zentic processes it on the organization's behalf.
+Zentlink controls account, billing, security, and service-operation data. When an organization uses Hub to process personal data in its workflows, that organization decides why the data is processed and Zentlink processes it on the organization's behalf.
 
 ## Why we process data
 
@@ -84,11 +84,11 @@ The marketing website does not use analytics or advertising cookies. Hub uses on
 
 ## Your rights
 
-Depending on applicable law, you may request access, correction, deletion, restriction, objection, or portability of your personal data. Email [hello@moboudra.com](mailto:hello@moboudra.com). You may also complain to the [Spanish Data Protection Agency](https://www.aepd.es/).
+Depending on applicable law, you may request access, correction, deletion, restriction, objection, or portability of your personal data. Email [contact@example.com](mailto:contact@example.com). You may also complain to [YOUR DATA PROTECTION AUTHORITY].
 
 ## Security
 
-We use access controls, encrypted transport, and limited service permissions. No online service can guarantee absolute security. Read Zentic's [security model](https://github.com/debin-ge/zentic/blob/main/SECURITY.md) or report a vulnerability privately to [hello@moboudra.com](mailto:hello@moboudra.com).
+We use access controls, encrypted transport, and limited service permissions. No online service can guarantee absolute security. Read Zentlink's [security model](https://github.com/debin-ge/zentlink/blob/main/SECURITY.md) or report a vulnerability privately to [contact@example.com](mailto:contact@example.com).
 
 ## Children
 

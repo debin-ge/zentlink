@@ -1,5 +1,5 @@
-import type { PluginTheme } from "@getzentic/plugin";
-import type { PluginWorkspaceRowBadgeItemProps } from "@getzentic/plugin/client";
+import type { PluginTheme } from "@getzentlink/plugin";
+import type { PluginWorkspaceRowBadgeItemProps } from "@getzentlink/plugin/client";
 import { useMemo } from "react";
 import { withUnistyles } from "react-native-unistyles";
 import { useAppSettings } from "@/hooks/use-settings";

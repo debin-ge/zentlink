@@ -1,20 +1,20 @@
 import { withPaseoAlias } from "./paseo-compat";
-import { requirePluginText } from "@getzentic/plugin/client/host";
+import { requirePluginText } from "@getzentlink/plugin/client/host";
 import type { createPluginHosts } from "./hosts";
 import { openExternalUrl } from "@/utils/open-external-url";
 import * as pluginUiRuntime from "./react-native/ui";
 import { useRevealedText } from "@/hooks/use-revealed-text";
 import { useSettings } from "./settings/use-settings";
-import * as pluginSharedRuntime from "@getzentic/plugin";
-import * as pluginClientRuntime from "@getzentic/plugin/client";
+import * as pluginSharedRuntime from "@getzentlink/plugin";
+import * as pluginClientRuntime from "@getzentlink/plugin/client";
 import * as React from "react";
 import * as ReactJsxRuntime from "react/jsx-runtime";
 // eslint-disable-next-line no-restricted-imports -- plugin client runtime injects host ReactNative.
 import * as ReactNative from "react-native";
-// eslint-disable-next-line no-restricted-imports -- plugin bundles receive TanStack's real runtime, not Zentic's query wrappers.
+// eslint-disable-next-line no-restricted-imports -- plugin bundles receive TanStack's real runtime, not Zentlink's query wrappers.
 import * as ReactQuery from "@tanstack/react-query";
 import * as Zod from "zod";
-import { type PluginCleanup } from "@getzentic/plugin";
+import { type PluginCleanup } from "@getzentlink/plugin";
 import {
   type PluginClientContext,
   type PluginAgentPanelContribution,
@@ -26,7 +26,7 @@ import {
   type PluginTimelineRendererContribution,
   type PluginTimelineTransformerContribution,
   type PluginButtonRegistration,
-} from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
 import type {
   EvaluatedPlugin,
   PluginSidebarSection,
@@ -84,7 +84,7 @@ function isComponentType(value: unknown): boolean {
   );
 }
 
-function normalizePluginText(text: import("@getzentic/plugin/client").PluginText) {
+function normalizePluginText(text: import("@getzentlink/plugin/client").PluginText) {
   return typeof text === "string" ? text.trim() : requirePluginText(text);
 }
 
@@ -107,7 +107,7 @@ export type PluginClientRuntime = Pick<
   PluginClientContext,
   | "i18n"
   | "playAudio"
-  | "zentic"
+  | "zentlink"
   | "rpc"
   | "openSettings"
   | "openScreen"
@@ -577,23 +577,23 @@ export function runPluginClientBundle(
   });
   const runtimeRequire = (name: string): unknown => {
     // COMPAT(pluginReactNativeEntrypoint): added in v0.13.0, remove after 2027-04-20
-    if (name === "@getzentic/plugin/client/react-native") return pluginReactNativeCompatRuntime;
-    if (name === "@getzentic/plugin/client/ui") return pluginUiRuntime;
+    if (name === "@getzentlink/plugin/client/react-native") return pluginReactNativeCompatRuntime;
+    if (name === "@getzentlink/plugin/client/ui") return pluginUiRuntime;
     if (name === "react") return React;
     if (name === "react/jsx-runtime") return ReactJsxRuntime;
     if (name === "react-native") return ReactNative;
-    if (name === "@getzentic/plugin") return pluginSharedRuntime;
-    if (name === "@getzentic/plugin/client")
+    if (name === "@getzentlink/plugin") return pluginSharedRuntime;
+    if (name === "@getzentlink/plugin/client")
       return {
         ...pluginClientRuntime,
-        useSettings: (definition: import("@getzentic/plugin").SettingsDefinition) =>
+        useSettings: (definition: import("@getzentlink/plugin").SettingsDefinition) =>
           useSettings(definition, id),
         openExternalUrl,
-        getZenticClient: (serverId: string) => runtime.hosts.getZenticClient(serverId),
+        getZentlinkClient: (serverId: string) => runtime.hosts.getZentlinkClient(serverId),
         // COMPAT(paseoPlugins): added in v0.16.0-beta.2, remove after 2027-11-29. Plugins written
         // for upstream Paseo import these names; the daemon compiles their SDK imports to this module.
-        usePaseo: pluginClientRuntime.useZentic,
-        getPaseoClient: (serverId: string) => runtime.hosts.getZenticClient(serverId),
+        usePaseo: pluginClientRuntime.useZentlink,
+        getPaseoClient: (serverId: string) => runtime.hosts.getZentlinkClient(serverId),
         useHosts: () =>
           React.useSyncExternalStore(
             runtime.hosts.subscribe,

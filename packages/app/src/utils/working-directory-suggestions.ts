@@ -1,4 +1,4 @@
-import { scorePathMatch } from "@getzentic/protocol/search/text-match";
+import { scorePathMatch } from "@getzentlink/protocol/search/text-match";
 
 export interface BuildWorkingDirectorySuggestionsInput {
   recommendedPaths: string[];

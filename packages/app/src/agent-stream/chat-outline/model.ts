@@ -1,4 +1,4 @@
-import type { AgentTimelinePromptIndexPayload } from "@getzentic/client/internal/daemon-client";
+import type { AgentTimelinePromptIndexPayload } from "@getzentlink/client/internal/daemon-client";
 
 export type ChatOutlinePrompt = AgentTimelinePromptIndexPayload["prompts"][number];
 

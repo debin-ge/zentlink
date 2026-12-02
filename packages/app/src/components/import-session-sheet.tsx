@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import type {
   DaemonClient,
   FetchRecentProviderSessionEntry,
-} from "@getzentic/client/internal/daemon-client";
-import type { AgentProvider } from "@getzentic/protocol/agent-types";
+} from "@getzentlink/client/internal/daemon-client";
+import type { AgentProvider } from "@getzentlink/protocol/agent-types";
 import { ChevronDown, Inbox, Layers, RotateCw } from "lucide-react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import {

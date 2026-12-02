@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { PersistedConfig } from "../persisted-config.js";
-import type { ZenticOpenAIConfig, ZenticSpeechConfig } from "../bootstrap.js";
+import type { ZentlinkOpenAIConfig, ZentlinkSpeechConfig } from "../bootstrap.js";
 import { resolveLocalSpeechConfig } from "./providers/local/config.js";
 import { resolveOpenAiSpeechConfig } from "./providers/openai/config.js";
 import {
@@ -72,7 +72,7 @@ function buildFeatureProviderInputs(params: {
 }): Record<keyof RequestedSpeechProviders, FeatureProviderInputs> {
   const voiceModeEnabled = resolveOptionalBooleanFlag(
     firstSpeechDefinedValue<string | boolean>([
-      params.env.ZENTIC_VOICE_MODE_ENABLED,
+      params.env.ZENTLINK_VOICE_MODE_ENABLED,
       params.persisted.features?.voiceMode?.enabled,
     ]),
     VOICE_MODE_ENABLED_BY_DEFAULT,
@@ -80,12 +80,12 @@ function buildFeatureProviderInputs(params: {
   return {
     dictationStt: {
       configuredValue: firstSpeechDefinedValue<string>([
-        params.env.ZENTIC_DICTATION_STT_PROVIDER,
+        params.env.ZENTLINK_DICTATION_STT_PROVIDER,
         params.persisted.features?.dictation?.stt?.provider,
       ]),
       enabled: resolveOptionalBooleanFlag(
         firstSpeechDefinedValue<string | boolean>([
-          params.env.ZENTIC_DICTATION_ENABLED,
+          params.env.ZENTLINK_DICTATION_ENABLED,
           params.persisted.features?.dictation?.enabled,
         ]),
         DICTATION_ENABLED_BY_DEFAULT,
@@ -93,21 +93,21 @@ function buildFeatureProviderInputs(params: {
     },
     voiceTurnDetection: {
       configuredValue: firstSpeechDefinedValue<string>([
-        params.env.ZENTIC_VOICE_TURN_DETECTION_PROVIDER,
+        params.env.ZENTLINK_VOICE_TURN_DETECTION_PROVIDER,
         params.persisted.features?.voiceMode?.turnDetection?.provider,
       ]),
       enabled: voiceModeEnabled,
     },
     voiceStt: {
       configuredValue: firstSpeechDefinedValue<string>([
-        params.env.ZENTIC_VOICE_STT_PROVIDER,
+        params.env.ZENTLINK_VOICE_STT_PROVIDER,
         params.persisted.features?.voiceMode?.stt?.provider,
       ]),
       enabled: voiceModeEnabled,
     },
     voiceTts: {
       configuredValue: firstSpeechDefinedValue<string>([
-        params.env.ZENTIC_VOICE_TTS_PROVIDER,
+        params.env.ZENTLINK_VOICE_TTS_PROVIDER,
         params.persisted.features?.voiceMode?.tts?.provider,
       ]),
       enabled: voiceModeEnabled,
@@ -151,12 +151,12 @@ export function resolveRequestedSpeechProviders(params: {
 }
 
 export function resolveSpeechConfig(params: {
-  zenticHome: string;
+  zentlinkHome: string;
   env: NodeJS.ProcessEnv;
   persisted: PersistedConfig;
 }): {
-  openai: ZenticOpenAIConfig | undefined;
-  speech: ZenticSpeechConfig;
+  openai: ZentlinkOpenAIConfig | undefined;
+  speech: ZentlinkSpeechConfig;
 } {
   const providers = resolveRequestedSpeechProviders({
     env: params.env,
@@ -164,7 +164,7 @@ export function resolveSpeechConfig(params: {
   });
 
   const local = resolveLocalSpeechConfig({
-    zenticHome: params.zenticHome,
+    zentlinkHome: params.zentlinkHome,
     env: params.env,
     persisted: params.persisted,
     providers,

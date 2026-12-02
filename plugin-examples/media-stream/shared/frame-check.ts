@@ -1,4 +1,4 @@
-import { defineRpc } from "@getzentic/plugin";
+import { defineRpc } from "@getzentlink/plugin";
 import { z } from "zod";
 
 /** Sends one frame back to the daemon, which reports what arrived. */

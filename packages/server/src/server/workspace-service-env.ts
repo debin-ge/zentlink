@@ -35,7 +35,7 @@ export function buildWorkspaceServiceEnv(
 
   const env: Record<string, string> = {
     HOST: resolveServiceBindHost(options.daemonListenHost),
-    ZENTIC_PORT: String(selfPeer.port),
+    ZENTLINK_PORT: String(selfPeer.port),
   };
 
   const selfProxyUrl = buildServiceProxyUrl({
@@ -46,12 +46,12 @@ export function buildWorkspaceServiceEnv(
     serviceProxyPublicBaseUrl: options.serviceProxyPublicBaseUrl,
   });
   if (selfProxyUrl) {
-    env.ZENTIC_URL = selfProxyUrl;
+    env.ZENTLINK_URL = selfProxyUrl;
   }
 
   for (const peer of options.peers) {
     const envName = normalizeServiceEnvName(peer.scriptName);
-    env[`ZENTIC_SERVICE_${envName}_PORT`] = String(peer.port);
+    env[`ZENTLINK_SERVICE_${envName}_PORT`] = String(peer.port);
 
     const peerProxyUrl = buildServiceProxyUrl({
       projectSlug: options.projectSlug,
@@ -61,7 +61,7 @@ export function buildWorkspaceServiceEnv(
       serviceProxyPublicBaseUrl: options.serviceProxyPublicBaseUrl,
     });
     if (peerProxyUrl) {
-      env[`ZENTIC_SERVICE_${envName}_URL`] = peerProxyUrl;
+      env[`ZENTLINK_SERVICE_${envName}_URL`] = peerProxyUrl;
     }
   }
 

@@ -27,7 +27,7 @@ import {
   type ProviderRuntimeOverride,
   type RuntimeFieldError,
 } from "@/provider-runtime/runtime-form-model";
-import type { AgentProvider } from "@getzentic/protocol/agent-types";
+import type { AgentProvider } from "@getzentlink/protocol/agent-types";
 
 const RUNTIME_SNAP_POINTS = ["92%"];
 

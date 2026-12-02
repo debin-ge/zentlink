@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
-import type { TerminalProfile } from "@getzentic/protocol/messages";
-import { DEFAULT_TERMINAL_PROFILES } from "@getzentic/protocol/terminal-profiles";
+import type { TerminalProfile } from "@getzentlink/protocol/messages";
+import { DEFAULT_TERMINAL_PROFILES } from "@getzentlink/protocol/terminal-profiles";
 import { connectNewWorkspaceDaemonClient } from "./new-workspace";
 import { waitForTerminalContent } from "./terminal-perf";
 

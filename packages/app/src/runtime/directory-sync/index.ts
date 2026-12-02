@@ -1,10 +1,10 @@
-import type { OwnedSubscription } from "@getzentic/client";
+import type { OwnedSubscription } from "@getzentlink/client";
 import type {
   DaemonClient,
   FetchAgentsEntry,
   FetchAgentsOptions,
-} from "@getzentic/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getzentic/protocol/messages";
+} from "@getzentlink/client/internal/daemon-client";
+import type { AgentSnapshotPayload } from "@getzentlink/protocol/messages";
 import { fetchAgentTimelineOnce } from "@/timeline/fetch-agent-timeline-once";
 import {
   normalizeProjectDescriptor,

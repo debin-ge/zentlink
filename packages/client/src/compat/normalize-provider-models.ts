@@ -1,11 +1,14 @@
-import type { AgentModelDefinition, ProviderSnapshotEntry } from "@getzentic/protocol/agent-types";
-import { normalizeAgentModelDefinition } from "@getzentic/protocol/agent-types";
-import { expandProviderSnapshot } from "@getzentic/protocol/provider-snapshot-codec";
+import type {
+  AgentModelDefinition,
+  ProviderSnapshotEntry,
+} from "@getzentlink/protocol/agent-types";
+import { normalizeAgentModelDefinition } from "@getzentlink/protocol/agent-types";
+import { expandProviderSnapshot } from "@getzentlink/protocol/provider-snapshot-codec";
 import type {
   GetProvidersSnapshotResponseMessage,
   ListProviderModelsResponseMessage,
   SessionOutboundMessage,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 
 type ListProviderModelsPayload = ListProviderModelsResponseMessage["payload"];
 type GetProvidersSnapshotPayload = GetProvidersSnapshotResponseMessage["payload"];

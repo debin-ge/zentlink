@@ -1,9 +1,9 @@
-import type { ProjectIcon } from "@getzentic/protocol/messages";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
+import type { ProjectIcon } from "@getzentlink/protocol/messages";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 import { projectIconCacheStorage } from "./icon-cache-storage";
 import type { ProjectIconTarget } from "./icon-target";
 
-const STORAGE_KEY = "@zentic:project-icon-cache";
+const STORAGE_KEY = "@zentlink:project-icon-cache";
 const CACHE_VERSION = 1;
 const PERSIST_DELAY_MS = 250;
 const MAX_ENTRIES = 512;

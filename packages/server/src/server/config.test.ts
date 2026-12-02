@@ -21,11 +21,11 @@ describe("server config", () => {
   });
 
   test("resolves reloadable settings without resolving the startup password", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-config-auth-reload-"));
-    roots.push(zenticHome);
-    const env = { ZENTIC_PASSWORD: "synthetic-audit-password" };
-    const persisted = loadPersistedConfig(zenticHome);
-    const startup = resolveConfigFromPersisted(zenticHome, persisted, { env });
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-auth-reload-"));
+    roots.push(zentlinkHome);
+    const env = { ZENTLINK_PASSWORD: "synthetic-audit-password" };
+    const persisted = loadPersistedConfig(zentlinkHome);
+    const startup = resolveConfigFromPersisted(zentlinkHome, persisted, { env });
     const { result: reloaded, blockingMs } = await measureMainThreadWork(
       "config resolve main-thread work",
       () =>
@@ -43,88 +43,88 @@ describe("server config", () => {
   test.each([undefined, false, true])(
     "restart recovery requires explicit opt-in (%s)",
     async (enabled) => {
-      const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-config-recovery-"));
-      roots.push(zenticHome);
+      const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-recovery-"));
+      roots.push(zentlinkHome);
       await writeFile(
-        path.join(zenticHome, "config.json"),
+        path.join(zentlinkHome, "config.json"),
         JSON.stringify({
           version: 1,
           agents: { resumeOnStartup: enabled, resumePrompt: "Continue exactly.\n" },
         }),
       );
-      const config = loadConfig(zenticHome, { env: {} });
+      const config = loadConfig(zentlinkHome, { env: {} });
       expect(config.resumeOnStartup).toBe(enabled === true);
       expect(config.resumePrompt).toBe("Continue exactly.\n");
     },
   );
 
-  test("records when the daemon is managed by Zentic Desktop", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-config-desktop-managed-"));
-    roots.push(zenticHome);
+  test("records when the daemon is managed by Zentlink Desktop", async () => {
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-desktop-managed-"));
+    roots.push(zentlinkHome);
 
-    const desktopConfig = loadConfig(zenticHome, {
-      env: { ZENTIC_DESKTOP_MANAGED: "1" },
+    const desktopConfig = loadConfig(zentlinkHome, {
+      env: { ZENTLINK_DESKTOP_MANAGED: "1" },
     });
-    const standaloneConfig = loadConfig(zenticHome, { env: {} });
+    const standaloneConfig = loadConfig(zentlinkHome, { env: {} });
 
     expect(desktopConfig.desktopManaged).toBe(true);
     expect(standaloneConfig.desktopManaged).toBe(false);
   });
 
   test("idle runtime cleanup defaults on and supports a host-wide opt-out", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-config-idle-cleanup-"));
-    roots.push(zenticHome);
-    expect(loadConfig(zenticHome, { env: {} }).idleRuntimeCleanup).toBe(true);
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-idle-cleanup-"));
+    roots.push(zentlinkHome);
+    expect(loadConfig(zentlinkHome, { env: {} }).idleRuntimeCleanup).toBe(true);
     await writeFile(
-      path.join(zenticHome, "config.json"),
+      path.join(zentlinkHome, "config.json"),
       JSON.stringify({ agents: { idleRuntimeCleanup: false } }),
     );
-    expect(loadConfig(zenticHome, { env: {} }).idleRuntimeCleanup).toBe(false);
+    expect(loadConfig(zentlinkHome, { env: {} }).idleRuntimeCleanup).toBe(false);
   });
 
   test("loads the provider catalog refresh timeout", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-config-provider-timeout-"));
-    roots.push(zenticHome);
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-provider-timeout-"));
+    roots.push(zentlinkHome);
     await writeFile(
-      path.join(zenticHome, "config.json"),
+      path.join(zentlinkHome, "config.json"),
       JSON.stringify({ agents: { catalogRefreshTimeoutMs: 180_000 } }),
     );
 
-    const config = loadConfig(zenticHome, { env: {} });
+    const config = loadConfig(zentlinkHome, { env: {} });
 
     expect(config.providerCatalogRefreshTimeoutMs).toBe(180_000);
   });
 
   test("resolves reload state from the supplied validated snapshot", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-config-snapshot-"));
-    roots.push(zenticHome);
-    const snapshot = loadPersistedConfig(zenticHome);
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-snapshot-"));
+    roots.push(zentlinkHome);
+    const snapshot = loadPersistedConfig(zentlinkHome);
     await writeFile(
-      path.join(zenticHome, "config.json"),
+      path.join(zentlinkHome, "config.json"),
       JSON.stringify({
         ...snapshot,
         daemon: { ...snapshot.daemon, browserTools: { enabled: true } },
       }),
     );
 
-    expect(resolveConfigFromPersisted(zenticHome, snapshot, { env: {} }).browserToolsEnabled).toBe(
-      false,
-    );
-    expect(loadConfig(zenticHome, { env: {} }).browserToolsEnabled).toBe(true);
+    expect(
+      resolveConfigFromPersisted(zentlinkHome, snapshot, { env: {} }).browserToolsEnabled,
+    ).toBe(false);
+    expect(loadConfig(zentlinkHome, { env: {} }).browserToolsEnabled).toBe(true);
   });
 
   test("records mutable and startup launch overrides by persisted leaf", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-config-overrides-"));
-    roots.push(zenticHome);
-    const config = loadConfig(zenticHome, {
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-overrides-"));
+    roots.push(zentlinkHome);
+    const config = loadConfig(zentlinkHome, {
       env: {
-        ZENTIC_LISTEN: "127.0.0.1:7000",
-        ZENTIC_PASSWORD: "secret",
-        ZENTIC_RELAY_ENDPOINT: "relay.example.test:443",
-        ZENTIC_TRUSTED_PROXIES: "true",
-        ZENTIC_WEB_UI_ENABLED: "true",
-        ZENTIC_LOG_FILE_PATH: "custom.log",
-        ZENTIC_VOICE_LLM_PROVIDER: "codex",
+        ZENTLINK_LISTEN: "127.0.0.1:7000",
+        ZENTLINK_PASSWORD: "secret",
+        ZENTLINK_RELAY_ENDPOINT: "relay.example.test:443",
+        ZENTLINK_TRUSTED_PROXIES: "true",
+        ZENTLINK_WEB_UI_ENABLED: "true",
+        ZENTLINK_LOG_FILE_PATH: "custom.log",
+        ZENTLINK_VOICE_LLM_PROVIDER: "codex",
       },
       cli: { relayUseTls: false },
     });
@@ -183,7 +183,7 @@ describe("server config", () => {
     },
   ])("classifies speech overrides for $name", ({ providers, expected }) => {
     const config = resolveConfigFromPersisted(
-      "/tmp/zentic-speech-override-classification",
+      "/tmp/zentlink-speech-override-classification",
       {
         version: 1,
         features: {
@@ -198,9 +198,9 @@ describe("server config", () => {
       {
         env: {
           OPENAI_API_KEY: "test-api-key",
-          ZENTIC_DICTATION_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
-          ZENTIC_VOICE_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
-          ZENTIC_VOICE_LOCAL_TTS_MODEL: "kokoro-en-v0_19",
+          ZENTLINK_DICTATION_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
+          ZENTLINK_VOICE_LOCAL_STT_MODEL: "parakeet-tdt-0.6b-v2-int8",
+          ZENTLINK_VOICE_LOCAL_TTS_MODEL: "kokoro-en-v0_19",
           STT_CONFIDENCE_THRESHOLD: "0.5",
           STT_MODEL: "whisper-1",
           TTS_MODEL: "tts-1",
@@ -224,7 +224,7 @@ describe("server config", () => {
   });
 
   test("resolves bundled web UI path from globally installed compiled modules", async () => {
-    const packageRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-config-compiled-"));
+    const packageRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-compiled-"));
     roots.push(packageRoot);
     await mkdir(path.join(packageRoot, "dist", "server", "web-ui"), { recursive: true });
 
@@ -236,7 +236,7 @@ describe("server config", () => {
   });
 
   test("resolves packaged desktop web UI path from resources app-dist", async () => {
-    const packageRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-config-packaged-"));
+    const packageRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-packaged-"));
     roots.push(packageRoot);
     await mkdir(path.join(packageRoot, "app-dist"), { recursive: true });
 
@@ -247,7 +247,7 @@ describe("server config", () => {
             packageRoot,
             "app.asar",
             "node_modules",
-            "@getzentic",
+            "@getzentlink",
             "server",
             "dist",
             "server",
@@ -262,12 +262,12 @@ describe("server config", () => {
 });
 
 test("loads private plugin registry settings through the configuration boundary", async () => {
-  const home = await mkdtemp(path.join(os.tmpdir(), "zentic-registry-config-"));
+  const home = await mkdtemp(path.join(os.tmpdir(), "zentlink-registry-config-"));
   try {
     const pluginRegistries = { "plugins.example.test": { authorization: "Bearer fixture" } };
     await writeFile(path.join(home, "config.json"), JSON.stringify({ pluginRegistries }));
     const config = loadConfig(home, {
-      env: { ZENTIC_PLUGIN_REGISTRY: "https://plugins.example.test/internal" },
+      env: { ZENTLINK_PLUGIN_REGISTRY: "https://plugins.example.test/internal" },
     });
     expect(config.pluginRegistryUrl).toBe("https://plugins.example.test/internal");
     expect(config.pluginRegistries).toEqual(pluginRegistries);

@@ -12,7 +12,7 @@ import { SherpaOnnxTTS } from "./sherpa-tts.js";
 import { SherpaOfflineRecognizerEngine } from "./sherpa-offline-recognizer.js";
 import { SherpaOnnxParakeetSTT } from "./sherpa-parakeet-stt.js";
 
-const RUN = process.env.ZENTIC_SPEECH_E2E_DOWNLOAD === "1";
+const RUN = process.env.ZENTLINK_SPEECH_E2E_DOWNLOAD === "1";
 const downloadTest = RUN ? test : test.skip;
 
 async function readFixtureWav(): Promise<Buffer> {
@@ -88,8 +88,8 @@ downloadTest(
   async () => {
     const logger = pino({ level: "silent" });
 
-    const zenticHomeRoot = mkdtempSync(path.join(tmpdir(), "zentic-speech-download-"));
-    const modelsDir = path.join(zenticHomeRoot, ".zentic", "models", "local-speech");
+    const zentlinkHomeRoot = mkdtempSync(path.join(tmpdir(), "zentlink-speech-download-"));
+    const modelsDir = path.join(zentlinkHomeRoot, ".zentlink", "models", "local-speech");
 
     await ensureSherpaOnnxModels({
       modelsDir,
@@ -98,7 +98,7 @@ downloadTest(
     });
 
     const ctx = await createDaemonTestContext({
-      zenticHomeRoot,
+      zentlinkHomeRoot,
       dictationFinalTimeoutMs: 8000,
       speech: {
         providers: {

@@ -1,4 +1,4 @@
-import type { WorkspaceDescriptorPayload } from "@getzentic/protocol/messages";
+import type { WorkspaceDescriptorPayload } from "@getzentlink/protocol/messages";
 import type { OutputSchema } from "../../output/index.js";
 
 export interface WorkspaceRow {

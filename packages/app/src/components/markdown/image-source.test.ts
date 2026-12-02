@@ -29,10 +29,10 @@ describe("resolveMarkdownFileDirectory", () => {
   it("preserves the host home directory for home-relative markdown paths", () => {
     expect(
       resolveMarkdownFileDirectory({
-        markdownPath: "~/.zentic/plans/note.md",
+        markdownPath: "~/.zentlink/plans/note.md",
         workspaceRoot: "/Users/test/project",
       }),
-    ).toBe("~/.zentic/plans");
+    ).toBe("~/.zentlink/plans");
   });
 });
 
@@ -111,31 +111,31 @@ describe("resolveMarkdownPreviewImageSource", () => {
     ).toBe("/tmp/screenshot.png");
     expect(
       resolveMarkdownPreviewImageSource({
-        source: "~/.zentic/screenshots/output.png",
+        source: "~/.zentlink/screenshots/output.png",
         markdownPath: "docs/guide.md",
         workspaceRoot: "/Users/test/project",
       }),
-    ).toBe("~/.zentic/screenshots/output.png");
+    ).toBe("~/.zentlink/screenshots/output.png");
   });
 
   it("normalizes file URIs into host paths", () => {
     expect(
       resolveMarkdownPreviewImageSource({
-        source: "file:///tmp/zentic-preview.png",
+        source: "file:///tmp/zentlink-preview.png",
         markdownPath: "docs/guide.md",
         workspaceRoot: "/Users/test/project",
       }),
-    ).toBe("/tmp/zentic-preview.png");
+    ).toBe("/tmp/zentlink-preview.png");
   });
 
   it("resolves images beside a home-relative document without using the workspace root", () => {
     expect(
       resolveMarkdownPreviewImageSource({
         source: "screenshots/output.png",
-        markdownPath: "~/.zentic/plans/note.md",
+        markdownPath: "~/.zentlink/plans/note.md",
         workspaceRoot: "/Users/test/project",
       }),
-    ).toBe("~/.zentic/plans/screenshots/output.png");
+    ).toBe("~/.zentlink/plans/screenshots/output.png");
   });
 
   it("decodes a file URI exactly once", () => {

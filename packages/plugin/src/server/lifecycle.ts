@@ -4,12 +4,12 @@ import type {
   AgentPermissionResponse,
   AgentSessionConfig,
   JsonValue,
-} from "@getzentic/protocol/agent-types";
-import type { ZenticApi } from "@getzentic/client";
-import type { WorkspaceCreateRequest } from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/agent-types";
+import type { ZentlinkApi } from "@getzentlink/client";
+import type { WorkspaceCreateRequest } from "@getzentlink/protocol/messages";
 
 export interface PluginHookContext {
-  zentic: ZenticApi;
+  zentlink: ZentlinkApi;
   signal: AbortSignal;
 }
 
@@ -19,7 +19,7 @@ export interface PluginHookWorkspace {
   cwd: string;
   name: string | null;
   archivedAt: string | null;
-  /** Data plugins stored on the workspace. Zentic never reads a key. */
+  /** Data plugins stored on the workspace. Zentlink never reads a key. */
   metadata: Record<string, JsonValue>;
 }
 
@@ -72,7 +72,7 @@ export interface PluginHookAgent {
   title: string | null;
   /** A helper hidden from tabs, lists and attention. Fixed at creation. */
   readonly background: boolean;
-  /** Data plugins stored on the agent. Zentic never reads a key. */
+  /** Data plugins stored on the agent. Zentlink never reads a key. */
   metadata: Record<string, JsonValue>;
 }
 
@@ -105,7 +105,7 @@ export interface PluginHookEvents {
     turnId: string | null;
     /**
      * The payload carries no history. Read the turn with
-     * `zentic.agents.ref(agent.id).timeline.refetch({ direction: "tail", limit: 1, wholeTurns: true })`
+     * `zentlink.agents.ref(agent.id).timeline.refetch({ direction: "tail", limit: 1, wholeTurns: true })`
      * and keep the entries whose `turnId` equals this `turnId`. The result is empty when a newer turn
      * started before the read, or when `turnId` is `null`.
      */

@@ -3,7 +3,7 @@ import type {
   AgentSnapshotPayload,
   CreationSnapshot,
   WorkspaceDescriptorPayload,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import { CreationClient, type CreationResult } from "./index.js";
 
 const workspace: WorkspaceDescriptorPayload = {

@@ -5,7 +5,7 @@ import {
   tokenizeQuery,
   type MatchRange,
   type TextFieldsOptions,
-} from "@getzentic/protocol/search/text-match";
+} from "@getzentlink/protocol/search/text-match";
 
 export interface HighlightSegment {
   /** Offset into the source text; unique per segment, so it doubles as a key. */

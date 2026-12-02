@@ -1,5 +1,5 @@
 import { platform } from "node:os";
-import { execCommand } from "@getzentic/server/process";
+import { execCommand } from "@getzentlink/server/process";
 
 export interface NodePathFromPidResult {
   nodePath: string | null;

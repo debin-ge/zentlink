@@ -1,5 +1,5 @@
-import { controlsFromFeatures, optionsFromFeatures } from "@getzentic/protocol/option-controls";
-import type { AgentOptionControl } from "@getzentic/protocol/agent-types";
+import { controlsFromFeatures, optionsFromFeatures } from "@getzentlink/protocol/option-controls";
+import type { AgentOptionControl } from "@getzentlink/protocol/agent-types";
 import type {
   AgentConfigApply,
   AgentProfile,
@@ -10,7 +10,7 @@ import type {
   ServerInfoStatusPayload,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 
 /**
  * COMPAT(providerOptionControls): added in v0.15.0, remove after 2027-05-01 once daemon floor >=

@@ -1,29 +1,29 @@
 ---
 title: Open Source Codex App Alternative With Native Mobile and Multi-Provider Support
-description: Zentic is an open source Codex alternative that runs on your machines without a required Zentic account, telemetry, or cloud service.
+description: Zentlink is an open source Codex alternative that runs on your machines without a required Zentlink account, telemetry, or cloud service.
 nav: Codex App
 order: 54
 ---
 
-# Zentic vs Codex App
+# Zentlink vs Codex App
 
 OpenAI provides Codex through the ChatGPT desktop app on macOS, Windows, and Linux, with local, worktree, cloud, and remote workflows.
 
-Zentic is an open source agentic development environment. Run parallel agents in separate worktrees, edit files, review diffs and pull requests, and test your app with terminals and a built-in desktop browser. Available on desktop, mobile, web, and CLI under Apache-2.0.
+Zentlink is an open source agentic development environment. Run parallel agents in separate worktrees, edit files, review diffs and pull requests, and test your app with terminals and a built-in desktop browser. Available on desktop, mobile, web, and CLI under Apache-2.0.
 
-![Zentic desktop and mobile app](/hero-mockup.png)
+![Zentlink desktop and mobile app](/hero-mockup.png)
 
 ## The main difference
 
 OpenAI provides Codex through the ChatGPT desktop and mobile apps. Using those product surfaces requires an OpenAI account, and cloud work runs on OpenAI-managed infrastructure.
 
-Zentic runs your installed Codex CLI on machines you control. It does not require a Zentic account, collect telemetry, or depend on a Zentic cloud service. Connect directly from desktop, mobile, web, or the CLI, or use the optional end-to-end encrypted relay.
+Zentlink runs your installed Codex CLI on machines you control. It does not require a Zentlink account, collect telemetry, or depend on a Zentlink cloud service. Connect directly from desktop, mobile, web, or the CLI, or use the optional end-to-end encrypted relay.
 
-Zentic does not upload or store your code. The relay cannot read your code, messages, or agent output. You can self-host the daemon, web client, and relay, and use the same control plane with Codex, Claude Code, OpenCode, Pi, ACP agents, and custom providers.
+Zentlink does not upload or store your code. The relay cannot read your code, messages, or agent output. You can self-host the daemon, web client, and relay, and use the same control plane with Codex, Claude Code, OpenCode, Pi, ACP agents, and custom providers.
 
 ## Architecture
 
-Zentic runs an independent daemon on your laptop, workstation, VM, home lab, or cloud machine. The daemon launches your installed Codex CLI with its existing credentials and configuration. Clients connect directly or through the optional end-to-end encrypted relay.
+Zentlink runs an independent daemon on your laptop, workstation, VM, home lab, or cloud machine. The daemon launches your installed Codex CLI with its existing credentials and configuration. Clients connect directly or through the optional end-to-end encrypted relay.
 
 OpenAI provides local, worktree, remote, and cloud Codex workflows through its ChatGPT product surfaces. Local and remote work use a connected host, while cloud work runs on OpenAI-managed infrastructure.
 
@@ -31,17 +31,17 @@ OpenAI provides local, worktree, remote, and cloud Codex workflows through its C
 
 Codex App runs Codex.
 
-Zentic runs Codex too, plus Claude Code, OpenCode, Pi, Antigravity, and Muse Code natively, plus 30+ more agents through the in-app catalog including GitHub Copilot, Cursor, Gemini CLI, and Amp. Zentic speaks the [Agent Client Protocol](https://agentclientprotocol.com), so any ACP agent works. Custom providers run any CLI agent. See [all supported providers](/agents).
+Zentlink runs Codex too, plus Claude Code, OpenCode, Pi, Antigravity, and Muse Code natively, plus 30+ more agents through the in-app catalog including GitHub Copilot, Cursor, Gemini CLI, and Amp. Zentlink speaks the [Agent Client Protocol](https://agentclientprotocol.com), so any ACP agent works. Custom providers run any CLI agent. See [all supported providers](/agents).
 
 ## Application plugins
 
-[Zentic plugins](/docs/plugins) extend Zentic itself. They can add server behavior and native client components such as workspace panels, sidebar items, composer attachments, themes, and Command Center items across desktop, browser, iOS, and Android.
+[Zentlink plugins](/docs/plugins) extend Zentlink itself. They can add server behavior and native client components such as workspace panels, sidebar items, composer attachments, themes, and Command Center items across desktop, browser, iOS, and Android.
 
 Codex supports skills, MCP servers, and other agent extensions. OpenAI does not document an extension API for adding server-side behavior and native interface components to the Codex application itself.
 
 ## Desktop platforms
 
-OpenAI's desktop app and Zentic are available on macOS, Windows, and Linux.
+OpenAI's desktop app and Zentlink are available on macOS, Windows, and Linux.
 
 ## Mobile
 
@@ -55,40 +55,40 @@ Both tools support Git worktrees for parallel work.
 
 Codex App creates Codex-managed worktrees under `$CODEX_HOME/worktrees` and supports local environment setup scripts and project actions through `.codex` configuration.
 
-Zentic creates worktrees under `$ZENTIC_HOME/worktrees`, runs setup and teardown hooks from `zentic.json`, and gives each worktree its own dev server URLs like `web--fix-auth--my-app.localhost` so parallel services don't fight for ports.
+Zentlink creates worktrees under `$ZENTLINK_HOME/worktrees`, runs setup and teardown hooks from `zentlink.json`, and gives each worktree its own dev server URLs like `web--fix-auth--my-app.localhost` so parallel services don't fight for ports.
 
 ## GitHub and review
 
 Both tools support reviewing diffs, committing, pushing, and opening pull requests from the app.
 
-Zentic also surfaces PR checks and reviews in the app, and exposes the same workflow through the CLI and MCP server.
+Zentlink also surfaces PR checks and reviews in the app, and exposes the same workflow through the CLI and MCP server.
 
 ## CLI and automation
 
 Codex has its own CLI, IDE extension, web app, automations, and SDK.
 
-Zentic's CLI controls the same daemon as the app:
+Zentlink's CLI controls the same daemon as the app:
 
 ```bash
-zentic run --provider codex "implement OAuth"
-zentic run --provider claude --worktree refactor-auth "refactor auth"
-zentic run --host devbox:6767 "run the test suite"
-zentic ls
-zentic send <agent-id> "add tests"
-zentic schedule create --cron "0 9 * * 1" "audit the codebase"
+zentlink run --provider codex "implement OAuth"
+zentlink run --provider claude --worktree refactor-auth "refactor auth"
+zentlink run --host devbox:6767 "run the test suite"
+zentlink ls
+zentlink send <agent-id> "add tests"
+zentlink schedule create --cron "0 9 * * 1" "audit the codebase"
 ```
 
-`zentic run --host` connects to a remote daemon. `zentic schedule` runs an agent on a cron. The MCP server lets other agents create worktrees, launch agents, open terminals, and send prompts.
+`zentlink run --host` connects to a remote daemon. `zentlink schedule` runs an agent on a cron. The MCP server lets other agents create worktrees, launch agents, open terminals, and send prompts.
 
 ## Voice
 
 Codex App supports voice dictation.
 
-Zentic supports dictation and realtime voice mode. Speech-to-text and text-to-speech can run locally on your device.
+Zentlink supports dictation and realtime voice mode. Speech-to-text and text-to-speech can run locally on your device.
 
 ## Comparison
 
-|                              | Zentic                                                                                             | Codex App                                            |
+|                              | Zentlink                                                                                           | Codex App                                            |
 | ---------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | License                      | Open source (Apache-2.0)                                                                           | Codex CLI is open source; application is proprietary |
 | Account required             | No                                                                                                 | OpenAI account                                       |
@@ -115,4 +115,4 @@ Zentic supports dictation and realtime voice mode. Speech-to-text and text-to-sp
 | Voice                        | Yes (local dictation, realtime voice)                                                              | Dictation                                            |
 | Telemetry                    | None                                                                                               | -                                                    |
 
-See also: [Zentic vs Claude Desktop](/alternatives/claude-desktop), [Zentic vs OpenCode Desktop](/alternatives/opencode-desktop), [all supported providers](/agents).
+See also: [Zentlink vs Claude Desktop](/alternatives/claude-desktop), [Zentlink vs OpenCode Desktop](/alternatives/opencode-desktop), [all supported providers](/agents).

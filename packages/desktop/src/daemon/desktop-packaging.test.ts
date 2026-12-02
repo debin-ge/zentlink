@@ -24,24 +24,24 @@ function createFakeMacBundle(options: { includeHelper: boolean }): {
   root: string;
   shimPath: string;
 } {
-  const root = mkdtempSync(join(tmpdir(), "zentic-cli-shim-test-"));
-  const appPath = join(root, "Zentic.app");
+  const root = mkdtempSync(join(tmpdir(), "zentlink-cli-shim-test-"));
+  const appPath = join(root, "Zentlink.app");
   const contentsPath = join(appPath, "Contents");
   const resourcesPath = join(contentsPath, "Resources");
-  const shimPath = join(resourcesPath, "bin", "zentic");
-  const mainPath = join(contentsPath, "MacOS", "Zentic");
+  const shimPath = join(resourcesPath, "bin", "zentlink");
+  const mainPath = join(contentsPath, "MacOS", "Zentlink");
   const helperPath = join(
     contentsPath,
     "Frameworks",
-    "Zentic Helper.app",
+    "Zentlink Helper.app",
     "Contents",
     "MacOS",
-    "Zentic Helper",
+    "Zentlink Helper",
   );
 
   mkdirSync(dirname(shimPath), { recursive: true });
   mkdirSync(dirname(mainPath), { recursive: true });
-  copyFileSync(join(packageRoot, "bin", "zentic"), shimPath);
+  copyFileSync(join(packageRoot, "bin", "zentlink"), shimPath);
   chmodSync(shimPath, 0o755);
 
   writeExecutable(mainPath, "#!/bin/sh\necho main-executable\n");
@@ -52,7 +52,7 @@ function createFakeMacBundle(options: { includeHelper: boolean }): {
       helperPath,
       [
         "#!/bin/sh",
-        'printf "helper env=%s/%s cli=%s\\n" "$ELECTRON_RUN_AS_NODE" "$ZENTIC_NODE_ENV" "$ZENTIC_CLI"',
+        'printf "helper env=%s/%s cli=%s\\n" "$ELECTRON_RUN_AS_NODE" "$ZENTLINK_NODE_ENV" "$ZENTLINK_CLI"',
         'printf "args=%s\\n" "$*"',
         "",
       ].join("\n"),
@@ -83,10 +83,10 @@ describe("desktop packaging", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
     expect(config).toContain(
-      "node_modules/@getzentic/server/dist/server/terminal/shell-integration/**/*",
+      "node_modules/@getzentlink/server/dist/server/terminal/shell-integration/**/*",
     );
     expect(config).not.toContain(
-      "node_modules/@getzentic/server/dist/src/terminal/shell-integration/**/*",
+      "node_modules/@getzentlink/server/dist/src/terminal/shell-integration/**/*",
     );
   });
 
@@ -94,15 +94,15 @@ describe("desktop packaging", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
     expect(config).toContain("!**/*.map");
-    expect(config).toContain("!node_modules/@getzentic/*/src/**");
-    expect(config).toContain("!node_modules/@getzentic/**/*.test.*");
-    expect(config).toContain("!node_modules/@getzentic/**/*.spec.*");
+    expect(config).toContain("!node_modules/@getzentlink/*/src/**");
+    expect(config).toContain("!node_modules/@getzentlink/**/*.test.*");
+    expect(config).toContain("!node_modules/@getzentlink/**/*.spec.*");
   });
 
   it("excludes the bundled daemon web UI from the packaged app", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
-    expect(config).toContain("!node_modules/@getzentic/server/dist/server/web-ui/**");
+    expect(config).toContain("!node_modules/@getzentlink/server/dist/server/web-ui/**");
   });
 
   it("uses the server skill catalog without a duplicate desktop resource", () => {
@@ -119,15 +119,15 @@ describe("desktop packaging", () => {
     expect(runtimeTrace).toContain('"packages/server/dist/server/skills/**"');
   });
 
-  it("registers Zentic agent links with the operating system", () => {
+  it("registers Zentlink agent links with the operating system", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
-    expect(config).toContain("name: Zentic agent link");
-    expect(config).toContain("- zentic");
+    expect(config).toContain("name: Zentlink agent link");
+    expect(config).toContain("- zentlink");
   });
 
   // electron-builder packs production dependencies declared in package.json into
-  // app.asar. Runtime code in runtime-paths.ts and bin/zentic dynamically resolves
+  // app.asar. Runtime code in runtime-paths.ts and bin/zentlink dynamically resolves
   // these workspace packages by string, so static analysis (TypeScript, Knip) cannot
   // see the link. If a runtime-required workspace dep is dropped from
   // dependencies, the build still succeeds but ships a broken bundle. This
@@ -138,7 +138,7 @@ describe("desktop packaging", () => {
     };
     const deps = pkg.dependencies ?? {};
 
-    for (const required of ["@getzentic/cli", "@getzentic/server"]) {
+    for (const required of ["@getzentlink/cli", "@getzentlink/server"]) {
       expect(deps[required], `${required} must be declared in dependencies`).toBe("*");
     }
   });
@@ -154,7 +154,7 @@ describe("desktop packaging", () => {
       expect(result.stdout).toContain(`helper env=1/production cli=${bundle.shimPath}`);
       expect(result.stdout).toContain("node-entrypoint-runner.js");
       expect(result.stdout).toContain("node-script");
-      expect(result.stdout).toContain("@getzentic/cli/dist/index.js");
+      expect(result.stdout).toContain("@getzentlink/cli/dist/index.js");
       expect(result.stdout).toContain("--version");
       expect(result.stdout).not.toContain("main-executable");
     } finally {
@@ -170,7 +170,7 @@ describe("desktop packaging", () => {
       const result = spawnSync(bundle.shimPath, ["--version"], { encoding: "utf8" });
 
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain("Bundled Zentic Helper executable not found");
+      expect(result.stderr).toContain("Bundled Zentlink Helper executable not found");
       expect(result.stdout).not.toContain("main-executable");
     } finally {
       rmSync(bundle.root, { recursive: true, force: true });

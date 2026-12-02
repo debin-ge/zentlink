@@ -4,13 +4,13 @@ import path from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
 import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
-import { createTestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../test-utils/zentlink-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 
 test("background children keep their actions after the parent finishes (#6253)", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "zentic-background-card-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "zentlink-background-card-"));
   const logger = pino({ level: "silent" });
-  const daemon = await createTestZenticDaemon({
+  const daemon = await createTestZentlinkDaemon({
     logger,
     agentClients: { claude: new ClaudeAgentClient({ logger }) },
   });

@@ -252,7 +252,7 @@ export async function openOnlyTimelineTail(
   pages: TimelinePage[],
 ): Promise<void> {
   await page.addInitScript(() =>
-    Reflect.set(globalThis, "__ZENTIC_RENDER_PROFILE_ENABLED__", true),
+    Reflect.set(globalThis, "__ZENTLINK_RENDER_PROFILE_ENABLED__", true),
   );
   await openAgentTimeline(page, agent);
   await expectTimelinePromptVisible(page, newestPrompt.trim());
@@ -385,7 +385,7 @@ export async function recordUpwardTraversal(
       },
     };
     Reflect.set(window, "__timelineScrollRecording", recording);
-    const reset = Reflect.get(window, "__ZENTIC_RESET_RENDER_PROFILE__");
+    const reset = Reflect.get(window, "__ZENTLINK_RESET_RENDER_PROFILE__");
     if (typeof reset === "function") reset();
     sample();
   });
@@ -487,7 +487,7 @@ export async function reportScrollJumps(
   pages: TimelinePage[],
 ): Promise<void> {
   const jumps = findScrollJumps(frames);
-  const react = await page.evaluate(() => Reflect.get(window, "__ZENTIC_RENDER_PROFILE__") ?? []);
+  const react = await page.evaluate(() => Reflect.get(window, "__ZENTLINK_RENDER_PROFILE__") ?? []);
   const gaps = frames
     .slice(1)
     .map((frame, index) => frame.at - frames[index].at)
@@ -553,7 +553,7 @@ async function traceScrollIfRequested(
   testInfo: TestInfo,
   cadence: Cadence,
 ): Promise<() => Promise<void>> {
-  if (process.env.ZENTIC_TIMELINE_SCROLL_TRACE !== cadence.name) return async () => {};
+  if (process.env.ZENTLINK_TIMELINE_SCROLL_TRACE !== cadence.name) return async () => {};
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Tracing.start", {
     categories:

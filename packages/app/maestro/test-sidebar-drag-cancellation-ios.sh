@@ -5,16 +5,16 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 FLOW_TEMPLATE="$REPO_ROOT/packages/app/maestro/sidebar-drag-cancellation-regression.yaml"
 FLOW_TEMPLATE_DIR="$REPO_ROOT/packages/app/maestro"
-OUT_DIR="/tmp/zentic-sidebar-drag-cancellation-$(date +%s)"
+OUT_DIR="/tmp/zentlink-sidebar-drag-cancellation-$(date +%s)"
 CLIENT_EXPORTS="$REPO_ROOT/packages/client/dist/daemon-client.js"
-RELAY_EXPORTS="$REPO_ROOT/node_modules/@getzentic/relay/dist/e2ee.js"
+RELAY_EXPORTS="$REPO_ROOT/node_modules/@getzentlink/relay/dist/e2ee.js"
 FIXTURE_ROOT=""
 PROJECT_IDS_FILE="$OUT_DIR/project-ids.json"
 
-export ZENTIC_MAESTRO_APP_ID="${ZENTIC_MAESTRO_APP_ID:-sh.zentic.debug}"
-export ZENTIC_MAESTRO_DIRECT_ENDPOINT="${ZENTIC_MAESTRO_DIRECT_ENDPOINT:-127.0.0.1:6767}"
-export ZENTIC_MAESTRO_DAEMON_WS_URL="${ZENTIC_MAESTRO_DAEMON_WS_URL:-ws://127.0.0.1:6767/ws}"
-export ZENTIC_MAESTRO_DAEMON_HEALTH_URL="${ZENTIC_MAESTRO_DAEMON_HEALTH_URL:-http://127.0.0.1:6767/api/health}"
+export ZENTLINK_MAESTRO_APP_ID="${ZENTLINK_MAESTRO_APP_ID:-sh.zentok.zentlink.debug}"
+export ZENTLINK_MAESTRO_DIRECT_ENDPOINT="${ZENTLINK_MAESTRO_DIRECT_ENDPOINT:-127.0.0.1:6767}"
+export ZENTLINK_MAESTRO_DAEMON_WS_URL="${ZENTLINK_MAESTRO_DAEMON_WS_URL:-ws://127.0.0.1:6767/ws}"
+export ZENTLINK_MAESTRO_DAEMON_HEALTH_URL="${ZENTLINK_MAESTRO_DAEMON_HEALTH_URL:-http://127.0.0.1:6767/api/health}"
 
 require_command() {
   if ! command -v "$1" >/dev/null 2>&1; then
@@ -36,21 +36,21 @@ if [ ! -f "$CLIENT_EXPORTS" ] || [ ! -f "$RELAY_EXPORTS" ]; then
   exit 1
 fi
 
-if ! curl --fail --silent --show-error --max-time 3 "$ZENTIC_MAESTRO_DAEMON_HEALTH_URL" >/dev/null; then
-  echo "Zentic daemon is unavailable at $ZENTIC_MAESTRO_DAEMON_HEALTH_URL" >&2
+if ! curl --fail --silent --show-error --max-time 3 "$ZENTLINK_MAESTRO_DAEMON_HEALTH_URL" >/dev/null; then
+  echo "Zentlink daemon is unavailable at $ZENTLINK_MAESTRO_DAEMON_HEALTH_URL" >&2
   exit 1
 fi
 
-FIXTURE_ROOT="$(mktemp -d /tmp/zentic-sidebar-drag-fixture-XXXXXX)"
-export ZENTIC_MAESTRO_DRAG_A_NAME="000-zentic-drag-a-$(basename "$FIXTURE_ROOT")"
-export ZENTIC_MAESTRO_DRAG_B_NAME="001-zentic-drag-b-$(basename "$FIXTURE_ROOT")"
-export ZENTIC_MAESTRO_DRAG_Z_NAME="zzz-zentic-drag-z-$(basename "$FIXTURE_ROOT")"
+FIXTURE_ROOT="$(mktemp -d /tmp/zentlink-sidebar-drag-fixture-XXXXXX)"
+export ZENTLINK_MAESTRO_DRAG_A_NAME="000-zentlink-drag-a-$(basename "$FIXTURE_ROOT")"
+export ZENTLINK_MAESTRO_DRAG_B_NAME="001-zentlink-drag-b-$(basename "$FIXTURE_ROOT")"
+export ZENTLINK_MAESTRO_DRAG_Z_NAME="zzz-zentlink-drag-z-$(basename "$FIXTURE_ROOT")"
 
 mkdir -p "$OUT_DIR/flows"
 
-if [ -z "${ZENTIC_MAESTRO_IOS_UDID:-}" ]; then
-  export ZENTIC_MAESTRO_IOS_UDID
-  ZENTIC_MAESTRO_IOS_UDID="$({ xcrun simctl list devices booted -j || true; } | node -e '
+if [ -z "${ZENTLINK_MAESTRO_IOS_UDID:-}" ]; then
+  export ZENTLINK_MAESTRO_IOS_UDID
+  ZENTLINK_MAESTRO_IOS_UDID="$({ xcrun simctl list devices booted -j || true; } | node -e '
     let input = "";
     process.stdin.on("data", (chunk) => (input += chunk));
     process.stdin.on("end", () => {
@@ -61,7 +61,7 @@ if [ -z "${ZENTIC_MAESTRO_IOS_UDID:-}" ]; then
   ')"
 fi
 
-if [ -z "$ZENTIC_MAESTRO_IOS_UDID" ]; then
+if [ -z "$ZENTLINK_MAESTRO_IOS_UDID" ]; then
   echo "No booted iOS simulator found." >&2
   exit 1
 fi
@@ -70,25 +70,25 @@ render_flow() {
   local source="$1"
   local target="$2"
   perl -0pe '
-    s/^appId: sh\.zentic$/appId: $ENV{ZENTIC_MAESTRO_APP_ID}/m;
-    s/\$\{ZENTIC_MAESTRO_APP_ID\}/$ENV{ZENTIC_MAESTRO_APP_ID}/g;
-    s/\$\{ZENTIC_MAESTRO_DIRECT_ENDPOINT\}/$ENV{ZENTIC_MAESTRO_DIRECT_ENDPOINT}/g;
-    s/\$\{ZENTIC_MAESTRO_DRAG_A_NAME\}/$ENV{ZENTIC_MAESTRO_DRAG_A_NAME}/g;
-    s/\$\{ZENTIC_MAESTRO_DRAG_B_NAME\}/$ENV{ZENTIC_MAESTRO_DRAG_B_NAME}/g;
-    s/\$\{ZENTIC_MAESTRO_DRAG_Z_NAME\}/$ENV{ZENTIC_MAESTRO_DRAG_Z_NAME}/g;
+    s/^appId: sh\.zentlink$/appId: $ENV{ZENTLINK_MAESTRO_APP_ID}/m;
+    s/\$\{ZENTLINK_MAESTRO_APP_ID\}/$ENV{ZENTLINK_MAESTRO_APP_ID}/g;
+    s/\$\{ZENTLINK_MAESTRO_DIRECT_ENDPOINT\}/$ENV{ZENTLINK_MAESTRO_DIRECT_ENDPOINT}/g;
+    s/\$\{ZENTLINK_MAESTRO_DRAG_A_NAME\}/$ENV{ZENTLINK_MAESTRO_DRAG_A_NAME}/g;
+    s/\$\{ZENTLINK_MAESTRO_DRAG_B_NAME\}/$ENV{ZENTLINK_MAESTRO_DRAG_B_NAME}/g;
+    s/\$\{ZENTLINK_MAESTRO_DRAG_Z_NAME\}/$ENV{ZENTLINK_MAESTRO_DRAG_Z_NAME}/g;
   ' "$source" > "$target"
 }
 
 for project_name in \
-  "$ZENTIC_MAESTRO_DRAG_A_NAME" \
-  "$ZENTIC_MAESTRO_DRAG_B_NAME" \
-  "$ZENTIC_MAESTRO_DRAG_Z_NAME"; do
+  "$ZENTLINK_MAESTRO_DRAG_A_NAME" \
+  "$ZENTLINK_MAESTRO_DRAG_B_NAME" \
+  "$ZENTLINK_MAESTRO_DRAG_Z_NAME"; do
   project_path="$FIXTURE_ROOT/$project_name"
   mkdir -p "$project_path"
   git -C "$project_path" init >/dev/null
   git -C "$project_path" checkout -b main >/dev/null 2>&1 || true
-  git -C "$project_path" config user.name "Zentic Maestro"
-  git -C "$project_path" config user.email "maestro@getzentic.local"
+  git -C "$project_path" config user.name "Zentlink Maestro"
+  git -C "$project_path" config user.email "maestro@getzentlink.local"
   printf '# Sidebar drag cancellation fixture\n' > "$project_path/README.md"
   git -C "$project_path" add README.md
   git -C "$project_path" commit -m "Initial commit" >/dev/null
@@ -105,7 +105,7 @@ const moduleUrl = pathToFileURL(`${process.env.REPO_ROOT}/packages/client/dist/d
 const { DaemonClient } = await import(moduleUrl);
 const projectIds = JSON.parse(await readFile(process.env.PROJECT_IDS_FILE, "utf8"));
 const client = new DaemonClient({
-  url: process.env.ZENTIC_MAESTRO_DAEMON_WS_URL,
+  url: process.env.ZENTLINK_MAESTRO_DAEMON_WS_URL,
   clientId: `maestro-sidebar-drag-cleanup-${Date.now()}`,
   clientType: "cli",
   webSocketFactory: (url, options) => new WebSocket(url, { headers: options?.headers }),
@@ -133,12 +133,12 @@ import WebSocket from "ws";
 const moduleUrl = pathToFileURL(`${process.env.REPO_ROOT}/packages/client/dist/daemon-client.js`).href;
 const { DaemonClient } = await import(moduleUrl);
 const projectNames = [
-  process.env.ZENTIC_MAESTRO_DRAG_A_NAME,
-  process.env.ZENTIC_MAESTRO_DRAG_B_NAME,
-  process.env.ZENTIC_MAESTRO_DRAG_Z_NAME,
+  process.env.ZENTLINK_MAESTRO_DRAG_A_NAME,
+  process.env.ZENTLINK_MAESTRO_DRAG_B_NAME,
+  process.env.ZENTLINK_MAESTRO_DRAG_Z_NAME,
 ];
 const client = new DaemonClient({
-  url: process.env.ZENTIC_MAESTRO_DAEMON_WS_URL,
+  url: process.env.ZENTLINK_MAESTRO_DAEMON_WS_URL,
   clientId: `maestro-sidebar-drag-setup-${Date.now()}`,
   clientType: "cli",
   webSocketFactory: (url, options) => new WebSocket(url, { headers: options?.headers }),
@@ -165,6 +165,6 @@ render_flow "$FLOW_TEMPLATE" "$FLOW"
 render_flow "$FLOW_TEMPLATE_DIR/flows/dev-client.yaml" "$OUT_DIR/flows/dev-client.yaml"
 render_flow "$FLOW_TEMPLATE_DIR/flows/connect-direct-if-welcome.yaml" "$OUT_DIR/flows/connect-direct-if-welcome.yaml"
 
-echo "Running sidebar drag cancellation regression on $ZENTIC_MAESTRO_IOS_UDID"
+echo "Running sidebar drag cancellation regression on $ZENTLINK_MAESTRO_IOS_UDID"
 echo "Artifacts: $OUT_DIR"
-(cd "$OUT_DIR" && maestro test "$FLOW" --udid "$ZENTIC_MAESTRO_IOS_UDID")
+(cd "$OUT_DIR" && maestro test "$FLOW" --udid "$ZENTLINK_MAESTRO_IOS_UDID")

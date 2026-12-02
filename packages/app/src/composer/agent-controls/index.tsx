@@ -39,8 +39,8 @@ import type {
   AgentMode,
   AgentModelDefinition,
   AgentProvider,
-} from "@getzentic/protocol/agent-types";
-import type { AgentProviderDefinition } from "@getzentic/protocol/provider-manifest";
+} from "@getzentlink/protocol/agent-types";
+import type { AgentProviderDefinition } from "@getzentlink/protocol/provider-manifest";
 import {
   getAgentControlHintKey,
   resolveAgentModelSelection,

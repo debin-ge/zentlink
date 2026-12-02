@@ -4,10 +4,10 @@ import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildRelayWebSocketUrl } from "@getzentic/protocol/daemon-endpoints";
-import { parseConnectionOfferFromUrl } from "@getzentic/protocol/connection-offer";
-import { generateLocalPairingOffer } from "@getzentic/server/pairing";
-import { DaemonClient } from "@getzentic/client/internal/daemon-client";
+import { buildRelayWebSocketUrl } from "@getzentlink/protocol/daemon-endpoints";
+import { parseConnectionOfferFromUrl } from "@getzentlink/protocol/connection-offer";
+import { generateLocalPairingOffer } from "@getzentlink/server/pairing";
+import { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 import { WebSocket } from "ws";
 import { getAvailablePort } from "../helpers/network.ts";
 import { createE2ETestContext } from "../helpers/test-daemon.ts";
@@ -180,14 +180,14 @@ async function waitForDaemonRelayRegistered(offerUrl: string, timeoutMs = 30_000
     ctx = await createE2ETestContext({
       timeout: 60_000,
       env: {
-        ZENTIC_RELAY_ENABLED: "true",
-        ZENTIC_RELAY_ENDPOINT: relayEndpoint,
-        ZENTIC_RELAY_PUBLIC_ENDPOINT: relayEndpoint,
+        ZENTLINK_RELAY_ENABLED: "true",
+        ZENTLINK_RELAY_ENDPOINT: relayEndpoint,
+        ZENTLINK_RELAY_PUBLIC_ENDPOINT: relayEndpoint,
       },
     });
 
     const offer = await generateLocalPairingOffer({
-      zenticHome: ctx.zenticHome,
+      zentlinkHome: ctx.zentlinkHome,
       relayEnabled: true,
       relayEndpoint,
       relayPublicEndpoint: relayEndpoint,
@@ -210,17 +210,17 @@ async function waitForDaemonRelayRegistered(offerUrl: string, timeoutMs = 30_000
     }
   }, SHUTDOWN_TIMEOUT_MS);
 
-  it("runs `zentic --host <offer-url> ls` over the relay and matches direct ls output", async () => {
+  it("runs `zentlink --host <offer-url> ls` over the relay and matches direct ls output", async () => {
     if (!ctx) throw new Error("test context not initialized");
 
-    const direct = await ctx.zentic(["ls", "--json"]);
+    const direct = await ctx.zentlink(["ls", "--json"]);
     expect(direct.exitCode, `direct ls failed: ${direct.stderr}`).toBe(0);
     const directAgents = JSON.parse(direct.stdout.trim() || "[]");
     expect(Array.isArray(directAgents)).toBe(true);
 
-    const relay = await ctx.zentic(["ls", "--json", "--host", offerUrl], {
+    const relay = await ctx.zentlink(["ls", "--json", "--host", offerUrl], {
       timeout: 30_000,
-      env: { ZENTIC_HOST: offerUrl },
+      env: { ZENTLINK_HOST: offerUrl },
     });
     expect(relay.exitCode, `relay ls failed: ${relay.stderr}\nstdout: ${relay.stdout}`).toBe(0);
     const relayAgents = JSON.parse(relay.stdout.trim() || "[]");

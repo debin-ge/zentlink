@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { SidebarViewFrame } from "./frame";
-import type { PluginSidebarViewProps } from "@getzentic/plugin/client";
-import type { PluginTheme } from "@getzentic/plugin";
+import type { PluginSidebarViewProps } from "@getzentlink/plugin/client";
+import type { PluginTheme } from "@getzentlink/plugin";
 import { router } from "expo-router";
 import { useMemo, useCallback, type ReactNode } from "react";
 import { Text, View } from "react-native";

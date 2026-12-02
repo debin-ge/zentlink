@@ -1,4 +1,4 @@
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
 
 export type SubscriptionSnapshot<T> = T & { subscriptionId: string };
 

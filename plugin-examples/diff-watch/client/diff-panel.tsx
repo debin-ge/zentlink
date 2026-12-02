@@ -2,7 +2,7 @@ import {
   useSubscription,
   useWorkspace,
   type PluginWorkspacePanelProps,
-} from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { diffWatch, type ChangedFile } from "../shared/diff";

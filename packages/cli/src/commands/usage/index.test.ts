@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { UsageReportEntry } from "@getzentic/protocol/messages";
+import type { UsageReportEntry } from "@getzentlink/protocol/messages";
 import { render } from "../../output/index.js";
 import { createCli } from "../../cli.js";
 import { runUsageCommand } from "./index.js";

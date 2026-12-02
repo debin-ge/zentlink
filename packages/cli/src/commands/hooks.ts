@@ -1,10 +1,10 @@
 import { Command } from "commander";
-import { resolveHookActivity, type AgentHookActivityState } from "@getzentic/server/agent-hooks";
+import { resolveHookActivity, type AgentHookActivityState } from "@getzentlink/server/agent-hooks";
 
 interface HookEnvironment {
-  ZENTIC_TERMINAL_ID?: string;
-  ZENTIC_ACTIVITY_TOKEN?: string;
-  ZENTIC_TERMINAL_ACTIVITY_URL?: string;
+  ZENTLINK_TERMINAL_ID?: string;
+  ZENTLINK_ACTIVITY_TOKEN?: string;
+  ZENTLINK_TERMINAL_ACTIVITY_URL?: string;
 }
 
 interface HookInput {
@@ -52,9 +52,9 @@ export async function runHooksCommand(
 }
 
 function resolveTarget(env: HookEnvironment) {
-  const terminalId = env.ZENTIC_TERMINAL_ID;
-  const token = env.ZENTIC_ACTIVITY_TOKEN;
-  const url = env.ZENTIC_TERMINAL_ACTIVITY_URL;
+  const terminalId = env.ZENTLINK_TERMINAL_ID;
+  const token = env.ZENTLINK_ACTIVITY_TOKEN;
+  const url = env.ZENTLINK_TERMINAL_ACTIVITY_URL;
 
   if (!terminalId || !token || !url) return null;
   return { terminalId, token, url };

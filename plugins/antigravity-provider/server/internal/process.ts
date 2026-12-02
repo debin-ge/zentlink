@@ -1,8 +1,8 @@
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
-import { spawnProcess } from "@getzentic/plugin/server";
+import { spawnProcess } from "@getzentlink/plugin/server";
 import { signalProcess } from "./signals.js";
 import { createInterface } from "node:readline";
-import type { ProviderLaunch, ProviderSessionConfig } from "@getzentic/plugin/server/provider";
+import type { ProviderLaunch, ProviderSessionConfig } from "@getzentlink/plugin/server/provider";
 import {
   AntigravityError,
   decodeFrame,

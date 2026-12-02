@@ -73,7 +73,7 @@ test.describe("retained terminal tab streams", () => {
       page,
     }) => {
       await page.addInitScript(() => {
-        const key = "@zentic:app-settings";
+        const key = "@zentlink:app-settings";
         const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
         localStorage.setItem(key, JSON.stringify({ ...settings, terminalScrollbackLines: 10000 }));
       });

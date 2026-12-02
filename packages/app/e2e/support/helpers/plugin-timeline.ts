@@ -146,12 +146,12 @@ export async function withDirectoryPlugin(options: {
   run: () => Promise<void>;
 }): Promise<void> {
   const { pluginId, source, run } = options;
-  const directory = await mkdtemp(path.join(tmpdir(), "zentic-timeline-plugin-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "zentlink-timeline-plugin-"));
   const pluginClient = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   const previous = await pluginClient.getDaemonConfig();
   try {
     await writeFile(
-      path.join(directory, "zentic-plugin.json"),
+      path.join(directory, "zentlink-plugin.json"),
       JSON.stringify({ id: pluginId, requirements: pluginRequirements }),
     );
     await writeFile(path.join(directory, "index.client.tsx"), source);
@@ -177,7 +177,7 @@ export async function withTimelinePlugin(
   info.setTimeout(120_000);
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@zentic:app-settings",
+      "@zentlink:app-settings",
       JSON.stringify({ chatDisplay: "collapseToolCalls" }),
     );
   });

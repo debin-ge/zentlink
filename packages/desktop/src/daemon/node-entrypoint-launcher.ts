@@ -1,4 +1,4 @@
-const ZENTIC_NODE_ENV = "ZENTIC_NODE_ENV";
+const ZENTLINK_NODE_ENV = "ZENTLINK_NODE_ENV";
 
 export interface NodeEntrypointSpec {
   entryPath: string;
@@ -30,7 +30,7 @@ export function createElectronNodeEnv(
   return {
     ...baseEnv,
     ELECTRON_RUN_AS_NODE: "1",
-    [ZENTIC_NODE_ENV]: options?.isPackaged === true ? "production" : "development",
+    [ZENTLINK_NODE_ENV]: options?.isPackaged === true ? "production" : "development",
   };
 }
 

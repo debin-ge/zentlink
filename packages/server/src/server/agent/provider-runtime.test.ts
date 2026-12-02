@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { createAgentProviderRuntime } from "./provider-runtime.js";
 import { OpenCodeBridge } from "./providers/opencode/bridge.js";
-import type { ZenticToolCatalog } from "./tools/types.js";
+import type { ZentlinkToolCatalog } from "./tools/types.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -17,7 +17,7 @@ describe("agent provider runtime", () => {
       .mockImplementation(() => undefined);
     const close = vi.spyOn(OpenCodeBridge.prototype, "close").mockResolvedValue();
     const runtime = await createAgentProviderRuntime({
-      zenticHome: "/tmp/zentic-provider-runtime-test",
+      zentlinkHome: "/tmp/zentlink-provider-runtime-test",
       logger: createTestLogger(),
       snapshotManager: {},
     });
@@ -25,9 +25,9 @@ describe("agent provider runtime", () => {
 
     expect(
       runtime.snapshotManager.getAgentManagerProviderState().clients.opencode?.capabilities
-        .supportsNativeZenticTools,
+        .supportsNativeZentlinkTools,
     ).toBe(true);
-    runtime.setZenticToolCatalog(catalog);
+    runtime.setZentlinkToolCatalog(catalog);
     await Promise.all([runtime.shutdown(), runtime.shutdown()]);
 
     expect(setManifestCatalog).toHaveBeenCalledOnce();
@@ -41,7 +41,7 @@ describe("agent provider runtime", () => {
 
     await expect(
       createAgentProviderRuntime({
-        zenticHome: "/tmp/zentic-provider-runtime-test",
+        zentlinkHome: "/tmp/zentlink-provider-runtime-test",
         logger: createTestLogger(),
         snapshotManager: {},
       }),
@@ -50,7 +50,7 @@ describe("agent provider runtime", () => {
   });
 });
 
-function emptyCatalog(): ZenticToolCatalog {
+function emptyCatalog(): ZentlinkToolCatalog {
   return {
     tools: new Map(),
     getTool: () => undefined,

@@ -1,6 +1,6 @@
-import type { AgentSnapshotPayload } from "@getzentic/protocol/messages";
-import type { AgentPermissionRequest } from "@getzentic/protocol/agent-types";
-import { getParentAddressFromLabels } from "@getzentic/protocol/agent-labels";
+import type { AgentSnapshotPayload } from "@getzentlink/protocol/messages";
+import type { AgentPermissionRequest } from "@getzentlink/protocol/agent-types";
+import { getParentAddressFromLabels } from "@getzentlink/protocol/agent-labels";
 import {
   TURN_LIVENESS_IDLE,
   type ActiveTurnIdentity,

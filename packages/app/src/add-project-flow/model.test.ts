@@ -89,8 +89,8 @@ describe("Add Project navigation", () => {
   it("restores the GitHub destination query and active parent when reopening a repository", () => {
     const repository = {
       id: "repo-1",
-      nameWithOwner: "debin-ge/zentic",
-      cloneUrl: "git@github.com:debin-ge/zentic.git",
+      nameWithOwner: "debin-ge/zentlink",
+      cloneUrl: "git@github.com:debin-ge/zentlink.git",
       description: null,
       visibility: "public",
       updatedAt: null,
@@ -149,39 +149,39 @@ describe("Add Project options", () => {
   });
 
   it("offers manual URL and protocol-specific owner/repo clone choices", () => {
-    expect(buildManualGithubRepositoryChoices("git@github.com:debin-ge/zentic.git")).toEqual([
+    expect(buildManualGithubRepositoryChoices("git@github.com:debin-ge/zentlink.git")).toEqual([
       expect.objectContaining({
-        id: "manual:git@github.com:debin-ge/zentic.git",
-        nameWithOwner: "debin-ge/zentic",
-        cloneUrl: "git@github.com:debin-ge/zentic.git",
+        id: "manual:git@github.com:debin-ge/zentlink.git",
+        nameWithOwner: "debin-ge/zentlink",
+        cloneUrl: "git@github.com:debin-ge/zentlink.git",
       }),
     ]);
-    expect(buildManualGithubRepositoryChoices("debin-ge/zentic")).toEqual([
-      expect.objectContaining({ cloneProtocol: "https", cloneUrl: "debin-ge/zentic" }),
-      expect.objectContaining({ cloneProtocol: "ssh", cloneUrl: "debin-ge/zentic" }),
+    expect(buildManualGithubRepositoryChoices("debin-ge/zentlink")).toEqual([
+      expect.objectContaining({ cloneProtocol: "https", cloneUrl: "debin-ge/zentlink" }),
+      expect.objectContaining({ cloneProtocol: "ssh", cloneUrl: "debin-ge/zentlink" }),
     ]);
-    expect(buildManualGithubRepositoryChoices("zentic")).toEqual([]);
+    expect(buildManualGithubRepositoryChoices("zentlink")).toEqual([]);
   });
 
   it("shows final clone paths while retaining parent paths as values", () => {
     expect(
       buildCloneLocationOptions({
         parents: ["~/dev", "~/workspace"],
-        repositoryName: "zentic",
-        existingPaths: ["~/workspace/zentic"],
+        repositoryName: "zentlink",
+        existingPaths: ["~/workspace/zentlink"],
       }),
     ).toEqual([
       {
         id: "~/dev",
         path: "~/dev",
-        displayPath: "~/dev/zentic",
+        displayPath: "~/dev/zentlink",
         secondaryText: "Parent directory: ~/dev",
         disabled: false,
       },
       {
         id: "~/workspace",
         path: "~/workspace",
-        displayPath: "~/workspace/zentic",
+        displayPath: "~/workspace/zentlink",
         secondaryText: "Already exists",
         disabled: true,
       },

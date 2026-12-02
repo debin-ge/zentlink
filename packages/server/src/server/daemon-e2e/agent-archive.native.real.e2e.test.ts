@@ -6,10 +6,13 @@ import pino from "pino";
 import { expect, test } from "vitest";
 import { CodexAppServerAgentClient } from "../agent/providers/codex-app-server-agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 
 async function expectContextAfterWorkspaceRestore(legacyNativeArchive: boolean): Promise<void> {
-  const root = mkdtempSync(path.join(tmpdir(), "zentic-archive-codex-"));
+  const root = mkdtempSync(path.join(tmpdir(), "zentlink-archive-codex-"));
   const cwd = path.join(root, "repo");
   mkdirSync(cwd);
   execFileSync("git", ["init", "-b", "main", cwd]);
@@ -31,10 +34,10 @@ async function expectContextAfterWorkspaceRestore(legacyNativeArchive: boolean):
   );
   const logger = pino({ level: "warn" });
   const provider = new CodexAppServerAgentClient(logger);
-  let daemon: TestZenticDaemon | undefined;
+  let daemon: TestZentlinkDaemon | undefined;
   let client: DaemonClient | undefined;
   try {
-    daemon = await createTestZenticDaemon({
+    daemon = await createTestZentlinkDaemon({
       agentClients: { codex: provider },
       logger,
       pluginsEnabled: false,
@@ -62,7 +65,7 @@ async function expectContextAfterWorkspaceRestore(legacyNativeArchive: boolean):
     const handle = manager.getAgent(agent.id)!.persistence!;
     await client.archiveWorkspace(agent.workspaceId!);
     expect(existsSync(agent.cwd)).toBe(false);
-    // Older daemons marked Zentic archived while native archive failed against its writer.
+    // Older daemons marked Zentlink archived while native archive failed against its writer.
     if (legacyNativeArchive) await provider.unarchiveNativeSession(handle);
     await client.restoreWorkspace(agent.workspaceId!);
     expect(existsSync(agent.cwd)).toBe(true);
@@ -101,7 +104,7 @@ async function expectContextAfterWorkspaceRestore(legacyNativeArchive: boolean):
 }
 
 // Opt in: real Codex requests using local authentication.
-test.runIf(process.env.ZENTIC_NATIVE_ARCHIVE_QA === "1").each([false, true])(
+test.runIf(process.env.ZENTLINK_NATIVE_ARCHIVE_QA === "1").each([false, true])(
   "Codex recalls context after workspace restore (legacy native archive: %s)",
   async (legacyNativeArchive) => {
     await expectContextAfterWorkspaceRestore(legacyNativeArchive);

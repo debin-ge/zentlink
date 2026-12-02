@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { DaemonClient, FetchAgentsEntry } from "@getzentic/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getzentic/protocol/messages";
-import { PARENT_AGENT_ID_LABEL } from "@getzentic/protocol/agent-labels";
-import type { AgentPermissionRequest } from "@getzentic/protocol/agent-types";
+import type { DaemonClient, FetchAgentsEntry } from "@getzentlink/client/internal/daemon-client";
+import type { AgentSnapshotPayload } from "@getzentlink/protocol/messages";
+import { PARENT_AGENT_ID_LABEL } from "@getzentlink/protocol/agent-labels";
+import type { AgentPermissionRequest } from "@getzentlink/protocol/agent-types";
 import { useSessionStore } from "@/stores/session-store";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { isAgentArchiving, setAgentArchiving } from "@/hooks/use-archive-agent";
@@ -54,7 +54,7 @@ function createEntry(agent: AgentSnapshotPayload): FetchAgentsEntry {
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isZenticOwnedWorktree: false,
+        isZentlinkOwnedWorktree: false,
         mainRepoRoot: null,
       },
     },

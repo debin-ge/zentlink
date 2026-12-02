@@ -1,4 +1,4 @@
-import type { WorkspaceCreateRequest } from "@getzentic/protocol/messages";
+import type { WorkspaceCreateRequest } from "@getzentlink/protocol/messages";
 import { expect, type Page } from "@playwright/test";
 import { daemonWsRoutePattern } from "./daemon-port";
 import { gotoAppShell } from "./app";

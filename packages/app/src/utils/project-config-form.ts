@@ -1,9 +1,9 @@
 import type {
-  ZenticConfigRaw,
-  ZenticMetadataGeneration,
-  ZenticMetadataGenerationEntry,
-  ZenticScriptEntryRaw,
-} from "@getzentic/protocol/messages";
+  ZentlinkConfigRaw,
+  ZentlinkMetadataGeneration,
+  ZentlinkMetadataGenerationEntry,
+  ZentlinkScriptEntryRaw,
+} from "@getzentlink/protocol/messages";
 
 export type LifecycleOriginalKind = "string" | "array" | "missing";
 
@@ -17,7 +17,7 @@ export interface ProjectScriptDraft {
   commandOriginalKind: LifecycleOriginalKind;
   type: string;
   portText: string;
-  rawEntry: ZenticScriptEntryRaw;
+  rawEntry: ZentlinkScriptEntryRaw;
 }
 
 export interface ProjectConfigDraft {
@@ -27,7 +27,7 @@ export interface ProjectConfigDraft {
   teardownOriginalKind: LifecycleOriginalKind;
   scripts: ProjectScriptDraft[];
   metadataPrompts: Record<MetadataPromptKey, string>;
-  metadataGenerationBase: ZenticMetadataGeneration | undefined;
+  metadataGenerationBase: ZentlinkMetadataGeneration | undefined;
 }
 
 interface LifecycleProjection {
@@ -106,7 +106,7 @@ function emptyMetadataPrompts(): Record<MetadataPromptKey, string> {
   };
 }
 
-export function configToDraft(config: ZenticConfigRaw | null | undefined): ProjectConfigDraft {
+export function configToDraft(config: ZentlinkConfigRaw | null | undefined): ProjectConfigDraft {
   const worktree = config?.worktree ?? {};
   const setup = projectLifecycle(worktree.setup);
   const teardown = projectLifecycle(worktree.teardown);
@@ -148,10 +148,10 @@ export function configToDraft(config: ZenticConfigRaw | null | undefined): Proje
 
 interface ApplyDraftInput {
   draft: ProjectConfigDraft;
-  base: ZenticConfigRaw | null | undefined;
+  base: ZentlinkConfigRaw | null | undefined;
 }
 
-export function applyDraftToConfig(input: ApplyDraftInput): ZenticConfigRaw {
+export function applyDraftToConfig(input: ApplyDraftInput): ZentlinkConfigRaw {
   const baseConfig = input.base ?? {};
   const baseWorktree = baseConfig.worktree ?? {};
 
@@ -172,7 +172,7 @@ export function applyDraftToConfig(input: ApplyDraftInput): ZenticConfigRaw {
     nextWorktree.teardown = nextTeardown;
   }
 
-  const nextScripts: Record<string, ZenticScriptEntryRaw> = {};
+  const nextScripts: Record<string, ZentlinkScriptEntryRaw> = {};
   for (const row of input.draft.scripts) {
     const trimmedName = row.name.trim();
     if (trimmedName.length === 0) {
@@ -198,7 +198,7 @@ export function applyDraftToConfig(input: ApplyDraftInput): ZenticConfigRaw {
     } else {
       nextEntry.port = nextPort;
     }
-    nextScripts[trimmedName] = nextEntry as ZenticScriptEntryRaw;
+    nextScripts[trimmedName] = nextEntry as ZentlinkScriptEntryRaw;
   }
 
   const nextMetadataGeneration: Record<string, unknown> = {
@@ -207,7 +207,7 @@ export function applyDraftToConfig(input: ApplyDraftInput): ZenticConfigRaw {
   for (const key of METADATA_PROMPT_KEYS) {
     const text = input.draft.metadataPrompts[key];
     const baseEntry = input.draft.metadataGenerationBase?.[key] as
-      | ZenticMetadataGenerationEntry
+      | ZentlinkMetadataGenerationEntry
       | undefined;
     if (text.trim().length === 0) {
       if (baseEntry) {
@@ -242,5 +242,5 @@ export function applyDraftToConfig(input: ApplyDraftInput): ZenticConfigRaw {
   } else {
     result.metadataGeneration = nextMetadataGeneration;
   }
-  return result as ZenticConfigRaw;
+  return result as ZentlinkConfigRaw;
 }

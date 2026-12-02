@@ -1,4 +1,4 @@
-import type { ParsedDiffFile } from "@getzentic/protocol/messages";
+import type { ParsedDiffFile } from "@getzentlink/protocol/messages";
 import { describe, expect, it } from "vitest";
 import { createDiffDocumentWorkspaceCache } from "./workspace-cache";
 import type {

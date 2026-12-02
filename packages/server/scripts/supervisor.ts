@@ -19,27 +19,27 @@ interface SupervisorLogFileOptions {
 
 type WorkerLifecycleMessage =
   | {
-      type: "zentic:shutdown";
+      type: "zentlink:shutdown";
       reason?: string;
       keepTerminals: boolean;
     }
   | {
-      type: "zentic:ready";
+      type: "zentlink:ready";
       listen: string;
       serverId: string;
     }
   | {
-      type: "zentic:restart";
+      type: "zentlink:restart";
       reason?: string;
       keepTerminals: boolean;
     };
 
 interface SupervisorHeartbeatMessage {
-  type: "zentic:supervisor-heartbeat";
+  type: "zentlink:supervisor-heartbeat";
 }
 
 interface SupervisorGracefulShutdownMessage {
-  type: "zentic:graceful-shutdown";
+  type: "zentlink:graceful-shutdown";
   reason: string;
   keepTerminals: boolean;
 }
@@ -82,15 +82,15 @@ function parseLifecycleMessage(msg: unknown): WorkerLifecycleMessage | null {
     return null;
   }
   const type = (msg as { type?: unknown }).type;
-  if (type === "zentic:shutdown") {
+  if (type === "zentlink:shutdown") {
     const { reason, keepTerminals } = msg as { reason?: unknown; keepTerminals?: unknown };
     return {
-      type: "zentic:shutdown",
+      type: "zentlink:shutdown",
       ...(typeof reason === "string" && reason.trim().length > 0 ? { reason } : {}),
       keepTerminals: keepTerminals === true,
     };
   }
-  if (type === "zentic:ready") {
+  if (type === "zentlink:ready") {
     const { listen, serverId } = msg as { listen?: unknown; serverId?: unknown };
     if (typeof listen !== "string" || listen.trim().length === 0) {
       return null;
@@ -98,12 +98,12 @@ function parseLifecycleMessage(msg: unknown): WorkerLifecycleMessage | null {
     if (typeof serverId !== "string" || serverId.trim().length === 0) {
       return null;
     }
-    return { type: "zentic:ready", listen, serverId };
+    return { type: "zentlink:ready", listen, serverId };
   }
-  if (type === "zentic:restart") {
+  if (type === "zentlink:restart") {
     const { reason, keepTerminals } = msg as { reason?: unknown; keepTerminals?: unknown };
     return {
-      type: "zentic:restart",
+      type: "zentlink:restart",
       ...(typeof reason === "string" && reason.trim().length > 0 ? { reason } : {}),
       keepTerminals: keepTerminals === true,
     };
@@ -178,7 +178,7 @@ function createDurableLog(
 }
 
 // The program that started the daemon can close its end of stdout or stderr, as
-// `zentic daemon run | head -1` does. Drop the output nobody reads and keep supervising
+// `zentlink daemon run | head -1` does. Drop the output nobody reads and keep supervising
 // the worker; daemon.log still records it.
 function ignoreClosedOutput(error: NodeJS.ErrnoException): void {
   if (error.code !== "EPIPE") {
@@ -334,7 +334,7 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
     let reachedReady = false;
     // Serialize endpoint writes with exit/clear before allowing another worker to spawn.
     const heartbeat = setInterval(() => {
-      const message: SupervisorHeartbeatMessage = { type: "zentic:supervisor-heartbeat" };
+      const message: SupervisorHeartbeatMessage = { type: "zentlink:supervisor-heartbeat" };
       if (currentChild.connected) {
         currentChild.send?.(message, (error) => {
           if (error) {
@@ -369,7 +369,7 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
         return;
       }
 
-      if (lifecycleMessage.type === "zentic:ready") {
+      if (lifecycleMessage.type === "zentlink:ready") {
         reachedReady = true;
         writeLifecycleLog("Worker ready", { listen: lifecycleMessage.listen });
         publication = publication
@@ -388,7 +388,7 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
         return;
       }
 
-      if (lifecycleMessage.type === "zentic:shutdown") {
+      if (lifecycleMessage.type === "zentlink:shutdown") {
         const reason = lifecycleMessage.reason ?? "worker_requested_shutdown";
         writeLifecycleLog("Worker requested shutdown", {
           reason,
@@ -478,7 +478,7 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
     }
     const currentChild = child;
     const message: SupervisorGracefulShutdownMessage = {
-      type: "zentic:graceful-shutdown",
+      type: "zentlink:graceful-shutdown",
       reason,
       keepTerminals: pendingKeepTerminals,
     };

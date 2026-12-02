@@ -12,7 +12,7 @@ import { loadConfig } from "./config.js";
 import { loadPersistedConfig } from "./persisted-config.js";
 import { readSpeechSettings } from "./speech/speech-settings.js";
 import type { PersistedConfig } from "./persisted-config.js";
-import type { MutableDaemonConfig } from "@getzentic/protocol/messages";
+import type { MutableDaemonConfig } from "@getzentlink/protocol/messages";
 
 function usageEnabled(persisted: PersistedConfig): boolean {
   return persisted.daemon?.usage?.enabled !== false;
@@ -111,9 +111,9 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists relay state and emits its field change", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
-    const store = new DaemonConfigStore(zenticHome, {
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
+    const store = new DaemonConfigStore(zentlinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -129,13 +129,13 @@ describe("DaemonConfigStore", () => {
     await store.patch({ relay: { enabled: true } });
 
     expect(changes).toEqual([true]);
-    expect(loadPersistedConfig(zenticHome).daemon?.relay?.enabled).toBe(true);
+    expect(loadPersistedConfig(zentlinkHome).daemon?.relay?.enabled).toBe(true);
   });
 
   describe("provider runtime fields", () => {
     function storeWithClaudeRuntime() {
-      const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-      tempDirs.push(zenticHome);
+      const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+      tempDirs.push(zentlinkHome);
       const providers = {
         claude: {
           enabled: true,
@@ -144,12 +144,12 @@ describe("DaemonConfigStore", () => {
         },
         pi: { options: { rpcTimeoutMs: 30000, sessionDir: "/tmp/pi" } },
       };
-      const persisted = loadPersistedConfig(zenticHome);
+      const persisted = loadPersistedConfig(zentlinkHome);
       writeFileSync(
-        path.join(zenticHome, "config.json"),
+        path.join(zentlinkHome, "config.json"),
         `${JSON.stringify({ ...persisted, agents: { ...persisted.agents, providers } })}\n`,
       );
-      const store = new DaemonConfigStore(zenticHome, {
+      const store = new DaemonConfigStore(zentlinkHome, {
         relay: { enabled: false },
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -159,11 +159,11 @@ describe("DaemonConfigStore", () => {
         enableTerminalAgentHooks: false,
         appendSystemPrompt: "",
       });
-      return { store, zenticHome };
+      return { store, zentlinkHome };
     }
 
     test("a null env value deletes only that key and the rest of the entry survives", async () => {
-      const { store, zenticHome } = storeWithClaudeRuntime();
+      const { store, zentlinkHome } = storeWithClaudeRuntime();
 
       await store.patch({
         providers: { claude: { env: { API_TIMEOUT_MS: null, ANTHROPIC_BASE_URL: "https://x" } } },
@@ -174,14 +174,14 @@ describe("DaemonConfigStore", () => {
         command: ["/opt/claude/bin/claude", "--verbose"],
         env: { CLAUDE_CONFIG_DIR: "/tmp/claude-home", ANTHROPIC_BASE_URL: "https://x" },
       });
-      expect(loadPersistedConfig(zenticHome).agents?.providers?.claude?.env).toEqual({
+      expect(loadPersistedConfig(zentlinkHome).agents?.providers?.claude?.env).toEqual({
         CLAUDE_CONFIG_DIR: "/tmp/claude-home",
         ANTHROPIC_BASE_URL: "https://x",
       });
     });
 
     test("clearing every env key and the command leaves no empty records behind", async () => {
-      const { store, zenticHome } = storeWithClaudeRuntime();
+      const { store, zentlinkHome } = storeWithClaudeRuntime();
 
       await store.patch({
         providers: {
@@ -190,16 +190,18 @@ describe("DaemonConfigStore", () => {
       });
 
       expect(store.get().providers.claude).toEqual({ enabled: true });
-      expect(loadPersistedConfig(zenticHome).agents?.providers?.claude).toEqual({ enabled: true });
+      expect(loadPersistedConfig(zentlinkHome).agents?.providers?.claude).toEqual({
+        enabled: true,
+      });
     });
 
     test("a null option deletes that option", async () => {
-      const { store, zenticHome } = storeWithClaudeRuntime();
+      const { store, zentlinkHome } = storeWithClaudeRuntime();
 
       await store.patch({ providers: { pi: { options: { rpcTimeoutMs: null } } } });
 
       expect(store.get().providers.pi).toEqual({ options: { sessionDir: "/tmp/pi" } });
-      expect(loadPersistedConfig(zenticHome).agents?.providers?.pi).toEqual({
+      expect(loadPersistedConfig(zentlinkHome).agents?.providers?.pi).toEqual({
         options: { sessionDir: "/tmp/pi" },
       });
     });
@@ -214,10 +216,10 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists the relay protected security requirement independently of relay enablement", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         relay: { enabled: true },
         mcp: { injectIntoAgents: false },
@@ -239,13 +241,13 @@ describe("DaemonConfigStore", () => {
 
     expect(changes).toEqual([true]);
     expect(store.get().relay).toEqual({ enabled: true, requireProtectedSecurity: true });
-    expect(loadPersistedConfig(zenticHome).daemon?.relay?.requireProtectedSecurity).toBe(true);
+    expect(loadPersistedConfig(zentlinkHome).daemon?.relay?.requireProtectedSecurity).toBe(true);
   });
 
   test("patch round-trips agent profiles through the strictly-parsed persisted config", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
-    const store = new DaemonConfigStore(zenticHome, {
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
+    const store = new DaemonConfigStore(zentlinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -272,7 +274,7 @@ describe("DaemonConfigStore", () => {
       ],
     });
 
-    expect(loadPersistedConfig(zenticHome).daemon?.agentProfiles).toEqual([
+    expect(loadPersistedConfig(zentlinkHome).daemon?.agentProfiles).toEqual([
       {
         id: "profile_ui",
         name: "UI work",
@@ -289,9 +291,9 @@ describe("DaemonConfigStore", () => {
   });
 
   test("a profile written with featureValues is stored as options, and the config API answers with both", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
-    const store = new DaemonConfigStore(zenticHome, {
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
+    const store = new DaemonConfigStore(zentlinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -314,7 +316,7 @@ describe("DaemonConfigStore", () => {
       ],
     });
 
-    expect(loadPersistedConfig(zenticHome).daemon?.agentProfiles).toEqual([
+    expect(loadPersistedConfig(zentlinkHome).daemon?.agentProfiles).toEqual([
       { id: "p", name: "P", provider: "claude", options: { fast_mode: true } },
     ]);
     expect(store.get().agentProfiles).toEqual([
@@ -331,10 +333,10 @@ describe("DaemonConfigStore", () => {
     ]);
   });
 
-  function storeWithProfile(): { store: DaemonConfigStore; zenticHome: string } {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
-    const store = new DaemonConfigStore(zenticHome, {
+  function storeWithProfile(): { store: DaemonConfigStore; zentlinkHome: string } {
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
+    const store = new DaemonConfigStore(zentlinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -352,18 +354,18 @@ describe("DaemonConfigStore", () => {
         },
       ],
     });
-    return { store, zenticHome };
+    return { store, zentlinkHome };
   }
 
   test("a profile written with empty options, as the form sends it once the last one is removed, keeps none", async () => {
-    const { store, zenticHome } = storeWithProfile();
+    const { store, zentlinkHome } = storeWithProfile();
 
     await store.patch({
       agentProfiles: [{ id: "p", name: "P", provider: "codex", options: {} }],
     });
 
     expect(store.get().agentProfiles).toEqual([{ id: "p", name: "P", provider: "codex" }]);
-    expect(loadPersistedConfig(zenticHome).daemon?.agentProfiles).toEqual([
+    expect(loadPersistedConfig(zentlinkHome).daemon?.agentProfiles).toEqual([
       { id: "p", name: "P", provider: "codex" },
     ]);
   });
@@ -485,9 +487,9 @@ describe("DaemonConfigStore", () => {
   });
 
   test("a profile stored with featureValues loads as options", () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
-    const store = new DaemonConfigStore(zenticHome, {
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
+    const store = new DaemonConfigStore(zentlinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -520,9 +522,9 @@ describe("DaemonConfigStore", () => {
     }));
 
     function storeWithLegacyProfiles(agentProfiles: unknown[] = legacyProfiles): DaemonConfigStore {
-      const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-      tempDirs.push(zenticHome);
-      return new DaemonConfigStore(zenticHome, {
+      const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+      tempDirs.push(zentlinkHome);
+      return new DaemonConfigStore(zentlinkHome, {
         relay: { enabled: false },
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -602,9 +604,9 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch replaces the whole agent profile list rather than merging entries", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
-    const store = new DaemonConfigStore(zenticHome, {
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
+    const store = new DaemonConfigStore(zentlinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -622,13 +624,13 @@ describe("DaemonConfigStore", () => {
     await store.patch({ agentProfiles: [{ id: "a", name: "Keep", provider: "claude" }] });
 
     expect(store.get().agentProfiles).toEqual([{ id: "a", name: "Keep", provider: "claude" }]);
-    expect(loadPersistedConfig(zenticHome).daemon?.agentProfiles).toHaveLength(1);
+    expect(loadPersistedConfig(zentlinkHome).daemon?.agentProfiles).toHaveLength(1);
   });
 
   test("rolls back config when a field transition fails", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
-    const store = new DaemonConfigStore(zenticHome, {
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
+    const store = new DaemonConfigStore(zentlinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -648,13 +650,13 @@ describe("DaemonConfigStore", () => {
       "Relay transport failed to start",
     );
     expect(store.get().relay?.enabled).toBe(false);
-    expect(loadPersistedConfig(zenticHome).daemon?.relay?.enabled).toBe(false);
+    expect(loadPersistedConfig(zentlinkHome).daemon?.relay?.enabled).toBe(false);
   });
 
   test("rolls back live owners when a later transactional owner fails", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
-    const store = new DaemonConfigStore(zenticHome, {
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
+    const store = new DaemonConfigStore(zentlinkHome, {
       relay: { enabled: false },
       mcp: { injectIntoAgents: false },
       browserTools: { enabled: false },
@@ -680,14 +682,14 @@ describe("DaemonConfigStore", () => {
     );
     expect(browserToolsEnabled).toBe(false);
     expect(store.get().browserTools.enabled).toBe(false);
-    expect(loadPersistedConfig(zenticHome).daemon?.browserTools?.enabled).toBeUndefined();
+    expect(loadPersistedConfig(zentlinkHome).daemon?.browserTools?.enabled).toBeUndefined();
   });
 
   test("rejects relay patches when a launch override owns the setting", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         relay: { enabled: false },
         mcp: { injectIntoAgents: false },
@@ -708,18 +710,18 @@ describe("DaemonConfigStore", () => {
   });
 
   test("unrelated patches do not persist a one-launch relay override", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
-    const persisted = loadPersistedConfig(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     writeFileSync(
-      path.join(zenticHome, "config.json"),
+      path.join(zentlinkHome, "config.json"),
       `${JSON.stringify({
         ...persisted,
         daemon: { ...persisted.daemon, relay: { enabled: false } },
       })}\n`,
     );
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         relay: { enabled: true },
         mcp: { injectIntoAgents: false },
@@ -736,15 +738,15 @@ describe("DaemonConfigStore", () => {
 
     await store.patch({ browserTools: { enabled: true } });
 
-    expect(loadPersistedConfig(zenticHome).daemon?.relay?.enabled).toBe(false);
+    expect(loadPersistedConfig(zentlinkHome).daemon?.relay?.enabled).toBe(false);
   });
 
   test("unrelated patches persist only requested file intent", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
-    const before = loadPersistedConfig(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
+    const before = loadPersistedConfig(zentlinkHome);
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         relay: { enabled: true },
         mcp: { enabled: false, injectIntoAgents: false },
@@ -773,18 +775,18 @@ describe("DaemonConfigStore", () => {
     } as Parameters<typeof store.patch>[0]);
 
     expect(store.get().hostnames).toEqual(["launch.example.test"]);
-    expect(loadPersistedConfig(zenticHome)).toEqual({
+    expect(loadPersistedConfig(zentlinkHome)).toEqual({
       ...before,
       daemon: { ...before.daemon, appendSystemPrompt: "Only this field" },
     });
   });
 
   test("patch persists provider enabled flags into config.json", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
-    const initial = loadPersistedConfig(zenticHome);
-    const configPath = path.join(zenticHome, "config.json");
+    const initial = loadPersistedConfig(zentlinkHome);
+    const configPath = path.join(zentlinkHome, "config.json");
     // Reuse the validated serializer through the store path by seeding the file directly.
     // This keeps the test focused on the merge behavior.
     const seeded =
@@ -807,7 +809,7 @@ describe("DaemonConfigStore", () => {
     writeFileSync(configPath, seeded);
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -826,7 +828,7 @@ describe("DaemonConfigStore", () => {
       },
     });
 
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.agents?.providers?.gemini).toEqual({
       extends: "acp",
       label: "Gemini",
@@ -835,14 +837,14 @@ describe("DaemonConfigStore", () => {
     });
   });
 
-  test("patch persists provider Zentic-tool policy without changing availability", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+  test("patch persists provider Zentlink-tool policy without changing availability", async () => {
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
     writeFileSync(
-      path.join(zenticHome, "config.json"),
+      path.join(zentlinkHome, "config.json"),
       JSON.stringify({ agents: { providers: { claude: { enabled: false } } } }),
     );
-    const store = new DaemonConfigStore(zenticHome, {
+    const store = new DaemonConfigStore(zentlinkHome, {
       mcp: { injectIntoAgents: true },
       browserTools: { enabled: false },
       providers: { claude: { enabled: false } },
@@ -855,33 +857,33 @@ describe("DaemonConfigStore", () => {
     await store.patch({
       providers: {
         claude: {
-          zenticTools: { enabled: true, disabledTools: ["list_agents"] },
+          zentlinkTools: { enabled: true, disabledTools: ["list_agents"] },
         },
       },
     });
     await store.patch({
       providers: {
         claude: {
-          zenticTools: { disabledTools: ["create_agent"] },
+          zentlinkTools: { disabledTools: ["create_agent"] },
         },
       },
     });
 
     expect(store.get().providers.claude).toEqual({
       enabled: false,
-      zenticTools: { enabled: true, disabledTools: ["create_agent"] },
+      zentlinkTools: { enabled: true, disabledTools: ["create_agent"] },
     });
-    expect(loadPersistedConfig(zenticHome).agents?.providers?.claude).toEqual({
+    expect(loadPersistedConfig(zentlinkHome).agents?.providers?.claude).toEqual({
       enabled: false,
-      zenticTools: { enabled: true, disabledTools: ["create_agent"] },
+      zentlinkTools: { enabled: true, disabledTools: ["create_agent"] },
     });
   });
 
   test("patch removes provider entries from config.json", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
-    const configPath = path.join(zenticHome, "config.json");
+    const configPath = path.join(zentlinkHome, "config.json");
     writeFileSync(
       configPath,
       `${JSON.stringify(
@@ -906,7 +908,7 @@ describe("DaemonConfigStore", () => {
     );
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -926,16 +928,16 @@ describe("DaemonConfigStore", () => {
 
     expect(next.providers.gemini).toBeUndefined();
     expect(next.providers.claude).toEqual({ enabled: false });
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.agents?.providers?.gemini).toBeUndefined();
     expect(persisted.agents?.providers?.claude).toEqual({ enabled: false });
   });
 
   test("patch removes the providers object when the last provider is deleted", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
-    const configPath = path.join(zenticHome, "config.json");
+    const configPath = path.join(zentlinkHome, "config.json");
     writeFileSync(
       configPath,
       `${JSON.stringify(
@@ -957,7 +959,7 @@ describe("DaemonConfigStore", () => {
     );
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -972,15 +974,15 @@ describe("DaemonConfigStore", () => {
 
     await store.patch({ removeProviders: ["gemini"] });
 
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.agents?.providers).toBeUndefined();
   });
 
   test("patch removes deleted providers from metadata generation", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
-    const configPath = path.join(zenticHome, "config.json");
+    const configPath = path.join(zentlinkHome, "config.json");
     writeFileSync(
       configPath,
       `${JSON.stringify(
@@ -1011,7 +1013,7 @@ describe("DaemonConfigStore", () => {
     );
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1035,17 +1037,17 @@ describe("DaemonConfigStore", () => {
     const next = await store.patch({ removeProviders: ["gemini"] });
 
     expect(next.metadataGeneration.providers).toEqual([{ provider: "claude", model: "haiku" }]);
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.agents?.metadataGeneration).toEqual({
       providers: [{ provider: "claude", model: "haiku" }],
     });
   });
 
   test("patch persists provider removal when in-memory config is already clean", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
-    const configPath = path.join(zenticHome, "config.json");
+    const configPath = path.join(zentlinkHome, "config.json");
     writeFileSync(
       configPath,
       `${JSON.stringify(
@@ -1070,7 +1072,7 @@ describe("DaemonConfigStore", () => {
     );
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1086,17 +1088,17 @@ describe("DaemonConfigStore", () => {
     const next = await store.patch({ removeProviders: ["gemini"] });
 
     expect(next.providers.gemini).toBeUndefined();
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.agents?.providers).toBeUndefined();
     expect(persisted.agents?.metadataGeneration).toEqual({ providers: [] });
   });
 
   test("patch persists append system prompt into config.json", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1113,16 +1115,16 @@ describe("DaemonConfigStore", () => {
       appendSystemPrompt: "Prefer terse replies.",
     });
 
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.daemon?.appendSystemPrompt).toBe("Prefer terse replies.");
   });
 
   test("patch persists browser tools opt-in into config.json", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1136,16 +1138,16 @@ describe("DaemonConfigStore", () => {
 
     await store.patch({ browserTools: { enabled: true } });
 
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.daemon?.browserTools).toEqual({ enabled: true });
   });
 
   test("patch persists provider additional models into config.json", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1171,7 +1173,7 @@ describe("DaemonConfigStore", () => {
       },
     });
 
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.agents?.providers?.claude).toEqual({
       additionalModels: [
         {
@@ -1183,11 +1185,11 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists daemon append system prompt into config.json", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1204,16 +1206,16 @@ describe("DaemonConfigStore", () => {
       appendSystemPrompt: "Prefer terse replies.",
     });
 
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.daemon?.appendSystemPrompt).toBe("Prefer terse replies.");
   });
 
   test("patch persists enable terminal agent hooks into config.json", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         providers: {},
@@ -1227,16 +1229,16 @@ describe("DaemonConfigStore", () => {
 
     await store.patch({ enableTerminalAgentHooks: true });
 
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.daemon?.enableTerminalAgentHooks).toBe(true);
   });
 
   test("patch persists metadata generation providers into config.json", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1258,7 +1260,7 @@ describe("DaemonConfigStore", () => {
       },
     });
 
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.agents?.metadataGeneration).toEqual({
       providers: [
         { provider: "claude", model: "haiku" },
@@ -1268,10 +1270,10 @@ describe("DaemonConfigStore", () => {
   });
 
   test("patch persists clearing metadata generation providers into config.json", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
-    const configPath = path.join(zenticHome, "config.json");
+    const configPath = path.join(zentlinkHome, "config.json");
     writeFileSync(
       configPath,
       `${JSON.stringify(
@@ -1289,7 +1291,7 @@ describe("DaemonConfigStore", () => {
     );
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1304,22 +1306,22 @@ describe("DaemonConfigStore", () => {
 
     await store.patch({ metadataGeneration: { providers: [] } });
 
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     expect(persisted.agents?.metadataGeneration).toEqual({ providers: [] });
   });
 
   test("patch persists the host idle runtime cleanup opt-out for the next daemon start", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
     writeFileSync(
-      path.join(zenticHome, "config.json"),
+      path.join(zentlinkHome, "config.json"),
       `${JSON.stringify({
         version: 1,
         agents: { metadataGeneration: { providers: [{ provider: "claude" }] } },
       })}\n`,
     );
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1335,31 +1337,31 @@ describe("DaemonConfigStore", () => {
 
     expect((await store.patch({ idleRuntimeCleanup: false })).idleRuntimeCleanup).toBe(false);
 
-    expect(loadPersistedConfig(zenticHome).agents).toEqual({
+    expect(loadPersistedConfig(zentlinkHome).agents).toEqual({
       metadataGeneration: { providers: [{ provider: "claude" }] },
       idleRuntimeCleanup: false,
     });
-    expect(loadConfig(zenticHome, { env: {} }).idleRuntimeCleanup).toBe(false);
+    expect(loadConfig(zentlinkHome, { env: {} }).idleRuntimeCleanup).toBe(false);
 
     await store.patch({ idleRuntimeCleanup: true });
-    expect(loadConfig(zenticHome, { env: {} }).idleRuntimeCleanup).toBe(true);
+    expect(loadConfig(zentlinkHome, { env: {} }).idleRuntimeCleanup).toBe(true);
     await store.patch({ resumeOnStartup: false, resumePrompt: "Keep going.\n" });
-    expect(loadPersistedConfig(zenticHome).agents).toMatchObject({
+    expect(loadPersistedConfig(zentlinkHome).agents).toMatchObject({
       resumeOnStartup: false,
       resumePrompt: "Keep going.\n",
     });
-    expect(loadConfig(zenticHome, { env: {} })).toMatchObject({
+    expect(loadConfig(zentlinkHome, { env: {} })).toMatchObject({
       resumeOnStartup: false,
       resumePrompt: "Keep going.\n",
     });
   });
 
   test("patch persists custom ACP provider overrides into config.json", async () => {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-store-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-store-"));
+    tempDirs.push(zentlinkHome);
 
     const store = new DaemonConfigStore(
-      zenticHome,
+      zentlinkHome,
       {
         mcp: { injectIntoAgents: false },
         browserTools: { enabled: false },
@@ -1374,9 +1376,9 @@ describe("DaemonConfigStore", () => {
 
     await store.patch({
       providers: {
-        "zentic-e2e-acp": {
+        "zentlink-e2e-acp": {
           extends: "acp",
-          label: "Zentic E2E ACP",
+          label: "Zentlink E2E ACP",
           description: "E2E ACP provider fixture",
           command: ["npx", "-y", "--version"],
           env: {},
@@ -1384,10 +1386,10 @@ describe("DaemonConfigStore", () => {
       },
     });
 
-    const persisted = loadPersistedConfig(zenticHome);
-    expect(persisted.agents?.providers?.["zentic-e2e-acp"]).toEqual({
+    const persisted = loadPersistedConfig(zentlinkHome);
+    expect(persisted.agents?.providers?.["zentlink-e2e-acp"]).toEqual({
       extends: "acp",
-      label: "Zentic E2E ACP",
+      label: "Zentlink E2E ACP",
       description: "E2E ACP provider fixture",
       command: ["npx", "-y", "--version"],
       env: {},
@@ -1408,18 +1410,18 @@ describe("DaemonConfigStore reload", () => {
       initialPersisted?: PersistedConfig;
     } = {},
   ) {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-reload-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-reload-"));
+    tempDirs.push(zentlinkHome);
     if (options.initialPersisted) {
       writeFileSync(
-        path.join(zenticHome, "config.json"),
+        path.join(zentlinkHome, "config.json"),
         `${JSON.stringify(options.initialPersisted, null, 2)}\n`,
       );
     }
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     const relayEnabledFallback = persisted.daemon?.relay?.enabled === undefined;
     const initialMutable = reloadableConfig(persisted, { relayEnabledFallback });
-    const store = new DaemonConfigStore(zenticHome, initialMutable, undefined, {
+    const store = new DaemonConfigStore(zentlinkHome, initialMutable, undefined, {
       reloadSource: {
         resolve: (nextPersisted) => {
           const mutable = reloadableConfig(nextPersisted, { relayEnabledFallback });
@@ -1433,11 +1435,11 @@ describe("DaemonConfigStore reload", () => {
         },
       },
     });
-    return { zenticHome, store, persisted };
+    return { zentlinkHome, store, persisted };
   }
 
-  function writeConfig(zenticHome: string, config: unknown): void {
-    writeFileSync(path.join(zenticHome, "config.json"), `${JSON.stringify(config, null, 2)}\n`);
+  function writeConfig(zentlinkHome: string, config: unknown): void {
+    writeFileSync(path.join(zentlinkHome, "config.json"), `${JSON.stringify(config, null, 2)}\n`);
   }
 
   test("applies overlapping plugin mutations to the latest committed sources", async () => {
@@ -1469,22 +1471,22 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("serializes overlapping patches before committing their combined state", async () => {
-    const { zenticHome, store } = createReloadableStore();
+    const { zentlinkHome, store } = createReloadableStore();
     const first = store.patch({ appendSystemPrompt: "first" });
     const second = store.patch({ browserTools: { enabled: true } });
     expect(store.get().appendSystemPrompt).toBe("");
     await Promise.all([first, second]);
     expect(store.get().appendSystemPrompt).toBe("first");
     expect(store.get().browserTools.enabled).toBe(true);
-    expect(loadPersistedConfig(zenticHome).daemon).toMatchObject({
+    expect(loadPersistedConfig(zentlinkHome).daemon).toMatchObject({
       appendSystemPrompt: "first",
       browserTools: { enabled: true },
     });
   });
 
   test("applies mutable edits and reports startup-only edits", async () => {
-    const { zenticHome, store, persisted } = createReloadableStore();
-    writeConfig(zenticHome, {
+    const { zentlinkHome, store, persisted } = createReloadableStore();
+    writeConfig(zentlinkHome, {
       ...persisted,
       daemon: {
         ...persisted.daemon,
@@ -1508,11 +1510,11 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("reloads idle runtime cleanup in both directions without requiring a restart", async () => {
-    const { zenticHome, store, persisted } = createReloadableStore();
+    const { zentlinkHome, store, persisted } = createReloadableStore();
     const changes: unknown[] = [];
     store.onFieldChange("idleRuntimeCleanup", (value) => changes.push(value));
     for (const enabled of [false, true]) {
-      writeConfig(zenticHome, { ...persisted, agents: { idleRuntimeCleanup: enabled } });
+      writeConfig(zentlinkHome, { ...persisted, agents: { idleRuntimeCleanup: enabled } });
       expect(await store.reload()).toEqual({
         appliedPaths: ["agents.idleRuntimeCleanup"],
         restartRequiredPaths: [],
@@ -1531,13 +1533,13 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("applies the global plugin switch in both directions", async () => {
-    const { zenticHome, store, persisted } = createReloadableStore({
+    const { zentlinkHome, store, persisted } = createReloadableStore({
       initialPersisted: { version: 1, pluginsEnabled: false },
     });
     const changes: unknown[] = [];
     store.onFieldChange("pluginsEnabled", (value) => changes.push(value));
 
-    writeConfig(zenticHome, { ...persisted, pluginsEnabled: true });
+    writeConfig(zentlinkHome, { ...persisted, pluginsEnabled: true });
     expect(await store.reload()).toEqual({
       appliedPaths: ["pluginsEnabled"],
       restartRequiredPaths: [],
@@ -1545,7 +1547,7 @@ describe("DaemonConfigStore reload", () => {
     });
     expect(store.get().pluginsEnabled).toBe(true);
 
-    writeConfig(zenticHome, { ...persisted, pluginsEnabled: false });
+    writeConfig(zentlinkHome, { ...persisted, pluginsEnabled: false });
     expect(await store.reload()).toEqual({
       appliedPaths: ["pluginsEnabled"],
       restartRequiredPaths: [],
@@ -1556,10 +1558,10 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("classifies every leaf when a parent subtree is added", async () => {
-    const { zenticHome, store } = createReloadableStore({
+    const { zentlinkHome, store } = createReloadableStore({
       initialPersisted: { version: 1 },
     });
-    writeConfig(zenticHome, {
+    writeConfig(zentlinkHome, {
       version: 1,
       daemon: {
         relay: {
@@ -1578,7 +1580,7 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("classifies every leaf when the daemon subtree is removed", async () => {
-    const { zenticHome, store } = createReloadableStore({
+    const { zentlinkHome, store } = createReloadableStore({
       initialPersisted: {
         version: 1,
         daemon: {
@@ -1596,7 +1598,7 @@ describe("DaemonConfigStore reload", () => {
         },
       },
     });
-    writeConfig(zenticHome, { version: 1 });
+    writeConfig(zentlinkHome, { version: 1 });
 
     expect(await store.reload()).toEqual({
       appliedPaths: ["daemon.browserTools.enabled"],
@@ -1613,11 +1615,11 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("keeps overridden leaves separate from restart-required siblings", async () => {
-    const { zenticHome, store } = createReloadableStore({
+    const { zentlinkHome, store } = createReloadableStore({
       initialPersisted: { version: 1 },
       overrideControlledPaths: ["daemon.relay.enabled"],
     });
-    writeConfig(zenticHome, {
+    writeConfig(zentlinkHome, {
       version: 1,
       daemon: {
         relay: { enabled: false, endpoint: "relay.example.test:443" },
@@ -1632,19 +1634,19 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("invalid JSON and invalid schema apply nothing", async () => {
-    const { zenticHome, store } = createReloadableStore();
-    writeFileSync(path.join(zenticHome, "config.json"), "{ nope\n");
+    const { zentlinkHome, store } = createReloadableStore();
+    writeFileSync(path.join(zentlinkHome, "config.json"), "{ nope\n");
     await expect(store.reload()).rejects.toThrow("Invalid JSON");
     expect(store.get().browserTools.enabled).toBe(false);
 
-    writeConfig(zenticHome, { daemon: { browserTools: { enabled: "yes" } } });
+    writeConfig(zentlinkHome, { daemon: { browserTools: { enabled: "yes" } } });
     await expect(store.reload()).rejects.toThrow("Invalid config");
     expect(store.get().browserTools.enabled).toBe(false);
   });
 
   test("removing providers and optional profiles clears live state", async () => {
-    const { zenticHome, store, persisted } = createReloadableStore();
-    writeConfig(zenticHome, {
+    const { zentlinkHome, store, persisted } = createReloadableStore();
+    writeConfig(zentlinkHome, {
       ...persisted,
       daemon: {
         ...persisted.daemon,
@@ -1659,7 +1661,7 @@ describe("DaemonConfigStore reload", () => {
     });
     await store.reload();
 
-    writeConfig(zenticHome, persisted);
+    writeConfig(zentlinkHome, persisted);
     const result = await store.reload();
 
     expect(result.appliedPaths).toEqual([
@@ -1673,8 +1675,8 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("reload folds a profile file written with featureValues into options, and saving it persists options", async () => {
-    const { zenticHome, store, persisted } = createReloadableStore();
-    writeConfig(zenticHome, {
+    const { zentlinkHome, store, persisted } = createReloadableStore();
+    writeConfig(zentlinkHome, {
       ...persisted,
       daemon: {
         ...persisted.daemon,
@@ -1696,17 +1698,17 @@ describe("DaemonConfigStore reload", () => {
     ]);
     // The app reads the profile and writes the list back on its next edit.
     await store.patch({ agentProfiles: store.get().agentProfiles });
-    expect(loadPersistedConfig(zenticHome).daemon?.agentProfiles).toEqual([
+    expect(loadPersistedConfig(zentlinkHome).daemon?.agentProfiles).toEqual([
       { id: "legacy", name: "Legacy", provider: "codex", options: { service_tier: "fast" } },
     ]);
   });
 
   test("reports a launch-controlled edit without changing live state", async () => {
-    const { zenticHome, store, persisted } = createReloadableStore({
+    const { zentlinkHome, store, persisted } = createReloadableStore({
       overrideControlledPaths: ["daemon.relay.enabled"],
     });
     const initialRelay = store.get().relay?.enabled;
-    writeConfig(zenticHome, {
+    writeConfig(zentlinkHome, {
       ...persisted,
       daemon: { ...persisted.daemon, relay: { enabled: !initialRelay } },
     });
@@ -1720,10 +1722,10 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("an unrelated patch does not mark a manual override-owned edit as applied", async () => {
-    const { zenticHome, store, persisted } = createReloadableStore({
+    const { zentlinkHome, store, persisted } = createReloadableStore({
       overrideControlledPaths: ["daemon.relay.enabled"],
     });
-    writeConfig(zenticHome, {
+    writeConfig(zentlinkHome, {
       ...persisted,
       daemon: { ...persisted.daemon, relay: { enabled: true } },
     });
@@ -1737,10 +1739,10 @@ describe("DaemonConfigStore reload", () => {
   });
 
   test("reports startup-only launch overrides instead of restart warnings", async () => {
-    const { zenticHome, store, persisted } = createReloadableStore({
+    const { zentlinkHome, store, persisted } = createReloadableStore({
       overrideControlledPaths: ["daemon.listen", "daemon.relay.endpoint"],
     });
-    writeConfig(zenticHome, {
+    writeConfig(zentlinkHome, {
       ...persisted,
       daemon: {
         ...persisted.daemon,
@@ -1777,36 +1779,36 @@ describe("DaemonConfigStore speech settings", () => {
   });
 
   function createSpeechStore(initialPersisted?: unknown, env: NodeJS.ProcessEnv = {}) {
-    const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-daemon-config-speech-"));
-    tempDirs.push(zenticHome);
+    const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-daemon-config-speech-"));
+    tempDirs.push(zentlinkHome);
     if (initialPersisted) {
       writeFileSync(
-        path.join(zenticHome, "config.json"),
+        path.join(zentlinkHome, "config.json"),
         `${JSON.stringify(initialPersisted, null, 2)}\n`,
       );
     }
-    const persisted = loadPersistedConfig(zenticHome);
+    const persisted = loadPersistedConfig(zentlinkHome);
     const applied: PersistedConfig[] = [];
     const speech = {
       read: (next: PersistedConfig) => readSpeechSettings(next, env),
       apply: (next: PersistedConfig) => applied.push(next),
     };
-    const store = new DaemonConfigStore(zenticHome, reloadableConfig(persisted), undefined, {
+    const store = new DaemonConfigStore(zentlinkHome, reloadableConfig(persisted), undefined, {
       speech,
       reloadSource: {
         resolve: (next) => ({ mutable: reloadableConfig(next), overrideControlledPaths: [] }),
       },
     });
-    return { zenticHome, store, applied, persisted };
+    return { zentlinkHome, store, applied, persisted };
   }
 
   test("reads, patches, and clears local STT language without losing it on other saves", async () => {
-    const { zenticHome, store } = createSpeechStore({
+    const { zentlinkHome, store } = createSpeechStore({
       features: { dictation: { stt: { language: "fr" } } },
     });
     expect(store.get().features?.dictation.stt).toEqual({ provider: "local", language: "fr" });
     await store.patch({ features: { voiceMode: { enabled: true } } });
-    expect(loadPersistedConfig(zenticHome).features?.dictation?.stt).toEqual({
+    expect(loadPersistedConfig(zentlinkHome).features?.dictation?.stt).toEqual({
       provider: "local",
       language: "fr",
     });
@@ -1815,22 +1817,24 @@ describe("DaemonConfigStore speech settings", () => {
     });
     expect(patched.features?.dictation.stt).toEqual({ provider: "local", language: "de" });
     await store.patch({ features: { dictation: { stt: { language: null } } } });
-    expect(loadPersistedConfig(zenticHome).features?.dictation?.stt).toEqual({ provider: "local" });
+    expect(loadPersistedConfig(zentlinkHome).features?.dictation?.stt).toEqual({
+      provider: "local",
+    });
   });
 
   test("reports language env overrides for both local STT sites", async () => {
     const { store } = createSpeechStore(
       {},
-      { ZENTIC_DICTATION_LANGUAGE: "fr", ZENTIC_VOICE_LANGUAGE: "de" },
+      { ZENTLINK_DICTATION_LANGUAGE: "fr", ZENTLINK_VOICE_LANGUAGE: "de" },
     );
     expect(store.get().envOverrides).toMatchObject({
-      "features.dictation.stt.language": "ZENTIC_DICTATION_LANGUAGE",
-      "features.voiceMode.stt.language": "ZENTIC_VOICE_LANGUAGE",
+      "features.dictation.stt.language": "ZENTLINK_DICTATION_LANGUAGE",
+      "features.voiceMode.stt.language": "ZENTLINK_VOICE_LANGUAGE",
     });
   });
 
   test("keeps voice mode off until it is turned on", async () => {
-    const { zenticHome, store } = createSpeechStore();
+    const { zentlinkHome, store } = createSpeechStore();
 
     expect(store.get().features?.dictation.enabled).toBe(true);
     expect(store.get().features?.voiceMode.enabled).toBe(false);
@@ -1838,11 +1842,11 @@ describe("DaemonConfigStore speech settings", () => {
     const result = await store.patch({ features: { voiceMode: { enabled: true } } });
 
     expect(result.features?.voiceMode.enabled).toBe(true);
-    expect(loadPersistedConfig(zenticHome).features?.voiceMode?.enabled).toBe(true);
+    expect(loadPersistedConfig(zentlinkHome).features?.voiceMode?.enabled).toBe(true);
   });
 
   test("stores the OpenAI key without ever returning it", async () => {
-    const { zenticHome, store, applied } = createSpeechStore();
+    const { zentlinkHome, store, applied } = createSpeechStore();
 
     const result = await store.patch({
       features: { dictation: { stt: { provider: "openai", apiKey: " sk-test " } } },
@@ -1850,7 +1854,7 @@ describe("DaemonConfigStore speech settings", () => {
 
     expect(result.features?.dictation.stt).toEqual({ provider: "openai", hasApiKey: true });
     expect(JSON.stringify(result)).not.toContain("sk-test");
-    expect(loadPersistedConfig(zenticHome).features?.dictation?.stt).toMatchObject({
+    expect(loadPersistedConfig(zentlinkHome).features?.dictation?.stt).toMatchObject({
       apiKey: "sk-test",
     });
     expect(applied).toHaveLength(1);
@@ -1870,7 +1874,7 @@ describe("DaemonConfigStore speech settings", () => {
   });
 
   test("switching provider clears the previous provider's model", async () => {
-    const { zenticHome, store } = createSpeechStore({
+    const { zentlinkHome, store } = createSpeechStore({
       version: 1,
       features: { dictation: { stt: { provider: "local", model: "parakeet-tdt-0.6b-v3-int8" } } },
     });
@@ -1878,25 +1882,25 @@ describe("DaemonConfigStore speech settings", () => {
     const result = await store.patch({ features: { dictation: { stt: { provider: "openai" } } } });
 
     expect(result.features?.dictation.stt).toEqual({ provider: "openai", hasApiKey: false });
-    expect(loadPersistedConfig(zenticHome).features?.dictation?.stt).toEqual({
+    expect(loadPersistedConfig(zentlinkHome).features?.dictation?.stt).toEqual({
       provider: "openai",
     });
   });
 
   test("rejects a local model id outside the catalog without persisting it", async () => {
-    const { zenticHome, store, applied } = createSpeechStore();
+    const { zentlinkHome, store, applied } = createSpeechStore();
 
     await expect(
       store.patch({ features: { voiceMode: { tts: { provider: "local", model: "nope" } } } }),
     ).rejects.toThrow("Unknown local voice model: nope");
-    expect(loadPersistedConfig(zenticHome).features?.voiceMode).toBeUndefined();
+    expect(loadPersistedConfig(zentlinkHome).features?.voiceMode).toBeUndefined();
     expect(applied).toEqual([]);
   });
 
   test("reload applies hand-edited speech settings without a restart", async () => {
-    const { zenticHome, store, applied, persisted } = createSpeechStore();
+    const { zentlinkHome, store, applied, persisted } = createSpeechStore();
     writeFileSync(
-      path.join(zenticHome, "config.json"),
+      path.join(zentlinkHome, "config.json"),
       `${JSON.stringify({ ...persisted, features: { voiceMode: { enabled: false } } }, null, 2)}\n`,
     );
 
@@ -1908,7 +1912,7 @@ describe("DaemonConfigStore speech settings", () => {
     expect(applied).toHaveLength(1);
   });
   test("merges same-provider fields and replaces the whole variant when provider changes", async () => {
-    const { zenticHome, store } = createSpeechStore();
+    const { zentlinkHome, store } = createSpeechStore();
     await store.patch({
       features: {
         voiceMode: {
@@ -1917,7 +1921,7 @@ describe("DaemonConfigStore speech settings", () => {
       },
     });
     await store.patch({ features: { voiceMode: { stt: { model: "second", baseUrl: null } } } });
-    expect(loadPersistedConfig(zenticHome).features?.voiceMode?.stt).toEqual({
+    expect(loadPersistedConfig(zentlinkHome).features?.voiceMode?.stt).toEqual({
       provider: "openai",
       apiKey: "secret",
       model: "second",
@@ -1935,7 +1939,7 @@ describe("DaemonConfigStore speech settings", () => {
   });
 
   test("keeps a saved OpenAI key when a full variant patch omits the write-only key", async () => {
-    const { zenticHome, store } = createSpeechStore({
+    const { zentlinkHome, store } = createSpeechStore({
       features: { voiceMode: { stt: { provider: "openai", apiKey: "saved-secret" } } },
     });
     const result = await store.patch({
@@ -1946,7 +1950,7 @@ describe("DaemonConfigStore speech settings", () => {
       model: "whisper-1",
       hasApiKey: true,
     });
-    expect(loadPersistedConfig(zenticHome).features?.voiceMode?.stt).toEqual({
+    expect(loadPersistedConfig(zentlinkHome).features?.voiceMode?.stt).toEqual({
       provider: "openai",
       apiKey: "saved-secret",
       model: "whisper-1",
@@ -1955,7 +1959,7 @@ describe("DaemonConfigStore speech settings", () => {
   });
 
   test("loads a legacy host, redacts its key and writes the normalized config after any save", async () => {
-    const { zenticHome, store } = createSpeechStore({
+    const { zentlinkHome, store } = createSpeechStore({
       providers: { openai: { apiKey: "legacy-secret", stt: { baseUrl: "https://old/v1" } } },
       features: { voiceMode: { enabled: true, stt: { provider: "openai" } } },
     });
@@ -1966,7 +1970,7 @@ describe("DaemonConfigStore speech settings", () => {
     });
     expect(JSON.stringify(store.get())).not.toContain("legacy-secret");
     await store.patch({ autoArchiveAfterMerge: true });
-    const disk = JSON.parse(readFileSync(path.join(zenticHome, "config.json"), "utf8"));
+    const disk = JSON.parse(readFileSync(path.join(zentlinkHome, "config.json"), "utf8"));
     expect(disk.providers).not.toHaveProperty("openai");
     expect(disk.features.voiceMode.stt.apiKey).toBe("legacy-secret");
   });
@@ -1975,13 +1979,13 @@ describe("DaemonConfigStore speech settings", () => {
     const { store } = createSpeechStore(
       { features: { voiceMode: { stt: { provider: "openai", model: "configured" } } } },
       {
-        ZENTIC_VOICE_STT_PROVIDER: "local",
+        ZENTLINK_VOICE_STT_PROVIDER: "local",
         OPENAI_API_KEY: "env-secret",
       },
     );
     expect(store.get().features?.voiceMode.stt.provider).toBe("local");
     expect(store.get().envOverrides).toEqual({
-      "features.voiceMode.stt.provider": "ZENTIC_VOICE_STT_PROVIDER",
+      "features.voiceMode.stt.provider": "ZENTLINK_VOICE_STT_PROVIDER",
     });
     const other = createSpeechStore(
       { features: { voiceMode: { stt: { provider: "openai" } } } },
@@ -2006,10 +2010,10 @@ describe("DaemonConfigStore speech settings", () => {
 });
 
 test("usage policy persists across restart and live reload", async () => {
-  const zenticHome = mkdtempSync(path.join(tmpdir(), "usage-policy-"));
+  const zentlinkHome = mkdtempSync(path.join(tmpdir(), "usage-policy-"));
   try {
     const initial = reloadableConfig({});
-    const store = new DaemonConfigStore(zenticHome, initial, undefined, {
+    const store = new DaemonConfigStore(zentlinkHome, initial, undefined, {
       reloadSource: {
         resolve: (persisted) => ({
           mutable: reloadableConfig(persisted),
@@ -2018,17 +2022,17 @@ test("usage policy persists across restart and live reload", async () => {
       },
     });
     await store.patch({ usage: { enabled: false } });
-    expect(loadConfig(zenticHome, { env: {} }).usageEnabled).toBe(false);
-    const persisted = loadPersistedConfig(zenticHome);
-    const restarted = new DaemonConfigStore(zenticHome, reloadableConfig(persisted));
+    expect(loadConfig(zentlinkHome, { env: {} }).usageEnabled).toBe(false);
+    const persisted = loadPersistedConfig(zentlinkHome);
+    const restarted = new DaemonConfigStore(zentlinkHome, reloadableConfig(persisted));
     expect(restarted.get().usage).toEqual({ enabled: false });
     writeFileSync(
-      path.join(zenticHome, "config.json"),
+      path.join(zentlinkHome, "config.json"),
       JSON.stringify({ daemon: { usage: { enabled: true } } }),
     );
     await store.reload();
     expect(store.get().usage).toEqual({ enabled: true });
   } finally {
-    rmSync(zenticHome, { recursive: true, force: true });
+    rmSync(zentlinkHome, { recursive: true, force: true });
   }
 });

@@ -15,7 +15,7 @@ import {
   WORKSPACE_LABEL_COLORS,
   type WorkspaceLabelColor,
   type WorkspaceLabelDefinition,
-} from "@getzentic/protocol/workspace-labels";
+} from "@getzentlink/protocol/workspace-labels";
 import {
   MenuHint,
   MenuItem,

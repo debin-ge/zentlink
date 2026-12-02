@@ -8,12 +8,12 @@ import {
 
 describe("desktop dev process ownership", () => {
   test("makes the signal-handling runner the workspace terminal process", () => {
-    const zenticConfig = JSON.parse(
-      readFileSync(new URL("../../../zentic.json", import.meta.url), "utf8"),
+    const zentlinkConfig = JSON.parse(
+      readFileSync(new URL("../../../zentlink.json", import.meta.url), "utf8"),
     );
     const devScript = readFileSync(new URL("./dev.sh", import.meta.url), "utf8");
 
-    expect(zenticConfig.scripts.desktop.command).toContain(
+    expect(zentlinkConfig.scripts.desktop.command).toContain(
       "exec ./packages/desktop/scripts/dev.sh",
     );
     expect(devScript).toContain('npm --prefix "$DESKTOP_DIR" run build:main');

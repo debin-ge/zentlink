@@ -19,14 +19,14 @@ import { connectNewWorkspaceDaemonClient } from "../support/helpers/new-workspac
 
 const PLUGIN_ID = "plugin-host-ui-e2e";
 
-const PLUGIN_SOURCE = `import { useZentic } from "@getzentic/plugin/client";
-import { Icon, Modal, useToast, Markdown } from "@getzentic/plugin/client/ui";
+const PLUGIN_SOURCE = `import { useZentlink } from "@getzentlink/plugin/client";
+import { Icon, Modal, useToast, Markdown } from "@getzentlink/plugin/client/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 function ModalBody({ onSaved }) {
-  useZentic();
+  useZentlink();
   useQueryClient();
   const toast = useToast();
 
@@ -140,11 +140,11 @@ async function savePluginIssue(page: Page): Promise<void> {
 }
 
 test("plugin modal adapts its presentation and preserves host contexts", async ({ page }) => {
-  const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-host-ui-e2e-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-host-ui-e2e-"));
   const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   const previousConfig = await client.getDaemonConfig();
   await writeFile(
-    path.join(directory, "zentic-plugin.json"),
+    path.join(directory, "zentlink-plugin.json"),
     JSON.stringify({ id: PLUGIN_ID, requirements: pluginRequirements }),
   );
   const audio = await readFile(path.resolve(__dirname, "../../assets/audio/thinking-tone.wav"));

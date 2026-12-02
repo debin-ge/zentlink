@@ -7,24 +7,24 @@ import path from "node:path";
 import net from "node:net";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { _electron as electron, expect } from "playwright/test";
-import { savePersistedConfig } from "@getzentic/server/configuration";
+import { savePersistedConfig } from "@getzentlink/server/configuration";
 import {
   startDaemonInstance,
   stopDaemonInstance,
   readDaemonInstance,
-} from "@getzentic/server/daemon-control";
+} from "@getzentlink/server/daemon-control";
 
 const repo = fileURLToPath(new URL("../../..", import.meta.url));
-const root = await mkdtemp(path.join(tmpdir(), "zentic desktop lifecycle "));
+const root = await mkdtemp(path.join(tmpdir(), "zentlink desktop lifecycle "));
 const home = path.join(root, "daemon");
 const env = Object.fromEntries(
   Object.entries(process.env).filter(
-    ([key]) => !key.startsWith("ZENTIC_") && key !== "ELECTRON_RUN_AS_NODE",
+    ([key]) => !key.startsWith("ZENTLINK_") && key !== "ELECTRON_RUN_AS_NODE",
   ),
 );
 env.HOME = root;
 env.USERPROFILE = root;
-env.ZENTIC_HOME = home;
+env.ZENTLINK_HOME = home;
 const server = net.createServer();
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const port = server.address().port;
@@ -53,9 +53,9 @@ async function openDesktop() {
     args: ["--no-sandbox", "--ozone-platform=headless", main],
     env: {
       ...env,
-      ZENTIC_LISTEN: "127.0.0.1:1",
-      ZENTIC_WEB_UI_ENABLED: "false",
-      ZENTIC_HOST: "unused:1",
+      ZENTLINK_LISTEN: "127.0.0.1:1",
+      ZENTLINK_WEB_UI_ENABLED: "false",
+      ZENTLINK_HOST: "unused:1",
     },
   });
   await expect
@@ -202,8 +202,8 @@ try {
   if (captured)
     await stopDaemonInstance(home, { instance: captured, force: true, timeoutMs: 2_000 });
   const artifacts =
-    process.env.ZENTIC_DESKTOP_LIFECYCLE_ARTIFACT_DIR ??
-    (await mkdtemp(path.join(tmpdir(), "zentic-desktop-lifecycle-artifacts-")));
+    process.env.ZENTLINK_DESKTOP_LIFECYCLE_ARTIFACT_DIR ??
+    (await mkdtemp(path.join(tmpdir(), "zentlink-desktop-lifecycle-artifacts-")));
   await mkdir(artifacts, { recursive: true });
   for (const name of await readdir(root))
     if (name.endsWith(".png") || name === "metro.log")

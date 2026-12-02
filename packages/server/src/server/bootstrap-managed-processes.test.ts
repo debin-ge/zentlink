@@ -10,7 +10,7 @@ import type {
   ManagedProcessRegistry,
   ManagedProcessReapResult,
 } from "./managed-processes/managed-processes.js";
-import { createZenticDaemon, type ZenticDaemonConfig } from "./bootstrap.js";
+import { createZentlinkDaemon, type ZentlinkDaemonConfig } from "./bootstrap.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 
 let tempRoot: string | null = null;
@@ -27,25 +27,25 @@ afterEach(async () => {
 
 describe("daemon managed process bootstrap", () => {
   test("reaps stale helper process records during daemon bootstrap", async () => {
-    tempRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-managed-bootstrap-"));
-    staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    const zenticHome = path.join(tempRoot, ".zentic");
+    tempRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-managed-bootstrap-"));
+    staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    const zentlinkHome = path.join(tempRoot, ".zentlink");
     const managedProcesses = new FakeManagedProcesses();
-    const daemon = await createZenticDaemon(
+    const daemon = await createZentlinkDaemon(
       {
         listen: "127.0.0.1:0",
-        zenticHome,
+        zentlinkHome,
         corsAllowedOrigins: [],
         hostnames: true,
         mcpEnabled: false,
         staticDir,
         mcpDebug: false,
         agentClients: createTestAgentClients(),
-        agentStoragePath: path.join(zenticHome, "agents"),
+        agentStoragePath: path.join(zentlinkHome, "agents"),
         relayEnabled: false,
         appBaseUrl: "https://app.zentic.sh",
         managedProcesses,
-      } as ZenticDaemonConfig,
+      } as ZentlinkDaemonConfig,
       pino({ level: "silent" }),
     );
 

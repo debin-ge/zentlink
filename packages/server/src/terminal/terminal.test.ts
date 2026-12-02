@@ -1,7 +1,7 @@
-import { TerminalInputModeTracker } from "@getzentic/protocol/terminal-input-mode";
+import { TerminalInputModeTracker } from "@getzentlink/protocol/terminal-input-mode";
 import { createTerminalSerializer } from "./terminal-serializer.js";
 import { readTerminalState } from "./test-utils/terminal-state.js";
-import type { TerminalState } from "@getzentic/protocol/messages";
+import type { TerminalState } from "@getzentlink/protocol/messages";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { isPlatform } from "../test-utils/platform.js";
 import {
@@ -535,7 +535,7 @@ describe("createTerminal", () => {
   it("restores CJK text without injected spaces when a snapshot round-trips through the client", async () => {
     // Each Hangul syllable is a wide char: xterm stores it as a 2-cell pair
     // whose second cell has no chars. Capturing that continuation as " " made
-    // every restored syllable three columns wide (zentic#3434).
+    // every restored syllable three columns wide (zentlink#3434).
     const text = "통합 구현은 전체 테스트를 통과했습니다";
     const session = trackSession(
       await createTerminal({
@@ -709,10 +709,10 @@ describe("createTerminal", () => {
           workspaceId: "ws-test",
           cwd: realpathSync(tmpdir()),
           name: "Codex",
-          command: "zentic-qa-absent-codex",
+          command: "zentlink-qa-absent-codex",
           args: [],
         }),
-      ).rejects.toThrow("zentic-qa-absent-codex: command not found");
+      ).rejects.toThrow("zentlink-qa-absent-codex: command not found");
     },
   );
 
@@ -724,8 +724,8 @@ describe("createTerminal", () => {
       // not necessarily on the daemon's own PATH.
       const binDir = mkdtempSync(join(tmpdir(), "terminal-envpath-bin-"));
       temporaryDirs.push(binDir);
-      const toolPath = join(binDir, "zentic-qa-envpath-tool");
-      writeFileSync(toolPath, "#!/usr/bin/env bash\nprintf 'zentic-launch-ok\\n'\nsleep 30\n");
+      const toolPath = join(binDir, "zentlink-qa-envpath-tool");
+      writeFileSync(toolPath, "#!/usr/bin/env bash\nprintf 'zentlink-launch-ok\\n'\nsleep 30\n");
       chmodSync(toolPath, 0o755);
 
       const session = trackSession(
@@ -733,14 +733,14 @@ describe("createTerminal", () => {
           workspaceId: "ws-test",
           cwd: realpathSync(tmpdir()),
           name: "Shim",
-          command: "zentic-qa-envpath-tool",
+          command: "zentlink-qa-envpath-tool",
           args: [],
           env: { PATH: `${binDir}${delimiter}${process.env.PATH ?? ""}` },
         }),
       );
 
-      await waitForLines(session, ["zentic-launch-ok"]);
-      expect(getLines(await readTerminalState(session))[0]).toBe("zentic-launch-ok");
+      await waitForLines(session, ["zentlink-launch-ok"]);
+      expect(getLines(await readTerminalState(session))[0]).toBe("zentlink-launch-ok");
     },
   );
 
@@ -752,11 +752,11 @@ describe("createTerminal", () => {
           workspaceId: "ws-test",
           cwd: realpathSync(tmpdir()),
           name: "Codex",
-          command: "zentic-qa-absent-codex",
+          command: "zentlink-qa-absent-codex",
           args: [],
-          env: { PATH: `/zentic-qa-empty${delimiter}${process.env.PATH ?? ""}` },
+          env: { PATH: `/zentlink-qa-empty${delimiter}${process.env.PATH ?? ""}` },
         }),
-      ).rejects.toThrow("zentic-qa-absent-codex: command not found");
+      ).rejects.toThrow("zentlink-qa-absent-codex: command not found");
     },
   );
 
@@ -769,7 +769,7 @@ describe("createTerminal", () => {
       temporaryDirs.push(projectDir);
       mkdirSync(join(projectDir, "scripts"));
       const scriptPath = join(projectDir, "scripts", "dev.sh");
-      writeFileSync(scriptPath, "#!/usr/bin/env bash\nprintf 'zentic-launch-ok\\n'\nsleep 30\n");
+      writeFileSync(scriptPath, "#!/usr/bin/env bash\nprintf 'zentlink-launch-ok\\n'\nsleep 30\n");
       chmodSync(scriptPath, 0o755);
 
       const session = trackSession(
@@ -782,8 +782,8 @@ describe("createTerminal", () => {
         }),
       );
 
-      await waitForLines(session, ["zentic-launch-ok"]);
-      expect(getLines(await readTerminalState(session))[0]).toBe("zentic-launch-ok");
+      await waitForLines(session, ["zentlink-launch-ok"]);
+      expect(getLines(await readTerminalState(session))[0]).toBe("zentlink-launch-ok");
     },
   );
 
@@ -791,7 +791,7 @@ describe("createTerminal", () => {
     const projectDir = mkdtempSync(join(tmpdir(), "terminal-absolute-cmd-"));
     temporaryDirs.push(projectDir);
     const scriptPath = join(projectDir, "run.sh");
-    writeFileSync(scriptPath, "#!/usr/bin/env bash\nprintf 'zentic-launch-ok\\n'\nsleep 30\n");
+    writeFileSync(scriptPath, "#!/usr/bin/env bash\nprintf 'zentlink-launch-ok\\n'\nsleep 30\n");
     chmodSync(scriptPath, 0o755);
 
     const session = trackSession(
@@ -804,8 +804,8 @@ describe("createTerminal", () => {
       }),
     );
 
-    await waitForLines(session, ["zentic-launch-ok"]);
-    expect(getLines(await readTerminalState(session))[0]).toBe("zentic-launch-ok");
+    await waitForLines(session, ["zentlink-launch-ok"]);
+    expect(getLines(await readTerminalState(session))[0]).toBe("zentlink-launch-ok");
   });
 
   it("leaves the command check to the terminal itself on Windows", async () => {
@@ -813,9 +813,9 @@ describe("createTerminal", () => {
     // shim handling and its own fallback for an unresolved command.
     await expect(
       assertTerminalCommandCanStart({
-        command: "zentic-qa-absent-codex",
+        command: "zentlink-qa-absent-codex",
         cwd: realpathSync(tmpdir()),
-        env: { PATH: "/zentic-qa-empty" },
+        env: { PATH: "/zentlink-qa-empty" },
         platform: "win32",
       }),
     ).resolves.toBeUndefined();
@@ -904,14 +904,14 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
     temporaryDirs.push(homeDir);
     const realZdotdir = join(homeDir, ".config", "zsh");
     mkdirSync(realZdotdir, { recursive: true });
-    writeFileSync(join(realZdotdir, ".zshenv"), "export ZENTIC_TEST_REAL_ZDOTDIR=1\n");
+    writeFileSync(join(realZdotdir, ".zshenv"), "export ZENTLINK_TEST_REAL_ZDOTDIR=1\n");
 
     const session = trackSession(
       await createTerminal({
         workspaceId: "ws-test",
         cwd: homeDir,
         command: "/bin/zsh",
-        args: ["-c", 'printf \'%s\\n%s\\n\' "${ZDOTDIR-}" "${ZENTIC_TEST_REAL_ZDOTDIR-}"'],
+        args: ["-c", 'printf \'%s\\n%s\\n\' "${ZDOTDIR-}" "${ZENTLINK_TEST_REAL_ZDOTDIR-}"'],
         env: {
           HOME: homeDir,
           ZDOTDIR: realZdotdir,
@@ -1133,14 +1133,14 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
   it.skipIf(!hasZsh)("loads the user's zsh prompt when the integration dir is packaged", () => {
     const homeDir = mkdtempSync(join(tmpdir(), "terminal-zsh-packaged-home-"));
     temporaryDirs.push(homeDir);
-    writeFileSync(join(homeDir, ".zshrc"), "PS1='ZENTIC_CUSTOM_PROMPT> '\n");
+    writeFileSync(join(homeDir, ".zshrc"), "PS1='ZENTLINK_CUSTOM_PROMPT> '\n");
 
-    const fakeAppRoot = join(homeDir, "Zentic.app", "Contents", "Resources");
+    const fakeAppRoot = join(homeDir, "Zentlink.app", "Contents", "Resources");
     const inaccessiblePackagedIntegrationDir = join(
       fakeAppRoot,
       "app.asar",
       "node_modules",
-      "@getzentic",
+      "@getzentlink",
       "server",
       "dist",
       "server",
@@ -1152,7 +1152,7 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
       fakeAppRoot,
       "app.asar.unpacked",
       "node_modules",
-      "@getzentic",
+      "@getzentlink",
       "server",
       "dist",
       "server",
@@ -1179,7 +1179,7 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
     });
 
     expect(result.status).toBe(0);
-    expect(result.stdout.split(/\r?\n/)).toContain("ZENTIC_CUSTOM_PROMPT> ");
+    expect(result.stdout.split(/\r?\n/)).toContain("ZENTLINK_CUSTOM_PROMPT> ");
   });
 
   it.skipIf(!hasZsh)("emits zsh shell integration command completion", async () => {
@@ -1511,10 +1511,10 @@ describe("terminal activity interruption", () => {
 // the prompt instead of executing part of it, which is the failure the
 // escaping exists to prevent (the CVE-2024-27980 class).
 describe.runIf(isPlatform("win32"))(".cmd shim argv round-trip on Windows", () => {
-  const argvMarker = "__ZENTIC_ARGV__";
+  const argvMarker = "__ZENTLINK_ARGV__";
 
   function writeArgvEchoShim(): { dir: string; cmdPath: string } {
-    const dir = mkdtempSync(join(tmpdir(), "zentic-cmd-shim-"));
+    const dir = mkdtempSync(join(tmpdir(), "zentlink-cmd-shim-"));
     temporaryDirs.push(dir);
     const cmdPath = join(dir, "echoargv.cmd");
     const scriptPath = join(dir, "echoargv.js");
@@ -1596,19 +1596,19 @@ it.runIf(isPlatform("linux", "darwin"))(
   async () => {
     const projectDir = mkdtempSync(join(tmpdir(), "terminal-relative-path-"));
     mkdirSync(join(projectDir, "bin"));
-    const script = join(projectDir, "bin", "zentic-relative-path-tool");
-    writeFileSync(script, "#!/bin/sh\nprintf 'zentic-launch-ok\\n'\nexec /bin/sleep 30\n");
+    const script = join(projectDir, "bin", "zentlink-relative-path-tool");
+    writeFileSync(script, "#!/bin/sh\nprintf 'zentlink-launch-ok\\n'\nexec /bin/sleep 30\n");
     chmodSync(script, 0o755);
     let session: TerminalSession | undefined;
     try {
       session = await createTerminal({
         workspaceId: "ws-test",
         cwd: realpathSync(projectDir),
-        command: "zentic-relative-path-tool",
+        command: "zentlink-relative-path-tool",
         env: { PATH: "bin" },
       });
-      await waitForLines(session, ["zentic-launch-ok"]);
-      expect(getLines(await readTerminalState(session))[0]).toBe("zentic-launch-ok");
+      await waitForLines(session, ["zentlink-launch-ok"]);
+      expect(getLines(await readTerminalState(session))[0]).toBe("zentlink-launch-ok");
       expect(session.cwd).toBe(realpathSync(projectDir));
       expect(session.getExitInfo()).toBeNull();
     } finally {

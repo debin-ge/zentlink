@@ -46,10 +46,10 @@ describe("deriveProjectDisplayName", () => {
   it("shows owner/repo for GitHub remote keys", () => {
     expect(
       deriveProjectDisplayName({
-        projectKey: "remote:github.com/debin-ge/zentic",
-        projectName: "zentic",
+        projectKey: "remote:github.com/debin-ge/zentlink",
+        projectName: "zentlink",
       }),
-    ).toBe("debin-ge/zentic");
+    ).toBe("debin-ge/zentlink");
   });
 
   it("shows remote path for non-GitHub remote keys", () => {
@@ -64,10 +64,10 @@ describe("deriveProjectDisplayName", () => {
   it("falls back to projectName for local keys", () => {
     expect(
       deriveProjectDisplayName({
-        projectKey: "/Users/me/dev/zentic",
-        projectName: "zentic",
+        projectKey: "/Users/me/dev/zentlink",
+        projectName: "zentlink",
       }),
-    ).toBe("zentic");
+    ).toBe("zentlink");
   });
 });
 
@@ -109,12 +109,12 @@ describe("groupAgents", () => {
 
   it("groups active agents by remote URL when available", () => {
     const agents = [
-      makeAgent({ id: "a1", cwd: "/Users/me/dev/zentic" }),
-      makeAgent({ id: "a2", cwd: "/Users/me/dev/zentic-fix/worktree" }),
+      makeAgent({ id: "a1", cwd: "/Users/me/dev/zentlink" }),
+      makeAgent({ id: "a2", cwd: "/Users/me/dev/zentlink-fix/worktree" }),
     ];
 
     const { activeGroups } = groupAgents(agents, {
-      getRemoteUrl: () => "git@github.com:debin-ge/zentic.git",
+      getRemoteUrl: () => "git@github.com:debin-ge/zentlink.git",
     });
 
     expect(activeGroups).toHaveLength(1);
@@ -123,8 +123,8 @@ describe("groupAgents", () => {
 
   it("falls back to cwd grouping when remote URL is unavailable", () => {
     const agents = [
-      makeAgent({ id: "a1", cwd: "/Users/me/dev/zentic" }),
-      makeAgent({ id: "a2", cwd: "/Users/me/dev/zentic-fix/worktree" }),
+      makeAgent({ id: "a1", cwd: "/Users/me/dev/zentlink" }),
+      makeAgent({ id: "a2", cwd: "/Users/me/dev/zentlink-fix/worktree" }),
     ];
 
     const { activeGroups } = groupAgents(agents, {

@@ -88,7 +88,7 @@ export class TerminalCleanupNotConfirmedError extends Error {
               ...unresolved.map(
                 (entry) => `  pid ${entry.pid} (${entry.role}): ${entry.reason} (${entry.detail})`,
               ),
-              "Their record is kept; the next `zentic daemon stop` retries the cleanup.",
+              "Their record is kept; the next `zentlink daemon stop` retries the cleanup.",
             ]
           : []),
         ...(unreadableRecords.length > 0
@@ -111,13 +111,13 @@ export class TerminalCleanupNotConfirmedError extends Error {
  * live worker a daemon controls alone. Throws TerminalCleanupNotConfirmedError when processes
  * still survive, or when a record cannot be read, so a kill restart can report them.
  */
-export async function retryUnconfirmedTerminalCleanup(zenticHome: string): Promise<void> {
-  const files = await listTerminalWorkerRecords(zenticHome);
+export async function retryUnconfirmedTerminalCleanup(zentlinkHome: string): Promise<void> {
+  const files = await listTerminalWorkerRecords(zentlinkHome);
   const recordPaths = files.flatMap((file) =>
     ("record" in file && file.record.closing) || "error" in file ? [file.path] : [],
   );
   if (recordPaths.length === 0) return;
-  await reapTerminalWorkers({ zenticHome, gracefulMs: 0, recordPaths });
+  await reapTerminalWorkers({ zentlinkHome, gracefulMs: 0, recordPaths });
 }
 
 /**
@@ -128,9 +128,9 @@ export async function retryUnconfirmedTerminalCleanup(zenticHome: string): Promi
  * failed cleanup leaves nothing else behind, so the cleanup cannot be reported finished.
  */
 export async function readUnconfirmedTerminalCleanup(
-  zenticHome: string,
+  zentlinkHome: string,
 ): Promise<UnresolvedTerminalProcess[]> {
-  const files = await listTerminalWorkerRecords(zenticHome);
+  const files = await listTerminalWorkerRecords(zentlinkHome);
   const unresolved = files.flatMap((file) =>
     "record" in file && file.record.closing
       ? file.record.closing.unresolved.map((entry) => ({ ...entry, recordPath: file.path }))
@@ -152,7 +152,7 @@ export interface TerminalWorkerReapResult {
 }
 
 export interface ReapTerminalWorkersOptions {
-  zenticHome: string;
+  zentlinkHome: string;
   /** Time the worker gets to close its terminals before SIGKILL. 0 skips the shutdown request. */
   gracefulMs?: number;
   confirmMs?: number;
@@ -191,7 +191,7 @@ export async function reapTerminalWorkers(
   const unresolved: UnresolvedTerminalProcess[] = [];
   const unreadable: UnreadableTerminalWorkerRecord[] = [];
 
-  for (const file of await listTerminalWorkerRecords(options.zenticHome)) {
+  for (const file of await listTerminalWorkerRecords(options.zentlinkHome)) {
     if (wanted && !wanted.has(file.path)) continue;
     result.records += 1;
     if ("error" in file) {
@@ -205,7 +205,7 @@ export async function reapTerminalWorkers(
       continue;
     }
     const outcome = await reapRecord({
-      zenticHome: options.zenticHome,
+      zentlinkHome: options.zentlinkHome,
       file,
       inspector,
       gracefulMs,
@@ -221,7 +221,7 @@ export async function reapTerminalWorkers(
   }
 
   // Copies of worker files no remaining record names belong to no worker now.
-  const pruned = await pruneTerminalWorkerRuntimes(options.zenticHome);
+  const pruned = await pruneTerminalWorkerRuntimes(options.zentlinkHome);
   for (const failure of pruned.failed) {
     log("Cannot remove a terminal worker copy; the next cleanup retries", failure);
   }
@@ -235,7 +235,7 @@ export async function reapTerminalWorkers(
 type ReadableRecordFile = Extract<TerminalWorkerRecordFile, { record: TerminalWorkerRecord }>;
 
 interface ReapRecordInput {
-  zenticHome: string;
+  zentlinkHome: string;
   file: ReadableRecordFile;
   inspector: TerminalWorkerProcessInspector;
   gracefulMs: number;
@@ -295,21 +295,21 @@ function shutdownWindow(worker: ProcessOwnership, gracefulMs: number): number {
 // own record, so the closing state never goes there. `notSignaled` explains open processes that
 // were deliberately left alone.
 async function keepUnresolved(
-  input: Pick<ReapRecordInput, "zenticHome" | "file" | "log">,
+  input: Pick<ReapRecordInput, "zentlinkHome" | "file" | "log">,
   tracked: TrackedProcesses,
   signaled: number[],
   notSignaled: string | null,
 ): Promise<{ signaled: number[]; unresolved: UnresolvedTerminalProcess[] }> {
   const { record } = tracked;
   const { file, log } = input;
-  const recordPath = terminalCleanupRecordPath(input.zenticHome, record.recordId);
+  const recordPath = terminalCleanupRecordPath(input.zentlinkHome, record.recordId);
   const { unresolved, remaining } = collectUnresolved(tracked, recordPath, notSignaled);
   if (unresolved.length === 0) {
     await retireTerminalWorkerRecord(file);
     log("Terminal worker record cleaned up", { recordPath: file.path, signaled });
     return { signaled, unresolved };
   }
-  await writeTerminalCleanupRecord(input.zenticHome, {
+  await writeTerminalCleanupRecord(input.zentlinkHome, {
     ...record,
     terminals: remaining,
     closing: {
@@ -535,7 +535,7 @@ async function collectCandidates(
   return { candidates: Array.from(candidates.values()), tableError: null };
 }
 
-// A terminal's programs inherit ZENTIC_TERMINAL_ID (terminal-manager.ts) from its PTY program.
+// A terminal's programs inherit ZENTLINK_TERMINAL_ID (terminal-manager.ts) from its PTY program.
 // A process in a later session that happens to reuse the session id does not carry it.
 async function proveTerminalMember(
   inspector: TerminalWorkerProcessInspector,
@@ -552,10 +552,10 @@ async function proveTerminalMember(
     };
   }
   if (environment === null) return { status: "gone" };
-  if (environment.includes(`ZENTIC_TERMINAL_ID=${terminalId}`)) return { status: "owned" };
+  if (environment.includes(`ZENTLINK_TERMINAL_ID=${terminalId}`)) return { status: "owned" };
   // Another terminal's id proves the process belongs elsewhere. No id at all proves nothing: a
   // job started with a scrubbed environment (`env -i`) can still be this terminal's.
-  return environment.some((entry) => entry.startsWith("ZENTIC_TERMINAL_ID="))
+  return environment.some((entry) => entry.startsWith("ZENTLINK_TERMINAL_ID="))
     ? { status: "unrelated", reason: "environment carries another terminal's id" }
     : { status: "unknown", reason: "its environment carries no terminal id" };
 }

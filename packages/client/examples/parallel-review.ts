@@ -1,7 +1,7 @@
-import type { ZenticAgentHandle, ZenticClient } from "@getzentic/client";
+import type { ZentlinkAgentHandle, ZentlinkClient } from "@getzentlink/client";
 
-export async function reviewInParallel(client: ZenticClient, cwd: string): Promise<string[]> {
-  const agents: ZenticAgentHandle[] = [];
+export async function reviewInParallel(client: ZentlinkClient, cwd: string): Promise<string[]> {
+  const agents: ZentlinkAgentHandle[] = [];
 
   try {
     agents.push(

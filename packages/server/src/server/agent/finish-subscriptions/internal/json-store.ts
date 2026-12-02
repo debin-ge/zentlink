@@ -14,8 +14,8 @@ const recordsSchema = z.array(
   }),
 );
 
-export function createJsonFinishSubscriptionStore(zenticHome: string): FinishSubscriptionStore {
-  const file = join(zenticHome, "finish-subscriptions.json");
+export function createJsonFinishSubscriptionStore(zentlinkHome: string): FinishSubscriptionStore {
+  const file = join(zentlinkHome, "finish-subscriptions.json");
   let records: FinishSubscription[] | undefined;
   let pending = Promise.resolve();
   async function load(): Promise<FinishSubscription[]> {

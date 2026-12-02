@@ -6,7 +6,7 @@ import { main } from "./node-entrypoint-runner";
 
 declare global {
   // eslint-disable-next-line no-var
-  var __ZENTIC_NODE_ENTRYPOINT_RUNNER_FIXTURE__:
+  var __ZENTLINK_NODE_ENTRYPOINT_RUNNER_FIXTURE__:
     | {
         argv: string[];
         electronRunAsNode: string | undefined;
@@ -20,13 +20,13 @@ describe("node-entrypoint-runner", () => {
     const originalArgv = process.argv;
     const originalRunAsNode = process.env.ELECTRON_RUN_AS_NODE;
     const originalNoAttachConsole = process.env.ELECTRON_NO_ATTACH_CONSOLE;
-    const originalFixture = globalThis.__ZENTIC_NODE_ENTRYPOINT_RUNNER_FIXTURE__;
-    const fixtureDir = mkdtempSync(path.join(tmpdir(), "zentic-node-entrypoint-runner-"));
+    const originalFixture = globalThis.__ZENTLINK_NODE_ENTRYPOINT_RUNNER_FIXTURE__;
+    const fixtureDir = mkdtempSync(path.join(tmpdir(), "zentlink-node-entrypoint-runner-"));
     const fixturePath = path.join(fixtureDir, "fixture.mjs");
     writeFileSync(
       fixturePath,
       `
-globalThis.__ZENTIC_NODE_ENTRYPOINT_RUNNER_FIXTURE__ = {
+globalThis.__ZENTLINK_NODE_ENTRYPOINT_RUNNER_FIXTURE__ = {
   argv: process.argv,
   electronRunAsNode: process.env.ELECTRON_RUN_AS_NODE,
   electronNoAttachConsole: process.env.ELECTRON_NO_ATTACH_CONSOLE,
@@ -34,16 +34,16 @@ globalThis.__ZENTIC_NODE_ENTRYPOINT_RUNNER_FIXTURE__ = {
 `,
     );
 
-    process.argv = ["Zentic", "runner", "node-script", fixturePath, "daemon", "start"];
+    process.argv = ["Zentlink", "runner", "node-script", fixturePath, "daemon", "start"];
     process.env.ELECTRON_RUN_AS_NODE = "1";
     process.env.ELECTRON_NO_ATTACH_CONSOLE = "1";
-    delete globalThis.__ZENTIC_NODE_ENTRYPOINT_RUNNER_FIXTURE__;
+    delete globalThis.__ZENTLINK_NODE_ENTRYPOINT_RUNNER_FIXTURE__;
 
     try {
       await main();
 
-      expect(globalThis.__ZENTIC_NODE_ENTRYPOINT_RUNNER_FIXTURE__).toEqual({
-        argv: ["Zentic", fixturePath, "daemon", "start"],
+      expect(globalThis.__ZENTLINK_NODE_ENTRYPOINT_RUNNER_FIXTURE__).toEqual({
+        argv: ["Zentlink", fixturePath, "daemon", "start"],
         electronRunAsNode: "1",
         electronNoAttachConsole: "1",
       });
@@ -59,7 +59,7 @@ globalThis.__ZENTIC_NODE_ENTRYPOINT_RUNNER_FIXTURE__ = {
       } else {
         process.env.ELECTRON_NO_ATTACH_CONSOLE = originalNoAttachConsole;
       }
-      globalThis.__ZENTIC_NODE_ENTRYPOINT_RUNNER_FIXTURE__ = originalFixture;
+      globalThis.__ZENTLINK_NODE_ENTRYPOINT_RUNNER_FIXTURE__ = originalFixture;
       rmSync(fixtureDir, { recursive: true, force: true });
     }
   });

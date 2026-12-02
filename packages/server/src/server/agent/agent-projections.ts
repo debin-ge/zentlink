@@ -18,9 +18,9 @@ import type {
   AgentUsage,
   ImportableProviderSession,
 } from "./agent-sdk-types.js";
-import type { ProviderOptions } from "@getzentic/protocol/agent-types";
+import type { ProviderOptions } from "@getzentlink/protocol/agent-types";
 import type { ManagedAgent } from "./agent-manager.js";
-import { featuresFromControls } from "@getzentic/protocol/option-controls";
+import { featuresFromControls } from "@getzentlink/protocol/option-controls";
 import type { JsonValue } from "../json-utils.js";
 import {
   isStoredAgentProviderAvailable,

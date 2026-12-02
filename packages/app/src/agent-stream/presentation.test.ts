@@ -1,4 +1,4 @@
-import { PluginTranslationRuntime } from "@getzentic/plugin/client/host";
+import { PluginTranslationRuntime } from "@getzentlink/plugin/client/host";
 import { runPluginClientBundle, type PluginClientRuntime } from "@/plugins/evaluate";
 import { transformTimelineItem, type TimelineItemTransform } from "@/plugins/timeline/model";
 import type { InstalledPlugin } from "@/plugins/types";
@@ -10,7 +10,7 @@ import {
   type ToolCallItem,
   type UserMessageItem,
 } from "@/types/stream";
-import type { AgentStreamEventPayload } from "@getzentic/protocol/messages";
+import type { AgentStreamEventPayload } from "@getzentlink/protocol/messages";
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
 import { buildAgentStreamRenderModel } from "./model";
@@ -18,7 +18,7 @@ import { createStreamPresentation } from "./presentation";
 import { createReadingAnchor } from "./reading-anchor";
 
 const runtime = {
-  zentic: {},
+  zentlink: {},
   async rpc() {},
   openSettings() {},
   openSurface() {},
@@ -67,7 +67,7 @@ function installProbe(
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => () => {} }),
     queryClient: new QueryClient(),
-    zentic: {} as InstalledPlugin["zentic"],
+    zentlink: {} as InstalledPlugin["zentlink"],
     invoke: async () => undefined,
     subscribe: () => {
       throw new Error("Subscriptions are not used here");

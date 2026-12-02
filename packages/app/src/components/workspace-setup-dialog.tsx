@@ -1,6 +1,6 @@
 import { KeyboardTranslateView } from "@/keyboard/shift";
-import type { CreateWorkspaceRequestOptions } from "@getzentic/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getzentic/protocol/messages";
+import type { CreateWorkspaceRequestOptions } from "@getzentlink/client/internal/daemon-client";
+import type { AgentSnapshotPayload } from "@getzentlink/protocol/messages";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
@@ -32,7 +32,7 @@ import {
 import type {
   CreateAgentRequestOptions,
   DaemonClient,
-} from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/client/internal/daemon-client";
 import { projectIconPlaceholderLabelFromDisplayName } from "@/utils/project-display-name";
 import { navigateToAgent } from "@/utils/navigate-to-agent";
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";

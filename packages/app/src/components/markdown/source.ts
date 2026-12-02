@@ -1,4 +1,4 @@
-import { pluginOverviewUrl } from "@getzentic/protocol/plugin-overview";
+import { pluginOverviewUrl } from "@getzentlink/protocol/plugin-overview";
 import { classifyAssistantFileLink } from "@/assistant-file-links";
 import { ASSISTANT_FILE_EXTENSIONS } from "@/assistant-file-links/extensions";
 import { normalizeMarkdownHtml } from "./html";

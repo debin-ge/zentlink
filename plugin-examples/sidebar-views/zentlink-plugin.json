@@ -1,0 +1,4 @@
+{
+  "id": "sidebar-views",
+  "requirements": { "zentlink": ">=0.16.0" }
+}

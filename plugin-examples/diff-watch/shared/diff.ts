@@ -1,4 +1,4 @@
-import { defineSubscription } from "@getzentic/plugin";
+import { defineSubscription } from "@getzentlink/plugin";
 import { z } from "zod";
 
 export const ChangedFileSchema = z.object({

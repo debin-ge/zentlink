@@ -1,6 +1,6 @@
 # 客户端部署配置
 
-这份文档说明如何配置和构建 Zentic 的移动端和 Web 端。
+这份文档说明如何配置和构建 Zentlink 的移动端和 Web 端。
 
 ## 一、Expo 项目配置
 
@@ -38,18 +38,18 @@ eas whoami  # 确认登录成功
 
 ### 2.2 Bundle Identifier
 
-**当前配置**：`sh.zentic`
+**当前配置**：iOS 使用 `sh.zentok.zentlink`（调试版 `sh.zentok.zentlink.debug`），Android 仍使用 `sh.zentlink`。`sh.zentlink` 这个 iOS App ID 已被其他 Apple 团队注册，所以 iOS 单独使用一个 ID。
 
-如果上游已经注册了这个 ID，你需要换一个：
+如果要换成你自己的 ID：
 
 1. 访问 https://developer.apple.com/account/resources/identifiers/list
-2. 创建新的 App ID（例如 `com.yourcompany.zentic`）
+2. 创建新的 App ID（例如 `com.yourcompany.zentlink`）
 3. 在 `app.config.js` 中更新：
    ```javascript
    variants: {
      production: {
-       name: "Zentic",
-       packageId: "com.yourcompany.zentic",  // 改成你注册的 ID
+       name: "Zentlink",
+       iosBundleId: "com.yourcompany.zentlink",  // 改成你注册的 ID
    ```
 
 ### 2.3 构建
@@ -142,13 +142,13 @@ rsync -avz --delete packages/app/dist/ user@your-vps:/var/www/app.zentic.sh/
 
    ```bash
    cd packages/app
-   tar czf zentic-web.tar.gz dist/
+   tar czf zentlink-web.tar.gz dist/
    ```
 
 3. 上传并解压：
    ```bash
-   scp zentic-web.tar.gz user@vps:/tmp/
-   ssh user@vps "cd /var/www/app.zentic.sh && tar xzf /tmp/zentic-web.tar.gz --strip-components=1"
+   scp zentlink-web.tar.gz user@vps:/tmp/
+   ssh user@vps "cd /var/www/app.zentic.sh && tar xzf /tmp/zentlink-web.tar.gz --strip-components=1"
    ```
 
 ### 4.3 Nginx 配置示例
@@ -161,7 +161,7 @@ server {
     root /var/www/app.zentic.sh;
     index index.html;
 
-    # SSL 证书（已在 zentic-deploy 的 Caddy 中配置，这里略）
+    # SSL 证书（已在 zentlink-deploy 的 Caddy 中配置，这里略）
 
     location / {
         try_files $uri $uri/ /index.html;
@@ -182,7 +182,7 @@ server {
 
 ### 4.4 Caddy 配置示例
 
-如果用 Caddy（和 zentic-deploy 一致）：
+如果用 Caddy（和 zentlink-deploy 一致）：
 
 ```
 app.zentic.sh {
@@ -328,7 +328,7 @@ eas build:view [BUILD_ID]  # 查看详细日志
 #### 注意事项
 
 - **签名有效期**：免费证书只有 7 天，过期后需要重新构建安装
-- **Bundle ID**：Xcode 会自动在 `sh.zentic` 后面加你的 Team ID，不会和上游冲突
+- **Bundle ID**：Xcode 会自动在 `sh.zentok.zentlink` 后面加你的 Team ID，不会和上游冲突
 - **设备数量**：最多 3 台设备
 - **推送通知**：免费账号支持，但配置更复杂
 

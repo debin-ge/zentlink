@@ -5,9 +5,9 @@ describe("desktop agent navigation", () => {
   it("finds an agent deep link among Electron launch arguments", () => {
     expect(
       parseAgentDeepLinkFromArgv([
-        "/Applications/Zentic.app/Contents/MacOS/Zentic",
+        "/Applications/Zentlink.app/Contents/MacOS/Zentlink",
         "--no-sandbox",
-        "zentic://h/server-1/agent/agent-2",
+        "zentlink://h/server-1/agent/agent-2",
       ]),
     ).toEqual({ serverId: "server-1", agentId: "agent-2" });
   });

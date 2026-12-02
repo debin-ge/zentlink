@@ -12,7 +12,7 @@ import {
   type UsageReport,
   type UsageWindow,
   type UsageBalance,
-} from "@getzentic/plugin/server/usage";
+} from "@getzentlink/plugin/server/usage";
 
 const ApiNumberSchema = z.coerce.number().finite();
 const ApiOptionalStringSchema = z.preprocess(

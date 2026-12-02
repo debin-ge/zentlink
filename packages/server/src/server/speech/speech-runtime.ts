@@ -1,6 +1,6 @@
 import type { Logger } from "pino";
 
-import type { ZenticOpenAIConfig, ZenticSpeechConfig } from "../bootstrap.js";
+import type { ZentlinkOpenAIConfig, ZentlinkSpeechConfig } from "../bootstrap.js";
 import type { LocalSpeechModelId } from "./providers/local/config.js";
 import {
   LocalSpeechModelLibrary,
@@ -51,7 +51,7 @@ export interface SpeechReadinessSnapshot {
 }
 
 function resolveRequestedSpeechProviders(
-  speechConfig: ZenticSpeechConfig | null,
+  speechConfig: ZentlinkSpeechConfig | null,
 ): RequestedSpeechProviders {
   const defaults: RequestedSpeechProviders = {
     dictationStt: { provider: "local", explicit: false, enabled: true },
@@ -308,8 +308,8 @@ export class LocalSpeechModelInUseError extends Error {
 }
 
 export interface SpeechServiceConfig {
-  openaiConfig?: ZenticOpenAIConfig;
-  speechConfig?: ZenticSpeechConfig;
+  openaiConfig?: ZentlinkOpenAIConfig;
+  speechConfig?: ZentlinkSpeechConfig;
 }
 
 export interface SpeechService {

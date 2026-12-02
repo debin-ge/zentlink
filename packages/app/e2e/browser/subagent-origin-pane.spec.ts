@@ -13,9 +13,9 @@ import {
   seedParentWithSubagent,
 } from "../support/helpers/subagents";
 
-test.use({ e2eInjectZenticTools: true });
+test.use({ e2eInjectZentlinkTools: true });
 
-const SETTINGS_KEY = "@zentic:app-settings";
+const SETTINGS_KEY = "@zentlink:app-settings";
 
 async function openParentInRightPane(page: Page, parentId: string, workspaceId: string) {
   await page.setViewportSize({ width: 1400, height: 900 });
@@ -254,7 +254,7 @@ test("MCP delegates to self and B and opens both qualified children in ordinary 
       page.getByRole("button", { name: /Agent finished.*MCP child on B/ }),
     ).toBeVisible();
     const owners = await page.evaluate(() => {
-      const runtime = Reflect.get(globalThis, "__zenticHostRuntimeStore") as {
+      const runtime = Reflect.get(globalThis, "__zentlinkHostRuntimeStore") as {
         getHosts(): Array<{ serverId: string }>;
         getSnapshot(
           serverId: string,
@@ -293,7 +293,7 @@ async function openFleetParentWithDirectB(
     nowIso: new Date().toISOString(),
   });
   await page.evaluate((extraHost) => {
-    localStorage.setItem("@zentic:e2e-extra-hosts", JSON.stringify([extraHost]));
+    localStorage.setItem("@zentlink:e2e-extra-hosts", JSON.stringify([extraHost]));
   }, host);
   await openAgentRoute(page, {
     workspaceId: fleet.workspace.workspaceId,
@@ -349,7 +349,7 @@ test("an unavailable B child opens its cached workspace with existing reconnecti
     await expect
       .poll(() =>
         page.evaluate((serverId) => {
-          const runtime = Reflect.get(globalThis, "__zenticHostRuntimeStore") as {
+          const runtime = Reflect.get(globalThis, "__zentlinkHostRuntimeStore") as {
             getSnapshot(id: string): { serverId: string; connectionStatus: string } | null;
           };
           return runtime.getSnapshot(serverId);

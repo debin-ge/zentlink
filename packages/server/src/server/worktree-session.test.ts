@@ -15,11 +15,11 @@ import pino, { type Logger } from "pino";
 
 import type { SessionOutboundMessage, WorkspaceDescriptorPayload } from "./messages.js";
 import {
-  createZenticWorktreeWorkflow,
-  handleZenticWorktreeArchiveRequest,
-  handleZenticWorktreeListRequest,
+  createZentlinkWorktreeWorkflow,
+  handleZentlinkWorktreeArchiveRequest,
+  handleZentlinkWorktreeListRequest,
   runWorktreeSetupInBackground,
-  handleCreateZenticWorktreeRequest,
+  handleCreateZentlinkWorktreeRequest,
   handleWorkspaceSetupStatusRequest,
   handleWorkspaceSetupRunRequest,
 } from "./worktree-session.js";
@@ -41,9 +41,9 @@ import {
 import type { ForgeService } from "../services/forge-service.js";
 import { areEquivalentPaths } from "../utils/path.js";
 import {
-  createZenticWorktree as createZenticWorktreeService,
-  type CreateZenticWorktreeFn,
-} from "./zentic-worktree-service.js";
+  createZentlinkWorktree as createZentlinkWorktreeService,
+  type CreateZentlinkWorktreeFn,
+} from "./zentlink-worktree-service.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { isPlatform } from "../test-utils/platform.js";
@@ -56,7 +56,7 @@ interface LegacyCreateWorktreeTestOptions {
   baseBranch: string;
   worktreeSlug: string;
 
-  zenticHome?: string;
+  zentlinkHome?: string;
 }
 
 function createLegacyWorktreeForTest(
@@ -75,7 +75,7 @@ function createLegacyWorktreeForTest(
       branchName: options.branchName,
     },
 
-    zenticHome: options.zenticHome,
+    zentlinkHome: options.zentlinkHome,
   });
 }
 
@@ -88,8 +88,8 @@ function createLogger(): Logger {
 }
 
 function createWorkflowForRequestTest(options: {
-  zenticHome: string;
-  createZenticWorktree?: CreateZenticWorktreeFn;
+  zentlinkHome: string;
+  createZentlinkWorktree?: CreateZentlinkWorktreeFn;
   warmWorkspaceGitData?: (workspace: PersistedWorkspaceRecord) => Promise<void>;
   onSetupStarted?: (input: {
     requestCwd: string;
@@ -99,14 +99,14 @@ function createWorkflowForRequestTest(options: {
     shouldBootstrap: boolean;
   }) => void;
 }) {
-  return async (input: Parameters<CreateZenticWorktreeFn>[0]) => {
-    const createZenticWorktree =
-      options.createZenticWorktree ??
-      createZenticWorktreeForTest({ zenticHome: options.zenticHome });
-    return createZenticWorktreeWorkflow(
+  return async (input: Parameters<CreateZentlinkWorktreeFn>[0]) => {
+    const createZentlinkWorktree =
+      options.createZentlinkWorktree ??
+      createZentlinkWorktreeForTest({ zentlinkHome: options.zentlinkHome });
+    return createZentlinkWorktreeWorkflow(
       {
-        zenticHome: options.zenticHome,
-        createZenticWorktree,
+        zentlinkHome: options.zentlinkHome,
+        createZentlinkWorktree,
         warmWorkspaceGitData: options.warmWorkspaceGitData ?? (async () => {}),
         autoNameWorkspaceBranchForFirstAgent: () => {},
         emitWorkspaceUpdateForWorkspaceId: async () => {},
@@ -282,15 +282,15 @@ function createWorkspaceDescriptor(input: {
   };
 }
 
-function createZenticWorktreeForTest(options: {
-  zenticHome: string;
+function createZentlinkWorktreeForTest(options: {
+  zentlinkHome: string;
   events?: string[];
-}): CreateZenticWorktreeFn {
+}): CreateZentlinkWorktreeFn {
   const projects = new Map<string, PersistedProjectRecord>();
   const workspaces = new Map<string, PersistedWorkspaceRecord>();
   const workspaceGitService = new WorkspaceGitServiceImpl({
     logger: createLogger(),
-    zenticHome: options.zenticHome,
+    zentlinkHome: options.zentlinkHome,
     deps: {
       forgeOverrides: { github: createGitHubServiceStub() },
     },
@@ -364,7 +364,7 @@ function createZenticWorktreeForTest(options: {
   });
 
   return (input, serviceOptions) => {
-    return createZenticWorktreeService(input, {
+    return createZentlinkWorktreeService(input, {
       github: createGitHubServiceStub(),
       ...(serviceOptions?.resolveDefaultBranch
         ? { resolveDefaultBranch: serviceOptions.resolveDefaultBranch }
@@ -375,13 +375,13 @@ function createZenticWorktreeForTest(options: {
   };
 }
 
-describe("handleZenticWorktreeListRequest", () => {
+describe("handleZentlinkWorktreeListRequest", () => {
   test("lists worktrees through the workspace git service", async () => {
     const emitted: SessionOutboundMessage[] = [];
     const workspaceGitService = {
       listWorktrees: vi.fn().mockResolvedValue([
         {
-          path: "/tmp/zentic-home/worktrees/repo/feature",
+          path: "/tmp/zentlink-home/worktrees/repo/feature",
           createdAt: "2026-04-12T00:00:00.000Z",
           branchName: "feature",
           head: "abc123",
@@ -389,14 +389,14 @@ describe("handleZenticWorktreeListRequest", () => {
       ]),
     };
 
-    await handleZenticWorktreeListRequest(
+    await handleZentlinkWorktreeListRequest(
       {
         emit: (message) => emitted.push(message),
-        zenticHome: "/tmp/zentic-home",
+        zentlinkHome: "/tmp/zentlink-home",
         workspaceGitService: workspaceGitService as unknown as WorkspaceGitService,
       },
       {
-        type: "zentic_worktree_list_request",
+        type: "zentlink_worktree_list_request",
         cwd: "/tmp/repo",
         requestId: "request-worktrees",
       },
@@ -405,11 +405,11 @@ describe("handleZenticWorktreeListRequest", () => {
     expect(workspaceGitService.listWorktrees).toHaveBeenCalledTimes(1);
     expect(workspaceGitService.listWorktrees).toHaveBeenCalledWith("/tmp/repo");
     expect(emitted).toContainEqual({
-      type: "zentic_worktree_list_response",
+      type: "zentlink_worktree_list_response",
       payload: {
         worktrees: [
           {
-            worktreePath: "/tmp/zentic-home/worktrees/repo/feature",
+            worktreePath: "/tmp/zentlink-home/worktrees/repo/feature",
             createdAt: "2026-04-12T00:00:00.000Z",
             branchName: "feature",
             head: "abc123",
@@ -425,11 +425,11 @@ describe("handleZenticWorktreeListRequest", () => {
 describe("create-agent worktree setup boundary", () => {
   test("blocked worktrees keep their workspace but skip setup and automatic terminals", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const setupMarker = path.join(tempDir, "setup-ran");
     const emitted: SessionOutboundMessage[] = [];
     writeFileSync(
-      path.join(repoDir, "zentic.json"),
+      path.join(repoDir, "zentlink.json"),
       JSON.stringify({
         worktree: {
           setup: [`node -e "require('fs').writeFileSync('${setupMarker}', 'ran')"`],
@@ -439,10 +439,10 @@ describe("create-agent worktree setup boundary", () => {
     );
 
     try {
-      await createZenticWorktreeWorkflow(
+      await createZentlinkWorktreeWorkflow(
         {
-          zenticHome,
-          createZenticWorktree: createZenticWorktreeForTest({ zenticHome }),
+          zentlinkHome,
+          createZentlinkWorktree: createZentlinkWorktreeForTest({ zentlinkHome }),
           warmWorkspaceGitData: async () => {},
           autoNameWorkspaceBranchForFirstAgent: () => {},
           assertWorkspaceAutomationAllowed: async () => {
@@ -450,7 +450,7 @@ describe("create-agent worktree setup boundary", () => {
               kind: "change_request",
               forge: "github",
               number: 42,
-              headRepository: "contributor/zentic",
+              headRepository: "contributor/zentlink",
             });
           },
           emitWorkspaceUpdateForWorkspaceId: async () => {},
@@ -464,7 +464,7 @@ describe("create-agent worktree setup boundary", () => {
           getDaemonTcpHost: null,
           onScriptsChanged: null,
         },
-        { cwd: repoDir, worktreeSlug: "blocked-fork", zenticHome },
+        { cwd: repoDir, worktreeSlug: "blocked-fork", zentlinkHome },
       );
 
       expect(existsSync(setupMarker)).toBe(false);
@@ -503,7 +503,7 @@ function createArchiveWorkspaceRecordMutator(
   };
 }
 
-function createGitRepo(options?: { zenticConfig?: Record<string, unknown> }) {
+function createGitRepo(options?: { zentlinkConfig?: Record<string, unknown> }) {
   const tempDir = realpathSync.native(mkdtempSync(path.join(tmpdir(), "worktree-session-test-")));
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
@@ -511,8 +511,11 @@ function createGitRepo(options?: { zenticConfig?: Record<string, unknown> }) {
   execFileSync("git", ["config", "user.email", "test@test.com"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["config", "user.name", "Test"], { cwd: repoDir, stdio: "pipe" });
   writeFileSync(path.join(repoDir, "README.md"), "hello\n");
-  if (options?.zenticConfig) {
-    writeFileSync(path.join(repoDir, "zentic.json"), JSON.stringify(options.zenticConfig, null, 2));
+  if (options?.zentlinkConfig) {
+    writeFileSync(
+      path.join(repoDir, "zentlink.json"),
+      JSON.stringify(options.zentlinkConfig, null, 2),
+    );
   }
   execFileSync("git", ["add", "."], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "initial"], {
@@ -581,19 +584,19 @@ describe("runWorktreeSetupInBackground", () => {
       stdio: "pipe",
     });
     writeFileSync(
-      path.join(workspaceCwd, "zentic.json"),
+      path.join(workspaceCwd, "zentlink.json"),
       JSON.stringify({
         worktree: {
           setup: [command],
         },
       }),
     );
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
 
     const controller = new AbortController();
     const completion = runWorktreeSetupInBackground(
       {
-        zenticHome,
+        zentlinkHome,
         emitWorkspaceUpdateForWorkspaceId: async () => {},
         cacheWorkspaceSetupSnapshot: () => {},
         emit: () => {},
@@ -664,7 +667,7 @@ describe("runWorktreeSetupInBackground", () => {
 
   test("emits running then completed snapshots for no-setup workspaces without auto-starting scripts", async () => {
     const { tempDir, repoDir } = createGitRepo({
-      zenticConfig: {
+      zentlinkConfig: {
         scripts: {
           web: {
             command: "npm run dev",
@@ -674,14 +677,14 @@ describe("runWorktreeSetupInBackground", () => {
     });
     cleanupPaths.push(tempDir);
 
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const createdWorktree = await createLegacyWorktreeForTest({
       branchName: "feature-no-setup",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "feature-no-setup",
 
-      zenticHome,
+      zentlinkHome,
     });
     const worktreePath = createdWorktree.worktreePath;
     const emitted: SessionOutboundMessage[] = [];
@@ -692,7 +695,7 @@ describe("runWorktreeSetupInBackground", () => {
 
     await runWorktreeSetupInBackground(
       {
-        zenticHome,
+        zentlinkHome,
         emitWorkspaceUpdateForWorkspaceId,
         cacheWorkspaceSetupSnapshot: (workspaceId, snapshot) =>
           snapshots.set(workspaceId, snapshot),
@@ -763,21 +766,21 @@ describe("runWorktreeSetupInBackground", () => {
     const { tempDir, repoDir } = createGitRepo();
     cleanupPaths.push(tempDir);
 
-    writeFileSync(path.join(repoDir, "zentic.json"), "{ invalid json\n");
-    execFileSync("git", ["add", "zentic.json"], { cwd: repoDir, stdio: "pipe" });
+    writeFileSync(path.join(repoDir, "zentlink.json"), "{ invalid json\n");
+    execFileSync("git", ["add", "zentlink.json"], { cwd: repoDir, stdio: "pipe" });
     execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "broken config"], {
       cwd: repoDir,
       stdio: "pipe",
     });
 
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const createdWorktree = await createLegacyWorktreeForTest({
       branchName: "broken-feature",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "broken-feature",
 
-      zenticHome,
+      zentlinkHome,
     });
     const worktreePath = createdWorktree.worktreePath;
     const emitted: SessionOutboundMessage[] = [];
@@ -788,7 +791,7 @@ describe("runWorktreeSetupInBackground", () => {
 
     await runWorktreeSetupInBackground(
       {
-        zenticHome,
+        zentlinkHome,
         emitWorkspaceUpdateForWorkspaceId,
         cacheWorkspaceSetupSnapshot: (snapshotWorkspaceId, snapshot) =>
           snapshots.set(snapshotWorkspaceId, snapshot),
@@ -819,15 +822,15 @@ describe("runWorktreeSetupInBackground", () => {
     expect(progressMessages[0]?.payload.error).toBeNull();
     expect(progressMessages[1]?.payload.status).toBe("failed");
     expect(progressMessages[1]?.payload.error).toMatch(
-      /Failed to parse zentic\.json at .*zentic\.json/,
+      /Failed to parse zentlink\.json at .*zentlink\.json/,
     );
     expect(progressMessages[1]?.payload.detail.commands).toEqual([]);
     expect(snapshots.get(workspaceId)).toMatchObject({
       status: "failed",
-      error: expect.stringMatching(/Failed to parse zentic\.json at .*zentic\.json/),
+      error: expect.stringMatching(/Failed to parse zentlink\.json at .*zentlink\.json/),
     });
     expect(existsSync(worktreePath)).toBe(true);
-    expect(existsSync(path.join(worktreePath, "zentic.json"))).toBe(true);
+    expect(existsSync(path.join(worktreePath, "zentlink.json"))).toBe(true);
     expect(emitWorkspaceUpdateForWorkspaceId).toHaveBeenCalledWith(workspaceId);
   });
 
@@ -836,7 +839,7 @@ describe("runWorktreeSetupInBackground", () => {
     "emits running setup snapshots before completed for real setup commands",
     async () => {
       const { tempDir, repoDir } = createGitRepo({
-        zenticConfig: {
+        zentlinkConfig: {
           worktree: {
             setup: ["sh -c \"printf 'phase-one\\\\n'; sleep 0.1; printf 'phase-two\\\\n'\""],
           },
@@ -844,14 +847,14 @@ describe("runWorktreeSetupInBackground", () => {
       });
       cleanupPaths.push(tempDir);
 
-      const zenticHome = path.join(tempDir, ".zentic");
+      const zentlinkHome = path.join(tempDir, ".zentlink");
       const createdWorktree = await createLegacyWorktreeForTest({
         branchName: "feature-running-setup",
         cwd: repoDir,
         baseBranch: "main",
         worktreeSlug: "feature-running-setup",
 
-        zenticHome,
+        zentlinkHome,
       });
       const worktreePath = createdWorktree.worktreePath;
       const emitted: SessionOutboundMessage[] = [];
@@ -861,7 +864,7 @@ describe("runWorktreeSetupInBackground", () => {
 
       await runWorktreeSetupInBackground(
         {
-          zenticHome,
+          zentlinkHome,
           emitWorkspaceUpdateForWorkspaceId,
           cacheWorkspaceSetupSnapshot: (workspaceId, snapshot) =>
             snapshots.set(workspaceId, snapshot),
@@ -952,7 +955,7 @@ describe("runWorktreeSetupInBackground", () => {
 
   test("emits completed when reusing an existing worktree without bootstrapping or auto-starting scripts", async () => {
     const { tempDir, repoDir } = createGitRepo({
-      zenticConfig: {
+      zentlinkConfig: {
         worktree: {
           setup: ["printf 'ran' > setup-ran.txt"],
         },
@@ -965,14 +968,14 @@ describe("runWorktreeSetupInBackground", () => {
     });
     cleanupPaths.push(tempDir);
 
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const existingWorktree = await createLegacyWorktreeForTest({
       branchName: "reused-worktree",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "reused-worktree",
 
-      zenticHome,
+      zentlinkHome,
     });
 
     const emitted: SessionOutboundMessage[] = [];
@@ -983,7 +986,7 @@ describe("runWorktreeSetupInBackground", () => {
 
     await runWorktreeSetupInBackground(
       {
-        zenticHome,
+        zentlinkHome,
         emitWorkspaceUpdateForWorkspaceId,
         cacheWorkspaceSetupSnapshot: (workspaceId, snapshot) =>
           snapshots.set(workspaceId, snapshot),
@@ -1043,7 +1046,7 @@ describe("runWorktreeSetupInBackground", () => {
 
   test("keeps setup completed without attempting script launch afterward", async () => {
     const { tempDir, repoDir } = createGitRepo({
-      zenticConfig: {
+      zentlinkConfig: {
         scripts: {
           web: {
             command: "npm run dev",
@@ -1053,14 +1056,14 @@ describe("runWorktreeSetupInBackground", () => {
     });
     cleanupPaths.push(tempDir);
 
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const createdWorktree = await createLegacyWorktreeForTest({
       branchName: "feature-service-failure",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "feature-service-failure",
 
-      zenticHome,
+      zentlinkHome,
     });
     const worktreePath = createdWorktree.worktreePath;
     const emitted: SessionOutboundMessage[] = [];
@@ -1075,7 +1078,7 @@ describe("runWorktreeSetupInBackground", () => {
 
     await runWorktreeSetupInBackground(
       {
-        zenticHome,
+        zentlinkHome,
         emitWorkspaceUpdateForWorkspaceId,
         cacheWorkspaceSetupSnapshot: (workspaceId, snapshot) =>
           snapshots.set(workspaceId, snapshot),
@@ -1126,7 +1129,7 @@ describe("runWorktreeSetupInBackground", () => {
 
   test("does not auto-start scripts in socket mode", async () => {
     const { tempDir, repoDir } = createGitRepo({
-      zenticConfig: {
+      zentlinkConfig: {
         scripts: {
           web: {
             command: "npm run dev",
@@ -1136,14 +1139,14 @@ describe("runWorktreeSetupInBackground", () => {
     });
     cleanupPaths.push(tempDir);
 
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const createdWorktree = await createLegacyWorktreeForTest({
       branchName: "feature-socket-mode",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "feature-socket-mode",
 
-      zenticHome,
+      zentlinkHome,
     });
     const worktreePath = createdWorktree.worktreePath;
     const emitted: SessionOutboundMessage[] = [];
@@ -1154,7 +1157,7 @@ describe("runWorktreeSetupInBackground", () => {
 
     await runWorktreeSetupInBackground(
       {
-        zenticHome,
+        zentlinkHome,
         emitWorkspaceUpdateForWorkspaceId,
         cacheWorkspaceSetupSnapshot: (workspaceId, snapshot) =>
           snapshots.set(workspaceId, snapshot),
@@ -1193,7 +1196,7 @@ describe("runWorktreeSetupInBackground", () => {
           status: "completed",
           detail: {
             type: "worktree_setup",
-            worktreePath: "/repo/.zentic/worktrees/feature-a",
+            worktreePath: "/repo/.zentlink/worktrees/feature-a",
             branchName: "feature-a",
             log: "done",
             commands: [],
@@ -1225,7 +1228,7 @@ describe("runWorktreeSetupInBackground", () => {
           status: "completed",
           detail: {
             type: "worktree_setup",
-            worktreePath: "/repo/.zentic/worktrees/feature-a",
+            worktreePath: "/repo/.zentlink/worktrees/feature-a",
             branchName: "feature-a",
             log: "done",
             commands: [],
@@ -1278,7 +1281,7 @@ describe("runWorktreeSetupInBackground", () => {
               kind: "change_request",
               forge: "github",
               number: 42,
-              headRepository: "contributor/zentic",
+              headRepository: "contributor/zentlink",
             },
           }) as PersistedWorkspaceRecord,
       },
@@ -1294,7 +1297,7 @@ describe("runWorktreeSetupInBackground", () => {
       payload: {
         snapshot: {
           status: "blocked",
-          blockedSource: { number: 42, headRepository: "contributor/zentic" },
+          blockedSource: { number: 42, headRepository: "contributor/zentlink" },
         },
       },
     });
@@ -1306,7 +1309,7 @@ describe("runWorktreeSetupInBackground", () => {
     execFileSync("git", ["init", "-b", "fork-branch"], { cwd: tempDir, stdio: "ignore" });
     const setupMarker = path.join(tempDir, "setup-ran");
     writeFileSync(
-      path.join(tempDir, "zentic.json"),
+      path.join(tempDir, "zentlink.json"),
       JSON.stringify({
         worktree: {
           setup: [`node -e "require('fs').writeFileSync('setup-ran', 'ran')"`],
@@ -1377,7 +1380,7 @@ describe("runWorktreeSetupInBackground", () => {
   });
 });
 
-describe("handleCreateZenticWorktreeRequest", () => {
+describe("handleCreateZentlinkWorktreeRequest", () => {
   const cleanupPaths: string[] = [];
 
   afterEach(() => {
@@ -1392,19 +1395,19 @@ describe("handleCreateZenticWorktreeRequest", () => {
 
     const emitted: SessionOutboundMessage[] = [];
     const logger = createLogger();
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
 
-    await handleCreateZenticWorktreeRequest(
+    await handleCreateZentlinkWorktreeRequest(
       {
-        zenticHome,
+        zentlinkHome,
         describeWorkspaceRecord: async (result) =>
           createWorkspaceDescriptor({ workspace: result.workspace, repoDir }),
         emit: (message) => emitted.push(message),
         sessionLogger: logger,
-        createZenticWorktreeWorkflow: createWorkflowForRequestTest({ zenticHome }),
+        createZentlinkWorktreeWorkflow: createWorkflowForRequestTest({ zentlinkHome }),
       },
       {
-        type: "create_zentic_worktree_request",
+        type: "create_zentlink_worktree_request",
         requestId: "req-pr-worktree",
         cwd: repoDir,
         worktreeSlug: "review-pr-123",
@@ -1417,8 +1420,10 @@ describe("handleCreateZenticWorktreeRequest", () => {
     const response = emitted.find(
       (
         message,
-      ): message is Extract<SessionOutboundMessage, { type: "create_zentic_worktree_response" }> =>
-        message.type === "create_zentic_worktree_response",
+      ): message is Extract<
+        SessionOutboundMessage,
+        { type: "create_zentlink_worktree_response" }
+      > => message.type === "create_zentlink_worktree_response",
     );
 
     expect(response?.payload.error).toBeNull();
@@ -1442,19 +1447,19 @@ describe("handleCreateZenticWorktreeRequest", () => {
     expect(readme).toContain("review branch");
   });
 
-  test("createZenticWorktreeForTest forwards the default branch resolver for branch-off intents", async () => {
+  test("createZentlinkWorktreeForTest forwards the default branch resolver for branch-off intents", async () => {
     const { tempDir, repoDir } = createGitRepo();
     cleanupPaths.push(tempDir);
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const resolveDefaultBranch = vi.fn(async () => "main");
 
-    const result = await createZenticWorktreeForTest({ zenticHome })(
+    const result = await createZentlinkWorktreeForTest({ zentlinkHome })(
       {
         cwd: repoDir,
         worktreeSlug: "resolver-feature",
         action: "branch-off",
 
-        zenticHome,
+        zentlinkHome,
       },
       { resolveDefaultBranch },
     );
@@ -1470,22 +1475,22 @@ describe("handleCreateZenticWorktreeRequest", () => {
   });
 });
 
-describe("handleCreateZenticWorktreeRequest", () => {
+describe("handleCreateZentlinkWorktreeRequest", () => {
   test("registers a pending workspace and emits a successful create response", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const emitted: SessionOutboundMessage[] = [];
     const events: string[] = [];
 
     try {
-      await handleCreateZenticWorktreeRequest(
+      await handleCreateZentlinkWorktreeRequest(
         {
-          zenticHome,
+          zentlinkHome,
           sessionLogger: createLogger(),
           emit: (message) => emitted.push(message),
-          createZenticWorktreeWorkflow: createWorkflowForRequestTest({
-            zenticHome,
-            createZenticWorktree: createZenticWorktreeForTest({ zenticHome, events }),
+          createZentlinkWorktreeWorkflow: createWorkflowForRequestTest({
+            zentlinkHome,
+            createZentlinkWorktree: createZentlinkWorktreeForTest({ zentlinkHome, events }),
           }),
           describeWorkspaceRecord: vi.fn(async (result) => ({
             id: result.workspace.workspaceId,
@@ -1502,7 +1507,7 @@ describe("handleCreateZenticWorktreeRequest", () => {
             gitRuntime: {
               currentBranch: "single-call",
               remoteUrl: null,
-              isZenticOwnedWorktree: true,
+              isZentlinkOwnedWorktree: true,
               isDirty: false,
               aheadBehind: null,
               aheadOfOrigin: null,
@@ -1512,7 +1517,7 @@ describe("handleCreateZenticWorktreeRequest", () => {
           })),
         },
         {
-          type: "create_zentic_worktree_request",
+          type: "create_zentlink_worktree_request",
           cwd: repoDir,
           worktreeSlug: "single-call",
           requestId: "req-single-call",
@@ -1525,8 +1530,8 @@ describe("handleCreateZenticWorktreeRequest", () => {
           message,
         ): message is Extract<
           SessionOutboundMessage,
-          { type: "create_zentic_worktree_response" }
-        > => message.type === "create_zentic_worktree_response",
+          { type: "create_zentlink_worktree_response" }
+        > => message.type === "create_zentlink_worktree_response",
       );
       expect(response?.payload.error).toBeNull();
     } finally {
@@ -1536,22 +1541,22 @@ describe("handleCreateZenticWorktreeRequest", () => {
 
   test("creates the worktree before emitting the response", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const emitted: SessionOutboundMessage[] = [];
     const backgroundWork = vi.fn(async () => {});
     const warmWorkspaceGitData = vi.fn(async () => {});
     let registeredWorktreePath: string | null = null;
 
     try {
-      await handleCreateZenticWorktreeRequest(
+      await handleCreateZentlinkWorktreeRequest(
         {
-          zenticHome,
+          zentlinkHome,
           sessionLogger: createLogger(),
           emit: (message) => emitted.push(message),
-          createZenticWorktreeWorkflow: createWorkflowForRequestTest({
-            zenticHome,
-            createZenticWorktree: async (input) => {
-              const result = await createZenticWorktreeForTest({ zenticHome })(input);
+          createZentlinkWorktreeWorkflow: createWorkflowForRequestTest({
+            zentlinkHome,
+            createZentlinkWorktree: async (input) => {
+              const result = await createZentlinkWorktreeForTest({ zentlinkHome })(input);
               expect(existsSync(result.worktree.worktreePath)).toBe(true);
               registeredWorktreePath = result.worktree.worktreePath;
               return result;
@@ -1564,7 +1569,7 @@ describe("handleCreateZenticWorktreeRequest", () => {
           ),
         },
         {
-          type: "create_zentic_worktree_request",
+          type: "create_zentlink_worktree_request",
           cwd: repoDir,
           worktreeSlug: "response-after-create",
           requestId: "req-1",
@@ -1576,13 +1581,13 @@ describe("handleCreateZenticWorktreeRequest", () => {
           message,
         ): message is Extract<
           SessionOutboundMessage,
-          { type: "create_zentic_worktree_response" }
-        > => message.type === "create_zentic_worktree_response",
+          { type: "create_zentlink_worktree_response" }
+        > => message.type === "create_zentlink_worktree_response",
       );
       expect(response?.payload.error).toBeNull();
       expect(response?.payload.workspace?.id).toBeTruthy();
       expect(emitted.map((message) => message.type).slice(0, 2)).toEqual([
-        "create_zentic_worktree_response",
+        "create_zentlink_worktree_response",
         "workspace_update",
       ]);
       const workspaceUpdate = emitted[1];
@@ -1624,22 +1629,22 @@ describe("handleCreateZenticWorktreeRequest", () => {
 
   test("emits a machine-readable error code for invalid worktree intent", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const emitted: SessionOutboundMessage[] = [];
 
     try {
-      await handleCreateZenticWorktreeRequest(
+      await handleCreateZentlinkWorktreeRequest(
         {
-          zenticHome,
+          zentlinkHome,
           sessionLogger: createLogger(),
           emit: (message) => emitted.push(message),
-          createZenticWorktreeWorkflow: createWorkflowForRequestTest({ zenticHome }),
+          createZentlinkWorktreeWorkflow: createWorkflowForRequestTest({ zentlinkHome }),
           describeWorkspaceRecord: vi.fn(async (result) =>
             createWorkspaceDescriptor({ workspace: result.workspace, repoDir }),
           ),
         },
         {
-          type: "create_zentic_worktree_request",
+          type: "create_zentlink_worktree_request",
           cwd: repoDir,
           action: "checkout",
           requestId: "req-missing-target",
@@ -1651,8 +1656,8 @@ describe("handleCreateZenticWorktreeRequest", () => {
           message,
         ): message is Extract<
           SessionOutboundMessage,
-          { type: "create_zentic_worktree_response" }
-        > => message.type === "create_zentic_worktree_response",
+          { type: "create_zentlink_worktree_response" }
+        > => message.type === "create_zentlink_worktree_response",
       );
       expect(response?.payload.workspace).toBeNull();
       expect(response?.payload.error).toBe('action "checkout" requires refName or checkoutSource');
@@ -1664,22 +1669,22 @@ describe("handleCreateZenticWorktreeRequest", () => {
 
   test("emits a machine-readable error code for unknown checkout branches", async () => {
     const { tempDir, repoDir } = createGitRepo();
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const emitted: SessionOutboundMessage[] = [];
 
     try {
-      await handleCreateZenticWorktreeRequest(
+      await handleCreateZentlinkWorktreeRequest(
         {
-          zenticHome,
+          zentlinkHome,
           sessionLogger: createLogger(),
           emit: (message) => emitted.push(message),
-          createZenticWorktreeWorkflow: createWorkflowForRequestTest({ zenticHome }),
+          createZentlinkWorktreeWorkflow: createWorkflowForRequestTest({ zentlinkHome }),
           describeWorkspaceRecord: vi.fn(async (result) =>
             createWorkspaceDescriptor({ workspace: result.workspace, repoDir }),
           ),
         },
         {
-          type: "create_zentic_worktree_request",
+          type: "create_zentlink_worktree_request",
           cwd: repoDir,
           action: "checkout",
           refName: "missing-branch",
@@ -1692,8 +1697,8 @@ describe("handleCreateZenticWorktreeRequest", () => {
           message,
         ): message is Extract<
           SessionOutboundMessage,
-          { type: "create_zentic_worktree_response" }
-        > => message.type === "create_zentic_worktree_response",
+          { type: "create_zentlink_worktree_response" }
+        > => message.type === "create_zentlink_worktree_response",
       );
       expect(response?.payload.workspace).toBeNull();
       expect(response?.payload.error).toBe("Unknown branch: missing-branch");
@@ -1704,7 +1709,7 @@ describe("handleCreateZenticWorktreeRequest", () => {
   });
 });
 
-describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
+describe("handleZentlinkWorktreeArchiveRequest worktree scope", () => {
   const cleanupPaths: string[] = [];
 
   afterEach(() => {
@@ -1717,14 +1722,14 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     const { tempDir, repoDir } = createGitRepo();
     cleanupPaths.push(tempDir);
 
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const created = await createLegacyWorktreeForTest({
       branchName: "archive-worktree-scope",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "archive-worktree-scope",
 
-      zenticHome,
+      zentlinkHome,
     });
     const sharedCwd = created.worktreePath;
     const workspaceA = "ws-worktree-scope-A";
@@ -1737,9 +1742,9 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     const listActiveWorkspaces = vi.fn(async () => activeWorkspaces);
     const emitted: SessionOutboundMessage[] = [];
 
-    await handleZenticWorktreeArchiveRequest(
+    await handleZentlinkWorktreeArchiveRequest(
       {
-        zenticHome,
+        zentlinkHome,
         github: createGitHubServiceStub(),
         workspaceGitService: {
           getSnapshot: vi.fn(async () => null),
@@ -1768,7 +1773,7 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
         sessionLogger: createLogger(),
       },
       {
-        type: "zentic_worktree_archive_request",
+        type: "zentlink_worktree_archive_request",
         requestId: "req-worktree-scope",
         worktreePath: sharedCwd,
         repoRoot: repoDir,
@@ -1780,7 +1785,7 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     expect(archivedWorkspaceRecords).toContain(workspaceB);
     expect(existsSync(sharedCwd)).toBe(false);
     expect(
-      emitted.find((message) => message.type === "zentic_worktree_archive_response"),
+      emitted.find((message) => message.type === "zentlink_worktree_archive_response"),
     ).toMatchObject({
       payload: {
         success: true,
@@ -1793,14 +1798,14 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     const { tempDir, repoDir } = createGitRepo();
     cleanupPaths.push(tempDir);
 
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const created = await createLegacyWorktreeForTest({
       branchName: "archive-default-scope",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "archive-default-scope",
 
-      zenticHome,
+      zentlinkHome,
     });
     const workspaceId = "ws-default-scope";
     const activeWorkspaces = [
@@ -1809,9 +1814,9 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     const archivedWorkspaceRecords: string[] = [];
     const emitted: SessionOutboundMessage[] = [];
 
-    await handleZenticWorktreeArchiveRequest(
+    await handleZentlinkWorktreeArchiveRequest(
       {
-        zenticHome,
+        zentlinkHome,
         github: createGitHubServiceStub(),
         workspaceGitService: {
           getSnapshot: vi.fn(async () => null),
@@ -1844,7 +1849,7 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
         sessionLogger: createLogger(),
       },
       {
-        type: "zentic_worktree_archive_request",
+        type: "zentlink_worktree_archive_request",
         requestId: "req-default-scope",
         worktreePath: created.worktreePath,
         repoRoot: repoDir,
@@ -1854,7 +1859,7 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     expect(archivedWorkspaceRecords).toEqual([workspaceId]);
     expect(existsSync(created.worktreePath)).toBe(false);
     expect(
-      emitted.find((message) => message.type === "zentic_worktree_archive_response"),
+      emitted.find((message) => message.type === "zentlink_worktree_archive_response"),
     ).toMatchObject({
       payload: {
         success: true,
@@ -1867,14 +1872,14 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     const { tempDir, repoDir } = createGitRepo();
     cleanupPaths.push(tempDir);
 
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const created = await createLegacyWorktreeForTest({
       branchName: "archive-default-scope-sibling",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "archive-default-scope-sibling",
 
-      zenticHome,
+      zentlinkHome,
     });
     const sharedCwd = created.worktreePath;
     const workspaceA = "ws-default-scope-sibling-A";
@@ -1886,9 +1891,9 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     const archivedWorkspaceRecords: string[] = [];
     const emitted: SessionOutboundMessage[] = [];
 
-    await handleZenticWorktreeArchiveRequest(
+    await handleZentlinkWorktreeArchiveRequest(
       {
-        zenticHome,
+        zentlinkHome,
         github: createGitHubServiceStub(),
         workspaceGitService: {
           getSnapshot: vi.fn(async () => null),
@@ -1921,7 +1926,7 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
         sessionLogger: createLogger(),
       },
       {
-        type: "zentic_worktree_archive_request",
+        type: "zentlink_worktree_archive_request",
         requestId: "req-default-scope-sibling",
         worktreePath: sharedCwd,
         repoRoot: repoDir,
@@ -1931,7 +1936,7 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     expect(archivedWorkspaceRecords).toEqual([workspaceA]);
     expect(existsSync(sharedCwd)).toBe(true);
     expect(
-      emitted.find((message) => message.type === "zentic_worktree_archive_response"),
+      emitted.find((message) => message.type === "zentlink_worktree_archive_response"),
     ).toMatchObject({
       payload: {
         success: true,
@@ -1944,14 +1949,14 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     const { tempDir, repoDir } = createGitRepo();
     cleanupPaths.push(tempDir);
 
-    const zenticHome = path.join(tempDir, ".zentic");
+    const zentlinkHome = path.join(tempDir, ".zentlink");
     const created = await createLegacyWorktreeForTest({
       branchName: "archive-delete-flag",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "archive-delete-flag",
 
-      zenticHome,
+      zentlinkHome,
     });
     const sharedCwd = created.worktreePath;
     const workspaceA = "ws-delete-flag-a";
@@ -1965,7 +1970,7 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     const listActiveWorkspaces = vi.fn(async () => activeWorkspaces);
 
     const deps = {
-      zenticHome,
+      zentlinkHome,
       github: createGitHubServiceStub(),
       workspaceGitService: {
         getSnapshot: vi.fn(async () => null),
@@ -1996,8 +2001,8 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
 
     // First archive: a sibling workspace still references the directory, so the
     // retained deleteWorktreeFromDisk:true flag must NOT force removal.
-    await handleZenticWorktreeArchiveRequest(deps, {
-      type: "zentic_worktree_archive_request",
+    await handleZentlinkWorktreeArchiveRequest(deps, {
+      type: "zentlink_worktree_archive_request",
       requestId: "req-delete-flag-first",
       worktreePath: sharedCwd,
       repoRoot: repoDir,
@@ -2015,8 +2020,8 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
 
     // Second archive: last reference, so removal is derived even though the flag
     // is still ignored.
-    await handleZenticWorktreeArchiveRequest(deps, {
-      type: "zentic_worktree_archive_request",
+    await handleZentlinkWorktreeArchiveRequest(deps, {
+      type: "zentlink_worktree_archive_request",
       requestId: "req-delete-flag-second",
       worktreePath: sharedCwd,
       repoRoot: repoDir,
@@ -2028,7 +2033,7 @@ describe("handleZenticWorktreeArchiveRequest worktree scope", () => {
     expect(archivedWorkspaceRecords).toEqual([workspaceB]);
     expect(existsSync(sharedCwd)).toBe(false);
     expect(
-      emitted.filter((message) => message.type === "zentic_worktree_archive_response"),
+      emitted.filter((message) => message.type === "zentlink_worktree_archive_response"),
     ).toHaveLength(2);
   });
 });

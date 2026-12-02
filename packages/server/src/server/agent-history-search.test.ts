@@ -20,7 +20,7 @@ function candidate(input: {
     },
     project: {
       projectKey: "key",
-      projectName: input.projectName ?? "debin-ge/zentic",
+      projectName: input.projectName ?? "debin-ge/zentlink",
       workspaceName: input.workspaceName ?? null,
       checkout: {
         cwd: "/tmp/repo",
@@ -28,7 +28,7 @@ function candidate(input: {
         currentBranch: branch,
         remoteUrl: null,
         worktreeRoot: "/tmp/repo",
-        isZenticOwnedWorktree: false,
+        isZentlinkOwnedWorktree: false,
         mainRepoRoot: null,
       },
     },
@@ -71,9 +71,9 @@ describe("matchesAgentHistoryQuery", () => {
   });
 
   it("matches the project name", () => {
-    expect(matchesAgentHistoryQuery("zentic", candidate({ projectName: "debin-ge/zentic" }))).toBe(
-      true,
-    );
+    expect(
+      matchesAgentHistoryQuery("zentlink", candidate({ projectName: "debin-ge/zentlink" })),
+    ).toBe(true);
   });
 
   it("requires every token to match somewhere", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildToolCallDisplayModel } from "@getzentic/protocol/tool-call-display";
+import { buildToolCallDisplayModel } from "@getzentlink/protocol/tool-call-display";
 import { mapOpencodeToolCall } from "./tool-call-mapper.js";
 
 function expectMapped<T>(item: T | null): T {
@@ -216,9 +216,9 @@ describe("opencode tool-call mapper", () => {
         toolName: "read",
         callId: "opencode-read-xml",
         status: "completed",
-        input: { filePath: "/workspaces/zentic/docs/release.md" },
+        input: { filePath: "/workspaces/zentlink/docs/release.md" },
         output: [
-          "<path>/workspaces/zentic/docs/release.md</path>",
+          "<path>/workspaces/zentlink/docs/release.md</path>",
           "<type>file</type>",
           "<content>",
           "1: # Release",
@@ -231,7 +231,7 @@ describe("opencode tool-call mapper", () => {
 
     expect(item.detail).toEqual({
       type: "read",
-      filePath: "/workspaces/zentic/docs/release.md",
+      filePath: "/workspaces/zentlink/docs/release.md",
       content: [
         "1: # Release",
         "2:",
@@ -310,7 +310,7 @@ describe("opencode tool-call mapper", () => {
         callId: "opencode-write-success-text",
         status: "completed",
         input: {
-          filePath: "/workspaces/zentic/worktrees/cold-ladybug/dummy.txt",
+          filePath: "/workspaces/zentlink/worktrees/cold-ladybug/dummy.txt",
           content: "hello world\n",
         },
         output: "Wrote file successfully.",
@@ -319,7 +319,7 @@ describe("opencode tool-call mapper", () => {
 
     expect(item.detail).toEqual({
       type: "write",
-      filePath: "/workspaces/zentic/worktrees/cold-ladybug/dummy.txt",
+      filePath: "/workspaces/zentlink/worktrees/cold-ladybug/dummy.txt",
       content: "hello world\n",
     });
   });
@@ -331,7 +331,7 @@ describe("opencode tool-call mapper", () => {
         callId: "opencode-edit-camel",
         status: "completed",
         input: {
-          filePath: "/workspaces/zentic/packages/website/src/data/agent-pages.ts",
+          filePath: "/workspaces/zentlink/packages/website/src/data/agent-pages.ts",
           oldString: 'metaTitle: "Agent page"',
           newString: 'metaTitle: "Updated agent page"',
         },
@@ -341,7 +341,7 @@ describe("opencode tool-call mapper", () => {
 
     expect(item.detail).toEqual({
       type: "edit",
-      filePath: "/workspaces/zentic/packages/website/src/data/agent-pages.ts",
+      filePath: "/workspaces/zentlink/packages/website/src/data/agent-pages.ts",
       oldString: 'metaTitle: "Agent page"',
       newString: 'metaTitle: "Updated agent page"',
     });
@@ -567,7 +567,7 @@ describe("opencode tool-call mapper", () => {
   it("does not apply cross-provider speak normalization in opencode mapper", () => {
     const item = expectMapped(
       mapOpencodeToolCall({
-        toolName: "zentic_voice.speak",
+        toolName: "zentlink_voice.speak",
         callId: "opencode-call-voice-1",
         status: "completed",
         input: { text: "Voice response from OpenCode." },
@@ -575,7 +575,7 @@ describe("opencode tool-call mapper", () => {
       }),
     );
 
-    expect(item.name).toBe("zentic_voice.speak");
+    expect(item.name).toBe("zentlink_voice.speak");
     expect(item.detail).toEqual({
       type: "unknown",
       input: { text: "Voice response from OpenCode." },

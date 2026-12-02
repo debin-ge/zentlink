@@ -1,12 +1,12 @@
 import { webContents as allWebContents, type WebContents } from "electron";
-import { ZENTIC_BROWSER_PROFILE_PARTITION } from "../browser-profile.js";
+import { ZENTLINK_BROWSER_PROFILE_PARTITION } from "../browser-profile.js";
 import {
   BROWSER_NEW_TAB_REQUEST_EVENT,
   decideBrowserWindowOpenRequest,
   isAllowedBrowserWebviewUrl,
   PendingBrowserWindowOpenRequests,
 } from "./window-open.js";
-import { ZenticBrowserWebviewRegistry } from "./registry.js";
+import { ZentlinkBrowserWebviewRegistry } from "./registry.js";
 
 export {
   BROWSER_NEW_TAB_REQUEST_EVENT,
@@ -14,7 +14,7 @@ export {
   PendingBrowserWindowOpenRequests,
 };
 
-const browserRegistry = new ZenticBrowserWebviewRegistry();
+const browserRegistry = new ZentlinkBrowserWebviewRegistry();
 
 interface BrowserWebContentsIdentity {
   readonly id: number;
@@ -39,21 +39,24 @@ interface RegisterAttachedBrowserInput extends AttachedBrowserRegistration {
   findWebContents(webContentsId: number): RegisteredBrowserWebContents | null;
 }
 
-export function isZenticBrowserWebviewAttach(input: { src?: string; partition?: string }): boolean {
+export function isZentlinkBrowserWebviewAttach(input: {
+  src?: string;
+  partition?: string;
+}): boolean {
   return (
-    isAllowedBrowserWebviewUrl(input.src) && input.partition === ZENTIC_BROWSER_PROFILE_PARTITION
+    isAllowedBrowserWebviewUrl(input.src) && input.partition === ZENTLINK_BROWSER_PROFILE_PARTITION
   );
 }
 
-export function listRegisteredZenticBrowserIds(): string[] {
+export function listRegisteredZentlinkBrowserIds(): string[] {
   return browserRegistry.listBrowserIds();
 }
 
-export function getZenticBrowserWebviewRegistry(): ZenticBrowserWebviewRegistry {
+export function getZentlinkBrowserWebviewRegistry(): ZentlinkBrowserWebviewRegistry {
   return browserRegistry;
 }
 
-export function prepareZenticBrowserWebContents(contents: RegisteredBrowserWebContents): void {
+export function prepareZentlinkBrowserWebContents(contents: RegisteredBrowserWebContents): void {
   const webContentsId = contents.id;
   // Preserve Chromium throttling when the host window is hidden. Browser
   // residency and screenshot capture do not require a lifetime override.
@@ -62,7 +65,7 @@ export function prepareZenticBrowserWebContents(contents: RegisteredBrowserWebCo
   });
 }
 
-export function registerAttachedZenticBrowser(input: RegisterAttachedBrowserInput): boolean {
+export function registerAttachedZentlinkBrowser(input: RegisterAttachedBrowserInput): boolean {
   const guest = input.findWebContents(input.webContentsId);
   if (
     !guest ||
@@ -85,7 +88,7 @@ export function registerAttachedZenticBrowser(input: RegisterAttachedBrowserInpu
   return true;
 }
 
-export function getZenticBrowserIdForWebContents(
+export function getZentlinkBrowserIdForWebContents(
   contents: BrowserWebContentsIdentity | null,
 ): string | null {
   if (!contents || contents.isDestroyed()) {
@@ -94,30 +97,30 @@ export function getZenticBrowserIdForWebContents(
   return browserRegistry.getBrowserIdForWebContents(contents.id);
 }
 
-export function unregisterZenticBrowser(browserId: string): void {
+export function unregisterZentlinkBrowser(browserId: string): void {
   browserRegistry.unregisterBrowser(browserId);
 }
 
-export function unregisterZenticBrowserFromHost(
+export function unregisterZentlinkBrowserFromHost(
   hostWebContentsId: number,
   browserId: string,
 ): void {
   browserRegistry.unregisterBrowserFromHost(hostWebContentsId, browserId);
 }
 
-export function unregisterZenticBrowserHost(hostWebContentsId: number): void {
+export function unregisterZentlinkBrowserHost(hostWebContentsId: number): void {
   browserRegistry.unregisterHostWebContents(hostWebContentsId);
 }
 
-export function getZenticBrowserWorkspaceId(browserId: string): string | null {
+export function getZentlinkBrowserWorkspaceId(browserId: string): string | null {
   return browserRegistry.getWorkspaceId(browserId);
 }
 
-export function listRegisteredZenticBrowserIdsForWorkspace(workspaceId: string): string[] {
+export function listRegisteredZentlinkBrowserIdsForWorkspace(workspaceId: string): string[] {
   return browserRegistry.listBrowserIdsForWorkspace(workspaceId);
 }
 
-export function setWorkspaceActiveZenticBrowserId(input: {
+export function setWorkspaceActiveZentlinkBrowserId(input: {
   hostWebContentsId: number;
   workspaceId: string;
   browserId: string | null;
@@ -125,18 +128,18 @@ export function setWorkspaceActiveZenticBrowserId(input: {
   browserRegistry.setWorkspaceActiveBrowser(input);
 }
 
-export function getWorkspaceActiveZenticBrowserId(workspaceId: string): string | null {
+export function getWorkspaceActiveZentlinkBrowserId(workspaceId: string): string | null {
   return browserRegistry.getMostRecentActiveBrowserIdForWorkspace(workspaceId);
 }
 
-export function getWorkspaceActiveZenticBrowserIdForHostWindow(
+export function getWorkspaceActiveZentlinkBrowserIdForHostWindow(
   workspaceId: string,
   hostWebContentsId: number,
 ): string | null {
   return browserRegistry.getActiveBrowserIdForWorkspaceInHostWindow(hostWebContentsId, workspaceId);
 }
 
-export function getZenticBrowserWebContentsForHostWindow(
+export function getZentlinkBrowserWebContentsForHostWindow(
   browserId: string,
   hostWebContentsId: number,
 ): WebContents | null {
@@ -155,7 +158,7 @@ export function getZenticBrowserWebContentsForHostWindow(
   return null;
 }
 
-export function getActiveZenticBrowserWebContentsForHostWindow(
+export function getActiveZentlinkBrowserWebContentsForHostWindow(
   hostWebContentsId: number,
 ): WebContents | null {
   const browserId = browserRegistry.getActiveBrowserIdForHostWindow(hostWebContentsId);

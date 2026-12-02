@@ -229,13 +229,13 @@ describe("workspace navigation", () => {
       pathname: "/",
       params: {
         serverId: "server-1",
-        workspaceId: "b64_L3RtcC96ZW50aWMtbWlzc2luZy13b3Jrc3BhY2U",
+        workspaceId: "b64_L3RtcC96ZW50bGluay1taXNzaW5nLXdvcmtzcGFjZQ",
       },
     });
 
     expect(selection).toEqual({
       serverId: "server-1",
-      workspaceId: "/tmp/zentic-missing-workspace",
+      workspaceId: "/tmp/zentlink-missing-workspace",
     });
   });
 

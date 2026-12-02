@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WorkspaceScriptPayload } from "@getzentic/protocol/messages";
+import type { WorkspaceScriptPayload } from "@getzentlink/protocol/messages";
 import { scriptStatus, summarizeScripts } from "./script-status";
 
 function service(

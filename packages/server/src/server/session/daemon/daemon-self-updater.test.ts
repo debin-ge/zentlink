@@ -9,9 +9,9 @@ import {
   type DaemonSelfUpdatePhase,
 } from "./daemon-self-updater.js";
 import {
-  DefaultNpmGlobalZenticCli,
+  DefaultNpmGlobalZentlinkCli,
   type CommandResult,
-  type NpmGlobalZenticInstall,
+  type NpmGlobalZentlinkInstall,
 } from "./npm-global-cli.js";
 
 interface TestLogger {
@@ -21,19 +21,19 @@ interface TestLogger {
   warn(obj: object, msg?: string): void;
 }
 
-type Inspection = NpmGlobalZenticInstall | Error;
+type Inspection = NpmGlobalZentlinkInstall | Error;
 type RuntimeCall = "inspect" | "installLatest";
 
 const globalRoot = "/global/lib";
 const globalNodeModules = `${globalRoot}/node_modules`;
-const cliPackagePath = `${globalNodeModules}/@getzentic/cli`;
-const npmServerPackageRoot = `${cliPackagePath}/node_modules/@getzentic/server`;
+const cliPackagePath = `${globalNodeModules}/@getzentlink/cli`;
+const npmServerPackageRoot = `${cliPackagePath}/node_modules/@getzentlink/server`;
 const sourceServerPackageRoot = "/repo/packages/server";
 
-function npmGlobalZenticInstall(
+function npmGlobalZentlinkInstall(
   version: string,
   options?: { linked?: boolean },
-): NpmGlobalZenticInstall {
+): NpmGlobalZentlinkInstall {
   return {
     version,
     packagePath: cliPackagePath,
@@ -111,11 +111,11 @@ describe("DaemonSelfUpdater", () => {
     const prefix = mkdtempSync(path.join(tmpdir(), "custom npm prefix "));
     onTestFinished(() => rmSync(prefix, { recursive: true, force: true }));
     const root = process.platform === "win32" ? prefix : path.join(prefix, "lib");
-    const packagePath = path.join(root, "node_modules", "@getzentic", "cli");
+    const packagePath = path.join(root, "node_modules", "@getzentlink", "cli");
     mkdirSync(packagePath, { recursive: true });
     const commands: string[][] = [];
     let version = "0.1.15";
-    const npm = new DefaultNpmGlobalZenticCli(async (_command, args) => {
+    const npm = new DefaultNpmGlobalZentlinkCli(async (_command, args) => {
       commands.push(args);
       if (args[args.indexOf("--prefix") + 1] !== prefix) {
         return { exitCode: 1, stdout: "{}", stderr: "No CLI in npm's default prefix" };
@@ -126,7 +126,7 @@ describe("DaemonSelfUpdater", () => {
         stderr: "",
         stdout: JSON.stringify({
           path: root,
-          dependencies: { "@getzentic/cli": { version, path: packagePath } },
+          dependencies: { "@getzentlink/cli": { version, path: packagePath } },
         }),
       };
     });
@@ -135,7 +135,7 @@ describe("DaemonSelfUpdater", () => {
         npm,
         installOrigin: {
           resolveCurrentServerPackageRoot: () =>
-            path.join(packagePath, "node_modules", "@getzentic", "server"),
+            path.join(packagePath, "node_modules", "@getzentlink", "server"),
         },
       },
     });
@@ -156,7 +156,7 @@ describe("DaemonSelfUpdater", () => {
 
     expect(result).toEqual({
       success: false,
-      error: "This daemon is managed by Zentic Desktop. Update Zentic Desktop on the host.",
+      error: "This daemon is managed by Zentlink Desktop. Update Zentlink Desktop on the host.",
       newVersion: null,
     });
     expect(phases).toEqual([]);
@@ -167,7 +167,7 @@ describe("DaemonSelfUpdater", () => {
     const calls: RuntimeCall[] = [];
     const runtime = createRuntime({
       calls,
-      inspections: [npmGlobalZenticInstall("0.1.15"), npmGlobalZenticInstall("0.1.96")],
+      inspections: [npmGlobalZentlinkInstall("0.1.15"), npmGlobalZentlinkInstall("0.1.96")],
     });
 
     const { result, phases } = await runUpdate({ runtime });
@@ -185,13 +185,13 @@ describe("DaemonSelfUpdater", () => {
     const calls: RuntimeCall[] = [];
     const runtime = createRuntime({
       calls,
-      inspections: [new Error("@getzentic/cli is not installed with npm -g on this host")],
+      inspections: [new Error("@getzentlink/cli is not installed with npm -g on this host")],
     });
 
     const { result, phases } = await runUpdate({ runtime });
 
     expect(result.success).toBe(false);
-    expect(result.error).toBe("@getzentic/cli is not installed with npm -g on this host");
+    expect(result.error).toBe("@getzentlink/cli is not installed with npm -g on this host");
     expect(phases).toEqual(["starting"]);
     expect(calls).toEqual(["inspect"]);
   });
@@ -200,7 +200,7 @@ describe("DaemonSelfUpdater", () => {
     const calls: RuntimeCall[] = [];
     const runtime = createRuntime({
       calls,
-      inspections: [npmGlobalZenticInstall("0.1.15")],
+      inspections: [npmGlobalZentlinkInstall("0.1.15")],
     });
 
     const { result } = await runUpdate({ runtime, daemonVersion: "0.1.96" });
@@ -208,7 +208,7 @@ describe("DaemonSelfUpdater", () => {
     expect(result).toEqual({
       success: false,
       error:
-        "This daemon is not running from the npm global @getzentic/cli install (global npm has 0.1.15, daemon is 0.1.96).",
+        "This daemon is not running from the npm global @getzentlink/cli install (global npm has 0.1.15, daemon is 0.1.96).",
       newVersion: null,
     });
     expect(calls).toEqual(["inspect"]);
@@ -219,14 +219,14 @@ describe("DaemonSelfUpdater", () => {
     const runtime = createRuntime({
       calls,
       currentServerPackageRoot: sourceServerPackageRoot,
-      inspections: [npmGlobalZenticInstall("0.1.15")],
+      inspections: [npmGlobalZentlinkInstall("0.1.15")],
     });
 
     const { result } = await runUpdate({ runtime });
 
     expect(result).toEqual({
       success: false,
-      error: "This daemon is not running from the npm global @getzentic/cli install.",
+      error: "This daemon is not running from the npm global @getzentlink/cli install.",
       newVersion: null,
     });
     expect(calls).toEqual(["inspect"]);
@@ -234,7 +234,7 @@ describe("DaemonSelfUpdater", () => {
 
   test("does not update linked global installs", async () => {
     const runtime = createRuntime({
-      inspections: [npmGlobalZenticInstall("0.1.15", { linked: true })],
+      inspections: [npmGlobalZentlinkInstall("0.1.15", { linked: true })],
     });
 
     const { result } = await runUpdate({ runtime });
@@ -242,7 +242,7 @@ describe("DaemonSelfUpdater", () => {
     expect(result).toEqual({
       success: false,
       error:
-        "The global @getzentic/cli install is linked; self-update only supports normal npm global installs.",
+        "The global @getzentlink/cli install is linked; self-update only supports normal npm global installs.",
       newVersion: null,
     });
   });
@@ -258,7 +258,7 @@ describe("DaemonSelfUpdater", () => {
       npm: {
         async inspect() {
           calls.push("inspect");
-          return npmGlobalZenticInstall("0.1.15");
+          return npmGlobalZentlinkInstall("0.1.15");
         },
         async installLatest() {
           calls.push("installLatest");

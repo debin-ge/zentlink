@@ -45,7 +45,7 @@ export async function acquireNpm(source: string, installRoot: string, target?: N
   await writeFile(
     path.join(installRoot, "package.json"),
     JSON.stringify({
-      name: "zentic-plugin-installation",
+      name: "zentlink-plugin-installation",
       version: "1.0.0",
       private: true,
       dependencies: { [packageName]: requestedSpec },

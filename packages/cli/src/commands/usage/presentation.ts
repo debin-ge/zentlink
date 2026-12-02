@@ -4,7 +4,7 @@ import type {
   UsageProblem,
   ProviderUsageWindow,
   ProviderUsageBalance,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import { renderTable, type OutputSchema } from "../../output/index.js";
 
 function value(input: string | number | null | undefined): string {

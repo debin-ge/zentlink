@@ -1,4 +1,4 @@
-import { BRAND_APP_URL, BRAND_RELAY_ENDPOINT } from "@getzentic/protocol/brand-domains";
+import { BRAND_APP_URL, BRAND_RELAY_ENDPOINT } from "@getzentlink/protocol/brand-domains";
 import { unarchiveWorkspaceAgents } from "./workspace-archive-service.js";
 import { createRestartRecovery } from "./agent/restart-recovery/index.js";
 import { sendPromptToAgent, unarchiveAgentState } from "./agent/agent-prompt.js";
@@ -9,7 +9,7 @@ import {
   createJsonFinishSubscriptionStore,
 } from "./agent/finish-subscriptions/index.js";
 import { createWorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
-import type { PluginRegistries } from "@getzentic/protocol/plugin-registry";
+import type { PluginRegistries } from "@getzentlink/protocol/plugin-registry";
 import { describeHookWorkspace } from "./plugins/lifecycle/index.js";
 import express from "express";
 import { createServer as createHTTPServer, type IncomingMessage, type ServerResponse } from "http";
@@ -133,9 +133,9 @@ import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
 import { WorkspaceSetupRuntime } from "./workspace-setup-runtime.js";
 import { createWorkspaceLabelService } from "./workspace-labels/index.js";
 import { createGitHubService } from "../services/github-service.js";
-import { createZenticWorktree as createRegisteredZenticWorktree } from "./zentic-worktree-service.js";
+import { createZentlinkWorktree as createRegisteredZentlinkWorktree } from "./zentlink-worktree-service.js";
 import { createWorkspaceProvisioningService } from "./session/workspace-provisioning/workspace-provisioning-service.js";
-import { createZenticWorktreeWorkflow } from "./worktree-session.js";
+import { createZentlinkWorktreeWorkflow } from "./worktree-session.js";
 import { DownloadTokenStore } from "./file-download/token-store.js";
 import { formatAttachmentContentDisposition } from "./file-download/content-disposition.js";
 import type { OpenAiSpeechProviderConfig } from "./speech/providers/openai/config.js";
@@ -148,11 +148,11 @@ import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
 import { createAgentMcpServer } from "./agent/mcp-server.js";
 import {
-  createZenticToolCatalog,
-  createZenticAgentToolManifest,
-  type ZenticToolHostDependencies,
-} from "./agent/tools/zentic-tools.js";
-import type { ZenticToolRuntimeContext } from "./agent/tools/types.js";
+  createZentlinkToolCatalog,
+  createZentlinkAgentToolManifest,
+  type ZentlinkToolHostDependencies,
+} from "./agent/tools/zentlink-tools.js";
+import type { ZentlinkToolRuntimeContext } from "./agent/tools/types.js";
 import { createAgentProviderRuntime } from "./agent/provider-runtime.js";
 import { bootstrapWorkspaceRegistries } from "./workspace-registry-bootstrap.js";
 import { WorkspaceReconciliationService } from "./workspace-reconciliation-service.js";
@@ -170,7 +170,7 @@ import {
   type ResolvedDaemonSettings,
   type CliConfigOverrides,
 } from "./config.js";
-import { resolveZenticToolPolicy } from "./agent/zentic-tool-policy.js";
+import { resolveZentlinkToolPolicy } from "./agent/zentlink-tool-policy.js";
 import { BrowserToolsBroker } from "./browser-tools/broker.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
@@ -199,7 +199,7 @@ import type {
   FirstAgentContext,
   PluginSource,
   TerminalProfile,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import type {
   AgentProviderRuntimeSettingsMap,
   ProviderOverride,
@@ -378,20 +378,20 @@ function describeMcpDebugPayload(value: unknown): Record<string, unknown> {
   };
 }
 
-export type ZenticOpenAIConfig = OpenAiSpeechProviderConfig;
-export type ZenticLocalSpeechConfig = LocalSpeechProviderConfig;
+export type ZentlinkOpenAIConfig = OpenAiSpeechProviderConfig;
+export type ZentlinkLocalSpeechConfig = LocalSpeechProviderConfig;
 
-export interface ZenticSpeechSttLanguages {
+export interface ZentlinkSpeechSttLanguages {
   dictation: string;
   voice: string;
 }
 
-export interface ZenticSpeechConfig {
+export interface ZentlinkSpeechConfig {
   providers: RequestedSpeechProviders;
   // Where local models live, whether or not a feature currently uses the local provider.
   localModelsDir: string;
-  sttLanguages?: ZenticSpeechSttLanguages;
-  local?: ZenticLocalSpeechConfig;
+  sttLanguages?: ZentlinkSpeechSttLanguages;
+  local?: ZentlinkLocalSpeechConfig;
 }
 
 export type DaemonLifecycleIntent =
@@ -410,9 +410,9 @@ export type DaemonLifecycleIntent =
       keepTerminals: boolean;
     };
 
-export interface ZenticDaemonConfig {
+export interface ZentlinkDaemonConfig {
   listen: string;
-  zenticHome: string;
+  zentlinkHome: string;
   daemonVersion?: string;
   desktopManaged?: boolean;
   worktreesRoot?: string;
@@ -460,8 +460,8 @@ export interface ZenticDaemonConfig {
   };
   appBaseUrl?: string;
   auth?: DaemonAuthConfig;
-  openai?: ZenticOpenAIConfig;
-  speech?: ZenticSpeechConfig;
+  openai?: ZentlinkOpenAIConfig;
+  speech?: ZentlinkSpeechConfig;
   voiceLlmProvider?: AgentProvider | null;
   voiceLlmProviderExplicit?: boolean;
   voiceLlmModel?: string | null;
@@ -493,8 +493,8 @@ export interface ZenticDaemonConfig {
   };
 }
 
-export interface ZenticDaemon {
-  config: ZenticDaemonConfig;
+export interface ZentlinkDaemon {
+  config: ZentlinkDaemonConfig;
   agentManager: AgentManager;
   agentStorage: AgentStorage;
   terminalManager: TerminalManager;
@@ -508,7 +508,7 @@ export interface ZenticDaemon {
   getServerId(): string;
 }
 
-export interface ZenticDaemonDependencies {
+export interface ZentlinkDaemonDependencies {
   builtinPlugins?: BuiltinPluginLoader;
   hubRelationshipRemote?: HubRelationshipRemote;
   hubRelationshipClock?: HubRelationshipClock;
@@ -520,12 +520,12 @@ export interface ZenticDaemonDependencies {
   };
 }
 
-function resolveBuiltinPluginLoader(dependencies: ZenticDaemonDependencies): BuiltinPluginLoader {
+function resolveBuiltinPluginLoader(dependencies: ZentlinkDaemonDependencies): BuiltinPluginLoader {
   return dependencies.builtinPlugins ?? new BuiltinPluginLoader();
 }
 
 function createBootstrapManagedProcessRegistry(
-  config: Pick<ZenticDaemonConfig, "zenticHome" | "managedProcesses">,
+  config: Pick<ZentlinkDaemonConfig, "zentlinkHome" | "managedProcesses">,
   logger: Logger,
 ): ManagedProcessRegistry {
   if (config.managedProcesses) {
@@ -533,7 +533,7 @@ function createBootstrapManagedProcessRegistry(
   }
 
   return createManagedProcessRegistry({
-    zenticHome: config.zenticHome,
+    zentlinkHome: config.zentlinkHome,
     processTable: createSystemManagedProcessTable(),
     terminateProcess: terminateWithTreeKill,
     logger,
@@ -550,7 +550,7 @@ async function reconcileManagedProcessLedger(
   }
 }
 
-function mountWebUi(app: express.Application, config: ZenticDaemonConfig, logger: Logger): void {
+function mountWebUi(app: express.Application, config: ZentlinkDaemonConfig, logger: Logger): void {
   app.use(
     createWebUiMiddleware({
       enabled: config.webUi?.enabled ?? false,
@@ -561,7 +561,7 @@ function mountWebUi(app: express.Application, config: ZenticDaemonConfig, logger
   );
 }
 
-function resolveExpressTrustProxySetting(config: ZenticDaemonConfig): true | string[] {
+function resolveExpressTrustProxySetting(config: ZentlinkDaemonConfig): true | string[] {
   return config.trustedProxies ?? ["loopback"];
 }
 
@@ -572,7 +572,7 @@ function createInitialRelayConfig(config: ResolvedDaemonSettings): MutableDaemon
   };
 }
 
-function resolveReloadEnv(config: ZenticDaemonConfig): NodeJS.ProcessEnv {
+function resolveReloadEnv(config: ZentlinkDaemonConfig): NodeJS.ProcessEnv {
   return config.configReload?.env ?? process.env;
 }
 
@@ -621,14 +621,14 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
   return initialConfig;
 }
 
-export async function createZenticDaemon(
-  config: ZenticDaemonConfig,
+export async function createZentlinkDaemon(
+  config: ZentlinkDaemonConfig,
   rootLogger: Logger,
-  dependencies: ZenticDaemonDependencies = {},
-): Promise<ZenticDaemon> {
+  dependencies: ZentlinkDaemonDependencies = {},
+): Promise<ZentlinkDaemon> {
   configureGitProcessPolicy(config.git ?? resolveGitProcessPolicy({ env: process.env }));
   const logger = rootLogger.child({ module: "bootstrap" });
-  const obsoleteTimelineDirectory = path.join(config.zenticHome, "agent-timelines");
+  const obsoleteTimelineDirectory = path.join(config.zentlinkHome, "agent-timelines");
   await rm(obsoleteTimelineDirectory, { recursive: true, force: true }).catch((error) => {
     logger.warn(
       { err: error, path: obsoleteTimelineDirectory },
@@ -645,28 +645,33 @@ export async function createZenticDaemon(
     speechConfig: config.speech,
   });
   logger.info({ elapsed: elapsed() }, "Speech service created");
-  const daemonConfigStore = new DaemonConfigStore(config.zenticHome, initialMutableConfig, logger, {
-    relayEnabledMutable: config.relayEnabledMutable ?? true,
-    startupPersisted: config.configReload?.startupPersisted,
-    speech: createSpeechSettingsOwner({
-      zenticHome: config.zenticHome,
-      env: resolveReloadEnv(config),
-      speechService,
-    }),
-    reloadSource: {
-      resolve: (persisted) => {
-        const reloaded = resolveReloadableConfig(persisted, {
-          env: resolveReloadEnv(config),
-          cli: config.configReload?.cli,
-          relayEnabledFallback: config.configReload?.relayEnabledFallback,
-        });
-        return {
-          mutable: createInitialMutableDaemonConfig(reloaded),
-          overrideControlledPaths: reloaded.overrideControlledPaths,
-        };
+  const daemonConfigStore = new DaemonConfigStore(
+    config.zentlinkHome,
+    initialMutableConfig,
+    logger,
+    {
+      relayEnabledMutable: config.relayEnabledMutable ?? true,
+      startupPersisted: config.configReload?.startupPersisted,
+      speech: createSpeechSettingsOwner({
+        zentlinkHome: config.zentlinkHome,
+        env: resolveReloadEnv(config),
+        speechService,
+      }),
+      reloadSource: {
+        resolve: (persisted) => {
+          const reloaded = resolveReloadableConfig(persisted, {
+            env: resolveReloadEnv(config),
+            cli: config.configReload?.cli,
+            relayEnabledFallback: config.configReload?.relayEnabledFallback,
+          });
+          return {
+            mutable: createInitialMutableDaemonConfig(reloaded),
+            overrideControlledPaths: reloaded.overrideControlledPaths,
+          };
+        },
       },
     },
-  });
+  );
   const orchestrationSkills = createOrchestrationSkills(daemonConfigStore);
   void orchestrationSkills.autoUpdate().catch((error) => {
     logger.error({ err: error }, "Failed to maintain orchestration skills at startup");
@@ -678,16 +683,16 @@ export async function createZenticDaemon(
       hasAgent: (id) => agentManager.getAgent(id) !== null,
       usageSession: (id) => agentManager.usageSession(id),
     },
-    managedSources: new ManagedPluginSources(config.zenticHome, {
+    managedSources: new ManagedPluginSources(config.zentlinkHome, {
       registries: config.pluginRegistries,
       defaultUrl: config.pluginRegistryUrl,
     }),
     builtinPlugins: resolveBuiltinPluginLoader(dependencies),
-    settingsDirectory: path.join(config.zenticHome, "plugin-settings"),
+    settingsDirectory: path.join(config.zentlinkHome, "plugin-settings"),
   });
 
-  const serverId = getOrCreateServerId(config.zenticHome, { logger });
-  const daemonKeyPair = await loadOrCreateDaemonKeyPair(config.zenticHome, logger);
+  const serverId = getOrCreateServerId(config.zentlinkHome, { logger });
+  const daemonKeyPair = await loadOrCreateDaemonKeyPair(config.zentlinkHome, logger);
   const managedProcesses = createBootstrapManagedProcessRegistry(config, logger);
   // Reconcile the helper-process ledger in the background so it never blocks the
   // daemon from coming up; terminating a live leftover can take a few seconds.
@@ -723,8 +728,8 @@ export async function createZenticDaemon(
   let boundListenTarget: ListenTarget | null = null;
   let workspaceRegistry: FileBackedWorkspaceRegistry | null = null;
   const terminalManager = await startWorkerTerminalManager({
-    zenticHome: config.zenticHome,
-    zenticVersion: daemonVersion,
+    zentlinkHome: config.zentlinkHome,
+    zentlinkVersion: daemonVersion,
     logger,
     getTerminalActivityUrl: () => createTerminalActivityUrl(boundListenTarget),
   });
@@ -793,8 +798,8 @@ export async function createZenticDaemon(
 
   // CORS - allow same-origin + configured origins
   const fixedAllowedOrigins = [
-    // Packaged desktop renderers use the custom zentic:// protocol scheme.
-    "zentic://app",
+    // Packaged desktop renderers use the custom zentlink:// protocol scheme.
+    "zentlink://app",
     // For TCP, add localhost variants
     ...(listenTarget.type === "tcp"
       ? [
@@ -941,21 +946,21 @@ export async function createZenticDaemon(
 
   const agentStorage = new AgentStorage(config.agentStoragePath, logger);
   const projectRegistry = new FileBackedProjectRegistry(
-    path.join(config.zenticHome, "projects", "projects.json"),
+    path.join(config.zentlinkHome, "projects", "projects.json"),
     logger,
   );
   workspaceRegistry = new FileBackedWorkspaceRegistry(
-    path.join(config.zenticHome, "projects", "workspaces.json"),
+    path.join(config.zentlinkHome, "projects", "workspaces.json"),
     logger,
   );
   const workspaceLabelService = createWorkspaceLabelService({
-    zenticHome: config.zenticHome,
+    zentlinkHome: config.zentlinkHome,
     workspaceRegistry,
   });
   const github = createGitHubService();
   const workspaceGitService = new WorkspaceGitServiceImpl({
     logger,
-    zenticHome: config.zenticHome,
+    zentlinkHome: config.zentlinkHome,
     worktreesRoot: config.worktreesRoot,
     deps: {
       forgeOverrides: { github },
@@ -995,7 +1000,7 @@ export async function createZenticDaemon(
     logger,
   });
   const agentProviderRuntime = await createAgentProviderRuntime({
-    zenticHome: config.zenticHome,
+    zentlinkHome: config.zentlinkHome,
     logger,
     snapshotManager: {
       refreshTimeoutMs: config.providerCatalogRefreshTimeoutMs,
@@ -1031,8 +1036,8 @@ export async function createZenticDaemon(
       workspaceGitService.onWorkspaceStateMayHaveChanged(cwd);
     },
     mcpAuthToken: agentMcpAuthToken,
-    resolveZenticToolPolicy: (provider) =>
-      resolveZenticToolPolicy(provider, daemonConfigStore.get().providers),
+    resolveZentlinkToolPolicy: (provider) =>
+      resolveZentlinkToolPolicy(provider, daemonConfigStore.get().providers),
     logger,
   });
   const syncPluginProviders = () => {
@@ -1069,7 +1074,7 @@ export async function createZenticDaemon(
   logger.info({ elapsed: elapsed() }, "Agent storage initialized");
   await bootstrapWorkspaceRegistries({
     serverId,
-    zenticHome: config.zenticHome,
+    zentlinkHome: config.zentlinkHome,
     agentStorage,
     projectRegistry,
     workspaceRegistry,
@@ -1104,7 +1109,7 @@ export async function createZenticDaemon(
   });
   const checkoutDiffManager = new CheckoutDiffManager({
     logger,
-    zenticHome: config.zenticHome,
+    zentlinkHome: config.zentlinkHome,
     workspaceGitService,
     workspaceRuntimeStore,
   });
@@ -1157,7 +1162,7 @@ export async function createZenticDaemon(
         cwd: workspace.cwd,
         kind: workspace.kind,
         worktreeRoot: workspace.worktreeRoot,
-        isZenticOwnedWorktree: workspace.isZenticOwnedWorktree,
+        isZentlinkOwnedWorktree: workspace.isZentlinkOwnedWorktree,
         mainRepoRoot: workspace.mainRepoRoot,
       }));
   };
@@ -1215,8 +1220,8 @@ export async function createZenticDaemon(
   });
 
   setupAutoArchiveOnMerge({
-    zenticHome: config.zenticHome,
-    zenticWorktreesBaseRoot: config.worktreesRoot,
+    zentlinkHome: config.zentlinkHome,
+    zentlinkWorktreesBaseRoot: config.worktreesRoot,
     daemonConfigStore,
     workspaceGitService,
     github,
@@ -1234,16 +1239,16 @@ export async function createZenticDaemon(
     emitWorkspaceUpdatesForWorkspaceIds: emitWorkspaceUpdatesExternal,
   });
 
-  const createZenticWorktreeForTools = async (
-    input: Parameters<typeof createZenticWorktreeWorkflow>[1],
-    serviceOptions?: Parameters<typeof createZenticWorktreeWorkflow>[2],
+  const createZentlinkWorktreeForTools = async (
+    input: Parameters<typeof createZentlinkWorktreeWorkflow>[1],
+    serviceOptions?: Parameters<typeof createZentlinkWorktreeWorkflow>[2],
   ) => {
-    return createZenticWorktreeWorkflow(
+    return createZentlinkWorktreeWorkflow(
       {
-        zenticHome: config.zenticHome,
+        zentlinkHome: config.zentlinkHome,
         worktreesRoot: config.worktreesRoot,
-        createZenticWorktree: async (workflowInput, workflowOptions) => {
-          return createRegisteredZenticWorktree(workflowInput, {
+        createZentlinkWorktree: async (workflowInput, workflowOptions) => {
+          return createRegisteredZentlinkWorktree(workflowInput, {
             lifecycle: pluginRuntime,
             github,
             ...(workflowOptions?.resolveDefaultBranch
@@ -1291,11 +1296,11 @@ export async function createZenticDaemon(
     agentManager,
     agentStorage,
     logger,
-    zenticHome: config.zenticHome,
+    zentlinkHome: config.zentlinkHome,
     worktreesRoot: config.worktreesRoot,
     terminalManager,
     providerSnapshotManager,
-    createZenticWorktree: createZenticWorktreeForTools,
+    createZentlinkWorktree: createZentlinkWorktreeForTools,
     ensureWorkspaceForCreate: ensureWorkspaceForCreateAndBroadcastExternal,
   };
   const createAgent = (input: Parameters<typeof createAgentCommand>[1]) =>
@@ -1303,8 +1308,8 @@ export async function createZenticDaemon(
   const archiveWorkspaceByIdExternal = (workspaceId: string, requestId: string) =>
     archiveByScope(
       {
-        zenticHome: config.zenticHome,
-        zenticWorktreesBaseRoot: config.worktreesRoot,
+        zentlinkHome: config.zentlinkHome,
+        zentlinkWorktreesBaseRoot: config.worktreesRoot,
         github,
         workspaceGitService,
         agentManager,
@@ -1327,13 +1332,13 @@ export async function createZenticDaemon(
       { scope: { kind: "workspace", workspaceId }, requestId },
     );
   const hubAgentLifecycle = new CreateAgentLifecycleDispatch({
-    zenticHome: config.zenticHome,
+    zentlinkHome: config.zentlinkHome,
     worktreesRoot: config.worktreesRoot,
     agentManager,
     agentStorage,
     github,
     workspaceGitService,
-    createZenticWorktreeWorkflow: createZenticWorktreeForTools,
+    createZentlinkWorktreeWorkflow: createZentlinkWorktreeForTools,
     archiveAgentForClose: (agentId) =>
       archiveAgentCommand({ agentManager, agentStorage, logger }, agentId),
     findWorkspaceIdForCwd: findWorkspaceIdForCwdExternal,
@@ -1349,7 +1354,7 @@ export async function createZenticDaemon(
     logger,
   });
   const hubRelationships = new HubRelationshipController({
-    zenticHome: config.zenticHome,
+    zentlinkHome: config.zentlinkHome,
     hostname: getHostName(),
     serverId,
     daemonPublicKey: daemonKeyPair.publicKeyB64,
@@ -1411,11 +1416,11 @@ export async function createZenticDaemon(
     await emitWorkspaceUpdatesExternal([workspace.workspaceId]);
     return workspace;
   };
-  const createScheduleZenticWorktreeExternal = async (input: {
+  const createScheduleZentlinkWorktreeExternal = async (input: {
     cwd: string;
     firstAgentContext: FirstAgentContext;
   }) => {
-    const result = await createZenticWorktreeForTools({
+    const result = await createZentlinkWorktreeForTools({
       cwd: input.cwd,
       firstAgentContext: input.firstAgentContext,
     });
@@ -1425,8 +1430,8 @@ export async function createZenticDaemon(
   const archiveScheduleWorkspaceExternal = async (workspaceId: string) => {
     await archiveByScope(
       {
-        zenticHome: config.zenticHome,
-        zenticWorktreesBaseRoot: config.worktreesRoot,
+        zentlinkHome: config.zentlinkHome,
+        zentlinkWorktreesBaseRoot: config.worktreesRoot,
         github,
         workspaceGitService,
         agentManager,
@@ -1459,13 +1464,13 @@ export async function createZenticDaemon(
     );
   };
   const scheduleService = new ScheduleService({
-    zenticHome: config.zenticHome,
+    zentlinkHome: config.zentlinkHome,
     logger,
     agentManager,
     agentStorage,
     createAgent,
     createDirectoryWorkspace: createScheduleLocalWorkspaceExternal,
-    createZenticWorktreeWorkspace: createScheduleZenticWorktreeExternal,
+    createZentlinkWorktreeWorkspace: createScheduleZentlinkWorktreeExternal,
     archiveWorkspace: archiveScheduleWorkspaceExternal,
   });
   await scheduleService.start();
@@ -1491,7 +1496,7 @@ export async function createZenticDaemon(
   logger.info({ elapsed: elapsed() }, "Preparing voice and MCP runtime");
 
   const finishSubscriptions = createFinishSubscriptions({
-    store: createJsonFinishSubscriptionStore(config.zenticHome),
+    store: createJsonFinishSubscriptionStore(config.zentlinkHome),
     serverId,
     logger,
     messages: () => {
@@ -1534,8 +1539,8 @@ export async function createZenticDaemon(
   );
 
   const createAgentToolHostDependencies = (
-    runtime: ZenticToolRuntimeContext,
-  ): ZenticToolHostDependencies => ({
+    runtime: ZentlinkToolRuntimeContext,
+  ): ZentlinkToolHostDependencies => ({
     finishSubscriptions: () => finishSubscriptions,
     agentMessages: () => {
       if (!wsServer) throw new Error("Daemon is not accepting agent messages");
@@ -1594,13 +1599,15 @@ export async function createZenticDaemon(
     markWorkspaceArchiving: markWorkspaceArchivingExternal,
     clearWorkspaceArchiving: clearWorkspaceArchivingExternal,
     ensureWorkspaceForCreate: createAgentCommandDependencies.ensureWorkspaceForCreate,
-    createZenticWorktree: createAgentCommandDependencies.createZenticWorktree,
+    createZentlinkWorktree: createAgentCommandDependencies.createZentlinkWorktree,
     browserToolsEnabled: browserToolsPolicy.isEnabled(),
     browserToolsBroker,
-    zenticToolPolicy:
-      runtime.zenticToolPolicy ??
-      (runtime.callerAgentId ? agentManager.getZenticToolPolicy(runtime.callerAgentId) : undefined),
-    zenticHome: config.zenticHome,
+    zentlinkToolPolicy:
+      runtime.zentlinkToolPolicy ??
+      (runtime.callerAgentId
+        ? agentManager.getZentlinkToolPolicy(runtime.callerAgentId)
+        : undefined),
+    zentlinkHome: config.zentlinkHome,
     worktreesRoot: config.worktreesRoot,
     callerAgentId: runtime.callerAgentId,
     enableVoiceTools: runtime.enableVoiceTools,
@@ -1609,15 +1616,15 @@ export async function createZenticDaemon(
     resolveCallerContext: (agentId) => wsServer?.resolveVoiceCallerContext(agentId) ?? null,
     logger,
   });
-  const createAgentToolCatalog = (runtime: ZenticToolRuntimeContext) =>
-    createZenticToolCatalog(createAgentToolHostDependencies(runtime));
+  const createAgentToolCatalog = (runtime: ZentlinkToolRuntimeContext) =>
+    createZentlinkToolCatalog(createAgentToolHostDependencies(runtime));
   const setAgentProviderToolsEnabled = (enabled: boolean) => {
-    agentProviderRuntime.setZenticToolCatalog(
-      enabled ? createZenticAgentToolManifest(createAgentToolHostDependencies({})) : null,
+    agentProviderRuntime.setZentlinkToolCatalog(
+      enabled ? createZentlinkAgentToolManifest(createAgentToolHostDependencies({})) : null,
     );
   };
-  agentManager.setZenticToolCatalogFactory(createAgentToolCatalog);
-  agentManager.setZenticToolsEnabled(config.mcpInjectIntoAgents !== false);
+  agentManager.setZentlinkToolCatalogFactory(createAgentToolCatalog);
+  agentManager.setZentlinkToolsEnabled(config.mcpInjectIntoAgents !== false);
   setAgentProviderToolsEnabled(config.mcpEnabled !== false && config.mcpInjectIntoAgents !== false);
 
   let mcpEnabled = config.mcpEnabled ?? true;
@@ -1629,8 +1636,8 @@ export async function createZenticDaemon(
       const agentMcpServer = await createAgentMcpServer(
         createAgentToolHostDependencies({
           callerAgentId,
-          zenticToolPolicy: callerAgentId
-            ? agentManager.getZenticToolPolicy(callerAgentId)
+          zentlinkToolPolicy: callerAgentId
+            ? agentManager.getZentlinkToolPolicy(callerAgentId)
             : undefined,
         }),
       );
@@ -1753,7 +1760,7 @@ export async function createZenticDaemon(
   const start = async () => {
     let mainStarted = false;
     try {
-      localCredential = await writeLocalCredential(config.zenticHome);
+      localCredential = await writeLocalCredential(config.zentlinkHome);
       if (serviceProxyListenTarget) {
         const boundServiceProxyTarget = await serviceProxy.startStandalone({
           listenTarget: serviceProxyListenTarget,
@@ -1784,17 +1791,19 @@ export async function createZenticDaemon(
             agentMcpBaseUrl =
               !mcpEnabled || config.mcpInjectIntoAgents === false ? null : mcpBaseUrl;
             agentManager.setMcpBaseUrl(agentMcpBaseUrl);
-            agentManager.setZenticToolsEnabled(mcpEnabled && config.mcpInjectIntoAgents !== false);
+            agentManager.setZentlinkToolsEnabled(
+              mcpEnabled && config.mcpInjectIntoAgents !== false,
+            );
             daemonConfigStore.onFieldChange("mcp.enabled", (value) => {
               mcpEnabled = value !== false;
               const inject = daemonConfigStore.get().mcp.injectIntoAgents !== false;
               agentManager.setMcpBaseUrl(mcpEnabled && inject ? mcpBaseUrl : null);
-              agentManager.setZenticToolsEnabled(mcpEnabled && inject);
+              agentManager.setZentlinkToolsEnabled(mcpEnabled && inject);
               setAgentProviderToolsEnabled(mcpEnabled && inject);
             });
             daemonConfigStore.onFieldChange("mcp.injectIntoAgents", (value) => {
               agentManager.setMcpBaseUrl(mcpEnabled && value ? mcpBaseUrl : null);
-              agentManager.setZenticToolsEnabled(mcpEnabled && value !== false);
+              agentManager.setZentlinkToolsEnabled(mcpEnabled && value !== false);
               setAgentProviderToolsEnabled(mcpEnabled && value !== false);
             });
             daemonConfigStore.onFieldChange("appendSystemPrompt", (value) => {
@@ -1836,7 +1845,7 @@ export async function createZenticDaemon(
               agentManager,
               agentStorage,
               downloadTokenStore,
-              config.zenticHome,
+              config.zentlinkHome,
               daemonConfigStore,
               mcpBaseUrl,
               {
@@ -1903,7 +1912,7 @@ export async function createZenticDaemon(
               orchestrationSkills,
               workspaceLabelService,
             );
-            pluginRuntime.bindZenticSessionHost(wsServer);
+            pluginRuntime.bindZentlinkSessionHost(wsServer);
             await pluginRuntime.start();
             providerSnapshotManager.settlePluginProviders();
             restartRecovery.resumePending();
@@ -1966,7 +1975,7 @@ export async function createZenticDaemon(
       scriptHealthMonitor.start();
     } catch (error) {
       localCredential = null;
-      await deleteLocalCredential(config.zenticHome);
+      await deleteLocalCredential(config.zentlinkHome);
       unsubscribePluginProviders();
       unsubscribePluginSessionChanges();
       await pluginRuntime.stopAllPlugins().catch(() => undefined);
@@ -1984,7 +1993,7 @@ export async function createZenticDaemon(
     const keepTerminals = options?.keepTerminals === true;
     let terminalShutdownError: unknown = null;
     localCredential = null;
-    await deleteLocalCredential(config.zenticHome);
+    await deleteLocalCredential(config.zentlinkHome);
     // Stop tracking plugin provider registrations before anything tears plugins
     // down, so plugin shutdown cannot withdraw a provider from under an agent
     // that is still open. Plugins themselves are stopped once every session

@@ -86,7 +86,7 @@ function makeProject(overrides?: Partial<ProjectPlacementPayload>): ProjectPlace
       currentBranch: null,
       remoteUrl: null,
       worktreeRoot: null,
-      isZenticOwnedWorktree: false,
+      isZentlinkOwnedWorktree: false,
       mainRepoRoot: null,
     },
     ...overrides,

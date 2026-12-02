@@ -1,8 +1,8 @@
 import {
   encodeTerminalKeyInput,
   type TerminalKeyInput,
-} from "@getzentic/protocol/terminal-key-input";
-import type { TerminalInputModeState } from "@getzentic/protocol/terminal-input-mode";
+} from "@getzentlink/protocol/terminal-key-input";
+import type { TerminalInputModeState } from "@getzentlink/protocol/terminal-input-mode";
 import { normalizeTerminalTransportKey } from "@/utils/terminal-keys";
 
 export interface TerminalKeyModifierState {

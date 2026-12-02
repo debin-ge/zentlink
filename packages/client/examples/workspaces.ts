@@ -1,7 +1,7 @@
-import { createZenticClient, type ZenticClient } from "@getzentic/client";
+import { createZentlinkClient, type ZentlinkClient } from "@getzentlink/client";
 
-export function createClient(url: string): ZenticClient {
-  return createZenticClient({
+export function createClient(url: string): ZentlinkClient {
+  return createZentlinkClient({
     url,
   });
 }

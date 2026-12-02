@@ -1,5 +1,5 @@
 import type { DaemonTarget } from "../../utils/daemon-target.js";
-import { createZenticApi } from "@getzentic/client";
+import { createZentlinkApi } from "@getzentlink/client";
 import { connectToDaemon, getDaemonHost } from "../../utils/client.js";
 import type { CommandError, CommandOptions } from "../../output/index.js";
 
@@ -16,14 +16,14 @@ export async function connectTerminalClient(target: DaemonTarget) {
   const daemonHost = getDaemonHost({ target });
   try {
     const client = await connectToDaemon({ target });
-    return { client: createZenticApi(client), daemonHost, close: () => client.close() };
+    return { client: createZentlinkApi(client), daemonHost, close: () => client.close() };
   } catch (err) {
     if (err && typeof err === "object" && "code" in err) throw err;
     const message = err instanceof Error ? err.message : String(err);
     const error: CommandError = {
       code: "DAEMON_NOT_RUNNING",
       message: `Cannot connect to daemon at ${daemonHost}: ${message}`,
-      details: "Start the daemon with: zentic daemon start",
+      details: "Start the daemon with: zentlink daemon start",
     };
     throw error;
   }

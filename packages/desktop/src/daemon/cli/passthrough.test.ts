@@ -6,7 +6,7 @@ import {
 } from "./passthrough";
 
 const originalDefaultApp = process.defaultApp;
-const originalDesktopCli = process.env.ZENTIC_DESKTOP_CLI;
+const originalDesktopCli = process.env.ZENTLINK_DESKTOP_CLI;
 
 function setDefaultApp(value: boolean): void {
   Object.defineProperty(process, "defaultApp", {
@@ -19,16 +19,16 @@ describe("passthrough CLI", () => {
   afterEach(() => {
     setDefaultApp(originalDefaultApp);
     if (originalDesktopCli === undefined) {
-      delete process.env.ZENTIC_DESKTOP_CLI;
+      delete process.env.ZENTLINK_DESKTOP_CLI;
     } else {
-      process.env.ZENTIC_DESKTOP_CLI = originalDesktopCli;
+      process.env.ZENTLINK_DESKTOP_CLI = originalDesktopCli;
     }
   });
 
   it("returns null when no CLI args are provided", () => {
     expect(
       parsePassthroughCliArgs({
-        argv: ["/Applications/Zentic.app/Contents/MacOS/Zentic"],
+        argv: ["/Applications/Zentlink.app/Contents/MacOS/Zentlink"],
         isDefaultApp: false,
         forceCli: false,
       }),
@@ -38,7 +38,7 @@ describe("passthrough CLI", () => {
   it("ignores macOS GUI launch arguments", () => {
     expect(
       parsePassthroughCliArgs({
-        argv: ["/Applications/Zentic.app/Contents/MacOS/Zentic", "-psn_0_12345"],
+        argv: ["/Applications/Zentlink.app/Contents/MacOS/Zentlink", "-psn_0_12345"],
         isDefaultApp: false,
         forceCli: false,
       }),
@@ -48,7 +48,7 @@ describe("passthrough CLI", () => {
   it("ignores --no-sandbox injected by Linux wrapper", () => {
     expect(
       parsePassthroughCliArgs({
-        argv: ["/usr/bin/Zentic", "--no-sandbox", "status"],
+        argv: ["/usr/bin/Zentlink", "--no-sandbox", "status"],
         isDefaultApp: false,
         forceCli: false,
       }),
@@ -58,7 +58,7 @@ describe("passthrough CLI", () => {
   it("returns null when only --no-sandbox is present", () => {
     expect(
       parsePassthroughCliArgs({
-        argv: ["/usr/bin/Zentic", "--no-sandbox"],
+        argv: ["/usr/bin/Zentlink", "--no-sandbox"],
         isDefaultApp: false,
         forceCli: false,
       }),
@@ -70,9 +70,9 @@ describe("passthrough CLI", () => {
       parsePassthroughCliArgs({
         argv: [
           "/nix/store/electron/bin/electron",
-          "/nix/store/zentic-desktop/share/zentic-desktop/electron-app",
+          "/nix/store/zentlink-desktop/share/zentlink-desktop/electron-app",
           "--no-sandbox",
-          "--class=zentic-desktop",
+          "--class=zentlink-desktop",
           "daemon",
           "status",
         ],
@@ -85,7 +85,7 @@ describe("passthrough CLI", () => {
   it("ignores Electron remote debugging switches", () => {
     expect(
       parsePassthroughCliArgs({
-        argv: ["/usr/bin/Zentic", "--remote-debugging-port=9233"],
+        argv: ["/usr/bin/Zentlink", "--remote-debugging-port=9233"],
         isDefaultApp: false,
         forceCli: false,
       }),
@@ -95,7 +95,7 @@ describe("passthrough CLI", () => {
   it("preserves CLI flags for direct app invocations", () => {
     expect(
       parsePassthroughCliArgs({
-        argv: ["/Applications/Zentic.app/Contents/MacOS/Zentic", "--version"],
+        argv: ["/Applications/Zentlink.app/Contents/MacOS/Zentlink", "--version"],
         isDefaultApp: false,
         forceCli: false,
       }),
@@ -105,7 +105,11 @@ describe("passthrough CLI", () => {
   it("passes --open-project through as a normal CLI arg", () => {
     expect(
       parsePassthroughCliArgs({
-        argv: ["/Applications/Zentic.app/Contents/MacOS/Zentic", "--open-project", "/tmp/project"],
+        argv: [
+          "/Applications/Zentlink.app/Contents/MacOS/Zentlink",
+          "--open-project",
+          "/tmp/project",
+        ],
         isDefaultApp: false,
         forceCli: false,
       }),
@@ -115,7 +119,7 @@ describe("passthrough CLI", () => {
   it("forces CLI mode for shim launches even without args", () => {
     expect(
       parsePassthroughCliArgs({
-        argv: ["/Applications/Zentic.app/Contents/MacOS/Zentic"],
+        argv: ["/Applications/Zentlink.app/Contents/MacOS/Zentlink"],
         isDefaultApp: false,
         forceCli: true,
       }),
@@ -124,11 +128,11 @@ describe("passthrough CLI", () => {
 
   it("parses terminal args for direct app CLI passthrough", () => {
     setDefaultApp(false);
-    delete process.env.ZENTIC_DESKTOP_CLI;
+    delete process.env.ZENTLINK_DESKTOP_CLI;
 
     expect(
       parsePassthroughCliArgsFromArgv([
-        "/Applications/Zentic.app/Contents/MacOS/Zentic",
+        "/Applications/Zentlink.app/Contents/MacOS/Zentlink",
         "daemon",
         "set-password",
       ]),

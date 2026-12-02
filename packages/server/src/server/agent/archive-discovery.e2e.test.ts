@@ -9,15 +9,15 @@ import { z } from "zod";
 import {
   AgentListItemPayloadSchema,
   AgentSnapshotPayloadSchema,
-} from "@getzentic/protocol/messages";
-import { createTestZenticDaemon } from "../test-utils/zentic-daemon.js";
+} from "@getzentlink/protocol/messages";
+import { createTestZentlinkDaemon } from "../test-utils/zentlink-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { CodexAppServerAgentClient } from "./providers/codex-app-server-agent.js";
 import { ClaudeAgentClient } from "./providers/claude/agent.js";
 
 // Opt in to the same workflow with the installed providers instead of test clients.
-const real = process.env.ZENTIC_ARCHIVE_REAL === "1";
+const real = process.env.ZENTLINK_ARCHIVE_REAL === "1";
 const StatusSchema = z.object({ snapshot: AgentSnapshotPayloadSchema });
 const ListSchema = z.object({ agents: z.array(AgentListItemPayloadSchema) });
 
@@ -26,7 +26,7 @@ test.each(["codex", "claude"] as const)(
   async (provider) => {
     const cwd = await mkdtemp(path.join(os.tmpdir(), "archive-discovery-"));
     const logger = pino({ level: "silent" });
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       agentClients: real
         ? {
             [provider]:

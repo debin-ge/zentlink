@@ -1,6 +1,6 @@
 import { basename } from "node:path";
 
-import { isZenticOwnedWorktreeCwd } from "../../utils/worktree.js";
+import { isZentlinkOwnedWorktreeCwd } from "../../utils/worktree.js";
 import {
   archiveByScope,
   resolveWorkspaceIdAtPath,
@@ -8,24 +8,24 @@ import {
   type ArchiveScope,
 } from "../workspace-archive-service.js";
 import type {
-  CreateZenticWorktreeInput,
-  CreateZenticWorktreeResult,
-} from "../zentic-worktree-service.js";
+  CreateZentlinkWorktreeInput,
+  CreateZentlinkWorktreeResult,
+} from "../zentlink-worktree-service.js";
 import { toWorktreeWireError, type WorktreeWireError } from "../worktree-errors.js";
 import type { WorkspaceGitService, WorkspaceGitWorktreeInfo } from "../workspace-git-service.js";
 
-export interface ListZenticWorktreesCommandDependencies {
+export interface ListZentlinkWorktreesCommandDependencies {
   workspaceGitService: Pick<WorkspaceGitService, "listWorktrees">;
 }
 
-export interface ListZenticWorktreesCommandInput {
+export interface ListZentlinkWorktreesCommandInput {
   cwd: string;
   reason?: string;
 }
 
-export async function listZenticWorktreesCommand(
-  dependencies: ListZenticWorktreesCommandDependencies,
-  input: ListZenticWorktreesCommandInput,
+export async function listZentlinkWorktreesCommand(
+  dependencies: ListZentlinkWorktreesCommandDependencies,
+  input: ListZentlinkWorktreesCommandInput,
 ): Promise<WorkspaceGitWorktreeInfo[]> {
   if (input.reason) {
     return dependencies.workspaceGitService.listWorktrees(input.cwd, { reason: input.reason });
@@ -33,24 +33,27 @@ export async function listZenticWorktreesCommand(
   return dependencies.workspaceGitService.listWorktrees(input.cwd);
 }
 
-type CreateZenticWorktreeWorkflow<Result extends CreateZenticWorktreeResult> = (
-  input: CreateZenticWorktreeInput,
+type CreateZentlinkWorktreeWorkflow<Result extends CreateZentlinkWorktreeResult> = (
+  input: CreateZentlinkWorktreeInput,
 ) => Promise<Result>;
 
-export interface CreateZenticWorktreeCommandDependencies<
-  Result extends CreateZenticWorktreeResult = CreateZenticWorktreeResult,
+export interface CreateZentlinkWorktreeCommandDependencies<
+  Result extends CreateZentlinkWorktreeResult = CreateZentlinkWorktreeResult,
 > {
-  zenticHome?: string;
+  zentlinkHome?: string;
   worktreesRoot?: string;
-  createZenticWorktreeWorkflow?: CreateZenticWorktreeWorkflow<Result>;
+  createZentlinkWorktreeWorkflow?: CreateZentlinkWorktreeWorkflow<Result>;
 }
 
-export type CreateZenticWorktreeCommandInput = Omit<CreateZenticWorktreeInput, "zenticHome"> & {
-  zenticHome?: string;
+export type CreateZentlinkWorktreeCommandInput = Omit<
+  CreateZentlinkWorktreeInput,
+  "zentlinkHome"
+> & {
+  zentlinkHome?: string;
   worktreesRoot?: string;
 };
 
-export type CreateZenticWorktreeCommandResult<Result extends CreateZenticWorktreeResult> =
+export type CreateZentlinkWorktreeCommandResult<Result extends CreateZentlinkWorktreeResult> =
   | {
       ok: true;
       createdWorktree: Result;
@@ -61,19 +64,19 @@ export type CreateZenticWorktreeCommandResult<Result extends CreateZenticWorktre
       cause: unknown;
     };
 
-export async function createZenticWorktreeCommand<Result extends CreateZenticWorktreeResult>(
-  dependencies: CreateZenticWorktreeCommandDependencies<Result>,
-  input: CreateZenticWorktreeCommandInput,
-): Promise<CreateZenticWorktreeCommandResult<Result>> {
+export async function createZentlinkWorktreeCommand<Result extends CreateZentlinkWorktreeResult>(
+  dependencies: CreateZentlinkWorktreeCommandDependencies<Result>,
+  input: CreateZentlinkWorktreeCommandInput,
+): Promise<CreateZentlinkWorktreeCommandResult<Result>> {
   try {
-    if (!dependencies.createZenticWorktreeWorkflow) {
-      throw new Error("Zentic worktree service is not configured");
+    if (!dependencies.createZentlinkWorktreeWorkflow) {
+      throw new Error("Zentlink worktree service is not configured");
     }
 
-    const createdWorktree = await dependencies.createZenticWorktreeWorkflow({
+    const createdWorktree = await dependencies.createZentlinkWorktreeWorkflow({
       ...input,
 
-      zenticHome: input.zenticHome ?? dependencies.zenticHome,
+      zentlinkHome: input.zentlinkHome ?? dependencies.zentlinkHome,
       worktreesRoot: input.worktreesRoot ?? dependencies.worktreesRoot,
     });
     return { ok: true, createdWorktree };
@@ -124,9 +127,9 @@ export async function archiveCommand(
 ): Promise<ArchiveCommandResult> {
   const targetPath = await resolveArchiveTarget(dependencies, input);
   const scope = input.scope ?? "workspace";
-  const ownership = await isZenticOwnedWorktreeCwd(targetPath, {
-    zenticHome: dependencies.zenticHome,
-    worktreesRoot: dependencies.zenticWorktreesBaseRoot,
+  const ownership = await isZentlinkOwnedWorktreeCwd(targetPath, {
+    zentlinkHome: dependencies.zentlinkHome,
+    worktreesRoot: dependencies.zentlinkWorktreesBaseRoot,
   });
 
   if (scope === "worktree") {
@@ -134,7 +137,7 @@ export async function archiveCommand(
       return {
         ok: false,
         code: "NOT_ALLOWED",
-        message: "Worktree is not a Zentic-owned worktree",
+        message: "Worktree is not a Zentlink-owned worktree",
         removedAgents: [],
       };
     }
@@ -195,7 +198,7 @@ async function resolveArchiveTarget(
     const worktrees = await dependencies.workspaceGitService.listWorktrees(repoRoot);
     const match = worktrees.find((entry) => entry.branchName === input.branchName);
     if (!match) {
-      throw new Error(`Zentic worktree not found for branch ${input.branchName}`);
+      throw new Error(`Zentlink worktree not found for branch ${input.branchName}`);
     }
     return match.path;
   }
@@ -217,8 +220,8 @@ async function resolveWorktreeSlugPath(
     const found = worktrees.map((entry) => basename(entry.path));
     throw new Error(
       found.length > 0
-        ? `Zentic worktree not found for slug ${worktreeSlug}: found ${found.join(", ")}`
-        : `Zentic worktree not found for slug ${worktreeSlug}`,
+        ? `Zentlink worktree not found for slug ${worktreeSlug}: found ${found.join(", ")}`
+        : `Zentlink worktree not found for slug ${worktreeSlug}`,
     );
   }
   return match.path;

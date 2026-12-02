@@ -1,18 +1,18 @@
-import type { JsonValue } from "@getzentic/protocol/agent-types";
-import type { PluginHookAgent } from "@getzentic/plugin/server";
-import { UsageScopeSchema, type UsageScope } from "@getzentic/plugin/server/usage";
+import type { JsonValue } from "@getzentlink/protocol/agent-types";
+import type { PluginHookAgent } from "@getzentlink/plugin/server";
+import { UsageScopeSchema, type UsageScope } from "@getzentlink/plugin/server/usage";
 import type {
   ProviderConnectRequest,
   ProviderCatalogOptions,
   ProviderEvent,
   ProviderInput,
   ProviderStatusRequest,
-} from "@getzentic/plugin/server/provider";
+} from "@getzentlink/plugin/server/provider";
 import {
   ProviderEventSchema,
   ProviderInputSchema,
   ProviderLaunchSchema,
-} from "@getzentic/plugin/server/provider";
+} from "@getzentlink/plugin/server/provider";
 import { z } from "zod";
 
 export interface PluginProviderMetadata {
@@ -83,8 +83,8 @@ export type PluginProcessRequest =
     }
   | { type: "provider.close"; connectionId: string }
   | { type: "shutdown" }
-  | { type: "zentic_frame"; data: string | Uint8Array; isBinary: boolean }
-  | { type: "zentic_close" };
+  | { type: "zentlink_frame"; data: string | Uint8Array; isBinary: boolean }
+  | { type: "zentlink_close" };
 
 export type PluginProcessMessage =
   | { type: "settings.changed"; settingsId: string }
@@ -118,8 +118,8 @@ export type PluginProcessMessage =
     }
   | { type: "provider.event"; connectionId: string; event: ProviderEvent }
   | { type: "provider.closed"; connectionId: string; error?: string }
-  | { type: "zentic_frame"; data: string | Uint8Array; isBinary: boolean }
-  | { type: "zentic_close" };
+  | { type: "zentlink_frame"; data: string | Uint8Array; isBinary: boolean }
+  | { type: "zentlink_close" };
 
 const hooksSchema = z.array(z.string());
 
@@ -282,8 +282,8 @@ export const PluginProcessRequestSchema: z.ZodType<PluginProcessRequest> = z.dis
       .strict(),
     z.object({ type: z.literal("provider.close"), connectionId: z.string().min(1) }).strict(),
     z.object({ type: z.literal("shutdown") }).strict(),
-    z.object({ type: z.literal("zentic_frame"), ...frameFields }).strict(),
-    z.object({ type: z.literal("zentic_close") }).strict(),
+    z.object({ type: z.literal("zentlink_frame"), ...frameFields }).strict(),
+    z.object({ type: z.literal("zentlink_close") }).strict(),
   ],
 );
 
@@ -367,7 +367,7 @@ export const PluginProcessMessageSchema: z.ZodType<PluginProcessMessage> = z.dis
         error: z.string().optional(),
       })
       .strict(),
-    z.object({ type: z.literal("zentic_frame"), ...frameFields }).strict(),
-    z.object({ type: z.literal("zentic_close") }).strict(),
+    z.object({ type: z.literal("zentlink_frame"), ...frameFields }).strict(),
+    z.object({ type: z.literal("zentlink_close") }).strict(),
   ],
 );

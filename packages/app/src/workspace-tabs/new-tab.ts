@@ -1,6 +1,6 @@
 import { generateMessageId } from "@/types/stream";
 import type { WorkspaceTab } from "@/workspace-tabs/model";
-import type { TerminalProfile } from "@getzentic/protocol/messages";
+import type { TerminalProfile } from "@getzentlink/protocol/messages";
 
 export type NewTabSelection =
   | { kind: "target"; target: WorkspaceTab["target"] }

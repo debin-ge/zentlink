@@ -15,7 +15,7 @@ interface ScriptedTurn {
   isError: boolean;
   // Failed API attempts Claude Code reports before the turn ends, as `api_retry` messages.
   apiRetries?: { status: number; error: string }[];
-  // Hold the turn after its retries until Zentic interrupts Claude, as a stuck retry loop would.
+  // Hold the turn after its retries until Zentlink interrupts Claude, as a stuck retry loop would.
   untilInterrupted?: boolean;
   subtype?:
     | "error_max_turns"

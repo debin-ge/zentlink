@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 
 const APPLE_SILICON_DMG =
-  /\/debin-ge\/zentic\/releases\/download\/v[^/]+\/Zentic-[^/]+-arm64\.dmg$/;
+  /\/debin-ge\/zentlink\/releases\/download\/v[^/]+\/Zentlink-[^/]+-arm64\.dmg$/;
 
 async function openDownloadPage(page: Page) {
   // Serve a stand-in file so the test never downloads a real release.
@@ -10,7 +10,7 @@ async function openDownloadPage(page: Page) {
       status: 200,
       headers: {
         "content-type": "application/octet-stream",
-        "content-disposition": "attachment; filename=Zentic.dmg",
+        "content-disposition": "attachment; filename=Zentlink.dmg",
       },
       body: "dmg",
     }),
@@ -30,7 +30,9 @@ test("a download button opens the thanks page and requests the file", async ({ p
 
   await fileRequest;
   await expect(page).toHaveURL(/\/download\/thanks\?file=/);
-  await expect(page.getByRole("heading", { name: "Thanks for downloading Zentic" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Thanks for downloading Zentlink" }),
+  ).toBeVisible();
   await expect(page.getByRole("link", { name: "Try again" })).toHaveAttribute(
     "href",
     APPLE_SILICON_DMG,

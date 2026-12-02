@@ -6,13 +6,13 @@ import { loadConfig } from "./config.js";
 
 const roots: string[] = [];
 
-async function createZenticHome(config: unknown): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "zentic-config-plugins-"));
+async function createZentlinkHome(config: unknown): Promise<string> {
+  const root = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-plugins-"));
   roots.push(root);
-  const zenticHome = path.join(root, ".zentic");
-  await mkdir(zenticHome, { recursive: true });
-  await writeFile(path.join(zenticHome, "config.json"), JSON.stringify(config, null, 2));
-  return zenticHome;
+  const zentlinkHome = path.join(root, ".zentlink");
+  await mkdir(zentlinkHome, { recursive: true });
+  await writeFile(path.join(zentlinkHome, "config.json"), JSON.stringify(config, null, 2));
+  return zentlinkHome;
 }
 
 describe("daemon plugin config", () => {
@@ -21,13 +21,13 @@ describe("daemon plugin config", () => {
   });
 
   test("defaults plugins off when config is absent", async () => {
-    const home = await createZenticHome({ version: 1 });
+    const home = await createZentlinkHome({ version: 1 });
 
     expect(loadConfig(home, { env: {} }).pluginsEnabled).toBe(false);
   });
 
   test("loads the explicit plugin opt-in", async () => {
-    const home = await createZenticHome({ version: 1, pluginsEnabled: true });
+    const home = await createZentlinkHome({ version: 1, pluginsEnabled: true });
 
     expect(loadConfig(home, { env: {} }).pluginsEnabled).toBe(true);
   });

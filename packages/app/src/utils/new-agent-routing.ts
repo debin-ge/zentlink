@@ -38,9 +38,9 @@ export function resolveSelectedAgentForNewAgent(input: {
   return parseHostAgentRouteFromPathname(input.pathname) ?? parseAgentKey(input.selectedAgentId);
 }
 
-function inferMainRepoRootFromZenticWorktreePath(cwd: string): string | null {
+function inferMainRepoRootFromZentlinkWorktreePath(cwd: string): string | null {
   const normalizedPath = cwd.replace(/\\/g, "/");
-  const marker = "/.zentic/worktrees";
+  const marker = "/.zentlink/worktrees";
   const markerIndex = normalizedPath.indexOf(marker);
   if (markerIndex <= 0) {
     return null;
@@ -58,12 +58,12 @@ export function resolveNewAgentWorkingDir(
   cwd: string,
   checkout: CheckoutStatusPayload | null,
 ): string {
-  const explicitMainRepoRoot = checkout?.isZenticOwnedWorktree
+  const explicitMainRepoRoot = checkout?.isZentlinkOwnedWorktree
     ? checkout.mainRepoRoot?.trim() || null
     : null;
   if (explicitMainRepoRoot) {
     return explicitMainRepoRoot;
   }
 
-  return inferMainRepoRootFromZenticWorktreePath(cwd) ?? cwd;
+  return inferMainRepoRootFromZentlinkWorktreePath(cwd) ?? cwd;
 }

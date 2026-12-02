@@ -6,7 +6,10 @@ import pino from "pino";
 
 import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 
 function sanitizeClaudeProjectPath(cwd: string): string {
   return cwd.replace(/[\\/._:]/g, "-");
@@ -59,7 +62,7 @@ describe("daemon E2E - refresh rehydrates timeline from on-disk session", () => 
   let prevClaudeConfigDir: string | undefined;
   let cwd: string;
   let sessionFile: string;
-  let daemon: TestZenticDaemon | undefined;
+  let daemon: TestZentlinkDaemon | undefined;
   let client: DaemonClient | undefined;
 
   const sessionId = "external-edits-session";
@@ -101,7 +104,7 @@ describe("daemon E2E - refresh rehydrates timeline from on-disk session", () => 
 
   test("refresh picks up entries appended externally and advances the epoch", async () => {
     const logger = pino({ level: "silent" });
-    daemon = await createTestZenticDaemon({
+    daemon = await createTestZentlinkDaemon({
       agentClients: {
         claude: new ClaudeAgentClient({
           logger,

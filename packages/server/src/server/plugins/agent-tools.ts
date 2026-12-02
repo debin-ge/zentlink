@@ -6,7 +6,7 @@ import type {
   PluginHookContext,
   PluginSessionOpenRequest,
   PluginHookAgent,
-} from "@getzentic/plugin/server";
+} from "@getzentlink/plugin/server";
 import { toJsonSchemaCompat } from "@modelcontextprotocol/sdk/server/zod-json-schema-compat.js";
 
 export const agentToolMetadataSchema = z
@@ -88,7 +88,7 @@ export class PluginAgentTools {
     agent: PluginHookAgent,
     name: string,
     input: unknown,
-    zentic: PluginHookContext["zentic"],
+    zentlink: PluginHookContext["zentlink"],
   ): Promise<AgentToolResult> {
     const controller = new AbortController();
     this.calls.set(requestId, { agentId: agent.id, controller });
@@ -99,7 +99,7 @@ export class PluginAgentTools {
       controller.signal.throwIfAborted();
       const result = await tool.execute(
         parsed,
-        withPaseoAlias({ agent, zentic, signal: controller.signal }),
+        withPaseoAlias({ agent, zentlink, signal: controller.signal }),
       );
       controller.signal.throwIfAborted();
       return result;

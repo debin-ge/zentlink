@@ -1,6 +1,6 @@
 ---
 title: TypeScript SDK
-description: Run Zentic coding agents from a TypeScript program.
+description: Run Zentlink coding agents from a TypeScript program.
 nav: Overview
 order: 50
 category: TypeScript SDK
@@ -8,9 +8,9 @@ category: TypeScript SDK
 
 # TypeScript SDK
 
-`@getzentic/client` is a TypeScript library that drives a Zentic daemon from your own program. You pick a provider and model, give an agent a prompt and a directory, and wait for the answer.
+`@getzentlink/client` is a TypeScript library that drives a Zentlink daemon from your own program. You pick a provider and model, give an agent a prompt and a directory, and wait for the answer.
 
-The daemon does the work: it launches the provider CLI, keeps the session alive, and streams it to the Zentic app. Your program is a client. Agents you create show up in Zentic next to the ones you started by hand, and they stay there after your program exits.
+The daemon does the work: it launches the provider CLI, keeps the session alive, and streams it to the Zentlink app. Your program is a client. Agents you create show up in Zentlink next to the ones you started by hand, and they stay there after your program exits.
 
 Use it to:
 
@@ -22,7 +22,7 @@ Use it to:
 ## Start a daemon
 
 ```bash
-npx @getzentic/cli
+npx @getzentlink/cli
 ```
 
 It listens on `ws://127.0.0.1:6767/ws`.
@@ -30,9 +30,9 @@ It listens on `ws://127.0.0.1:6767/ws`.
 ## Run an agent
 
 ```ts
-import { createZenticClient } from "@getzentic/client";
+import { createZentlinkClient } from "@getzentlink/client";
 
-const client = createZenticClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createZentlinkClient({ url: "ws://127.0.0.1:6767/ws" });
 await client.connect();
 
 const agent = await client.agents.create({

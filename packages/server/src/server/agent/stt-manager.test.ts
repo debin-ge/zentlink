@@ -104,7 +104,7 @@ describe("STTManager", () => {
     try {
       writeFileSync(path.join(home, "config.json"), JSON.stringify(params.persisted ?? {}));
       const result = resolveSpeechConfig({
-        zenticHome: home,
+        zentlinkHome: home,
         env: params.env ?? {},
         persisted: loadPersistedConfig(home),
       });
@@ -132,21 +132,21 @@ describe("STTManager", () => {
     expect(fakeStt.lastLanguage).toBe("en");
   });
 
-  it("uses ZENTIC_VOICE_LANGUAGE over ZENTIC_DICTATION_LANGUAGE", async () => {
+  it("uses ZENTLINK_VOICE_LANGUAGE over ZENTLINK_DICTATION_LANGUAGE", async () => {
     const fakeStt = await transcribeWithResolvedVoiceLanguage({
       env: {
-        ZENTIC_VOICE_LANGUAGE: "pt",
-        ZENTIC_DICTATION_LANGUAGE: "es",
+        ZENTLINK_VOICE_LANGUAGE: "pt",
+        ZENTLINK_DICTATION_LANGUAGE: "es",
       } as NodeJS.ProcessEnv,
     });
 
     expect(fakeStt.lastLanguage).toBe("pt");
   });
 
-  it("uses ZENTIC_DICTATION_LANGUAGE when ZENTIC_VOICE_LANGUAGE is unset", async () => {
+  it("uses ZENTLINK_DICTATION_LANGUAGE when ZENTLINK_VOICE_LANGUAGE is unset", async () => {
     const fakeStt = await transcribeWithResolvedVoiceLanguage({
       env: {
-        ZENTIC_DICTATION_LANGUAGE: "pt",
+        ZENTLINK_DICTATION_LANGUAGE: "pt",
       } as NodeJS.ProcessEnv,
     });
 
@@ -156,8 +156,8 @@ describe("STTManager", () => {
   it("treats empty voice language env vars as unset", async () => {
     const fakeStt = await transcribeWithResolvedVoiceLanguage({
       env: {
-        ZENTIC_VOICE_LANGUAGE: "",
-        ZENTIC_DICTATION_LANGUAGE: "  ",
+        ZENTLINK_VOICE_LANGUAGE: "",
+        ZENTLINK_DICTATION_LANGUAGE: "  ",
       } as NodeJS.ProcessEnv,
     });
 
@@ -183,7 +183,7 @@ describe("STTManager", () => {
   it("uses env voice language over settings voice STT language", async () => {
     const fakeStt = await transcribeWithResolvedVoiceLanguage({
       env: {
-        ZENTIC_VOICE_LANGUAGE: "pt",
+        ZENTLINK_VOICE_LANGUAGE: "pt",
       } as NodeJS.ProcessEnv,
       persisted: {
         features: {
@@ -244,8 +244,8 @@ describe("STTManager", () => {
   });
 
   it("uses streaming segmentation for batch transcription and concatenates segment finals", async () => {
-    const original = process.env.ZENTIC_STT_BATCH_COMMIT_EVERY_SECONDS;
-    process.env.ZENTIC_STT_BATCH_COMMIT_EVERY_SECONDS = "1";
+    const original = process.env.ZENTLINK_STT_BATCH_COMMIT_EVERY_SECONDS;
+    process.env.ZENTLINK_STT_BATCH_COMMIT_EVERY_SECONDS = "1";
 
     try {
       const manager = new STTManager(
@@ -262,9 +262,9 @@ describe("STTManager", () => {
       expect(result.byteLength).toBe(threeSecondsPcm.length);
     } finally {
       if (original === undefined) {
-        delete process.env.ZENTIC_STT_BATCH_COMMIT_EVERY_SECONDS;
+        delete process.env.ZENTLINK_STT_BATCH_COMMIT_EVERY_SECONDS;
       } else {
-        process.env.ZENTIC_STT_BATCH_COMMIT_EVERY_SECONDS = original;
+        process.env.ZENTLINK_STT_BATCH_COMMIT_EVERY_SECONDS = original;
       }
     }
   });

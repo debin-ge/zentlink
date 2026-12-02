@@ -4,8 +4,8 @@ import {
   type PluginFile,
   type PluginFileEvent,
   type PluginFileWriteOptions,
-} from "@getzentic/plugin/client";
-import type { FileVersion, FileWriteResult } from "@getzentic/protocol/messages";
+} from "@getzentlink/plugin/client";
+import type { FileVersion, FileWriteResult } from "@getzentlink/protocol/messages";
 import { decodeUtf8 } from "@/utils/decode-utf8";
 
 export interface FileTarget {

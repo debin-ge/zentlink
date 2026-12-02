@@ -6,12 +6,12 @@ const withAndroidOptionalCamera = require("./plugins/with-android-optional-camer
 const withAndroidProfileable = require("./plugins/with-android-profileable");
 const withFdroidAutolinking = require("./plugins/with-fdroid-autolinking");
 const withPasteInput = require("./plugins/with-paste-input");
-const withAndroidScroll = require("./modules/zentic-scroll/app.plugin");
+const withAndroidScroll = require("./modules/zentlink-scroll/app.plugin");
 const { getNativeReleaseVersion } = require("./native-release-version");
 const appVariant = process.env.APP_VARIANT ?? "production";
-const isFdroidBuild = process.env.ZENTIC_FDROID_BUILD === "1";
-const isWatchdogBuild = process.env.ZENTIC_WATCHDOG_BUILD === "1";
-const isProfileBuild = process.env.ZENTIC_PROFILE_BUILD === "1";
+const isFdroidBuild = process.env.ZENTLINK_FDROID_BUILD === "1";
+const isWatchdogBuild = process.env.ZENTLINK_WATCHDOG_BUILD === "1";
+const isProfileBuild = process.env.ZENTLINK_PROFILE_BUILD === "1";
 
 const buildProfile = isFdroidBuild
   ? {
@@ -69,8 +69,10 @@ function resolveSecretFile(params) {
 
 const variants = {
   production: {
-    name: "Zentic",
-    packageId: "sh.zentic",
+    name: "Zentlink",
+    packageId: "sh.zentlink",
+    // Another Apple team owns the sh.zentlink App ID, so iOS uses its own identifier.
+    iosBundleId: "sh.zentok.zentlink",
     googleServicesFile: resolveSecretFile({
       envKey: "GOOGLE_SERVICES_FILE_PROD",
       fallbackRelativePath: "./.secrets/google-services.prod.json",
@@ -81,8 +83,9 @@ const variants = {
     }),
   },
   development: {
-    name: "Zentic Debug",
-    packageId: "sh.zentic.debug",
+    name: "Zentlink Debug",
+    packageId: "sh.zentlink.debug",
+    iosBundleId: "sh.zentok.zentlink.debug",
     googleServicesFile: resolveSecretFile({
       envKey: "GOOGLE_SERVICES_FILE_DEBUG",
       fallbackRelativePath: "./.secrets/google-services.debug.json",
@@ -100,11 +103,11 @@ const nativeReleaseVersion = getNativeReleaseVersion(pkg.version);
 export default {
   expo: {
     name: variant.name,
-    slug: "zentic",
+    slug: "zentlink",
     version: nativeReleaseVersion.appVersion,
     orientation: "default",
     icon: "./assets/images/icon.png",
-    scheme: "zentic",
+    scheme: "zentlink",
     userInterfaceStyle: "automatic",
     newArchEnabled: true,
     ios: {
@@ -113,7 +116,7 @@ export default {
         NSMicrophoneUsageDescription: "This app needs access to the microphone for voice commands.",
         ITSAppUsesNonExemptEncryption: false,
       },
-      bundleIdentifier: variant.packageId,
+      bundleIdentifier: variant.iosBundleId,
       ...(variant.googleServiceInfoPlist
         ? { googleServicesFile: variant.googleServiceInfoPlist }
         : {}),
@@ -142,7 +145,7 @@ export default {
       searchPaths: ["../../node_modules", "./node_modules"],
     },
     plugins: [
-      "./modules/zentic-hardware-keyboard/app.plugin",
+      "./modules/zentlink-hardware-keyboard/app.plugin",
       "expo-router",
       withPasteInput,
       withAndroidScroll,
@@ -194,8 +197,8 @@ export default {
       fdroidBuild: isFdroidBuild,
       profileBuild: isProfileBuild,
       watchdogBuild: isWatchdogBuild,
-      diagnosticRevision: process.env.ZENTIC_DIAGNOSTIC_REVISION,
-      diagnosticBuildTime: process.env.ZENTIC_DIAGNOSTIC_BUILD_TIME,
+      diagnosticRevision: process.env.ZENTLINK_DIAGNOSTIC_REVISION,
+      diagnosticBuildTime: process.env.ZENTLINK_DIAGNOSTIC_BUILD_TIME,
       router: {},
       eas: {
         projectId: "6393aeeb-7684-400b-8739-da31dfb62bd5",

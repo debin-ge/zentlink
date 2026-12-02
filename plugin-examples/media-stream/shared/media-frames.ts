@@ -1,4 +1,4 @@
-import { defineSubscription } from "@getzentic/plugin";
+import { defineSubscription } from "@getzentlink/plugin";
 import { z } from "zod";
 
 /** The first byte of every frame says which stream it belongs to. */

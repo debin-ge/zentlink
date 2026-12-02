@@ -1,9 +1,9 @@
-export const ZENTIC_BROWSER_PROFILE_PARTITION = "persist:zentic-browser";
+export const ZENTLINK_BROWSER_PROFILE_PARTITION = "persist:zentlink-browser";
 const LEGACY_BROWSER_ID_PATTERN =
   /^(?:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|\d{13,}-[0-9a-f]+)$/i;
 const MAX_LEGACY_BROWSER_PROFILES = 1000;
 
-const ZENTIC_BROWSER_STORAGE_TYPES = [
+const ZENTLINK_BROWSER_STORAGE_TYPES = [
   "cookies",
   "filesystem",
   "indexdb",
@@ -15,7 +15,7 @@ const ZENTIC_BROWSER_STORAGE_TYPES = [
 
 interface BrowserProfileSession {
   clearStorageData(options: {
-    storages: Array<(typeof ZENTIC_BROWSER_STORAGE_TYPES)[number]>;
+    storages: Array<(typeof ZENTLINK_BROWSER_STORAGE_TYPES)[number]>;
   }): Promise<void>;
   clearCache(): Promise<void>;
   clearAuthCache(): Promise<void>;
@@ -47,11 +47,13 @@ interface ElectronSessions {
   fromPartition(partition: string): BrowserProfileSession;
 }
 
-export function getZenticBrowserProfileSession(sessions: ElectronSessions): BrowserProfileSession {
-  return sessions.fromPartition(ZENTIC_BROWSER_PROFILE_PARTITION);
+export function getZentlinkBrowserProfileSession(
+  sessions: ElectronSessions,
+): BrowserProfileSession {
+  return sessions.fromPartition(ZENTLINK_BROWSER_PROFILE_PARTITION);
 }
 
-export function readLegacyZenticBrowserIds(input: unknown): string[] {
+export function readLegacyZentlinkBrowserIds(input: unknown): string[] {
   if (!Array.isArray(input)) {
     return [];
   }
@@ -67,30 +69,30 @@ export function readLegacyZenticBrowserIds(input: unknown): string[] {
   return [...browserIds];
 }
 
-export function getZenticBrowserProfileSessions(
+export function getZentlinkBrowserProfileSessions(
   sessions: ElectronSessions,
   legacyBrowserIds: string[],
 ): [BrowserProfileSession, ...BrowserProfileSession[]] {
   return [
-    getZenticBrowserProfileSession(sessions),
+    getZentlinkBrowserProfileSession(sessions),
     // COMPAT(browserProfile): added in v0.1.108; remove after 2027-01-15.
     ...legacyBrowserIds.map((browserId) =>
-      sessions.fromPartition(`${ZENTIC_BROWSER_PROFILE_PARTITION}-${browserId}`),
+      sessions.fromPartition(`${ZENTLINK_BROWSER_PROFILE_PARTITION}-${browserId}`),
     ),
   ];
 }
 
-export function getLegacyZenticBrowserProfileSession(
+export function getLegacyZentlinkBrowserProfileSession(
   sessions: ElectronSessions,
   browserId: string,
 ): BrowserProfileSession | null {
-  const [legacyBrowserId] = readLegacyZenticBrowserIds([browserId]);
+  const [legacyBrowserId] = readLegacyZentlinkBrowserIds([browserId]);
   return legacyBrowserId
-    ? sessions.fromPartition(`${ZENTIC_BROWSER_PROFILE_PARTITION}-${legacyBrowserId}`)
+    ? sessions.fromPartition(`${ZENTLINK_BROWSER_PROFILE_PARTITION}-${legacyBrowserId}`)
     : null;
 }
 
-export function listZenticBrowserProfileGuests(
+export function listZentlinkBrowserProfileGuests(
   input: ListBrowserProfileGuestsInput,
 ): BrowserProfileGuest[] {
   return input.webContents.filter(
@@ -101,10 +103,10 @@ export function listZenticBrowserProfileGuests(
   );
 }
 
-export async function clearZenticBrowserProfile(input: ClearBrowserProfileInput): Promise<void> {
+export async function clearZentlinkBrowserProfile(input: ClearBrowserProfileInput): Promise<void> {
   await Promise.all(
     input.profileSessions.flatMap((profileSession) => [
-      profileSession.clearStorageData({ storages: [...ZENTIC_BROWSER_STORAGE_TYPES] }),
+      profileSession.clearStorageData({ storages: [...ZENTLINK_BROWSER_STORAGE_TYPES] }),
       profileSession.clearCache(),
       profileSession.clearAuthCache(),
     ]),

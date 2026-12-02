@@ -1,4 +1,4 @@
-import type { JsonValue } from "@getzentic/protocol/agent-types";
+import type { JsonValue } from "@getzentlink/protocol/agent-types";
 import type {
   ProviderCatalog,
   ProviderCommand,

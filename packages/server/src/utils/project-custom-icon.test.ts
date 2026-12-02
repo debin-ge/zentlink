@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { ProjectIconSource } from "@getzentic/protocol/messages";
+import type { ProjectIconSource } from "@getzentlink/protocol/messages";
 import {
   createPersistedProjectRecord,
   type PersistedProjectRecord,
@@ -37,8 +37,8 @@ async function tempDir(prefix: string): Promise<string> {
 
 /** A project whose root holds no discoverable icon, over an in-memory registry. */
 async function project() {
-  const rootPath = await tempDir("zentic-project-root-");
-  const zenticHome = await tempDir("zentic-home-");
+  const rootPath = await tempDir("zentlink-project-root-");
+  const zentlinkHome = await tempDir("zentlink-home-");
   let record = createPersistedProjectRecord({
     projectId: "project-a",
     rootPath,
@@ -54,19 +54,19 @@ async function project() {
       return record;
     },
   } as unknown as ProjectRegistry;
-  const reader = new ProjectIconReader(zenticHome);
+  const reader = new ProjectIconReader(zentlinkHome);
 
   return {
-    zenticHome,
+    zentlinkHome,
     rootPath,
     set: (source: ProjectIconSource) =>
-      setProjectCustomIcon({ zenticHome, projectId: "project-a", source, projects }),
-    read: () => readProjectIcon({ zenticHome, project: record }),
-    snapshot: () => readProjectIconSnapshot({ zenticHome, project: record }),
+      setProjectCustomIcon({ zentlinkHome, projectId: "project-a", source, projects }),
+    read: () => readProjectIcon({ zentlinkHome, project: record }),
+    snapshot: () => readProjectIconSnapshot({ zentlinkHome, project: record }),
     advertisedSnapshot: () => reader.snapshot(record),
     readAdvertised: () => reader.read(record),
     revision: () => record.customIconRevision,
-    remove: () => removeProjectCustomIcon({ zenticHome, projectId: "project-a" }),
+    remove: () => removeProjectCustomIcon({ zentlinkHome, projectId: "project-a" }),
   };
 }
 
@@ -145,7 +145,7 @@ describe("project custom icon", () => {
     await target.remove();
 
     await expect(
-      readProjectIcon({ zenticHome: target.zenticHome, project: stored }),
+      readProjectIcon({ zentlinkHome: target.zentlinkHome, project: stored }),
     ).resolves.toBeNull();
   });
 

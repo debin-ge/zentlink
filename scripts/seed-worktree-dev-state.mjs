@@ -5,20 +5,20 @@ import { dirname, join } from "node:path";
 // Worktree setup runs through a stable script shell: bash on macOS/Linux, but PowerShell
 // on Windows. POSIX-only command strings (`VAR=1 cmd` env prefixes, `$VAR` expansion, `cp`,
 // `./scripts/*.sh`) cannot express this step portably, so the seeding lives in Node — the
-// one interpreter every Zentic checkout already depends on.
+// one interpreter every Zentlink checkout already depends on.
 
-import { seedZenticHome } from "./seed-dev-home.mjs";
+import { seedZentlinkHome } from "./seed-dev-home.mjs";
 
-const sourceRoot = process.env.ZENTIC_SOURCE_CHECKOUT_PATH;
-const targetRoot = process.env.ZENTIC_WORKTREE_PATH || process.cwd();
+const sourceRoot = process.env.ZENTLINK_SOURCE_CHECKOUT_PATH;
+const targetRoot = process.env.ZENTLINK_WORKTREE_PATH || process.cwd();
 
 if (!sourceRoot || sourceRoot === targetRoot) {
   process.exit(0);
 }
 
-seedZenticHome(
-  process.env.ZENTIC_DEV_SEED_HOME || join(sourceRoot, ".dev/zentic-home"),
-  join(targetRoot, ".dev/zentic-home"),
+seedZentlinkHome(
+  process.env.ZENTLINK_DEV_SEED_HOME || join(sourceRoot, ".dev/zentlink-home"),
+  join(targetRoot, ".dev/zentlink-home"),
 );
 copyServerEnv();
 

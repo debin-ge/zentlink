@@ -1,5 +1,5 @@
-import { parseHostTarget } from "@getzentic/protocol/host-target";
-import { resolveZenticHome } from "@getzentic/server/daemon-control";
+import { parseHostTarget } from "@getzentlink/protocol/host-target";
+import { resolveZentlinkHome } from "@getzentlink/server/daemon-control";
 
 export type DaemonTarget = { kind: "instance"; home: string } | { kind: "endpoint"; host: string };
 
@@ -22,19 +22,19 @@ export function selectDaemonTarget(
       };
     return {
       kind: "instance",
-      home: resolveZenticHome({ ZENTIC_HOME: options.home ?? env.ZENTIC_HOME }),
+      home: resolveZentlinkHome({ ZENTLINK_HOME: options.home ?? env.ZENTLINK_HOME }),
     };
   }
   if (options.home !== undefined)
-    return { kind: "instance", home: resolveZenticHome({ ZENTIC_HOME: options.home }) };
+    return { kind: "instance", home: resolveZentlinkHome({ ZENTLINK_HOME: options.home }) };
   if (options.host !== undefined) return { kind: "endpoint", host: options.host };
-  if (env.ZENTIC_HOME && env.ZENTIC_HOST)
+  if (env.ZENTLINK_HOME && env.ZENTLINK_HOST)
     throw {
       code: "TARGET_AMBIGUOUS",
-      message: "ZENTIC_HOME and ZENTIC_HOST are both set. Choose --home or --host explicitly.",
+      message: "ZENTLINK_HOME and ZENTLINK_HOST are both set. Choose --home or --host explicitly.",
     };
-  if (env.ZENTIC_HOST) return { kind: "endpoint", host: env.ZENTIC_HOST };
-  return { kind: "instance", home: resolveZenticHome({ ZENTIC_HOME: env.ZENTIC_HOME }) };
+  if (env.ZENTLINK_HOST) return { kind: "endpoint", host: env.ZENTLINK_HOST };
+  return { kind: "instance", home: resolveZentlinkHome({ ZENTLINK_HOME: env.ZENTLINK_HOME }) };
 }
 
 export function describeDaemonTarget(target: DaemonTarget): string {

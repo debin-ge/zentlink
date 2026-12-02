@@ -1,4 +1,4 @@
-import type { SpeechSettingsPatch } from "@getzentic/protocol/speech/rpc-schemas";
+import type { SpeechSettingsPatch } from "@getzentlink/protocol/speech/rpc-schemas";
 import {
   SPEECH_SITE_KIND,
   buildSpeechSitePatch,

@@ -43,7 +43,7 @@ export function describeOpenCodeRetry(failure: OpenCodeRetryFailure): string {
 }
 
 export function describeOpenCodeAuthFailure(failure: OpenCodeRetryFailure): string {
-  return `OpenCode rejected the provider credentials (${describeFailureDetail(failure)}). Check the API key for this model provider (opencode auth login, or the provider env in Zentic's runtime settings).`;
+  return `OpenCode rejected the provider credentials (${describeFailureDetail(failure)}). Check the API key for this model provider (opencode auth login, or the provider env in Zentlink's runtime settings).`;
 }
 
 export function describeMissingOpenCodeSession(sessionId: string): string {

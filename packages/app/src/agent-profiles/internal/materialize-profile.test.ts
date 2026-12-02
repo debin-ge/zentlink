@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AgentProfile } from "@getzentic/protocol/messages";
+import type { AgentProfile } from "@getzentlink/protocol/messages";
 import {
   materializeAgentProfile,
   reconcileMaterializedProfileMode,

@@ -1,4 +1,4 @@
-# Zentic logo
+# Zentlink logo
 
 A Z on a 5×5 pixel grid. The cells brighten in stroke order, like text streaming out of an agent, and the last cell is the green cursor.
 
@@ -12,7 +12,7 @@ python3 brand/logo/build.py --install  # regenerate and copy into the packages
 Needs Google Chrome (rasterizes the SVGs), Pillow, and macOS `iconutil`.
 
 The in-app and website marks draw the same cells in code. Keep them in sync with `build.py`:
-`packages/app/src/components/icons/zentic-logo.tsx` and `packages/website/src/components/mockup/icons.tsx`.
+`packages/app/src/components/icons/zentlink-logo.tsx` and `packages/website/src/components/mockup/icons.tsx`.
 
 ## Palette
 

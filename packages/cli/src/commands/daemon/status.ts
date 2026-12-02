@@ -1,12 +1,12 @@
 import { Command } from "commander";
-import { DaemonConnectionError } from "@getzentic/client/internal/daemon-client";
+import { DaemonConnectionError } from "@getzentlink/client/internal/daemon-client";
 import {
   readDaemonInstance,
   daemonLogPath,
   isSameDaemonInstance,
   DaemonInstanceError,
-} from "@getzentic/server/daemon-control";
-import { readPersistedConfig, resolveConfigFromPersisted } from "@getzentic/server/configuration";
+} from "@getzentlink/server/daemon-control";
+import { readPersistedConfig, resolveConfigFromPersisted } from "@getzentlink/server/configuration";
 import { connectToDaemon, buildDaemonConnectionCommandError } from "../../utils/client.js";
 import { withOutput, toCommandError, type CommandOptions } from "../../output/index.js";
 import { addJsonAndDaemonHostOptions } from "../../utils/command-options.js";

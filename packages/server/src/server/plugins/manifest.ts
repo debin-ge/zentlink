@@ -1,12 +1,12 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { PluginIdSchema, PluginRequirementsSchema } from "@getzentic/protocol/messages";
-import { validatePluginRequirements } from "@getzentic/protocol/plugin-requirements";
+import { PluginIdSchema, PluginRequirementsSchema } from "@getzentlink/protocol/messages";
+import { validatePluginRequirements } from "@getzentlink/protocol/plugin-requirements";
 
-const MANIFEST_FILENAME = "zentic-plugin.json";
+const MANIFEST_FILENAME = "zentlink-plugin.json";
 // COMPAT(paseoPlugins): added in v0.16.0-beta.2, remove after 2027-11-29. Plugins written for
-// upstream Paseo ship this manifest and declare `requirements.paseo`; Zentic installs them unchanged.
+// upstream Paseo ship this manifest and declare `requirements.paseo`; Zentlink installs them unchanged.
 const PASEO_MANIFEST_FILENAME = "paseo-plugin.json";
 const PluginBuildCommandSchema = z
   .array(z.string().refine((argument) => argument.trim().length > 0))
@@ -47,8 +47,8 @@ async function isFile(file: string): Promise<boolean> {
 }
 
 /**
- * A Paseo manifest's `requirements.paseo` is a range over the same version line Zentic forked
- * from, so it becomes `requirements.zentic`. Any other key is left for the strict schema to reject.
+ * A Paseo manifest's `requirements.paseo` is a range over the same version line Zentlink forked
+ * from, so it becomes `requirements.zentlink`. Any other key is left for the strict schema to reject.
  */
 function fromPaseoManifest(raw: unknown): unknown {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
@@ -57,7 +57,7 @@ function fromPaseoManifest(raw: unknown): unknown {
   if (!requirements || typeof requirements !== "object" || Array.isArray(requirements)) return raw;
   const { paseo, ...rest } = requirements as Record<string, unknown>;
   if (paseo === undefined) return raw;
-  return { ...manifest, requirements: { zentic: paseo, ...rest } };
+  return { ...manifest, requirements: { zentlink: paseo, ...rest } };
 }
 
 export async function readPluginManifest(directory: string): Promise<PluginManifest> {

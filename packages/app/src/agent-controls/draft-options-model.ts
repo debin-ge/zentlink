@@ -2,7 +2,7 @@ import type {
   AgentOptionControl,
   AgentSessionConfig,
   ProviderOptions,
-} from "@getzentic/protocol/agent-types";
+} from "@getzentlink/protocol/agent-types";
 import { withoutLostControls } from "./lost-controls";
 
 /**

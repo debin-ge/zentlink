@@ -494,7 +494,7 @@ async function captureBranchlessRestoreStep(page: Page, filename: string): Promi
   const screenshotDirectory = path.join(
     process.cwd(),
     ".artifacts",
-    "zentic-branchless-restore-evidence",
+    "zentlink-branchless-restore-evidence",
   );
   mkdirSync(screenshotDirectory, { recursive: true });
   await page.screenshot({ path: path.join(screenshotDirectory, filename), fullPage: true });

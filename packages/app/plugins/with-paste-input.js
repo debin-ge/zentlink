@@ -10,8 +10,8 @@ const {
 
 const BRIDGING_HEADER_IMPORT = "#import <react-native-paste-input/PasteInputModule.h>";
 const SCENE_DELEGATE = `
-@objc(ZenticSceneDelegate)
-class ZenticSceneDelegate: ExpoAppSceneDelegate {
+@objc(ZentlinkSceneDelegate)
+class ZentlinkSceneDelegate: ExpoAppSceneDelegate {
   override func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,
@@ -26,7 +26,7 @@ class ZenticSceneDelegate: ExpoAppSceneDelegate {
 `;
 
 function configurePasteInputAppDelegate(contents) {
-  if (contents.includes("class ZenticSceneDelegate:")) return contents;
+  if (contents.includes("class ZentlinkSceneDelegate:")) return contents;
   if (!contents.includes("ExpoReactNativeFactoryProvider")) {
     throw new Error("Paste input requires Expo scene support");
   }
@@ -55,7 +55,7 @@ function withPasteInput(config) {
     if (!scenes || scenes.length !== 1) {
       throw new Error("Paste input requires Expo's single scene configuration");
     }
-    scenes[0].UISceneDelegateClassName = "ZenticSceneDelegate";
+    scenes[0].UISceneDelegateClassName = "ZentlinkSceneDelegate";
     return modConfig;
   });
   const withPods = withPodfile(withScene, (modConfig) => {

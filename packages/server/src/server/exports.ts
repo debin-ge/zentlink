@@ -1,7 +1,11 @@
-// CLI exports for @getzentic/server
-export { createZenticDaemon, type ZenticDaemon, type ZenticDaemonConfig } from "./bootstrap.js";
+// CLI exports for @getzentlink/server
+export {
+  createZentlinkDaemon,
+  type ZentlinkDaemon,
+  type ZentlinkDaemonConfig,
+} from "./bootstrap.js";
 export { loadConfig, type CliConfigOverrides } from "./config.js";
-export { resolveZenticHome } from "./zentic-home.js";
+export { resolveZentlinkHome } from "./zentlink-home.js";
 export { getOrCreateServerId } from "./server-id.js";
 export { createRootLogger, type LogLevel, type LogFormat } from "./logger.js";
 export {
@@ -16,21 +20,21 @@ export {
   decodeOfferFragmentPayload,
   parseConnectionOfferFromUrl,
   type ConnectionOffer,
-} from "@getzentic/protocol/connection-offer";
-export { buildRelayWebSocketUrl } from "@getzentic/protocol/daemon-endpoints";
+} from "@getzentlink/protocol/connection-offer";
+export { buildRelayWebSocketUrl } from "@getzentlink/protocol/daemon-endpoints";
 export {
   buildDaemonWebSocketUrl,
   deriveLabelFromEndpoint,
   normalizeHostPort,
   parseConnectionUri,
   shouldUseTlsForDefaultHostedRelay,
-} from "@getzentic/protocol/daemon-endpoints";
-export { PARENT_AGENT_ID_LABEL } from "@getzentic/protocol/agent-labels";
+} from "@getzentlink/protocol/daemon-endpoints";
+export { PARENT_AGENT_ID_LABEL } from "@getzentlink/protocol/agent-labels";
 export {
   DirectTcpHostConnectionSchema,
   type DirectTcpHostConnection,
   type NormalizedDirectTcpHostConnection,
-} from "@getzentic/protocol/host-connection-schema";
+} from "@getzentlink/protocol/host-connection-schema";
 export {
   ensureLocalSpeechModels,
   listLocalSpeechModels,
@@ -61,7 +65,7 @@ export {
   AGENT_PROVIDER_DEFINITIONS,
   BUILTIN_PROVIDER_IDS,
   type AgentProviderDefinition,
-} from "@getzentic/protocol/provider-manifest";
+} from "@getzentlink/protocol/provider-manifest";
 
 // Agent SDK types for CLI commands
 export type {
@@ -95,7 +99,7 @@ export type {
   AgentSnapshotPayload,
   AgentStreamEventPayload,
   AgentStreamMessage,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 
 export {
   readDaemonInstance,

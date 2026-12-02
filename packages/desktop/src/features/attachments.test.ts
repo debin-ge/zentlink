@@ -4,21 +4,21 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { copyAttachmentFileToManagedStorage } from "./attachments";
 
-const originalZenticHome = process.env.ZENTIC_HOME;
+const originalZentlinkHome = process.env.ZENTLINK_HOME;
 let testHome: string | null = null;
 
-async function useTempZenticHome(): Promise<string> {
-  testHome = await mkdtemp(path.join(os.tmpdir(), "zentic-desktop-attachments-"));
-  process.env.ZENTIC_HOME = testHome;
+async function useTempZentlinkHome(): Promise<string> {
+  testHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-desktop-attachments-"));
+  process.env.ZENTLINK_HOME = testHome;
   return testHome;
 }
 
 describe("desktop attachment files", () => {
   afterEach(async () => {
-    if (originalZenticHome === undefined) {
-      delete process.env.ZENTIC_HOME;
+    if (originalZentlinkHome === undefined) {
+      delete process.env.ZENTLINK_HOME;
     } else {
-      process.env.ZENTIC_HOME = originalZenticHome;
+      process.env.ZENTLINK_HOME = originalZentlinkHome;
     }
 
     if (testHome) {
@@ -28,8 +28,8 @@ describe("desktop attachment files", () => {
   });
 
   it("accepts dot-prefixed picker extensions for managed copies", async () => {
-    const zenticHome = await useTempZenticHome();
-    const sourcePath = path.join(zenticHome, "report.md");
+    const zentlinkHome = await useTempZentlinkHome();
+    const sourcePath = path.join(zentlinkHome, "report.md");
     await writeFile(sourcePath, "# Report\n");
 
     const result = await copyAttachmentFileToManagedStorage({
@@ -39,15 +39,15 @@ describe("desktop attachment files", () => {
     });
 
     expect(result).toEqual({
-      path: path.join(zenticHome, "desktop-attachments", "att_markdown.md"),
+      path: path.join(zentlinkHome, "desktop-attachments", "att_markdown.md"),
       byteSize: 9,
     });
     await expect(readFile(result.path, "utf8")).resolves.toBe("# Report\n");
   });
 
   it("normalizes legacy bare extensions for managed copies", async () => {
-    const zenticHome = await useTempZenticHome();
-    const sourcePath = path.join(zenticHome, "report.md");
+    const zentlinkHome = await useTempZentlinkHome();
+    const sourcePath = path.join(zentlinkHome, "report.md");
     await writeFile(sourcePath, "# Report\n");
 
     const result = await copyAttachmentFileToManagedStorage({
@@ -57,7 +57,7 @@ describe("desktop attachment files", () => {
     });
 
     expect(result).toEqual({
-      path: path.join(zenticHome, "desktop-attachments", "att_markdown_legacy.md"),
+      path: path.join(zentlinkHome, "desktop-attachments", "att_markdown_legacy.md"),
       byteSize: 9,
     });
     await expect(readFile(result.path, "utf8")).resolves.toBe("# Report\n");

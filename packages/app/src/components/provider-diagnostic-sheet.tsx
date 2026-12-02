@@ -37,9 +37,9 @@ import {
 } from "@/components/provider-runtime-sheet";
 import { settingsStyles } from "@/styles/settings";
 import { resolveProviderLabel } from "@/utils/provider-definitions";
-import { compareMatchScores, scoreTextFields } from "@getzentic/protocol/search/text-match";
-import type { AgentModelDefinition, AgentProvider } from "@getzentic/protocol/agent-types";
-import type { ProviderProfileModel } from "@getzentic/protocol/provider-config";
+import { compareMatchScores, scoreTextFields } from "@getzentlink/protocol/search/text-match";
+import type { AgentModelDefinition, AgentProvider } from "@getzentlink/protocol/agent-types";
+import type { ProviderProfileModel } from "@getzentlink/protocol/provider-config";
 import {
   resolveProviderDiscoveredModels,
   type ProviderDiscoveredModelsCache,

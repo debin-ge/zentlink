@@ -96,14 +96,14 @@ describe("Claude session request journal replay", () => {
         })),
         {
           type: "assistant",
-          message: { role: "assistant", content: [{ type: "text", text: "zentic" }] },
+          message: { role: "assistant", content: [{ type: "text", text: "zentlink" }] },
         },
       ]);
 
       expect(items).toEqual([
         expect.objectContaining({ type: "user_message", text: "Read package.json" }),
         expect.objectContaining({ type: "tool_call", callId: "read-1", name: "Read" }),
-        expect.objectContaining({ type: "assistant_message", text: "zentic" }),
+        expect.objectContaining({ type: "assistant_message", text: "zentlink" }),
       ]);
     },
   );

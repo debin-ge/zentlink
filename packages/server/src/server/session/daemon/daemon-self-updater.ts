@@ -1,11 +1,11 @@
-import { getErrorMessage } from "@getzentic/protocol/error-utils";
+import { getErrorMessage } from "@getzentlink/protocol/error-utils";
 import {
   daemonInstallOriginRuntime,
   resolveNpmGlobalPrefix,
   validateDaemonInstallOrigin,
   type DaemonInstallOriginRuntime,
 } from "./install-origin.js";
-import { npmGlobalZenticCli, type NpmGlobalZenticCli } from "./npm-global-cli.js";
+import { npmGlobalZentlinkCli, type NpmGlobalZentlinkCli } from "./npm-global-cli.js";
 
 export type DaemonSelfUpdatePhase = "starting" | "downloading" | "installing" | "complete";
 
@@ -28,7 +28,7 @@ export interface DaemonSelfUpdateLogger {
 }
 
 export interface DaemonSelfUpdateRuntime {
-  npm: NpmGlobalZenticCli;
+  npm: NpmGlobalZentlinkCli;
   installOrigin: DaemonInstallOriginRuntime;
 }
 
@@ -40,12 +40,12 @@ export class DaemonSelfUpdateInProgressError extends Error {
 }
 
 const defaultRuntime: DaemonSelfUpdateRuntime = {
-  npm: npmGlobalZenticCli,
+  npm: npmGlobalZentlinkCli,
   installOrigin: daemonInstallOriginRuntime,
 };
 
 const DESKTOP_MANAGED_UPDATE_ERROR =
-  "This daemon is managed by Zentic Desktop. Update Zentic Desktop on the host.";
+  "This daemon is managed by Zentlink Desktop. Update Zentlink Desktop on the host.";
 
 export class DaemonSelfUpdater {
   private inProgress = false;

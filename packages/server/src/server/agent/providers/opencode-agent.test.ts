@@ -579,7 +579,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       }),
     ]);
     // No modeId configured → no agent field: OpenCode must fall back to its
-    // own default agent instead of Zentic assuming any particular agent exists.
+    // own default agent instead of Zentlink assuming any particular agent exists.
     expect(openCodeClient.calls.sessionPromptAsync[0]).not.toHaveProperty("agent");
 
     await session.close();
@@ -848,8 +848,8 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       ],
     };
     runtime.enqueueClient(openCodeClient);
-    const zenticHome = tmpCwd();
-    const opencodeHome = path.join(zenticHome, "opencode-home");
+    const zentlinkHome = tmpCwd();
+    const opencodeHome = path.join(zentlinkHome, "opencode-home");
     const client = new OpenCodeAgentClient(logger, undefined, {
       serverManager: runtime,
       createClient: runtime.createClient,
@@ -890,13 +890,13 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
       },
     });
     expect(openCodeClient.calls.providerList).toEqual([{ directory: opencodeHome }]);
-    rmSync(zenticHome, { recursive: true, force: true });
+    rmSync(zentlinkHome, { recursive: true, force: true });
   }, 60_000);
 
   test("fetchCatalog releases the acquired server when opencode-home cannot be created", async () => {
     const runtime = new TestOpenCodeHarness();
-    const zenticHome = tmpCwd();
-    const opencodeHome = path.join(zenticHome, "opencode-home");
+    const zentlinkHome = tmpCwd();
+    const opencodeHome = path.join(zentlinkHome, "opencode-home");
     writeFileSync(opencodeHome, "not a directory");
     const client = new OpenCodeAgentClient(logger, undefined, {
       serverManager: runtime,
@@ -908,7 +908,7 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
 
     expect(runtime.acquisitions).toEqual([{ kind: "current", releaseCount: 1 }]);
     expect(runtime.clientCreations).toEqual([]);
-    rmSync(zenticHome, { recursive: true, force: true });
+    rmSync(zentlinkHome, { recursive: true, force: true });
   });
 
   test("fetchCatalog releases the acquired server when opencode-home cannot be resolved", async () => {
@@ -1034,8 +1034,8 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     openCodeClient.appAgentsResponse = {
       data: [
         {
-          name: "zentic-test-custom",
-          description: "Custom agent defined for Zentic integration test",
+          name: "zentlink-test-custom",
+          description: "Custom agent defined for Zentlink integration test",
           mode: "primary",
         },
         { name: "compaction", mode: "subagent" },
@@ -1053,12 +1053,12 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
 
     const modes = await session.getAvailableModes();
 
-    expect(modes.map((mode) => mode.id)).toEqual(["zentic-test-custom"]);
+    expect(modes.map((mode) => mode.id)).toEqual(["zentlink-test-custom"]);
 
-    const custom = modes.find((mode) => mode.id === "zentic-test-custom");
+    const custom = modes.find((mode) => mode.id === "zentlink-test-custom");
     expect(custom).toBeDefined();
-    expect(custom!.label).toBe("Zentic-test-custom");
-    expect(custom!.description).toBe("Custom agent defined for Zentic integration test");
+    expect(custom!.label).toBe("Zentlink-test-custom");
+    expect(custom!.description).toBe("Custom agent defined for Zentlink integration test");
 
     // System agents should not appear as selectable modes
     expect(modes.some((mode) => mode.id === "compaction")).toBe(false);
@@ -1424,7 +1424,7 @@ describe("OpenCode adapter normalization", () => {
         mimeType: "application/github-issue",
         number: 55,
         title: "Improve startup error details",
-        url: "https://github.com/debin-ge/zentic/issues/55",
+        url: "https://github.com/debin-ge/zentlink/issues/55",
         body: "Issue body",
       },
     ]);
@@ -1492,7 +1492,7 @@ describe("OpenCode adapter startTurn error handling", () => {
         provider: "opencode",
         cwd,
         mcpServers: {
-          zentic: {
+          zentlink: {
             type: "http",
             url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=test-agent",
           },
@@ -1504,7 +1504,7 @@ describe("OpenCode adapter startTurn error handling", () => {
       expect(openCodeClient.calls.mcpAdd).toEqual([
         {
           directory: cwd,
-          name: "zentic",
+          name: "zentlink",
           config: {
             type: "remote",
             url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=test-agent",
@@ -1525,7 +1525,7 @@ describe("OpenCode adapter startTurn error handling", () => {
     const openCodeClient = new TestOpenCodeClient();
     openCodeClient.mcpAddResponse = {
       data: {
-        zentic: {
+        zentlink: {
           status: "failed",
           error: "SSE error: Non-200 status code (400)",
         },
@@ -1543,7 +1543,7 @@ describe("OpenCode adapter startTurn error handling", () => {
         provider: "opencode",
         cwd,
         mcpServers: {
-          zentic: {
+          zentlink: {
             type: "http",
             url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=test-agent",
           },
@@ -1551,7 +1551,7 @@ describe("OpenCode adapter startTurn error handling", () => {
       });
 
       await expect(collectTurnEvents(streamSession(session, "hello"))).rejects.toThrow(
-        /Failed to add OpenCode MCP server 'zentic': SSE error/,
+        /Failed to add OpenCode MCP server 'zentlink': SSE error/,
       );
 
       await session.close();
@@ -4593,7 +4593,7 @@ describe("OpenCode provider subagent contract", () => {
     });
     const parent = await client.createSession(
       { provider: "opencode", cwd: "/workspace/repo" },
-      { env: { ZENTIC_AGENT_ID: "parent-agent" } },
+      { env: { ZENTLINK_AGENT_ID: "parent-agent" } },
     );
 
     parentClient.emitEvent({
@@ -4617,7 +4617,7 @@ describe("OpenCode provider subagent contract", () => {
         metadata: { cwd: "/workspace/repo" },
       },
       undefined,
-      { env: { ZENTIC_AGENT_ID: "child-agent" } },
+      { env: { ZENTLINK_AGENT_ID: "child-agent" } },
     );
     return { runtime, provider: client, parent, child, childClient };
   }
@@ -4662,7 +4662,7 @@ describe("OpenCode provider subagent contract", () => {
     });
     const parent = await client.createSession(
       { provider: "opencode", cwd: "/workspace/repo" },
-      { env: { ZENTIC_AGENT_ID: "parent-agent" } },
+      { env: { ZENTLINK_AGENT_ID: "parent-agent" } },
     );
     const events: AgentStreamEvent[] = [];
     parent.subscribe((event) => events.push(event));
@@ -4688,7 +4688,7 @@ describe("OpenCode provider subagent contract", () => {
         metadata: { cwd: "/workspace/repo" },
       },
       undefined,
-      { env: { ZENTIC_AGENT_ID: "child-agent" } },
+      { env: { ZENTLINK_AGENT_ID: "child-agent" } },
     );
     await child.close();
     await parent.close();
@@ -4705,7 +4705,7 @@ describe("OpenCode provider subagent contract", () => {
       },
     });
     expect(runtime.acquisitions).toEqual([
-      { kind: "dedicated", env: { ZENTIC_AGENT_ID: "parent-agent" }, releaseCount: 1 },
+      { kind: "dedicated", env: { ZENTLINK_AGENT_ID: "parent-agent" }, releaseCount: 1 },
       { kind: "existing", url: runtime.server.url, releaseCount: 1 },
     ]);
     expect(runtime.clientCreations).toEqual([
@@ -5034,7 +5034,7 @@ describe("OpenCode provider subagent contract", () => {
         ]);
       });
 
-      await expect(parent.startTurn("Continue from Zentic")).rejects.toThrow(
+      await expect(parent.startTurn("Continue from Zentlink")).rejects.toThrow(
         "A foreground turn is already active",
       );
       expect(openCode.calls.sessionAbort).toEqual([]);
@@ -5102,7 +5102,7 @@ describe("OpenCode provider subagent contract", () => {
       await parent.close();
     }
   });
-  test("does not adopt late output from an interrupted Zentic turn", async () => {
+  test("does not adopt late output from an interrupted Zentlink turn", async () => {
     const { parent, openCode } = await createParentSession("ses_parent_interrupted");
     openCode.sessionPromptAsyncEvents = [];
     const events: AgentStreamEvent[] = [];
@@ -5115,7 +5115,7 @@ describe("OpenCode provider subagent contract", () => {
     });
 
     try {
-      await parent.startTurn("Start from Zentic");
+      await parent.startTurn("Start from Zentlink");
       await parent.interrupt();
 
       for (const event of userMessageEvents({
@@ -6874,7 +6874,7 @@ describe("OpenCode snapshot summary false-idle regression", () => {
     });
     const session = await client.createSession(
       { provider: "opencode", cwd: "/workspace/repo" },
-      { env: { ZENTIC_AGENT_ID: "snapshot-agent" } },
+      { env: { ZENTLINK_AGENT_ID: "snapshot-agent" } },
     );
     const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));
@@ -7086,7 +7086,7 @@ test("OpenCode v1 fails the turn on an auth retry, aborts the run, and runs the 
       provider: "opencode",
       turnId: first.turnId,
       error:
-        "OpenCode rejected the provider credentials (Unauthorized: invalid api key). Check the API key for this model provider (opencode auth login, or the provider env in Zentic's runtime settings).",
+        "OpenCode rejected the provider credentials (Unauthorized: invalid api key). Check the API key for this model provider (opencode auth login, or the provider env in Zentlink's runtime settings).",
     });
     await vi.waitFor(() => expect(openCode.calls.sessionAbort).toHaveLength(1));
 

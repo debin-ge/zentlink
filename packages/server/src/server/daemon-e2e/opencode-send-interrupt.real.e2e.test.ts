@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import pino from "pino";
 
-import { createTestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../test-utils/zentlink-daemon.js";
 import { DaemonClient, type WaitForFinishResult } from "../test-utils/daemon-client.js";
 import { createMessageCollector } from "../test-utils/message-collector.js";
 import { canRunRealProvider, createRealProviderClients } from "./real-provider-test-config.js";
@@ -247,10 +247,10 @@ async function waitForIdleResolvingPermissions(
 
 async function createHarness(): Promise<{
   client: DaemonClient;
-  daemon: Awaited<ReturnType<typeof createTestZenticDaemon>>;
+  daemon: Awaited<ReturnType<typeof createTestZentlinkDaemon>>;
 }> {
   const logger = pino({ level: "silent" });
-  const daemon = await createTestZenticDaemon({
+  const daemon = await createTestZentlinkDaemon({
     agentClients: createRealProviderClients(["opencode"], logger),
     logger,
   });

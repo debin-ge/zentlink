@@ -1,7 +1,7 @@
-import { defineRpc } from "@getzentic/plugin";
-import { PluginTranslationRuntime } from "@getzentic/plugin/client/host";
+import { defineRpc } from "@getzentlink/plugin";
+import { PluginTranslationRuntime } from "@getzentlink/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
-import type { JsonValue } from "@getzentic/protocol/agent-types";
+import type { JsonValue } from "@getzentlink/protocol/agent-types";
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
 import type { UserComposerAttachment } from "@/attachments/types";
@@ -23,7 +23,7 @@ function installed(): InstalledPlugin {
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => () => {} }),
     queryClient: new QueryClient(),
-    zentic: {} as InstalledPlugin["zentic"],
+    zentlink: {} as InstalledPlugin["zentlink"],
     invoke: async () => undefined,
     subscribe: () => {
       throw new Error("Subscriptions are not used here");

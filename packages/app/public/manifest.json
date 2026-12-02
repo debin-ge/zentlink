@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Zentic",
-  "short_name": "Zentic",
+  "name": "Zentlink",
+  "short_name": "Zentlink",
   "description": "Monitor and control local AI coding agents from anywhere.",
   "start_url": "/",
   "scope": "/",

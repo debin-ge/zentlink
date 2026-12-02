@@ -23,9 +23,9 @@ import { AgentStorage, parseStoredAgentRecord } from "./agent-storage.js";
 import { InMemoryAgentTimelineStore } from "./agent-timeline-store.js";
 import { limitAgentTimelineItemContent } from "./agent-timeline-content.js";
 import { buildStoredAgentPayload, toAgentPayload } from "./agent-projections.js";
-import type { ProviderOptions } from "@getzentic/protocol/agent-types";
+import type { ProviderOptions } from "@getzentlink/protocol/agent-types";
 import { projectTimelineRows } from "./timeline-projection.js";
-import { getOpenAgentTabLabel, PARENT_AGENT_ID_LABEL } from "@getzentic/protocol/agent-labels";
+import { getOpenAgentTabLabel, PARENT_AGENT_ID_LABEL } from "@getzentlink/protocol/agent-labels";
 import { startAgentRun } from "./agent-prompt.js";
 import { StaleProviderSessionError } from "./stale-provider-session-error.js";
 import { ensureAgentLoaded, ensureUnarchivedAgentLoaded } from "./agent-loading.js";
@@ -57,7 +57,7 @@ import type {
   ImportProviderSessionContext,
   ResolveAgentDefaultModeInput,
 } from "./agent-sdk-types.js";
-import type { ZenticToolCatalog } from "./tools/types.js";
+import type { ZentlinkToolCatalog } from "./tools/types.js";
 import type { ProviderDefinition } from "./provider-registry.js";
 import { mergeProviderOptions } from "./provider-options.js";
 
@@ -418,7 +418,7 @@ class EnvProbeAgentClient extends TestAgentClient {
     const script = `
       process.stdout.write(JSON.stringify({
         probe: process.env.CHUNK14_PROBE ?? null,
-        agentId: process.env.ZENTIC_AGENT_ID ?? null
+        agentId: process.env.ZENTLINK_AGENT_ID ?? null
       }));
     `;
     const child = spawn(process.execPath, ["-e", script], {
@@ -1025,10 +1025,10 @@ test("notification batches share the run they start or join", async () => {
       })),
     ).toEqual([
       { turnId: "active-turn-1", id: "user_message" },
-      { turnId: "active-turn-1", id: "zentic-agent-message:joined-one" },
-      { turnId: "active-turn-1", id: "zentic-agent-message:joined-two" },
-      { turnId: "active-turn-2", id: "zentic-agent-message:idle-one" },
-      { turnId: "active-turn-2", id: "zentic-agent-message:idle-two" },
+      { turnId: "active-turn-1", id: "zentlink-agent-message:joined-one" },
+      { turnId: "active-turn-1", id: "zentlink-agent-message:joined-two" },
+      { turnId: "active-turn-2", id: "zentlink-agent-message:idle-one" },
+      { turnId: "active-turn-2", id: "zentlink-agent-message:idle-two" },
     ]);
   } finally {
     await manager.closeAgent(agent.id);
@@ -3503,8 +3503,8 @@ test("createAgent passes daemon launch env through the provider launch context",
   expect(client.lastLaunchContext).toEqual({
     agentId: snapshot.id,
     env: {
-      ZENTIC_AGENT_ID: snapshot.id,
-      ZENTIC_AGENT_CWD: workdir,
+      ZENTLINK_AGENT_ID: snapshot.id,
+      ZENTLINK_AGENT_CWD: workdir,
     },
   });
 });
@@ -3580,12 +3580,12 @@ test.each([
       });
       expect(client.lastLaunchContext).toEqual({
         agentId: agent.id,
-        env: { ...expectedEnv, ZENTIC_AGENT_ID: agent.id, ZENTIC_AGENT_CWD: workdir },
+        env: { ...expectedEnv, ZENTLINK_AGENT_ID: agent.id, ZENTLINK_AGENT_CWD: workdir },
       });
       await manager.reloadAgentSession(agent.id);
       expect(client.lastLaunchContext).toEqual({
         agentId: agent.id,
-        env: { ...expectedEnv, ZENTIC_AGENT_ID: agent.id, ZENTIC_AGENT_CWD: workdir },
+        env: { ...expectedEnv, ZENTLINK_AGENT_ID: agent.id, ZENTLINK_AGENT_CWD: workdir },
       });
       expect(toAgentPayload(resumed)).not.toHaveProperty("launchEnv");
       expect(toAgentPayload(resumed).persistence?.metadata).not.toHaveProperty("launchEnv");
@@ -3637,9 +3637,9 @@ test("createAgent and resume give the agent its workspace id", async () => {
     workspaceId: "ws-agent-home",
   });
   expect(client.createLaunchContext?.env).toEqual({
-    ZENTIC_AGENT_ID: snapshot.id,
-    ZENTIC_AGENT_CWD: workdir,
-    ZENTIC_WORKSPACE_ID: "ws-agent-home",
+    ZENTLINK_AGENT_ID: snapshot.id,
+    ZENTLINK_AGENT_CWD: workdir,
+    ZENTLINK_WORKSPACE_ID: "ws-agent-home",
   });
 
   // The stored record supplies the workspace when the caller doesn't.
@@ -3649,9 +3649,9 @@ test("createAgent and resume give the agent its workspace id", async () => {
     metadata: { provider: "codex", cwd: workdir },
   };
   const expectedEnv = {
-    ZENTIC_AGENT_ID: snapshot.id,
-    ZENTIC_AGENT_CWD: workdir,
-    ZENTIC_WORKSPACE_ID: "ws-agent-home",
+    ZENTLINK_AGENT_ID: snapshot.id,
+    ZENTLINK_AGENT_CWD: workdir,
+    ZENTLINK_WORKSPACE_ID: "ws-agent-home",
   };
 
   await manager.closeAgent(snapshot.id);
@@ -3742,7 +3742,7 @@ test("createAgent persists workspaceId on the stored record and emits it in the 
   }
 });
 
-test("createAgent injects zentic MCP server only into provider launch config", async () => {
+test("createAgent injects zentlink MCP server only into provider launch config", async () => {
   const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
@@ -3789,7 +3789,7 @@ test("createAgent injects zentic MCP server only into provider launch config", a
     },
   });
   expect(client.lastConfig?.mcpServers).toEqual({
-    zentic: {
+    zentlink: {
       type: "http",
       url: `http://127.0.0.1:6767/mcp/agents?callerAgentId=${snapshot.id}`,
     },
@@ -3936,12 +3936,12 @@ test("reloadAgentSession preserves the live session when its replacement cannot 
     }
   }
 
-  let zenticToolPolicy = { disabledTools: ["list_agents"] };
+  let zentlinkToolPolicy = { disabledTools: ["list_agents"] };
   const manager = new AgentManager({
     clients: { codex: new UnsupportedReloadClient() },
     registry: new AgentStorage(join(workdir, "agents"), logger),
     logger,
-    resolveZenticToolPolicy: () => zenticToolPolicy,
+    resolveZentlinkToolPolicy: () => zentlinkToolPolicy,
   });
 
   try {
@@ -3950,7 +3950,7 @@ test("reloadAgentSession preserves the live session when its replacement cannot 
       "00000000-0000-4000-8000-000000000109",
       { workspaceId: undefined },
     );
-    zenticToolPolicy = { disabledTools: ["create_agent"] };
+    zentlinkToolPolicy = { disabledTools: ["create_agent"] };
 
     await expect(
       manager.reloadAgentSession(created.id, {
@@ -3964,7 +3964,7 @@ test("reloadAgentSession preserves the live session when its replacement cannot 
     expect(original.closed).toBe(false);
     expect(manager.getAgent(created.id)?.session).toBe(original);
     expect(manager.getAgent(created.id)?.lifecycle).toBe("idle");
-    expect(manager.getZenticToolPolicy(created.id)).toEqual({
+    expect(manager.getZentlinkToolPolicy(created.id)).toEqual({
       disabledTools: ["list_agents"],
     });
   } finally {
@@ -3972,12 +3972,12 @@ test("reloadAgentSession preserves the live session when its replacement cannot 
   }
 });
 
-test("createAgent passes native Zentic tools through launch context without internal MCP", async () => {
+test("createAgent passes native Zentlink tools through launch context without internal MCP", async () => {
   const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
-  const zenticTools: ZenticToolCatalog = {
+  const zentlinkTools: ZentlinkToolCatalog = {
     tools: new Map(),
     getTool: () => undefined,
     executeTool: async () => {
@@ -3989,7 +3989,7 @@ test("createAgent passes native Zentic tools through launch context without inte
     override readonly capabilities = {
       ...TEST_CAPABILITIES,
       supportsMcpServers: true,
-      supportsNativeZenticTools: true,
+      supportsNativeZentlinkTools: true,
     };
     lastConfig: AgentSessionConfig | null = null;
     lastLaunchContext: AgentLaunchContext | undefined;
@@ -4012,7 +4012,7 @@ test("createAgent passes native Zentic tools through launch context without inte
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
-    zenticToolCatalogFactory: () => zenticTools,
+    zentlinkToolCatalogFactory: () => zentlinkTools,
     idFactory: () => "00000000-0000-4000-8000-000000000106",
   });
 
@@ -4031,7 +4031,7 @@ test("createAgent passes native Zentic tools through launch context without inte
     { workspaceId: undefined },
   );
 
-  expect(client.lastLaunchContext?.zenticTools).toBe(zenticTools);
+  expect(client.lastLaunchContext?.zentlinkTools).toBe(zentlinkTools);
   expect(client.lastConfig?.mcpServers).toEqual({
     custom: {
       type: "stdio",
@@ -4090,7 +4090,7 @@ test("createAgent allows best-effort internal MCP when the provider session repo
   );
 
   expect(manager.getMcpAuthToken()).toBe("cap-token");
-  expect(client.lastConfig?.mcpServers?.zentic).toEqual({
+  expect(client.lastConfig?.mcpServers?.zentlink).toEqual({
     type: "http",
     url: `http://127.0.0.1:6767/mcp/agents?callerAgentId=${snapshot.id}`,
     headers: { Authorization: "Bearer cap-token" },
@@ -4111,7 +4111,7 @@ test("uses each provider's current policy for new sessions and snapshots it by a
     override readonly capabilities = {
       ...TEST_CAPABILITIES,
       supportsMcpServers: true,
-      supportsNativeZenticTools: true,
+      supportsNativeZentlinkTools: true,
     };
     readonly launchContexts: AgentLaunchContext[] = [];
     readonly configs: AgentSessionConfig[] = [];
@@ -4128,8 +4128,8 @@ test("uses each provider's current policy for new sessions and snapshots it by a
 
   const codex = new CaptureClient("codex");
   const claude = new CaptureClient("claude");
-  const policyInputs: Array<{ callerAgentId?: string; zenticToolPolicy?: unknown }> = [];
-  const zenticTools: ZenticToolCatalog = {
+  const policyInputs: Array<{ callerAgentId?: string; zentlinkToolPolicy?: unknown }> = [];
+  const zentlinkTools: ZentlinkToolCatalog = {
     tools: new Map(),
     getTool: () => undefined,
     executeTool: async () => {
@@ -4141,10 +4141,10 @@ test("uses each provider's current policy for new sessions and snapshots it by a
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
-    resolveZenticToolPolicy: (provider) => policies.get(provider),
-    zenticToolCatalogFactory: async (context) => {
+    resolveZentlinkToolPolicy: (provider) => policies.get(provider),
+    zentlinkToolCatalogFactory: async (context) => {
       policyInputs.push(context);
-      return zenticTools;
+      return zentlinkTools;
     },
   });
 
@@ -4160,16 +4160,16 @@ test("uses each provider's current policy for new sessions and snapshots it by a
   );
 
   expect(policyInputs).toEqual([
-    { callerAgentId: codexAgent.id, zenticToolPolicy: { disabledTools: ["list_agents"] } },
+    { callerAgentId: codexAgent.id, zentlinkToolPolicy: { disabledTools: ["list_agents"] } },
   ]);
-  expect(codex.launchContexts[0]?.zenticTools).toBe(zenticTools);
-  expect(claude.launchContexts[0]?.zenticTools).toBeUndefined();
-  expect(codex.configs[0]?.mcpServers?.zentic).toBeUndefined();
+  expect(codex.launchContexts[0]?.zentlinkTools).toBe(zentlinkTools);
+  expect(claude.launchContexts[0]?.zentlinkTools).toBeUndefined();
+  expect(codex.configs[0]?.mcpServers?.zentlink).toBeUndefined();
   expect(claude.configs[0]?.mcpServers).toBeUndefined();
-  expect(manager.getZenticToolPolicy(codexAgent.id)).toEqual({
+  expect(manager.getZentlinkToolPolicy(codexAgent.id)).toEqual({
     disabledTools: ["list_agents"],
   });
-  expect(manager.getZenticToolPolicy(claudeAgent.id)).toEqual({ enabled: false });
+  expect(manager.getZentlinkToolPolicy(claudeAgent.id)).toEqual({ enabled: false });
 
   policies.set("codex", { disabledTools: ["create_agent"] });
   const nextCodexAgent = await manager.createAgent(
@@ -4178,27 +4178,27 @@ test("uses each provider's current policy for new sessions and snapshots it by a
     { workspaceId: undefined },
   );
 
-  expect(manager.getZenticToolPolicy(codexAgent.id)).toEqual({
+  expect(manager.getZentlinkToolPolicy(codexAgent.id)).toEqual({
     disabledTools: ["list_agents"],
   });
-  expect(manager.getZenticToolPolicy(nextCodexAgent.id)).toEqual({
+  expect(manager.getZentlinkToolPolicy(nextCodexAgent.id)).toEqual({
     disabledTools: ["create_agent"],
   });
   expect(policyInputs).toEqual([
-    { callerAgentId: codexAgent.id, zenticToolPolicy: { disabledTools: ["list_agents"] } },
+    { callerAgentId: codexAgent.id, zentlinkToolPolicy: { disabledTools: ["list_agents"] } },
     {
       callerAgentId: nextCodexAgent.id,
-      zenticToolPolicy: { disabledTools: ["create_agent"] },
+      zentlinkToolPolicy: { disabledTools: ["create_agent"] },
     },
   ]);
 
   await manager.archiveAgent(claudeAgent.id);
-  expect(manager.getZenticToolPolicy(claudeAgent.id)).toBeUndefined();
+  expect(manager.getZentlinkToolPolicy(claudeAgent.id)).toBeUndefined();
 
   rmSync(workdir, { recursive: true, force: true });
 });
 
-test("keeps the global Zentic-tools gate outside provider policy and MCP injection", async () => {
+test("keeps the global Zentlink-tools gate outside provider policy and MCP injection", async () => {
   const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
   const storage = new AgentStorage(join(workdir, "agents"), logger);
 
@@ -4221,7 +4221,7 @@ test("keeps the global Zentic-tools gate outside provider policy and MCP injecti
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
-    resolveZenticToolPolicy: () => ({ disabledTools: ["list_agents"] }),
+    resolveZentlinkToolPolicy: () => ({ disabledTools: ["list_agents"] }),
   });
   const enabledAgent = await enabledManager.createAgent(
     { provider: "codex", cwd: workdir },
@@ -4229,7 +4229,7 @@ test("keeps the global Zentic-tools gate outside provider policy and MCP injecti
     { workspaceId: undefined },
   );
 
-  expect(enabledClient.lastConfig?.mcpServers?.zentic).toEqual({
+  expect(enabledClient.lastConfig?.mcpServers?.zentlink).toEqual({
     type: "http",
     url: `http://127.0.0.1:6767/mcp/agents?callerAgentId=${enabledAgent.id}`,
   });
@@ -4241,11 +4241,11 @@ test("keeps the global Zentic-tools gate outside provider policy and MCP injecti
     registry: storage,
     logger,
     mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
-    zenticToolsEnabled: false,
-    resolveZenticToolPolicy: () => ({ enabled: true }),
-    zenticToolCatalogFactory: () => {
+    zentlinkToolsEnabled: false,
+    resolveZentlinkToolPolicy: () => ({ enabled: true }),
+    zentlinkToolCatalogFactory: () => {
       catalogFactoryCalls += 1;
-      return zenticTools;
+      return zentlinkTools;
     },
   });
   const disabledAgent = await disabledManager.createAgent(
@@ -4256,12 +4256,12 @@ test("keeps the global Zentic-tools gate outside provider policy and MCP injecti
 
   expect(disabledClient.lastConfig?.mcpServers).toBeUndefined();
   expect(catalogFactoryCalls).toBe(0);
-  expect(disabledManager.getZenticToolPolicy(disabledAgent.id)).toEqual({ enabled: false });
+  expect(disabledManager.getZentlinkToolPolicy(disabledAgent.id)).toEqual({ enabled: false });
 
   rmSync(workdir, { recursive: true, force: true });
 });
 
-test("resumeAgentFromPersistence replaces stored internal zentic MCP with current runtime URL", async () => {
+test("resumeAgentFromPersistence replaces stored internal zentlink MCP with current runtime URL", async () => {
   const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
@@ -4286,7 +4286,7 @@ test("resumeAgentFromPersistence replaces stored internal zentic MCP with curren
   const snapshot = await manager.resumeAgentFromPersistence(handle, {
     cwd: workdir,
     mcpServers: {
-      zentic: {
+      zentlink: {
         type: "http",
         url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=stale-agent",
       },
@@ -4298,7 +4298,7 @@ test("resumeAgentFromPersistence replaces stored internal zentic MCP with curren
   });
 
   expect(client.resumeOverrides[0]?.mcpServers).toEqual({
-    zentic: {
+    zentlink: {
       type: "http",
       url: `http://127.0.0.1:6768/mcp/agents?callerAgentId=${snapshot.id}`,
     },
@@ -4315,7 +4315,7 @@ test("resumeAgentFromPersistence replaces stored internal zentic MCP with curren
   });
 });
 
-test("resumeAgentFromPersistence drops stored internal zentic MCP when runtime injection is disabled", async () => {
+test("resumeAgentFromPersistence drops stored internal zentlink MCP when runtime injection is disabled", async () => {
   const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
@@ -4338,7 +4338,7 @@ test("resumeAgentFromPersistence drops stored internal zentic MCP when runtime i
   const snapshot = await manager.resumeAgentFromPersistence(handle, {
     cwd: workdir,
     mcpServers: {
-      zentic: {
+      zentlink: {
         type: "http",
         url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=stale-agent",
       },
@@ -4349,7 +4349,7 @@ test("resumeAgentFromPersistence drops stored internal zentic MCP when runtime i
   expect(snapshot.config.mcpServers).toBeUndefined();
 });
 
-test("createAgent preserves a user-provided zentic MCP config", async () => {
+test("createAgent preserves a user-provided zentlink MCP config", async () => {
   const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
@@ -4379,9 +4379,9 @@ test("createAgent preserves a user-provided zentic MCP config", async () => {
       provider: "codex",
       cwd: workdir,
       mcpServers: {
-        zentic: {
+        zentlink: {
           type: "http",
-          url: "https://example.com/custom-zentic",
+          url: "https://example.com/custom-zentlink",
         },
       },
     },
@@ -4390,9 +4390,9 @@ test("createAgent preserves a user-provided zentic MCP config", async () => {
   );
 
   expect(snapshot.config.mcpServers).toEqual({
-    zentic: {
+    zentlink: {
       type: "http",
-      url: "https://example.com/custom-zentic",
+      url: "https://example.com/custom-zentlink",
     },
   });
   expect(client.lastConfig?.mcpServers).toEqual(snapshot.config.mcpServers);
@@ -4971,30 +4971,30 @@ test("resumeAgentFromPersistence keeps metadata config, applies overrides, and p
     cwd: workdir,
     systemPrompt: "new prompt",
     mcpServers: {
-      zentic: {
+      zentlink: {
         type: "stdio",
         command: "node",
-        args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/zentic.sock"],
+        args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/zentlink.sock"],
       },
     },
   });
 
   expect(resumed.config.systemPrompt).toBe("new prompt");
   expect(resumed.config.mcpServers).toEqual({
-    zentic: {
+    zentlink: {
       type: "stdio",
       command: "node",
-      args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/zentic.sock"],
+      args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/zentlink.sock"],
     },
   });
   expect(client.lastResumeOverrides).toMatchObject({
     model: "gpt-5.4",
     systemPrompt: "new prompt",
     mcpServers: {
-      zentic: {
+      zentlink: {
         type: "stdio",
         command: "node",
-        args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/zentic.sock"],
+        args: ["/tmp/mcp-bridge.mjs", "--socket", "/tmp/zentlink.sock"],
       },
     },
   });
@@ -5002,8 +5002,8 @@ test("resumeAgentFromPersistence keeps metadata config, applies overrides, and p
   expect(client.lastResumeLaunchContext).toEqual({
     agentId: resumed.id,
     env: {
-      ZENTIC_AGENT_ID: resumed.id,
-      ZENTIC_AGENT_CWD: workdir,
+      ZENTLINK_AGENT_ID: resumed.id,
+      ZENTLINK_AGENT_CWD: workdir,
     },
   });
 });
@@ -5195,9 +5195,9 @@ test("importProviderSession imports the selected session without listing and pub
   expect(client.importLaunchContext).toEqual({
     agentId: imported.id,
     env: {
-      ZENTIC_AGENT_ID: imported.id,
-      ZENTIC_AGENT_CWD: workdir,
-      ZENTIC_WORKSPACE_ID: "ws-imported",
+      ZENTLINK_AGENT_ID: imported.id,
+      ZENTLINK_AGENT_CWD: workdir,
+      ZENTLINK_WORKSPACE_ID: "ws-imported",
     },
   });
   expect(imported.lifecycle).toBe("idle");
@@ -5299,8 +5299,8 @@ test("reloadAgentSession passes daemon launch env through the provider launch co
   expect(client.lastCreateLaunchContext).toEqual({
     agentId: snapshot.id,
     env: {
-      ZENTIC_AGENT_ID: snapshot.id,
-      ZENTIC_AGENT_CWD: workdir,
+      ZENTLINK_AGENT_ID: snapshot.id,
+      ZENTLINK_AGENT_CWD: workdir,
     },
   });
 
@@ -5311,8 +5311,8 @@ test("reloadAgentSession passes daemon launch env through the provider launch co
   expect(client.lastResumeLaunchContext).toEqual({
     agentId: snapshot.id,
     env: {
-      ZENTIC_AGENT_ID: snapshot.id,
-      ZENTIC_AGENT_CWD: workdir,
+      ZENTLINK_AGENT_ID: snapshot.id,
+      ZENTLINK_AGENT_CWD: workdir,
     },
   });
 });
@@ -9003,7 +9003,7 @@ test("archiveAgent on an internal parent still archives its attached children", 
   );
   await manager.createAgent({ provider: "codex", cwd: workdir, title: "Child" }, undefined, {
     workspaceId: undefined,
-    labels: { "zentic.parent-agent-id": parentAgentId },
+    labels: { "zentlink.parent-agent-id": parentAgentId },
   });
 
   await manager.archiveAgent(parentAgentId);
@@ -9039,7 +9039,7 @@ test("archiveAgent on a parent archives its live internal children", async () =>
   await manager.createAgent(
     { provider: "codex", cwd: workdir, title: "Internal Child", internal: true },
     undefined,
-    { workspaceId: undefined, labels: { "zentic.parent-agent-id": parentAgentId } },
+    { workspaceId: undefined, labels: { "zentlink.parent-agent-id": parentAgentId } },
   );
   expect(manager.getAgent(childAgentId)).not.toBeNull();
 
@@ -13146,7 +13146,7 @@ test.each(["live", "history"])(
     const storage = new AgentStorage(join(workdir, "agents"), logger);
     const item: AgentTimelineItem = {
       type: "user_message",
-      text: '<zentic-system version="1" kind="agent-message" source-agent-id="remote::sender" message-id="delivery-1">\nReview &lt;changes&gt; &amp; report back.\n</zentic-system>',
+      text: '<zentlink-system version="1" kind="agent-message" source-agent-id="remote::sender" message-id="delivery-1">\nReview &lt;changes&gt; &amp; report back.\n</zentlink-system>',
       messageId: "provider-message",
     };
     const codex = fakeCodexEmitting(
@@ -13161,7 +13161,7 @@ test.each(["live", "history"])(
     expect(manager.getTimeline(agent.id)).toContainEqual(
       expect.objectContaining({
         type: "tool_call",
-        callId: "zentic-agent-message:delivery-1",
+        callId: "zentlink-agent-message:delivery-1",
         agentMessage: {
           event: "message",
           sender: { id: "remote::sender" },
@@ -13215,7 +13215,7 @@ test.each([false, true])(
       }
       expect(manager.getTimeline(agent.id).filter((item) => item.type === "tool_call")).toEqual([
         expect.objectContaining({
-          callId: "zentic-agent-message:accepted-delivery",
+          callId: "zentlink-agent-message:accepted-delivery",
           status: "completed",
         }),
       ]);
@@ -13460,7 +13460,7 @@ test.each(["live", "history", "accepted"] as const)(
           .map((row) => ({ callId: row.callId, agentMessage: row.agentMessage })),
       ).toEqual([
         {
-          callId: "zentic-agent-message:report",
+          callId: "zentlink-agent-message:report",
           agentMessage: {
             event: "message",
             sender: { id: "worker", serverId: "remote-host" },
@@ -13468,7 +13468,7 @@ test.each(["live", "history", "accepted"] as const)(
           },
         },
         {
-          callId: "zentic-agent-message:finish",
+          callId: "zentlink-agent-message:finish",
           agentMessage: {
             event: "finished",
             sender: { id: "worker", serverId: "remote-host" },

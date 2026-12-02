@@ -95,7 +95,7 @@ describe.skipIf(isPlatform("win32"))("worktree-bootstrap POSIX-only", () => {
 
     it("injects real peer service env into terminal-backed services", async () => {
       writeFileSync(
-        join(repoDir, "zentic.json"),
+        join(repoDir, "zentlink.json"),
         JSON.stringify({
           scripts: {
             api: {
@@ -111,7 +111,7 @@ describe.skipIf(isPlatform("win32"))("worktree-bootstrap POSIX-only", () => {
           },
         }),
       );
-      execFileSync("git", ["add", "zentic.json"], { cwd: repoDir, stdio: "pipe" });
+      execFileSync("git", ["add", "zentlink.json"], { cwd: repoDir, stdio: "pipe" });
       execFileSync(
         "git",
         ["-c", "commit.gpgsign=false", "commit", "-m", "add real peer env services"],
@@ -150,32 +150,32 @@ describe.skipIf(isPlatform("win32"))("worktree-bootstrap POSIX-only", () => {
       const apiEnv = readEnvFile(apiEnvPath);
       const webEnv = readEnvFile(webEnvPath);
 
-      expect(apiEnv.ZENTIC_SERVICE_API_URL).toBe(
+      expect(apiEnv.ZENTLINK_SERVICE_API_URL).toBe(
         "http://api--feature-peer-env--repo.localhost:6767",
       );
-      expect(apiEnv.ZENTIC_SERVICE_WEB_URL).toBe(
+      expect(apiEnv.ZENTLINK_SERVICE_WEB_URL).toBe(
         "http://web--feature-peer-env--repo.localhost:6767",
       );
-      expect(apiEnv.ZENTIC_SERVICE_API_PORT).toEqual(expect.stringMatching(/^\d+$/));
-      expect(apiEnv.ZENTIC_SERVICE_WEB_PORT).toEqual(expect.stringMatching(/^\d+$/));
-      expect(apiEnv.ZENTIC_URL).toBe(apiEnv.ZENTIC_SERVICE_API_URL);
-      expect(apiEnv.ZENTIC_PORT).toBe(apiEnv.ZENTIC_SERVICE_API_PORT);
+      expect(apiEnv.ZENTLINK_SERVICE_API_PORT).toEqual(expect.stringMatching(/^\d+$/));
+      expect(apiEnv.ZENTLINK_SERVICE_WEB_PORT).toEqual(expect.stringMatching(/^\d+$/));
+      expect(apiEnv.ZENTLINK_URL).toBe(apiEnv.ZENTLINK_SERVICE_API_URL);
+      expect(apiEnv.ZENTLINK_PORT).toBe(apiEnv.ZENTLINK_SERVICE_API_PORT);
       expect(apiEnv).not.toHaveProperty("PORT");
 
-      expect(webEnv.ZENTIC_SERVICE_API_URL).toBe(
+      expect(webEnv.ZENTLINK_SERVICE_API_URL).toBe(
         "http://api--feature-peer-env--repo.localhost:6767",
       );
-      expect(webEnv.ZENTIC_SERVICE_WEB_URL).toBe(
+      expect(webEnv.ZENTLINK_SERVICE_WEB_URL).toBe(
         "http://web--feature-peer-env--repo.localhost:6767",
       );
-      expect(webEnv.ZENTIC_SERVICE_API_PORT).toBe(apiEnv.ZENTIC_SERVICE_API_PORT);
-      expect(webEnv.ZENTIC_SERVICE_WEB_PORT).toBe(apiEnv.ZENTIC_SERVICE_WEB_PORT);
-      expect(webEnv.ZENTIC_URL).toBe(webEnv.ZENTIC_SERVICE_WEB_URL);
-      expect(webEnv.ZENTIC_PORT).toBe(webEnv.ZENTIC_SERVICE_WEB_PORT);
+      expect(webEnv.ZENTLINK_SERVICE_API_PORT).toBe(apiEnv.ZENTLINK_SERVICE_API_PORT);
+      expect(webEnv.ZENTLINK_SERVICE_WEB_PORT).toBe(apiEnv.ZENTLINK_SERVICE_WEB_PORT);
+      expect(webEnv.ZENTLINK_URL).toBe(webEnv.ZENTLINK_SERVICE_WEB_URL);
+      expect(webEnv.ZENTLINK_PORT).toBe(webEnv.ZENTLINK_SERVICE_WEB_PORT);
       expect(webEnv).not.toHaveProperty("PORT");
 
-      const apiPort = Number(apiEnv.ZENTIC_SERVICE_API_PORT);
-      const webPort = Number(apiEnv.ZENTIC_SERVICE_WEB_PORT);
+      const apiPort = Number(apiEnv.ZENTLINK_SERVICE_API_PORT);
+      const webPort = Number(apiEnv.ZENTLINK_SERVICE_WEB_PORT);
       expect(Number.isInteger(apiPort)).toBe(true);
       expect(Number.isInteger(webPort)).toBe(true);
       expect(routeStore.listRoutes()).toEqual([

@@ -18,9 +18,9 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
     [">=0.8.0-beta.1", "0.8.0-beta.1"],
     [">=0.8.0-beta.1", "0.8.0"],
     ["^0.8.0 || ^0.9.0", "0.9.2+build.42"],
-  ])("accepts %s on %s", (zentic, version) => {
+  ])("accepts %s on %s", (zentlink, version) => {
     expect(() =>
-      assertPluginCompatibility({ id: "test", requirements: { zentic }, version, runtime }),
+      assertPluginCompatibility({ id: "test", requirements: { zentlink }, version, runtime }),
     ).not.toThrow();
   });
 
@@ -30,16 +30,18 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
     [">=0.8.0", "0.7.2"],
     ["^0.8.0", "0.9.0"],
     ["<0.8.0", "0.8.0-beta.1"],
-  ])("rejects %s on %s", (zentic, version) => {
+  ])("rejects %s on %s", (zentlink, version) => {
     expect(() =>
-      assertPluginCompatibility({ id: "test", requirements: { zentic }, version, runtime }),
+      assertPluginCompatibility({ id: "test", requirements: { zentlink }, version, runtime }),
     ).toThrow(`Your ${runtime} is ${version}`);
   });
 
   it.each(["", "   ", "latest", ">=potato", "0.8.0 nonsense"])(
     "rejects malformed range %s",
-    (zentic) => {
-      expect(() => validatePluginRequirements({ zentic })).toThrow("Invalid requirements.zentic");
+    (zentlink) => {
+      expect(() => validatePluginRequirements({ zentlink })).toThrow(
+        "Invalid requirements.zentlink",
+      );
     },
   );
 
@@ -47,10 +49,10 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
     expect(() =>
       assertPluginCompatibility({
         id: "test",
-        requirements: { zentic: "*" },
+        requirements: { zentlink: "*" },
         version,
         runtime,
       }),
-    ).toThrow(`Zentic ${runtime} version is unknown`);
+    ).toThrow(`Zentlink ${runtime} version is unknown`);
   });
 });

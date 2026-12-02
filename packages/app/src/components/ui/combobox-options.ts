@@ -2,7 +2,7 @@ import {
   compareMatchScores,
   type MatchScore,
   scoreTextFields,
-} from "@getzentic/protocol/search/text-match";
+} from "@getzentlink/protocol/search/text-match";
 
 export type ComboboxOptionKind = "directory" | "file";
 

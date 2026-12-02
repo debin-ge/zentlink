@@ -2,9 +2,9 @@
 
 import { OpenCodeIcon as OpenCodeBrandIcon, PiIcon as PiBrandIcon } from "../agent-icons";
 
-// The Zentic pixel Z in stroke order: [x, y, opacity]. Mirrors
-// packages/app/src/components/icons/zentic-logo.tsx and brand/logo/build.py.
-export const ZENTIC_CELLS: ReadonlyArray<readonly [number, number, number]> = [
+// The Zentlink pixel Z in stroke order: [x, y, opacity]. Mirrors
+// packages/app/src/components/icons/zentlink-logo.tsx and brand/logo/build.py.
+export const ZENTLINK_CELLS: ReadonlyArray<readonly [number, number, number]> = [
   [0, 0, 0.38],
   [80, 0, 0.44],
   [160, 0, 0.49],
@@ -20,8 +20,8 @@ export const ZENTIC_CELLS: ReadonlyArray<readonly [number, number, number]> = [
   [320, 320, 1],
 ];
 
-/** The Zentic pixel Z — public/logo.svg, drawn as a small sidebar avatar mark. */
-export function ZenticMark({ size = 13, className }: { size?: number; className?: string }) {
+/** The Zentlink pixel Z — public/logo.svg, drawn as a small sidebar avatar mark. */
+export function ZentlinkMark({ size = 13, className }: { size?: number; className?: string }) {
   return (
     <svg
       width={size}
@@ -31,7 +31,7 @@ export function ZenticMark({ size = 13, className }: { size?: number; className?
       aria-hidden="true"
       className={className}
     >
-      {ZENTIC_CELLS.map(([x, y, opacity]) => (
+      {ZENTLINK_CELLS.map(([x, y, opacity]) => (
         <rect key={`${x}-${y}`} x={x} y={y} width="70" height="70" rx="16" fillOpacity={opacity} />
       ))}
     </svg>

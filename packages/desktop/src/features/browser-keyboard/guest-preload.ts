@@ -1,9 +1,9 @@
 import { ipcRenderer } from "electron";
 import type { BrowserKeyboardPolicy, BrowserShortcutPrefix } from "./policy.js";
 
-const POLICY_CHANNEL = "zentic:browser-keyboard-policy";
-const POLICY_REQUEST_CHANNEL = "zentic:browser-keyboard-policy-request";
-const SHORTCUT_INPUT_CHANNEL = "zentic:browser-shortcut-input";
+const POLICY_CHANNEL = "zentlink:browser-keyboard-policy";
+const POLICY_REQUEST_CHANNEL = "zentlink:browser-keyboard-policy-request";
+const SHORTCUT_INPUT_CHANNEL = "zentlink:browser-shortcut-input";
 
 let browserId: string | null = null;
 let policy: BrowserShortcutPrefix[] = [];

@@ -1,4 +1,4 @@
-import type { AgentLifecycleStatus } from "@getzentic/protocol/agent-lifecycle";
+import type { AgentLifecycleStatus } from "@getzentlink/protocol/agent-lifecycle";
 import type { Agent } from "@/stores/session-store";
 
 export function reconcilePreviousAgentStatuses(

@@ -12,9 +12,9 @@ import {
   serializeConnectionUriForStorage,
   shouldUseTlsForDefaultHostedRelay,
   type HostPortParts,
-} from "@getzentic/protocol/daemon-endpoints";
+} from "@getzentlink/protocol/daemon-endpoints";
 
-export { decodeOfferFragmentPayload } from "@getzentic/protocol/connection-offer";
+export { decodeOfferFragmentPayload } from "@getzentlink/protocol/connection-offer";
 
 export type { HostPortParts };
 

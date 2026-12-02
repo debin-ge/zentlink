@@ -816,7 +816,7 @@ export const ja: TranslationResources = {
       },
       routes: {
         public: "リバースプロキシ",
-        zentic: "Memorable",
+        zentlink: "Memorable",
         direct: "直接接続",
       },
       states: {
@@ -933,7 +933,7 @@ export const ja: TranslationResources = {
           updateCurrent: "このブランチはすでに{{baseRef}}と最新の状態のため、更新は利用できません",
           mergePrNoGithub: "GitHubが接続されていないため、PRのマージは現在利用できません",
           archiveNotWorktree:
-            "このワークスペースはZenticワークツリーとして作成されていないため、アーカイブはここでは利用できません",
+            "このワークスペースはZentlinkワークツリーとして作成されていないため、アーカイブはここでは利用できません",
           mergePrNoForge: "{{brand}}が接続されていないため、{{noun}}のマージは現在利用できません",
           mergePrMissing: "プルリクエストがまだないため、PRのマージは利用できません",
           mergePrDraft: "プルリクエストがまだドラフトのため、PRのマージは利用できません",
@@ -1305,7 +1305,7 @@ export const ja: TranslationResources = {
       reportIssue: "問題を報告",
       github: "GitHub Issueを作成",
       whatsNew: "新着情報",
-      appName: "Zentic",
+      appName: "Zentlink",
     },
     sections: {
       sessions: "履歴",
@@ -1456,7 +1456,7 @@ export const ja: TranslationResources = {
       close: "ウィンドウを閉じる",
     },
     quitting: {
-      title: "Zenticを終了中...",
+      title: "Zentlinkを終了中...",
       detail: "ローカルデーモンを停止中。",
     },
     daemon: {
@@ -1471,20 +1471,20 @@ export const ja: TranslationResources = {
       },
       management: {
         title: "組み込みデーモンを管理",
-        hint: "Zenticが組み込みデーモンを起動・停止できるようにする",
+        hint: "Zentlinkが組み込みデーモンを起動・停止できるようにする",
         pauseTitle: "組み込みデーモンを一時停止",
         pauseMessage:
           "これにより組み込みデーモンが即座に停止します。組み込みデーモンに接続されている実行中のエージェントとターミナルが停止されます。",
         pauseAndStop: "一時停止して停止",
         registrationFailed:
-          "組み込みデーモンは起動しましたが、Zenticがlocalhostの接続を保存できませんでした。デーモン管理をオフにしてから再度オンにするか、localhostを手動で追加してください。",
+          "組み込みデーモンは起動しましたが、Zentlinkがlocalhostの接続を保存できませんでした。デーモン管理をオフにしてから再度オンにするか、localhostを手動で追加してください。",
         pausedStopFailed:
-          "組み込みデーモン管理は一時停止されましたが、Zenticがデーモンを停止できませんでした。",
+          "組み込みデーモン管理は一時停止されましたが、Zentlinkがデーモンを停止できませんでした。",
         updateFailed: "組み込みデーモン管理を更新できません。",
       },
       keepRunning: {
         title: "終了後もデーモンを実行し続ける",
-        hint: "Zenticを終了してもデーモンは実行し続けます",
+        hint: "Zentlinkを終了してもデーモンは実行し続けます",
       },
       logs: {
         title: "ログファイル",
@@ -1499,7 +1499,7 @@ export const ja: TranslationResources = {
       fullStatus: {
         title: "詳細ステータス",
         modalTitle: "デーモンのステータス",
-        hint: "`zentic daemon status`を実行して出力を表示します",
+        hint: "`zentlink daemon status`を実行して出力を表示します",
         view: "ステータスを表示",
         copied: "ステータスをクリップボードにコピーしました。",
         fetchFailed: "デーモンのステータスの取得に失敗しました: {{message}}",
@@ -1552,7 +1552,7 @@ export const ja: TranslationResources = {
     },
     rosetta: {
       title: "Apple Siliconビルドをダウンロード",
-      runningIntel: "Apple Silicon上のRosettaでZenticのIntelビルドを実行しています。",
+      runningIntel: "Apple Silicon上のRosettaでZentlinkのIntelビルドを実行しています。",
       highCpu:
         "これにより高いCPU使用率が発生します。修正するにはApple Siliconビルドをダウンロードしてください。",
       download: "ダウンロード",
@@ -1595,7 +1595,7 @@ export const ja: TranslationResources = {
         microphone: "マイクのステータスはまだ確認されていません。",
       },
       testNotification: {
-        title: "Zentic通知テスト",
+        title: "Zentlink通知テスト",
         body: "これが見えれば、デスクトップ通知は機能しています。",
         notDelivered: "通知が届きませんでした。システム設定 > 通知を確認してください。",
         failed: "通知の送信に失敗しました。",
@@ -1604,15 +1604,15 @@ export const ja: TranslationResources = {
     integrations: {
       cli: {
         statusFailed: "CLIのインストール状態を確認できません。",
-        installFailed: "Zentic CLIをインストールできません。",
-        uninstallFailed: "Zentic CLI をアンインストールできません。",
+        installFailed: "Zentlink CLIをインストールできません。",
+        uninstallFailed: "Zentlink CLI をアンインストールできません。",
         keptForeign:
-          "Zenticがインストールしていないzenticコマンドは残しました。アンインストールするには手動で削除してください。",
+          "Zentlinkがインストールしていないzentlinkコマンドは残しました。アンインストールするには手動で削除してください。",
       },
     },
   },
   rootError: {
-    title: "Zentic で問題が発生しました。",
+    title: "Zentlink で問題が発生しました。",
     body: "アプリを再読み込みするにはもう一度お試しください。繰り返し発生する場合は、以下の詳細を添えて報告してください。",
     details: "詳細",
   },
@@ -1715,7 +1715,7 @@ export const ja: TranslationResources = {
   },
   onboarding: {
     setup: {
-      title: "Zentic",
+      title: "Zentlink",
       stepCounter: "ステップ {{current}}/{{total}}",
       skip: "セットアップをスキップ",
       continue: "続ける",
@@ -1723,13 +1723,14 @@ export const ja: TranslationResources = {
       steps: {
         appearance: {
           label: "外観",
-          title: "Zentic へようこそ",
+          title: "Zentlink へようこそ",
           description: "まずは外観を選びましょう",
         },
         providers: {
           label: "プロバイダー",
           title: "エージェント",
-          description: "Zentic はこのコンピューターにインストール済みのエージェント CLI を使います",
+          description:
+            "Zentlink はこのコンピューターにインストール済みのエージェント CLI を使います",
         },
         projects: {
           label: "プロジェクト",
@@ -1749,7 +1750,7 @@ export const ja: TranslationResources = {
         },
         orchestration: {
           label: "オーケストレーション",
-          title: "エージェントに Zentic を使わせる",
+          title: "エージェントに Zentlink を使わせる",
           description:
             "エージェントがワークスペースを作成し、ほかのエージェントとやり取りできるようにします",
         },
@@ -1757,7 +1758,7 @@ export const ja: TranslationResources = {
           label: "モバイル",
           title: "エージェントを持ち歩く",
           description:
-            "フル機能のネイティブモバイルアプリで、スマートフォンからどの Zentic コンピューターでも操作できます",
+            "フル機能のネイティブモバイルアプリで、スマートフォンからどの Zentlink コンピューターでも操作できます",
           appStore: "App Store",
           googlePlay: "Google Play",
           connectTitle: "接続方法を選択",
@@ -1769,7 +1770,7 @@ export const ja: TranslationResources = {
         },
       },
     },
-    title: "Zenticへようこそ",
+    title: "Zentlinkへようこそ",
     subtitle: "始めるにはコンピューターに接続してください",
     actions: {
       settings: "設定",
@@ -1877,7 +1878,7 @@ export const ja: TranslationResources = {
     },
     direct: {
       title: "直接接続",
-      helper: "Zenticサーバーのアドレスを入力してください。",
+      helper: "Zentlinkサーバーのアドレスを入力してください。",
       fields: {
         host: "ホスト",
         port: "ポート",
@@ -1919,7 +1920,7 @@ export const ja: TranslationResources = {
     },
     remoteSsh: {
       title: "リモート SSH",
-      helper: "リモートホストで動作する Zentic デーモンに接続します。",
+      helper: "リモートホストで動作する Zentlink デーモンに接続します。",
       fields: {
         target: "SSH ホスト",
         password: "デーモンのパスワード",
@@ -1983,7 +1984,7 @@ export const ja: TranslationResources = {
       enableDescription:
         "リレーを使うと、このデバイスからどこでも接続できます。ペアリング通信はエンドツーエンドで暗号化されます。",
       relayDocs: "リレーの仕組み",
-      relayDocsAccessibility: "Zentic リレーの仕組みを読む",
+      relayDocsAccessibility: "Zentlink リレーの仕組みを読む",
       enableRelay: "リレーを有効にする",
       enablingRelay: "有効化中...",
       notNow: "今はしない",
@@ -1991,9 +1992,9 @@ export const ja: TranslationResources = {
         "リレーを使わない場合は、TCP、Tailscale、または別の VPN で直接接続してください。QR コードは作成されません。",
       tailscaleDocs: "Tailscale を設定",
       tailscaleDocsAccessibility: "Tailscale で接続する方法を読む",
-      updateRequired: "Zentic Desktop からリレーを有効にするにはホストを更新してください。",
+      updateRequired: "Zentlink Desktop からリレーを有効にするにはホストを更新してください。",
       unavailable: "ペアリングオファーが利用できません。",
-      hint: "スマートフォンのZenticでこのQRコードをスキャンするか、以下のリンクをコピーしてください。",
+      hint: "スマートフォンのZentlinkでこのQRコードをスキャンするか、以下のリンクをコピーしてください。",
       securityWarning:
         "このペアリングリンクはパスワードと同様に扱ってください。リンクを知っている人は誰でもこのデーモンにアクセスできます。",
       qrUnavailable: "QRコードが利用できません。",
@@ -2028,7 +2029,7 @@ export const ja: TranslationResources = {
   serviceUrl: {
     title: "サービスURLを開く",
     message: "{{url}}を開きますか？",
-    inZentic: "Zenticで",
+    inZentlink: "Zentlinkで",
     externalBrowser: "外部ブラウザ",
     dontAskAgain: "次回から確認しない",
   },
@@ -2081,7 +2082,7 @@ export const ja: TranslationResources = {
         alwaysUseFilename: "{{filename}} に常に使用",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Zentic",
+          owner: "Zentlink",
           markdown: "Markdown",
           html: "HTML",
           image: "画像",
@@ -2178,9 +2179,9 @@ export const ja: TranslationResources = {
       one: "その他のツールを{{count}}回使用",
       other: "その他のツールを{{count}}回使用",
     },
-    zenticCalls: {
-      one: "Zenticを{{count}}回呼び出し",
-      other: "Zenticを{{count}}回呼び出し",
+    zentlinkCalls: {
+      one: "Zentlinkを{{count}}回呼び出し",
+      other: "Zentlinkを{{count}}回呼び出し",
     },
     and: "および",
   },
@@ -2362,7 +2363,7 @@ export const ja: TranslationResources = {
       send: "送信",
       sending: "送信中...",
       sentTitle: "テスト通知を送信しました",
-      sentDescription: "Zentic が通知をオペレーティングシステムに渡しました。",
+      sentDescription: "Zentlink が通知をオペレーティングシステムに渡しました。",
       sendFailedTitle: "テスト通知を送信できません",
     },
     hostSections: {
@@ -2386,10 +2387,10 @@ export const ja: TranslationResources = {
       selection: "モデル選択",
       automatic: "自動",
       preferred: "手動",
-      automaticHint: "Zentic が利用可能な高速モデルを選択します",
-      preferredHint: "Zentic が使用するモデルを選択します",
+      automaticHint: "Zentlink が利用可能な高速モデルを選択します",
+      preferredHint: "Zentlink が使用するモデルを選択します",
       model: "モデル",
-      modelHint: "このモデルのみを使用します。失敗しても、Zentic は別のモデルを試しません",
+      modelHint: "このモデルのみを使用します。失敗しても、Zentlink は別のモデルを試しません",
       docs: "ドキュメント",
       saveError: "メタデータ生成を更新できません",
     },
@@ -2506,7 +2507,7 @@ export const ja: TranslationResources = {
       serviceUrls: {
         options: {
           ask: "確認する",
-          inApp: "Zenticで",
+          inApp: "Zentlinkで",
           external: "外部ブラウザ",
         },
       },
@@ -2586,7 +2587,7 @@ export const ja: TranslationResources = {
         label: "アプリの更新",
         readyToInstall: "インストール準備完了: {{version}}",
         installTitle: "デスクトップの更新をインストール",
-        installMessage: "このコンピューターのZenticを更新します",
+        installMessage: "このコンピューターのZentlinkを更新します",
         installConfirm: "更新をインストール",
         update: "更新",
         updateTo: "{{version}}に更新",
@@ -2760,7 +2761,7 @@ export const ja: TranslationResources = {
       commandLine: {
         title: "コマンドライン",
         description: "ターミナルからエージェントを制御し、スクリプトで操作",
-        accessibilityLabel: "Zentic CLI をインストール",
+        accessibilityLabel: "Zentlink CLI をインストール",
       },
     },
     permissions: {
@@ -2839,12 +2840,12 @@ export const ja: TranslationResources = {
         ...en.settings.host.skills,
         sectionTitle: "オーケストレーションスキル",
         title: "オーケストレーションスキル",
-        description: "エージェントに Zentic ツールの使い方を教えます",
+        description: "エージェントに Zentlink ツールの使い方を教えます",
         updateAvailable: "更新が利用可能",
-        updateTitle: "Zenticスキルを更新しますか？",
-        uninstallTitle: "Zenticスキルをアンインストールしますか？",
+        updateTitle: "Zentlinkスキルを更新しますか？",
+        uninstallTitle: "Zentlinkスキルをアンインストールしますか？",
         uninstallMessage:
-          "~/.agents、~/.claude、~/.codexからすべてのZenticオーケストレーションスキルを削除します。",
+          "~/.agents、~/.claude、~/.codexからすべてのZentlinkオーケストレーションスキルを削除します。",
         choose: "スキルを選択",
         chooseAll: "すべてのスキル",
         chooseAllHint:
@@ -2878,10 +2879,10 @@ export const ja: TranslationResources = {
         title: "オーケストレーション",
         unavailable: "オーケストレーションを管理するにはこのホストに接続してください",
         enableTools: {
-          title: "Zenticツールを有効にする",
+          title: "Zentlinkツールを有効にする",
           hint: "エージェントがワークツリー、エージェント、スケジュールを管理できるようになります",
-          accessibilityLabel: "Zenticツールを有効にする",
-          updateFailed: "Zenticツールを更新できませんでした。",
+          accessibilityLabel: "Zentlinkツールを有効にする",
+          updateFailed: "Zentlinkツールを更新できませんでした。",
         },
         systemPrompt: {
           title: "システムプロンプト",
@@ -2999,10 +3000,10 @@ export const ja: TranslationResources = {
             "このホストは接続されていません。再起動する前にオンラインになるまでお待ちください。",
           offlineTitle: "ホストオフライン",
           offlineMessage:
-            "このホストはオフラインです。Zenticが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
+            "このホストはオフラインです。Zentlinkが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
           requestFailedTitle: "エラー",
           requestFailedMessage:
-            "再起動リクエストの送信に失敗しました。Zenticは自動的に再接続します。ホストがオンラインになったら再試行してください。",
+            "再起動リクエストの送信に失敗しました。Zentlinkは自動的に再接続します。ホストがオンラインになったら再試行してください。",
           closeTerminals: "再起動してターミナルを閉じる",
           closeTerminalsHint: "再起動し、このホストのすべてのターミナルも閉じます。",
           closeTerminalsConfirmMessage:
@@ -3011,7 +3012,7 @@ export const ja: TranslationResources = {
         },
         update: {
           desktopManagedHint:
-            "このデーモンはZentic Desktopによって管理されています。ホスト上のZentic Desktopを更新してください。",
+            "このデーモンはZentlink Desktopによって管理されています。ホスト上のZentlink Desktopを更新してください。",
           title: "デーモンを更新",
           hint: "デーモンを最新バージョンに更新して再起動します",
           confirm: "更新",
@@ -3194,13 +3195,13 @@ export const ja: TranslationResources = {
           },
           openaiBaseUrl: {
             label: "ベース URL",
-            hint: "OpenAI Responses API 互換のエンドポイント。Zentic が Codex をここに振り向けます。",
+            hint: "OpenAI Responses API 互換のエンドポイント。Zentlink が Codex をここに振り向けます。",
           },
           openaiApiKey: { label: "API キー" },
           opencodeConfigDir: { label: "設定ディレクトリ" },
           opencodeConfigContent: {
             label: "インライン設定（JSON）",
-            hint: "Zentic がブリッジ用に追加する設定とマージされます。",
+            hint: "Zentlink がブリッジ用に追加する設定とマージされます。",
           },
           opencodeServerUrl: {
             label: "サーバー URL",
@@ -3228,7 +3229,7 @@ export const ja: TranslationResources = {
           xdgStateHome: { label: "XDG_STATE_HOME" },
           sessionDir: {
             label: "インポート用セッションディレクトリ",
-            hint: "Zentic の外で開始したセッションの場所。セッションのインポートでのみ使います。",
+            hint: "Zentlink の外で開始したセッションの場所。セッションのインポートでのみ使います。",
           },
           rpcTimeoutMs: {
             label: "RPC タイムアウト（ms）",
@@ -3255,13 +3256,13 @@ export const ja: TranslationResources = {
         savedToast: "プロジェクトを更新しました",
       },
       readFailures: {
-        invalidTitle: "zentic.jsonを解析できませんでした",
+        invalidTitle: "zentlink.jsonを解析できませんでした",
         invalidDescription: "ディスク上のファイルを修正してから再読み込みしてください。",
         missingTitle: "このホストにはこのプロジェクトがありません",
         missingSingleHost: "選択したホストにはこのプロジェクトの記録がありません。",
-        transportTitle: "zentic.jsonを読み込めませんでした",
+        transportTitle: "zentlink.jsonを読み込めませんでした",
         transportFallback: "ホストが応答しませんでした。",
-        failedTitle: "zentic.jsonを読み込めませんでした",
+        failedTitle: "zentlink.jsonを読み込めませんでした",
         failedDescription: "再読み込みして再試行してください。",
       },
       worktree: {
@@ -3272,7 +3273,7 @@ export const ja: TranslationResources = {
           "これらのコマンドで使用可能な詳細と環境変数についてはドキュメントを参照してください",
         setup: "セットアップ",
         setupAccessibility: "ワークツリーセットアップコマンド",
-        uncommittedTitle: "zentic.json の変更をコミットしてください",
+        uncommittedTitle: "zentlink.json の変更をコミットしてください",
         uncommittedDescription:
           "新しいワークツリーでは、選択したベースブランチのセットアップスクリプトが使われます。",
         teardown: "削除時",
@@ -3297,7 +3298,7 @@ export const ja: TranslationResources = {
         newScript: "新しいスクリプト",
         editScript: "{{name}}を編集",
         runAsService: "サービスとして実行",
-        serviceHint: "Zenticがプロセスを監督し、$ZENTIC_PORTを通じてポートを割り当てます",
+        serviceHint: "Zentlinkがプロセスを監督し、$ZENTLINK_PORTを通じてポートを割り当てます",
         actions: {
           add: "スクリプトを追加",
           edit: "編集",
@@ -3306,7 +3307,7 @@ export const ja: TranslationResources = {
       },
       metadata: {
         title: "メタデータ生成",
-        info: "Zenticがメタデータ生成に使うAIプロンプトへ追加する、プロジェクト固有の指示です。ブランチ名、コミット形式、PR形式など、チームの規約を反映するために使います。",
+        info: "Zentlinkがメタデータ生成に使うAIプロンプトへ追加する、プロジェクト固有の指示です。ブランチ名、コミット形式、PR形式など、チームの規約を反映するために使います。",
         branchName: "ブランチ名",
         branchNamePlaceholder: "ブランチ名は feat/ または fix/ で始め、個人ブランチは mb/ にする",
         commitMessage: "コミットメッセージ",
@@ -3316,8 +3317,8 @@ export const ja: TranslationResources = {
       },
       writeFailures: {
         staleTitle: "設定がディスク上で変更されました",
-        staleDescription: "保存する前に最新のzentic.jsonを取得するために再読み込みしてください。",
-        failedTitle: "zentic.jsonを保存できませんでした",
+        staleDescription: "保存する前に最新のzentlink.jsonを取得するために再読み込みしてください。",
+        failedTitle: "zentlink.jsonを保存できませんでした",
         failedDescription: "再試行するか、ディスクから最新バージョンを再読み込みしてください。",
       },
       actions: {

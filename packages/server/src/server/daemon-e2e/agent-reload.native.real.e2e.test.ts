@@ -14,7 +14,10 @@ import {
   getRealProviderRuntimeSettings,
 } from "./real-provider-test-config.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 
 type NativeProvider = "claude" | "codex" | "opencode";
 
@@ -28,11 +31,11 @@ async function withNativeConversation(
   run: (conversation: ReloadConversation) => Promise<void>,
 ): Promise<void> {
   const secret = `RELOAD_${provider.toUpperCase()}_7F31`;
-  const root = mkdtempSync(path.join(tmpdir(), `zentic-reload-${provider}-`));
+  const root = mkdtempSync(path.join(tmpdir(), `zentlink-reload-${provider}-`));
   const cwd = path.join(root, "workspace");
   mkdirSync(cwd);
   const logger = pino({ level: "warn" });
-  let daemon: TestZenticDaemon | undefined;
+  let daemon: TestZentlinkDaemon | undefined;
   let client: DaemonClient | undefined;
   let openCode: OpenCodeAgentClient | undefined;
   let openCodeRuntimeRoot: string | undefined;
@@ -54,7 +57,7 @@ async function withNativeConversation(
       providerClient = openCode;
       config = getRealProviderConfig("opencode");
     }
-    daemon = await createTestZenticDaemon({
+    daemon = await createTestZentlinkDaemon({
       agentClients: { [provider]: providerClient },
       logger,
       pluginsEnabled: false,
@@ -115,7 +118,7 @@ async function withNativeConversation(
 
 // Opt in: real requests using local Claude/Codex auth and the OpenRouter test setup.
 test
-  .runIf(process.env.ZENTIC_NATIVE_RELOAD_QA === "1")
+  .runIf(process.env.ZENTLINK_NATIVE_RELOAD_QA === "1")
   .each(["claude", "codex", "opencode"] as const)(
   "%s retains its session and conversation through repeated refresh RPCs",
   async (provider) => {

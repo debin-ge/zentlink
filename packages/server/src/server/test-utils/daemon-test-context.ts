@@ -1,9 +1,9 @@
-import { createTestZenticDaemon, type TestZenticDaemon } from "./zentic-daemon.js";
+import { createTestZentlinkDaemon, type TestZentlinkDaemon } from "./zentlink-daemon.js";
 import { DaemonClient } from "./daemon-client.js";
 import { createTestAgentClients } from "./fake-agent-client.js";
 
 export interface DaemonTestContext {
-  daemon: TestZenticDaemon;
+  daemon: TestZentlinkDaemon;
   client: DaemonClient;
   cleanup: () => Promise<void>;
 }
@@ -33,9 +33,9 @@ export interface DaemonTestContext {
  * ```
  */
 export async function createDaemonTestContext(
-  options?: Parameters<typeof createTestZenticDaemon>[0],
+  options?: Parameters<typeof createTestZentlinkDaemon>[0],
 ): Promise<DaemonTestContext> {
-  const daemon = await createTestZenticDaemon({
+  const daemon = await createTestZentlinkDaemon({
     agentClients: createTestAgentClients(),
     ...options,
   });

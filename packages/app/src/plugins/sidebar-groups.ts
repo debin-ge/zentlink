@@ -9,7 +9,7 @@ import type {
   PluginSidebarItemContribution,
   PluginSidebarSection,
 } from "./types";
-import type { PluginIcon } from "@getzentic/plugin/client";
+import type { PluginIcon } from "@getzentlink/plugin/client";
 
 export interface PluginSidebarTarget {
   plugin: InstalledPlugin;

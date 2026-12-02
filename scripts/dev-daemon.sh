@@ -6,26 +6,26 @@ export PATH="$SCRIPT_DIR/../node_modules/.bin:$PATH"
 
 source "$SCRIPT_DIR/dev-home.sh"
 
-export ZENTIC_LISTEN="${ZENTIC_LISTEN:-127.0.0.1:6768}"
-configure_dev_zentic_home
+export ZENTLINK_LISTEN="${ZENTLINK_LISTEN:-127.0.0.1:6768}"
+configure_dev_zentlink_home
 
-if [ -z "${ZENTIC_LOCAL_MODELS_DIR}" ]; then
-  export ZENTIC_LOCAL_MODELS_DIR="$HOME/.zentic/models/local-speech"
-  mkdir -p "$ZENTIC_LOCAL_MODELS_DIR"
+if [ -z "${ZENTLINK_LOCAL_MODELS_DIR}" ]; then
+  export ZENTLINK_LOCAL_MODELS_DIR="$HOME/.zentlink/models/local-speech"
+  mkdir -p "$ZENTLINK_LOCAL_MODELS_DIR"
 fi
 
 echo "══════════════════════════════════════════════════════"
-echo "  Zentic Dev Daemon"
+echo "  Zentlink Dev Daemon"
 echo "══════════════════════════════════════════════════════"
-echo "  Home:    ${ZENTIC_HOME}"
-echo "  Models:  ${ZENTIC_LOCAL_MODELS_DIR}"
-echo "  Listen:  ${ZENTIC_LISTEN}"
+echo "  Home:    ${ZENTLINK_HOME}"
+echo "  Models:  ${ZENTLINK_LOCAL_MODELS_DIR}"
+echo "  Listen:  ${ZENTLINK_LISTEN}"
 echo "══════════════════════════════════════════════════════"
 
-export ZENTIC_CORS_ORIGINS="${ZENTIC_CORS_ORIGINS:-*}"
-export ZENTIC_NODE_INSPECT="${ZENTIC_NODE_INSPECT:---inspect=0}"
+export ZENTLINK_CORS_ORIGINS="${ZENTLINK_CORS_ORIGINS:-*}"
+export ZENTLINK_NODE_INSPECT="${ZENTLINK_NODE_INSPECT:---inspect=0}"
 
-if [ "${ZENTIC_SKIP_DEV_SERVER_BUILD:-0}" = "1" ]; then
+if [ "${ZENTLINK_SKIP_DEV_SERVER_BUILD:-0}" = "1" ]; then
   exec npm run dev:server:watch
 fi
 

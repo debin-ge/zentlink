@@ -14,12 +14,12 @@ import { tmpdir, userInfo } from "node:os";
 import { basename, delimiter, dirname, extname, join, resolve as resolvePath } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { createExternalProcessEnv } from "../server/zentic-env.js";
+import { createExternalProcessEnv } from "../server/zentlink-env.js";
 import {
   resolveExternalProcessPath,
-  resolveZenticCliBinDir,
-  resolveZenticCliExecutablePath,
-} from "./zentic-cli-path.js";
+  resolveZentlinkCliBinDir,
+  resolveZentlinkCliExecutablePath,
+} from "./zentlink-cli-path.js";
 import { writePrivateFileAtomicSync } from "../server/private-files.js";
 import {
   findExecutable,
@@ -33,12 +33,12 @@ import {
   type CaptureTerminalLinesResult,
 } from "./terminal-capture.js";
 import type { TerminalReplayOptions, TerminalReplayMetadata } from "./terminal-replay.js";
-import { TerminalInputModeTracker } from "@getzentic/protocol/terminal-input-mode";
+import { TerminalInputModeTracker } from "@getzentlink/protocol/terminal-input-mode";
 import { TerminalActivityTracker } from "./activity/terminal-activity-tracker.js";
 import type {
   TerminalActivity,
   TerminalActivityState,
-} from "@getzentic/protocol/terminal-activity";
+} from "@getzentlink/protocol/terminal-activity";
 
 const require = createRequire(import.meta.url);
 let nodePtySpawnHelperChecked = false;
@@ -158,9 +158,9 @@ export interface CreateTerminalOptions {
   args?: string[];
   // Environment the terminal starts from instead of this process's own. A detached terminal
   // worker outlives the daemon that launched it, so each create carries the controlling
-  // daemon's environment and its resolved Zentic CLI path.
+  // daemon's environment and its resolved Zentlink CLI path.
   baseEnv?: Record<string, string>;
-  zenticCliPath?: string | null;
+  zentlinkCliPath?: string | null;
 }
 
 function toTerminalActivity(snapshot: {
@@ -191,8 +191,8 @@ interface BuildTerminalEnvironmentInput {
   env: Record<string, string>;
   baseEnv?: Record<string, string>;
   zshShellIntegrationDir?: string;
-  zenticCliBinDir?: string | null;
-  zenticHookCliPath?: string | null;
+  zentlinkCliBinDir?: string | null;
+  zentlinkHookCliPath?: string | null;
 }
 
 interface EnsureNodePtySpawnHelperExecutableOptions {
@@ -419,7 +419,7 @@ export async function resolveTerminalSpawnCommand(
   return { command: resolved, args };
 }
 
-export { resolveZenticCliBinDir, resolveZenticCliExecutablePath };
+export { resolveZentlinkCliBinDir, resolveZentlinkCliExecutablePath };
 
 export function resolveZshShellIntegrationDir(): string {
   return fileURLToPath(new URL("./shell-integration/zsh", import.meta.url));
@@ -432,7 +432,7 @@ function resolveZshShellIntegrationRuntimeDir(): string {
   } catch {
     // keep fallback
   }
-  return join(tmpdir(), `${username}-zentic-zsh-${process.pid}`);
+  return join(tmpdir(), `${username}-zentlink-zsh-${process.pid}`);
 }
 
 function prepareZshShellIntegrationRuntimeDir(sourceDir = resolveZshShellIntegrationDir()): string {
@@ -445,8 +445,8 @@ function prepareZshShellIntegrationRuntimeDir(sourceDir = resolveZshShellIntegra
     readFileSync(join(readableSourceDir, ".zshenv")),
   );
   writePrivateFileAtomicSync(
-    join(runtimeDir, "zentic-integration.zsh"),
-    readFileSync(join(readableSourceDir, "zentic-integration.zsh")),
+    join(runtimeDir, "zentlink-integration.zsh"),
+    readFileSync(join(readableSourceDir, "zentlink-integration.zsh")),
   );
   return runtimeDir;
 }
@@ -462,15 +462,15 @@ export function buildTerminalEnvironment(
       TERM_PROGRAM: "kitty",
     },
   );
-  const envWithAgentHooks = prependZenticCliToPath(
+  const envWithAgentHooks = prependZentlinkCliToPath(
     baseEnv,
-    input.zenticCliBinDir === undefined ? resolveZenticCliBinDir() : input.zenticCliBinDir,
+    input.zentlinkCliBinDir === undefined ? resolveZentlinkCliBinDir() : input.zentlinkCliBinDir,
   );
-  const envWithHookCli = injectZenticHookCli(
+  const envWithHookCli = injectZentlinkHookCli(
     envWithAgentHooks,
-    input.zenticHookCliPath === undefined
-      ? resolveZenticCliExecutablePath()
-      : input.zenticHookCliPath,
+    input.zentlinkHookCliPath === undefined
+      ? resolveZentlinkCliExecutablePath()
+      : input.zentlinkHookCliPath,
   );
 
   if (basename(input.shell) !== "zsh") {
@@ -480,12 +480,12 @@ export function buildTerminalEnvironment(
   const originalZdotdir = envWithHookCli.ZDOTDIR ?? "";
   return {
     ...envWithHookCli,
-    ZENTIC_ZSH_ZDOTDIR: originalZdotdir,
+    ZENTLINK_ZSH_ZDOTDIR: originalZdotdir,
     ZDOTDIR: prepareZshShellIntegrationRuntimeDir(input.zshShellIntegrationDir),
   };
 }
 
-function injectZenticHookCli(
+function injectZentlinkHookCli(
   env: Record<string, string>,
   cliPath: string | null,
 ): Record<string, string> {
@@ -495,28 +495,28 @@ function injectZenticHookCli(
 
   return {
     ...env,
-    ZENTIC_HOOK_CLI: resolvePath(resolveExternalProcessPath(cliPath)),
+    ZENTLINK_HOOK_CLI: resolvePath(resolveExternalProcessPath(cliPath)),
   };
 }
 
 // The environment and CLI path a terminal starts from: the caller's when it sends them (the
 // daemon controlling a detached worker does), this process's otherwise.
 function resolveTerminalEnvironmentSource(
-  input: Pick<CreateTerminalOptions, "baseEnv" | "zenticCliPath">,
-): Pick<BuildTerminalEnvironmentInput, "baseEnv" | "zenticCliBinDir" | "zenticHookCliPath"> {
+  input: Pick<CreateTerminalOptions, "baseEnv" | "zentlinkCliPath">,
+): Pick<BuildTerminalEnvironmentInput, "baseEnv" | "zentlinkCliBinDir" | "zentlinkHookCliPath"> {
   const source: Pick<
     BuildTerminalEnvironmentInput,
-    "baseEnv" | "zenticCliBinDir" | "zenticHookCliPath"
+    "baseEnv" | "zentlinkCliBinDir" | "zentlinkHookCliPath"
   > = {};
   if (input.baseEnv) source.baseEnv = input.baseEnv;
-  if (input.zenticCliPath !== undefined) {
-    source.zenticCliBinDir = input.zenticCliPath ? dirname(input.zenticCliPath) : null;
-    source.zenticHookCliPath = input.zenticCliPath;
+  if (input.zentlinkCliPath !== undefined) {
+    source.zentlinkCliBinDir = input.zentlinkCliPath ? dirname(input.zentlinkCliPath) : null;
+    source.zentlinkHookCliPath = input.zentlinkCliPath;
   }
   return source;
 }
 
-function prependZenticCliToPath(
+function prependZentlinkCliToPath(
   env: Record<string, string>,
   cliBinDir: string | null,
 ): Record<string, string> {
@@ -770,7 +770,7 @@ export async function createTerminal(
     command,
     args = [],
     baseEnv,
-    zenticCliPath,
+    zentlinkCliPath,
   } = options;
   const resolvedShell = shell ?? resolveDefaultTerminalShell({ env: baseEnv });
 
@@ -818,9 +818,9 @@ export async function createTerminal(
     env: {
       ...env,
       ...activityEnv,
-      ZENTIC_WORKSPACE_ID: workspaceId,
+      ZENTLINK_WORKSPACE_ID: workspaceId,
     },
-    ...resolveTerminalEnvironmentSource({ baseEnv, zenticCliPath }),
+    ...resolveTerminalEnvironmentSource({ baseEnv, zentlinkCliPath }),
   });
 
   await assertTerminalCommandCanStart({ command, cwd, env: terminalEnv });

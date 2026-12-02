@@ -14,12 +14,12 @@ import type {
 } from "../workspace-git-service.js";
 import type { ForgeService } from "../../services/forge-service.js";
 import type { TerminalManager } from "../../terminal/terminal-manager.js";
-import { isZenticOwnedWorktreeCwd } from "../../utils/worktree.js";
+import { isZentlinkOwnedWorktreeCwd } from "../../utils/worktree.js";
 import type { WorkspaceArchiveContext } from "../workspace-registry.js";
 
 export interface AutoArchiveArchiveOptions {
-  zenticHome: string;
-  zenticWorktreesBaseRoot?: string;
+  zentlinkHome: string;
+  zentlinkWorktreesBaseRoot?: string;
   daemonConfigStore: DaemonConfigStore;
   workspaceGitService: WorkspaceGitServiceImpl;
   github: ForgeService;
@@ -41,13 +41,13 @@ export interface AutoArchiveArchiveOptions {
 
 export interface ArchiveIfSafeDependencies {
   archiveByScope: typeof archiveByScope;
-  isZenticOwnedWorktreeCwd: typeof isZenticOwnedWorktreeCwd;
+  isZentlinkOwnedWorktreeCwd: typeof isZentlinkOwnedWorktreeCwd;
   killTerminalsForWorkspace: typeof killTerminalsForWorkspace;
 }
 
 const defaultDependencies: ArchiveIfSafeDependencies = {
   archiveByScope,
-  isZenticOwnedWorktreeCwd,
+  isZentlinkOwnedWorktreeCwd,
   killTerminalsForWorkspace,
 };
 
@@ -81,9 +81,9 @@ export async function archiveIfSafe(input: {
     return;
   }
 
-  const ownership = await deps.isZenticOwnedWorktreeCwd(cwd, {
-    zenticHome: options.zenticHome,
-    worktreesRoot: options.zenticWorktreesBaseRoot,
+  const ownership = await deps.isZentlinkOwnedWorktreeCwd(cwd, {
+    zentlinkHome: options.zentlinkHome,
+    worktreesRoot: options.zentlinkWorktreesBaseRoot,
   });
   if (!ownership.allowed) {
     return;
@@ -97,8 +97,8 @@ export async function archiveIfSafe(input: {
 
     await deps.archiveByScope(
       {
-        zenticHome: options.zenticHome,
-        zenticWorktreesBaseRoot: options.zenticWorktreesBaseRoot,
+        zentlinkHome: options.zentlinkHome,
+        zentlinkWorktreesBaseRoot: options.zentlinkWorktreesBaseRoot,
         github: options.github,
         workspaceGitService: options.workspaceGitService,
         agentManager: options.agentManager,

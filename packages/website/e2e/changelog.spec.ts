@@ -63,7 +63,7 @@ test("shows each release's highlights and opens its sections on request", async 
 test("opens a release from a deep link with its highlights in view", async ({ page }) => {
   await openChangelog(page);
   const anchor = await releaseWithHighlights(page)
-    .getByRole("link", { name: /^Link to Zentic / })
+    .getByRole("link", { name: /^Link to Zentlink / })
     .getAttribute("href");
 
   await page.goto(`/changelog${anchor}`);

@@ -1,4 +1,4 @@
-import type { CheckoutPrMergeMethod } from "@getzentic/protocol/messages";
+import type { CheckoutPrMergeMethod } from "@getzentlink/protocol/messages";
 import { create } from "zustand";
 import { queryClient as appQueryClient } from "@/data/query-client";
 import { useSessionStore } from "@/stores/session-store";

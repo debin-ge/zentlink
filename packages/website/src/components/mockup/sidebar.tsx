@@ -21,7 +21,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { SIDEBAR_W, TITLEBAR_H } from "./geometry";
 import { HostBadge, type RemoteHostId } from "./hosts";
-import { ZenticMark } from "./icons";
+import { ZentlinkMark } from "./icons";
 import { FADE_IN, FADE_OUT } from "./motion";
 import { DELEGATED_TASKS, tasksDelegated } from "./orchestration";
 import { useSceneClock } from "./player";
@@ -36,7 +36,7 @@ const NAV_EXTENDED_LAYOUT = { height: 127 };
 // --- data -------------------------------------------------------------------
 
 type Avatar =
-  | { kind: "zentic" }
+  | { kind: "zentlink" }
   | { kind: "blank-page" }
   | { kind: "tile"; letter: string; tile: string };
 
@@ -52,7 +52,7 @@ interface WorkspaceRow {
   selected?: boolean;
 }
 
-const ZENTIC: Avatar = { kind: "zentic" };
+const ZENTLINK: Avatar = { kind: "zentlink" };
 const BLANK_PAGE: Avatar = { kind: "blank-page" };
 
 const PINNED_ROWS: WorkspaceRow[] = [
@@ -68,7 +68,7 @@ const WORKING_ROWS: WorkspaceRow[] = [
   {
     id: "safe-area",
     title: "Fix commit safe area in emulators",
-    avatar: ZENTIC,
+    avatar: ZENTLINK,
     host: "mac-mini",
     time: "4m",
     running: true,
@@ -85,8 +85,8 @@ const WORKING_ROWS: WorkspaceRow[] = [
 const READY_TO_REVIEW_ROWS: WorkspaceRow[] = [
   {
     id: "lineage",
-    title: "Zentic homepage",
-    avatar: ZENTIC,
+    title: "Zentlink homepage",
+    avatar: ZENTLINK,
     host: "devbox",
     pr: "3981",
     passed: true,
@@ -107,14 +107,14 @@ const READY_TO_REVIEW_ROWS: WorkspaceRow[] = [
 const DELEGATED_ROWS: WorkspaceRow[] = DELEGATED_TASKS.map((task) => ({
   id: task.id,
   title: task.title,
-  avatar: ZENTIC,
+  avatar: ZENTLINK,
   host: task.host,
   time: "now",
   running: true,
 }));
 
 const DONE_ROWS: WorkspaceRow[] = [
-  { id: "beta", title: "Release v0.7.0-beta.2", avatar: ZENTIC, time: "2h" },
+  { id: "beta", title: "Release v0.7.0-beta.2", avatar: ZENTLINK, time: "2h" },
   {
     id: "blank-page-focus",
     title: "Preserve focus between pages",
@@ -126,7 +126,7 @@ const DONE_ROWS: WorkspaceRow[] = [
   {
     id: "perms",
     title: "Design semantic permission sy…",
-    avatar: ZENTIC,
+    avatar: ZENTLINK,
     host: "devbox",
     pr: "3981",
     passed: true,
@@ -135,19 +135,19 @@ const DONE_ROWS: WorkspaceRow[] = [
   {
     id: "modules",
     title: "Plan modules and abstractions",
-    avatar: ZENTIC,
+    avatar: ZENTLINK,
     host: "mac-mini",
     pr: "3884",
     passed: true,
     time: "1d",
   },
-  { id: "resume", title: "Resume in-progress work", avatar: ZENTIC, time: "3d" },
-  { id: "undef", title: "Undefined task", avatar: ZENTIC, time: "3d" },
-  { id: "codex-issue", title: "Diagnose cloud/Codex issue re…", avatar: ZENTIC, time: "4d" },
-  { id: "cws", title: "Diagnose create_workspace 37…", avatar: ZENTIC, time: "4d" },
-  { id: "taps", title: "Diagnose tap interactions", avatar: ZENTIC, time: "4d" },
-  { id: "clarify", title: "Clarify task requirements", avatar: ZENTIC, time: "5d" },
-  { id: "abc", title: "Task for abcdefghi", avatar: ZENTIC, time: "5d" },
+  { id: "resume", title: "Resume in-progress work", avatar: ZENTLINK, time: "3d" },
+  { id: "undef", title: "Undefined task", avatar: ZENTLINK, time: "3d" },
+  { id: "codex-issue", title: "Diagnose cloud/Codex issue re…", avatar: ZENTLINK, time: "4d" },
+  { id: "cws", title: "Diagnose create_workspace 37…", avatar: ZENTLINK, time: "4d" },
+  { id: "taps", title: "Diagnose tap interactions", avatar: ZENTLINK, time: "4d" },
+  { id: "clarify", title: "Clarify task requirements", avatar: ZENTLINK, time: "5d" },
+  { id: "abc", title: "Task for abcdefghi", avatar: ZENTLINK, time: "5d" },
 ];
 
 // --- pieces -----------------------------------------------------------------
@@ -184,10 +184,10 @@ function NavItem({
 
 /** The rounded-square agent avatar, with a blue running dot on the corner. */
 function AvatarIcon({ avatar }: { avatar: Avatar }) {
-  if (avatar.kind === "zentic") {
+  if (avatar.kind === "zentlink") {
     return (
       <span className="flex size-[16px] items-center justify-center rounded-[5px] bg-black text-white">
-        <ZenticMark size={14} />
+        <ZentlinkMark size={14} />
       </span>
     );
   }

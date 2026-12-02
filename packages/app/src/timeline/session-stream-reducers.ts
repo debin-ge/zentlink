@@ -1,5 +1,5 @@
-import type { AgentTimelineItem } from "@getzentic/protocol/agent-types";
-import type { AgentStreamEventPayload } from "@getzentic/protocol/messages";
+import type { AgentTimelineItem } from "@getzentlink/protocol/agent-types";
+import type { AgentStreamEventPayload } from "@getzentlink/protocol/messages";
 import { selectAgentTimelineState, useSessionStore } from "@/stores/session-store";
 import type { AssistantMessageItem, StreamItem, TodoEntry } from "@/types/stream";
 import type { TurnLivenessTransition } from "@/timeline/turn-liveness";

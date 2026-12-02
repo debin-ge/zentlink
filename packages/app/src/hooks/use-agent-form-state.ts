@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { AgentProviderDefinition } from "@getzentic/protocol/provider-manifest";
+import type { AgentProviderDefinition } from "@getzentlink/protocol/provider-manifest";
 import type {
   AgentMode,
   AgentModelDefinition,
   AgentProvider,
   ProviderSnapshotEntry,
-} from "@getzentic/protocol/agent-types";
+} from "@getzentlink/protocol/agent-types";
 import { buildProviderDefinitions } from "@/utils/provider-definitions";
 import {
   buildSelectableProviderSelectorProviders,

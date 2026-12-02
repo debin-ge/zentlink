@@ -15,17 +15,17 @@ import {
   DaemonClient,
   DaemonConnectionError,
   type WebSocketLike,
-} from "@getzentic/client/internal/daemon-client";
-import { readDaemonInstance, isSameDaemonInstance } from "@getzentic/server/daemon-control";
-import { runLocalZentic } from "./helpers/local-cli.ts";
+} from "@getzentlink/client/internal/daemon-client";
+import { readDaemonInstance, isSameDaemonInstance } from "@getzentlink/server/daemon-control";
+import { runLocalZentlink } from "./helpers/local-cli.ts";
 import { getAvailablePort } from "./helpers/network.ts";
 
 const pollIntervalMs = 100;
 const daemonReadyTimeoutMs = 120_000;
 const testEnv = {
-  ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
-  ZENTIC_DICTATION_ENABLED: process.env.ZENTIC_DICTATION_ENABLED ?? "0",
-  ZENTIC_VOICE_MODE_ENABLED: process.env.ZENTIC_VOICE_MODE_ENABLED ?? "0",
+  ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
+  ZENTLINK_DICTATION_ENABLED: process.env.ZENTLINK_DICTATION_ENABLED ?? "0",
+  ZENTLINK_VOICE_MODE_ENABLED: process.env.ZENTLINK_VOICE_MODE_ENABLED ?? "0",
 };
 
 function sleep(ms: number): Promise<void> {
@@ -45,8 +45,11 @@ function isProcessRunning(pid: number): boolean {
   }
 }
 
-async function readCapturedSupervisorLogs(zenticHome: string, recentLogs: string): Promise<string> {
-  const durableLogs = await readFile(join(zenticHome, "daemon.log"), "utf8").catch(() => "");
+async function readCapturedSupervisorLogs(
+  zentlinkHome: string,
+  recentLogs: string,
+): Promise<string> {
+  const durableLogs = await readFile(join(zentlinkHome, "daemon.log"), "utf8").catch(() => "");
   return `${recentLogs}\n${durableLogs}`;
 }
 
@@ -70,18 +73,18 @@ async function waitFor(
 console.log("=== Daemon Restart (supervisor regression) ===\n");
 
 const port = await getAvailablePort();
-const zenticHome = await mkdtemp(join(tmpdir(), "zentic-restart-supervisor-"));
+const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-restart-supervisor-"));
 const cliRoot = join(import.meta.dirname, "..");
 const host = `127.0.0.1:${port}`;
 
 let supervisorProcess: ChildProcess | null = null;
 let recentSupervisorLogs = "";
 let client: DaemonClient | undefined;
-const availabilityLog = join(zenticHome, "availability.log");
+const availabilityLog = join(zentlinkHome, "availability.log");
 
 try {
   if (process.platform !== "win32") {
-    const provider = join(zenticHome, "slow-provider");
+    const provider = join(zentlinkHome, "slow-provider");
     await writeFile(
       provider,
       `#!${process.execPath}
@@ -93,14 +96,14 @@ import('node:fs').then(({appendFileSync}) => {
       { mode: 0o700 },
     );
     await writeFile(
-      join(zenticHome, "config.json"),
+      join(zentlinkHome, "config.json"),
       JSON.stringify({
         version: 1,
         agents: { providers: { claude: { command: { mode: "replace", argv: [provider] } } } },
       }),
     );
   }
-  console.log("Test 1: start supervisor-entrypoint in dev mode with isolated ZENTIC_HOME");
+  console.log("Test 1: start supervisor-entrypoint in dev mode with isolated ZENTLINK_HOME");
 
   supervisorProcess = spawn(
     process.execPath,
@@ -109,14 +112,14 @@ import('node:fs').then(({appendFileSync}) => {
       cwd: cliRoot,
       env: {
         ...Object.fromEntries(
-          Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTIC_")),
+          Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTLINK_")),
         ),
-        HOME: zenticHome,
-        USERPROFILE: zenticHome,
+        HOME: zentlinkHome,
+        USERPROFILE: zentlinkHome,
         ...testEnv,
-        ZENTIC_HOME: zenticHome,
-        ZENTIC_LISTEN: host,
-        ZENTIC_RELAY_ENABLED: "false",
+        ZENTLINK_HOME: zentlinkHome,
+        ZENTLINK_LISTEN: host,
+        ZENTLINK_RELAY_ENABLED: "false",
         CI: "true",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -130,10 +133,10 @@ import('node:fs').then(({appendFileSync}) => {
     recentSupervisorLogs = (recentSupervisorLogs + chunk.toString()).slice(-8000);
   });
 
-  let supervisor = await readDaemonInstance(zenticHome);
+  let supervisor = await readDaemonInstance(zentlinkHome);
   await waitFor(
     async () => {
-      supervisor = await readDaemonInstance(zenticHome);
+      supervisor = await readDaemonInstance(zentlinkHome);
       return supervisor?.pid === supervisorProcess?.pid && Boolean(supervisor?.listen);
     },
     daemonReadyTimeoutMs,
@@ -204,7 +207,7 @@ import('node:fs').then(({appendFileSync}) => {
     "worker pid should change after restart",
   );
   assert(isProcessRunning(statusAfterRestart.pid), "replacement worker should remain running");
-  const current = await readDaemonInstance(zenticHome);
+  const current = await readDaemonInstance(zentlinkHome);
   assert(current?.listen, "daemon should remain bound after restart");
   assert.strictEqual(
     current.pid,
@@ -215,7 +218,10 @@ import('node:fs').then(({appendFileSync}) => {
     isSameDaemonInstance(supervisor, current),
     "supervisor start time should remain stable across restart",
   );
-  const capturedSupervisorLogs = await readCapturedSupervisorLogs(zenticHome, recentSupervisorLogs);
+  const capturedSupervisorLogs = await readCapturedSupervisorLogs(
+    zentlinkHome,
+    recentSupervisorLogs,
+  );
   assert(
     capturedSupervisorLogs.includes('"msg":"Worker requested restart"') &&
       capturedSupervisorLogs.includes('"reason":"settings_update"'),
@@ -243,8 +249,8 @@ import('node:fs').then(({appendFileSync}) => {
     });
   }
 
-  await runLocalZentic(["daemon", "stop", "--home", zenticHome, "--force"]);
-  await rm(zenticHome, { recursive: true, force: true });
+  await runLocalZentlink(["daemon", "stop", "--home", zentlinkHome, "--force"]);
+  await rm(zentlinkHome, { recursive: true, force: true });
 }
 
 if (recentSupervisorLogs.trim().length === 0) {

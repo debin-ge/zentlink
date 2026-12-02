@@ -58,7 +58,7 @@ function spawnRelayDevServer(port: number): ChildProcess {
       "--local",
       // Local execution still inherits production vars; exercise the local Durable Object.
       "--var",
-      "ZENTIC_RELAY_UPSTREAM:",
+      "ZENTLINK_RELAY_UPSTREAM:",
       "--ip",
       "127.0.0.1",
       "--port",

@@ -1,13 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { ZENTIC_BROWSER_PROFILE_PARTITION } from "../browser-profile.js";
+import { ZENTLINK_BROWSER_PROFILE_PARTITION } from "../browser-profile.js";
 import {
-  getZenticBrowserIdForWebContents,
-  getZenticBrowserWorkspaceId,
-  isZenticBrowserWebviewAttach,
-  prepareZenticBrowserWebContents,
-  registerAttachedZenticBrowser,
-  unregisterZenticBrowser,
-  unregisterZenticBrowserFromHost,
+  getZentlinkBrowserIdForWebContents,
+  getZentlinkBrowserWorkspaceId,
+  isZentlinkBrowserWebviewAttach,
+  prepareZentlinkBrowserWebContents,
+  registerAttachedZentlinkBrowser,
+  unregisterZentlinkBrowser,
+  unregisterZentlinkBrowserFromHost,
 } from "./index.js";
 
 class FakeRenderer {
@@ -46,19 +46,19 @@ class FakeBrowserGuest {
 describe("browser webview attachment", () => {
   test("accepts only allowed URLs on the shared profile partition", () => {
     expect(
-      isZenticBrowserWebviewAttach({
+      isZentlinkBrowserWebviewAttach({
         src: "https://example.com",
-        partition: ZENTIC_BROWSER_PROFILE_PARTITION,
+        partition: ZENTLINK_BROWSER_PROFILE_PARTITION,
       }),
     ).toBe(true);
     expect(
-      isZenticBrowserWebviewAttach({
+      isZentlinkBrowserWebviewAttach({
         src: "https://example.com",
-        partition: "persist:zentic-browser-tab-a",
+        partition: "persist:zentlink-browser-tab-a",
       }),
     ).toBe(false);
     expect(
-      isZenticBrowserWebviewAttach({ src: "https://example.com", partition: "persist:foreign" }),
+      isZentlinkBrowserWebviewAttach({ src: "https://example.com", partition: "persist:foreign" }),
     ).toBe(false);
   });
 
@@ -67,7 +67,7 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(1);
     const guest = new FakeBrowserGuest(101, renderer, profileSession);
 
-    const registered = registerAttachedZenticBrowser({
+    const registered = registerAttachedZentlinkBrowser({
       browserId: "browser-a",
       workspaceId: "workspace-a",
       webContentsId: guest.id,
@@ -77,9 +77,9 @@ describe("browser webview attachment", () => {
     });
 
     expect(registered).toBe(true);
-    expect(getZenticBrowserIdForWebContents(guest)).toBe("browser-a");
-    expect(getZenticBrowserWorkspaceId("browser-a")).toBe("workspace-a");
-    unregisterZenticBrowser("browser-a");
+    expect(getZentlinkBrowserIdForWebContents(guest)).toBe("browser-a");
+    expect(getZentlinkBrowserWorkspaceId("browser-a")).toBe("workspace-a");
+    unregisterZentlinkBrowser("browser-a");
   });
 
   test("rejects a guest hosted by another renderer", () => {
@@ -88,7 +88,7 @@ describe("browser webview attachment", () => {
     const claimant = new FakeRenderer(2);
     const guest = new FakeBrowserGuest(201, owner, profileSession);
 
-    const registered = registerAttachedZenticBrowser({
+    const registered = registerAttachedZentlinkBrowser({
       browserId: "browser-rejected-owner",
       workspaceId: "workspace-a",
       webContentsId: guest.id,
@@ -98,7 +98,7 @@ describe("browser webview attachment", () => {
     });
 
     expect(registered).toBe(false);
-    expect(getZenticBrowserIdForWebContents(guest)).toBeNull();
+    expect(getZentlinkBrowserIdForWebContents(guest)).toBeNull();
   });
 
   test("rejects a guest outside the shared profile", () => {
@@ -106,7 +106,7 @@ describe("browser webview attachment", () => {
     const renderer = new FakeRenderer(1);
     const guest = new FakeBrowserGuest(301, renderer, {});
 
-    const registered = registerAttachedZenticBrowser({
+    const registered = registerAttachedZentlinkBrowser({
       browserId: "browser-rejected-profile",
       workspaceId: "workspace-a",
       webContentsId: guest.id,
@@ -116,7 +116,7 @@ describe("browser webview attachment", () => {
     });
 
     expect(registered).toBe(false);
-    expect(getZenticBrowserIdForWebContents(guest)).toBeNull();
+    expect(getZentlinkBrowserIdForWebContents(guest)).toBeNull();
   });
 
   test("concurrent windows cannot swap browser identities", () => {
@@ -130,7 +130,7 @@ describe("browser webview attachment", () => {
       [secondGuest.id, secondGuest],
     ]);
 
-    registerAttachedZenticBrowser({
+    registerAttachedZentlinkBrowser({
       browserId: "browser-second",
       workspaceId: "workspace-second",
       webContentsId: secondGuest.id,
@@ -138,7 +138,7 @@ describe("browser webview attachment", () => {
       profileSession,
       findWebContents: (id) => guests.get(id) ?? null,
     });
-    registerAttachedZenticBrowser({
+    registerAttachedZentlinkBrowser({
       browserId: "browser-first",
       workspaceId: "workspace-first",
       webContentsId: firstGuest.id,
@@ -147,10 +147,10 @@ describe("browser webview attachment", () => {
       findWebContents: (id) => guests.get(id) ?? null,
     });
 
-    expect(getZenticBrowserIdForWebContents(firstGuest)).toBe("browser-first");
-    expect(getZenticBrowserIdForWebContents(secondGuest)).toBe("browser-second");
-    unregisterZenticBrowser("browser-first");
-    unregisterZenticBrowser("browser-second");
+    expect(getZentlinkBrowserIdForWebContents(firstGuest)).toBe("browser-first");
+    expect(getZentlinkBrowserIdForWebContents(secondGuest)).toBe("browser-second");
+    unregisterZentlinkBrowser("browser-first");
+    unregisterZentlinkBrowser("browser-second");
   });
 
   test("unregisters the same browser only from its requesting host", () => {
@@ -164,7 +164,7 @@ describe("browser webview attachment", () => {
       [firstRenderer, firstGuest],
       [secondRenderer, secondGuest],
     ] as const) {
-      registerAttachedZenticBrowser({
+      registerAttachedZentlinkBrowser({
         browserId: "browser-shared-hosts",
         workspaceId: "workspace-shared",
         webContentsId: guest.id,
@@ -174,20 +174,20 @@ describe("browser webview attachment", () => {
       });
     }
 
-    unregisterZenticBrowserFromHost(firstRenderer.id, "browser-shared-hosts");
+    unregisterZentlinkBrowserFromHost(firstRenderer.id, "browser-shared-hosts");
 
-    expect(getZenticBrowserIdForWebContents(firstGuest)).toBeNull();
-    expect(getZenticBrowserIdForWebContents(secondGuest)).toBe("browser-shared-hosts");
-    expect(getZenticBrowserWorkspaceId("browser-shared-hosts")).toBe("workspace-shared");
-    unregisterZenticBrowser("browser-shared-hosts");
+    expect(getZentlinkBrowserIdForWebContents(firstGuest)).toBeNull();
+    expect(getZentlinkBrowserIdForWebContents(secondGuest)).toBe("browser-shared-hosts");
+    expect(getZentlinkBrowserWorkspaceId("browser-shared-hosts")).toBe("workspace-shared");
+    unregisterZentlinkBrowser("browser-shared-hosts");
   });
 
   test("removes registration when the guest is destroyed", () => {
     const profileSession = {};
     const renderer = new FakeRenderer(31);
     const guest = new FakeBrowserGuest(601, renderer, profileSession);
-    prepareZenticBrowserWebContents(guest);
-    registerAttachedZenticBrowser({
+    prepareZentlinkBrowserWebContents(guest);
+    registerAttachedZentlinkBrowser({
       browserId: "browser-cleanup",
       workspaceId: "workspace-cleanup",
       webContentsId: guest.id,
@@ -196,10 +196,10 @@ describe("browser webview attachment", () => {
       findWebContents: () => guest,
     });
 
-    expect(getZenticBrowserIdForWebContents(guest)).toBe("browser-cleanup");
+    expect(getZentlinkBrowserIdForWebContents(guest)).toBe("browser-cleanup");
 
     guest.destroy();
 
-    expect(getZenticBrowserIdForWebContents(guest)).toBeNull();
+    expect(getZentlinkBrowserIdForWebContents(guest)).toBeNull();
   });
 });

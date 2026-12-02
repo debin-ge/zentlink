@@ -45,14 +45,14 @@ const HELLO_TIMEOUT_MS = 5_000;
 // A freshly launched worker waits this long for its first controller before giving up.
 const FIRST_CONTROLLER_TIMEOUT_MS = 30_000;
 // While nobody controls it, the worker checks that its record still exists. A deleted record
-// (a removed $ZENTIC_HOME) means no daemon can ever find these terminals again.
+// (a removed $ZENTLINK_HOME) means no daemon can ever find these terminals again.
 const ORPHAN_CHECK_INTERVAL_MS = 10_000;
 const READY_FD = 3;
 
 interface WorkerArgs {
   recordId: string;
-  zenticHome: string;
-  zenticVersion: string;
+  zentlinkHome: string;
+  zentlinkVersion: string;
   // The copy under terminal-worker/ this worker runs from; absent when it runs from source.
   runtime: string | null;
 }
@@ -69,8 +69,8 @@ function readArg(argv: string[], name: string): string {
 function parseWorkerArgs(argv: string[], recordIdArg: string): WorkerArgs {
   return {
     recordId: readArg(argv, recordIdArg),
-    zenticHome: readArg(argv, "--zentic-home"),
-    zenticVersion: readArg(argv, "--zentic-version"),
+    zentlinkHome: readArg(argv, "--zentlink-home"),
+    zentlinkVersion: readArg(argv, "--zentlink-version"),
     runtime: argv.includes("--runtime") ? readArg(argv, "--runtime") : null,
   };
 }
@@ -97,7 +97,7 @@ function errorMessage(error: unknown): string {
 
 function runLauncher(argv: string[]): void {
   const args = parseWorkerArgs(argv, "--record-id");
-  const logFd = openSync(terminalWorkerLogPath(args.zenticHome), "a", PRIVATE_FILE_MODE);
+  const logFd = openSync(terminalWorkerLogPath(args.zentlinkHome), "a", PRIVATE_FILE_MODE);
   const child = spawn(
     process.execPath,
     [
@@ -105,10 +105,10 @@ function runLauncher(argv: string[]): void {
       fileURLToPath(import.meta.url),
       TERMINAL_WORKER_MARKER_ARG,
       args.recordId,
-      "--zentic-home",
-      args.zenticHome,
-      "--zentic-version",
-      args.zenticVersion,
+      "--zentlink-home",
+      args.zentlinkHome,
+      "--zentlink-version",
+      args.zentlinkVersion,
       ...(args.runtime ? ["--runtime", args.runtime] : []),
     ],
     {
@@ -216,7 +216,7 @@ function runWorker(argv: string[]): void {
   }
 
   const recordPublisher = createTerminalWorkerRecordPublisher((state) => {
-    writeTerminalWorkerRecord(args.zenticHome, state);
+    writeTerminalWorkerRecord(args.zentlinkHome, state);
   });
 
   async function persistRecord(): Promise<void> {
@@ -229,7 +229,7 @@ function runWorker(argv: string[]): void {
   }
 
   function removeOwnFiles(): void {
-    rmSync(terminalWorkerRecordPath(args.zenticHome, process.pid), { force: true });
+    rmSync(terminalWorkerRecordPath(args.zentlinkHome, process.pid), { force: true });
     if (record && process.platform !== "win32") {
       rmSync(record.socketPath, { force: true });
     }
@@ -701,7 +701,7 @@ function runWorker(argv: string[]): void {
 
   async function start(): Promise<void> {
     const socketPath = resolveTerminalWorkerSocketPath({
-      zenticHome: args.zenticHome,
+      zentlinkHome: args.zentlinkHome,
       workerPid: process.pid,
       recordId: args.recordId,
     });
@@ -727,20 +727,20 @@ function runWorker(argv: string[]): void {
       bootId: currentBootId(),
       createdAt: new Date().toISOString(),
       protocolVersion,
-      zenticVersion: args.zenticVersion,
+      zentlinkVersion: args.zentlinkVersion,
       socketPath,
       secret,
       runtime: args.runtime,
       terminals: [],
     };
-    writeTerminalWorkerRecord(args.zenticHome, record);
+    writeTerminalWorkerRecord(args.zentlinkHome, record);
     reportReady(`ready ${socketPath}`);
 
     setTimeout(() => {
       if (!everControlled && sessionsById.size === 0) exitWorker(0);
     }, FIRST_CONTROLLER_TIMEOUT_MS).unref();
     setInterval(() => {
-      if (!controller && !existsSync(terminalWorkerRecordPath(args.zenticHome, process.pid))) {
+      if (!controller && !existsSync(terminalWorkerRecordPath(args.zentlinkHome, process.pid))) {
         void killEveryTerminalAndExit();
       }
     }, ORPHAN_CHECK_INTERVAL_MS);

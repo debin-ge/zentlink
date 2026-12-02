@@ -9,7 +9,7 @@ vi.mock("electron", () => ({ app: { getPath: () => userDataPath } }));
 import { deleteLegacySkillSelection, readLegacySkillSelection } from "./legacy-skill-selection";
 
 beforeEach(async () => {
-  userDataPath = await mkdtemp(path.join(os.tmpdir(), "zentic-legacy-skills-"));
+  userDataPath = await mkdtemp(path.join(os.tmpdir(), "zentlink-legacy-skills-"));
 });
 
 describe("legacy desktop skill selection", () => {
@@ -18,12 +18,12 @@ describe("legacy desktop skill selection", () => {
       path.join(userDataPath, "skill-selection.json"),
       JSON.stringify({
         version: 1,
-        selection: { mode: "custom", skills: ["zentic-loop", "zentic", "zentic"] },
+        selection: { mode: "custom", skills: ["zentlink-loop", "zentlink", "zentlink"] },
       }),
     );
     expect(await readLegacySkillSelection()).toEqual({
       mode: "custom",
-      skills: ["zentic", "zentic-loop"],
+      skills: ["zentlink", "zentlink-loop"],
     });
   });
 

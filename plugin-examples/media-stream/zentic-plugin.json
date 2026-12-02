@@ -1,6 +1,0 @@
-{
-  "id": "media-stream",
-  "requirements": {
-    "zentic": ">=0.15.0-beta.2"
-  }
-}

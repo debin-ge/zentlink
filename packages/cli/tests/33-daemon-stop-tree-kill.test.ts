@@ -16,9 +16,9 @@ import { $ } from "zx";
 $.verbose = false;
 
 const testEnv = {
-  ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
-  ZENTIC_DICTATION_ENABLED: process.env.ZENTIC_DICTATION_ENABLED ?? "0",
-  ZENTIC_VOICE_MODE_ENABLED: process.env.ZENTIC_VOICE_MODE_ENABLED ?? "0",
+  ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
+  ZENTLINK_DICTATION_ENABLED: process.env.ZENTLINK_DICTATION_ENABLED ?? "0",
+  ZENTLINK_VOICE_MODE_ENABLED: process.env.ZENTLINK_VOICE_MODE_ENABLED ?? "0",
 };
 
 function sleep(ms: number): Promise<void> {
@@ -79,13 +79,13 @@ if (process.platform === "win32") {
   process.exit(0);
 }
 
-const zenticHome = await mkdtemp(join(tmpdir(), "zentic-stop-tree-kill-"));
-const childPidPath = join(zenticHome, "descendant.pid");
+const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-stop-tree-kill-"));
+const childPidPath = join(zentlinkHome, "descendant.pid");
 let ownerProcess: ChildProcess | null = null;
 let descendantPid: number | null = null;
 
 try {
-  await mkdir(zenticHome, { recursive: true });
+  await mkdir(zentlinkHome, { recursive: true });
 
   console.log("Test 1: start daemon-owner fixture with a detached descendant");
   ownerProcess = spawn(
@@ -115,7 +115,7 @@ try {
 
   assert(ownerProcess.pid, "owner pid should exist");
   await writeFile(
-    join(zenticHome, "zentic.pid"),
+    join(zentlinkHome, "zentlink.pid"),
     JSON.stringify({
       pid: ownerProcess.pid,
       hostname: "test",
@@ -141,7 +141,7 @@ try {
 
   console.log("Test 2: forced daemon stop kills owner and separate-PGID descendant");
   const stopResult =
-    await $`ZENTIC_HOME=${zenticHome} ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTIC_DICTATION_ENABLED=${testEnv.ZENTIC_DICTATION_ENABLED} ZENTIC_VOICE_MODE_ENABLED=${testEnv.ZENTIC_VOICE_MODE_ENABLED} npx zentic daemon stop --home ${zenticHome} --json --timeout 1 --force --kill-timeout 2`.nothrow();
+    await $`ZENTLINK_HOME=${zentlinkHome} ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTLINK_DICTATION_ENABLED=${testEnv.ZENTLINK_DICTATION_ENABLED} ZENTLINK_VOICE_MODE_ENABLED=${testEnv.ZENTLINK_VOICE_MODE_ENABLED} npx zentlink daemon stop --home ${zentlinkHome} --json --timeout 1 --force --kill-timeout 2`.nothrow();
   assert.strictEqual(stopResult.exitCode, 0, `stop should succeed: ${stopResult.stderr}`);
   const parsed = JSON.parse(stopResult.stdout) as {
     action?: unknown;
@@ -174,7 +174,7 @@ try {
 } finally {
   killIfRunning(ownerProcess?.pid ?? null);
   killIfRunning(descendantPid);
-  await rm(zenticHome, { recursive: true, force: true });
+  await rm(zentlinkHome, { recursive: true, force: true });
 }
 
 console.log("=== Daemon stop tree kill regression test passed ===");

@@ -514,7 +514,7 @@ export async function writeExplorerFile({
 
   const temporaryPath = path.join(
     path.dirname(filePath.resolvedPath),
-    `.zentic-${randomUUID()}.tmp`,
+    `.zentlink-${randomUUID()}.tmp`,
   );
   let temporaryHandle: FileHandle | null = null;
   try {

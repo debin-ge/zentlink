@@ -8,7 +8,7 @@ let testDir = "";
 
 describe("tailFile", () => {
   beforeEach(() => {
-    testDir = mkdtempSync(path.join(tmpdir(), "zentic-tail-file-"));
+    testDir = mkdtempSync(path.join(tmpdir(), "zentlink-tail-file-"));
   });
 
   afterEach(() => {

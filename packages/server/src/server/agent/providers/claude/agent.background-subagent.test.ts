@@ -32,13 +32,13 @@ const queryFactory = vi.fn();
 const testTempDirs: string[] = [];
 
 function writeWorkflowOutput(): string {
-  const directory = mkdtempSync(path.join(tmpdir(), "zentic-workflow-output-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "zentlink-workflow-output-"));
   testTempDirs.push(directory);
   const outputPath = path.join(directory, "workflow.output");
   writeFileSync(
     outputPath,
     JSON.stringify({
-      result: { report: "What Zentic is\nA local-first coding-agent environment." },
+      result: { report: "What Zentlink is\nA local-first coding-agent environment." },
       script: "SECRET WORKFLOW SOURCE",
       workflowProgress: [{ promptPreview: "SECRET CHILD PROMPT" }],
     }),
@@ -293,7 +293,7 @@ describe("background Claude subagents", () => {
           id: "toolu_workflow",
           item: {
             type: "assistant_message",
-            text: "What Zentic is\nA local-first coding-agent environment.",
+            text: "What Zentlink is\nA local-first coding-agent environment.",
           },
         },
       }),

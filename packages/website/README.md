@@ -1,8 +1,8 @@
-# Zentic website
+# Zentlink website
 
 ## Plugin install counts
 
-Clients report an install by resolving a plugin with `X-Zentic-Install: 1` or
+Clients report an install by resolving a plugin with `X-Zentlink-Install: 1` or
 `?intent=install`, using `/api/plugins/resolve/<owner>/<slug>` or
 `/plugins/<owner>/<slug>.json`. Ordinary resolves do not count. These numbers
 measure install intent, not successful artifact installation or npm downloads.

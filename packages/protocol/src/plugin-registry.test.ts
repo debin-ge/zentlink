@@ -38,7 +38,7 @@ const LEGACY_PLUGIN = {
 };
 const LEGACY_INDEX = {
   schemaVersion: 1,
-  registry: { name: "Zentic", url: "https://plugins.zentic.sh" },
+  registry: { name: "Zentlink", url: "https://plugins.zentic.sh" },
   categories: [{ slug: "themes", label: "Themes" }],
   plugins: [LEGACY_PLUGIN],
   featured: [],

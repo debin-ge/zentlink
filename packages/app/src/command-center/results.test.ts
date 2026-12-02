@@ -577,7 +577,7 @@ describe("joinSubtitleParts", () => {
   });
 
   it("drops empty strings (Boolean parity — agents subtitle refactor guard)", () => {
-    expect(joinSubtitleParts(["", "zentic", "master"])).toBe("zentic · master");
+    expect(joinSubtitleParts(["", "zentlink", "master"])).toBe("zentlink · master");
   });
 
   it("returns an empty string when every part is null or empty", () => {
@@ -585,15 +585,15 @@ describe("joinSubtitleParts", () => {
   });
 
   it("returns a single part unchanged, with no separator", () => {
-    expect(joinSubtitleParts([null, "zentic", null])).toBe("zentic");
+    expect(joinSubtitleParts([null, "zentlink", null])).toBe("zentlink");
   });
 
   it("builds the workspace subtitle in host · project · branch order", () => {
     // Single-host: host gated away, project leads.
-    expect(joinSubtitleParts([null, "zentic", "master"])).toBe("zentic · master");
+    expect(joinSubtitleParts([null, "zentlink", "master"])).toBe("zentlink · master");
     // Multi-host: host first, then project, then branch.
-    expect(joinSubtitleParts(["host", "zentic", "master"])).toBe("host · zentic · master");
+    expect(joinSubtitleParts(["host", "zentlink", "master"])).toBe("host · zentlink · master");
     // No branch: degrades to project (or host · project).
-    expect(joinSubtitleParts([null, "zentic", null])).toBe("zentic");
+    expect(joinSubtitleParts([null, "zentlink", null])).toBe("zentlink");
   });
 });

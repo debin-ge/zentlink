@@ -12,7 +12,7 @@ import type {
   ProviderEvent,
   ProviderInput,
   ProviderRegistration,
-} from "@getzentic/plugin/server/provider";
+} from "@getzentlink/plugin/server/provider";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { describe, expect, test } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -20,7 +20,7 @@ import type { AgentClient, AgentStreamEvent } from "./agent-sdk-types.js";
 import { toStoredAgentRecord } from "./agent-projections.js";
 import { AgentManager } from "./agent-manager.js";
 import { buildProviderRegistry } from "./provider-registry.js";
-import { ProviderOverrideSchema } from "@getzentic/protocol/provider-config";
+import { ProviderOverrideSchema } from "@getzentlink/protocol/provider-config";
 import { PluginAgentClientRegistry } from "./plugin-provider.js";
 import {
   isStaleProviderSessionError,
@@ -2475,7 +2475,9 @@ describe("plugin provider launch and status", () => {
     registry.replace([registration]);
     try {
       const definition = registry.definitions()[registration.id]!;
-      const client = definition.createClient(logger, { env: { PATH: "/zentic-nonexistent-bin" } });
+      const client = definition.createClient(logger, {
+        env: { PATH: "/zentlink-nonexistent-bin" },
+      });
       expect(await client.isAvailable()).toBe(false);
       expect(await client.getDiagnostic!()).toEqual({ diagnostic: "node not found on PATH" });
     } finally {
@@ -2494,19 +2496,19 @@ describe("plugin provider launch and status", () => {
         {
           env: {
             SESSION_TOKEN: "session",
-            ZENTIC_AGENT_ID: "agent",
+            ZENTLINK_AGENT_ID: "agent",
             CLAUDECODE: "parent",
-            ZENTIC_NODE_ENV: "development",
+            ZENTLINK_NODE_ENV: "development",
           },
         },
       );
       const input = harness.inputs.find((value) => value.type === "session.open");
       expect(input).toMatchObject({
-        config: { env: { SESSION_TOKEN: "session", ZENTIC_AGENT_ID: "agent" } },
+        config: { env: { SESSION_TOKEN: "session", ZENTLINK_AGENT_ID: "agent" } },
       });
       if (input?.type !== "session.open") throw new Error("Expected session.open");
       expect(input.config.env).not.toHaveProperty("CLAUDECODE");
-      expect(input.config.env).not.toHaveProperty("ZENTIC_NODE_ENV");
+      expect(input.config.env).not.toHaveProperty("ZENTLINK_NODE_ENV");
     } finally {
       await registry.shutdown();
     }
@@ -2537,7 +2539,7 @@ describe("plugin provider launch and status", () => {
     const harness = createProviderHarness();
     const registration: ProviderRegistration = {
       ...harness.registration,
-      command: ["zentic-nonexistent-provider-executable"],
+      command: ["zentlink-nonexistent-provider-executable"],
     };
     const registry = new PluginAgentClientRegistry(createTestLogger());
     registry.replace([registration]);
@@ -2545,7 +2547,7 @@ describe("plugin provider launch and status", () => {
       const client = registry.clients()[registration.id]!;
       expect(await client.isAvailable()).toBe(false);
       expect(await client.getDiagnostic!()).toEqual({
-        diagnostic: "zentic-nonexistent-provider-executable not found on PATH",
+        diagnostic: "zentlink-nonexistent-provider-executable not found on PATH",
       });
       expect(harness.inputs).toEqual([]);
     } finally {
@@ -2600,7 +2602,7 @@ describe("plugin provider launch and status", () => {
             env: { PLUGIN_SETTING: "custom" },
           });
           expect(launch!.env).not.toHaveProperty("CLAUDECODE");
-          expect(launch!.env).not.toHaveProperty("ZENTIC_NODE_ENV");
+          expect(launch!.env).not.toHaveProperty("ZENTLINK_NODE_ENV");
         }
         expect(launches[0]).toEqual(launches[1]);
         expect(launches[1]).toEqual(launches[2]);

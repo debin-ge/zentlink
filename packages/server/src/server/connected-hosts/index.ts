@@ -10,9 +10,9 @@ import {
   createHostTransportFactory,
   parseHostTarget,
   HostTransportBudget,
-} from "@getzentic/client/node";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { DaemonTransportFactory } from "@getzentic/client/internal/daemon-client-transport-types";
+} from "@getzentlink/client/node";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { DaemonTransportFactory } from "@getzentlink/client/internal/daemon-client-transport-types";
 import {
   HostSummarySchema,
   HostAddSchema,
@@ -21,8 +21,8 @@ import {
   type HostSummary,
   type HostAdd,
   type HostUpdate,
-} from "@getzentic/protocol/hosts";
-import type { DaemonPermission, WSHelloMessage } from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/hosts";
+import type { DaemonPermission, WSHelloMessage } from "@getzentlink/protocol/messages";
 import { webSocketProxyAgent } from "../network/index.js";
 
 export class HostError extends Error {

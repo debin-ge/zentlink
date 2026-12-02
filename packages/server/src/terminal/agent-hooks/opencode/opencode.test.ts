@@ -31,12 +31,14 @@ function createTempDir(prefix: string): string {
 
 describe("OpenCode terminal agent hooks", () => {
   it("installs a self-contained OpenCode plugin idempotently", () => {
-    const configDir = createTempDir("zentic-opencode-config-");
+    const configDir = createTempDir("zentlink-opencode-config-");
 
     const firstInstall = installAgentHooks(opencodeAgentHookProvider, { configDir });
     const secondInstall = installAgentHooks(opencodeAgentHookProvider, { configDir });
 
-    expect(firstInstall.configPath).toBe(join(configDir, "plugins", "zentic-terminal-activity.js"));
+    expect(firstInstall.configPath).toBe(
+      join(configDir, "plugins", "zentlink-terminal-activity.js"),
+    );
     expect(firstInstall.changed).toBe(true);
     expect(secondInstall.changed).toBe(false);
     expect(readFileSync(firstInstall.configPath, "utf8")).toBe(OPENCODE_PLUGIN_SOURCE);
@@ -57,8 +59,8 @@ describe("OpenCode terminal agent hooks", () => {
       dispose();
 
       expect(commands).toEqual([
-        ["zentic", "hooks", "opencode", "session.status.busy"],
-        ["zentic", "hooks", "opencode", "session.status.idle"],
+        ["zentlink", "hooks", "opencode", "session.status.busy"],
+        ["zentlink", "hooks", "opencode", "session.status.idle"],
       ]);
     },
   );
@@ -78,13 +80,13 @@ describe("OpenCode terminal agent hooks", () => {
       await hooks.event({ event });
     }
 
-    expect(plugin.id).toBe("zentic-terminal-activity");
+    expect(plugin.id).toBe("zentlink-terminal-activity");
     expect(commands).toEqual([
-      ["zentic", "hooks", "opencode", "session.status.busy"],
-      ["zentic", "hooks", "opencode", "permission.asked"],
-      ["zentic", "hooks", "opencode", "permission.replied"],
-      ["zentic", "hooks", "opencode", "session.status.retry"],
-      ["zentic", "hooks", "opencode", "session.status.idle"],
+      ["zentlink", "hooks", "opencode", "session.status.busy"],
+      ["zentlink", "hooks", "opencode", "permission.asked"],
+      ["zentlink", "hooks", "opencode", "permission.replied"],
+      ["zentlink", "hooks", "opencode", "session.status.retry"],
+      ["zentlink", "hooks", "opencode", "session.status.idle"],
     ]);
   });
 
@@ -102,8 +104,8 @@ describe("OpenCode terminal agent hooks", () => {
     dispose();
 
     expect(commands).toEqual([
-      ["zentic", "hooks", "opencode", "permission.asked"],
-      ["zentic", "hooks", "opencode", "permission.replied"],
+      ["zentlink", "hooks", "opencode", "permission.asked"],
+      ["zentlink", "hooks", "opencode", "permission.replied"],
     ]);
   });
 
@@ -122,13 +124,13 @@ describe("OpenCode terminal agent hooks", () => {
       event: { type: "session.status", properties: { status: { type: "idle" } } },
     });
     await Promise.resolve();
-    expect(commands).toEqual([["zentic", "hooks", "opencode", "session.status.busy"]]);
+    expect(commands).toEqual([["zentlink", "hooks", "opencode", "session.status.busy"]]);
 
     finishFirstHook();
     await Promise.all([working, idle]);
     expect(commands).toEqual([
-      ["zentic", "hooks", "opencode", "session.status.busy"],
-      ["zentic", "hooks", "opencode", "session.status.idle"],
+      ["zentlink", "hooks", "opencode", "session.status.busy"],
+      ["zentlink", "hooks", "opencode", "session.status.idle"],
     ]);
   });
 
@@ -146,7 +148,7 @@ describe("OpenCode terminal agent hooks", () => {
     expect(commands).toEqual([]);
   });
 
-  it("keeps both generations inert outside Zentic terminals", async () => {
+  it("keeps both generations inert outside Zentlink terminals", async () => {
     const { plugin, commands } = loadInstalledPlugin("");
     await plugin.server().event({
       event: { type: "session.status", properties: { status: { type: "busy" } } },
@@ -163,7 +165,7 @@ describe("OpenCode terminal agent hooks", () => {
   });
 
   it("uninstalls the OpenCode plugin file", () => {
-    const configDir = createTempDir("zentic-opencode-config-uninstall-");
+    const configDir = createTempDir("zentlink-opencode-config-uninstall-");
     const configPath = resolveAgentHookConfigPath(opencodeAgentHookProvider, { configDir });
     installAgentHooks(opencodeAgentHookProvider, { configDir });
 
@@ -175,21 +177,21 @@ describe("OpenCode terminal agent hooks", () => {
   });
 
   it("prefers OPENCODE_CONFIG_DIR over the XDG config home", () => {
-    const homeDir = createTempDir("zentic-home-");
-    const configDir = createTempDir("zentic-opencode-override-");
-    const xdgConfigHome = createTempDir("zentic-xdg-config-");
+    const homeDir = createTempDir("zentlink-home-");
+    const configDir = createTempDir("zentlink-opencode-override-");
+    const xdgConfigHome = createTempDir("zentlink-xdg-config-");
 
     const configPath = resolveAgentHookConfigPath(opencodeAgentHookProvider, {
       env: { OPENCODE_CONFIG_DIR: configDir, XDG_CONFIG_HOME: xdgConfigHome },
       homeDir,
     });
 
-    expect(configPath).toBe(join(configDir, "plugins", "zentic-terminal-activity.js"));
+    expect(configPath).toBe(join(configDir, "plugins", "zentlink-terminal-activity.js"));
   });
 
   it("uses the XDG config home for the default OpenCode config dir", () => {
-    const homeDir = createTempDir("zentic-home-");
-    const xdgConfigHome = createTempDir("zentic-xdg-config-");
+    const homeDir = createTempDir("zentlink-home-");
+    const xdgConfigHome = createTempDir("zentlink-xdg-config-");
 
     const configPath = resolveAgentHookConfigPath(opencodeAgentHookProvider, {
       env: { XDG_CONFIG_HOME: xdgConfigHome },
@@ -197,12 +199,12 @@ describe("OpenCode terminal agent hooks", () => {
     });
 
     expect(configPath).toBe(
-      join(xdgConfigHome, "opencode", "plugins", "zentic-terminal-activity.js"),
+      join(xdgConfigHome, "opencode", "plugins", "zentlink-terminal-activity.js"),
     );
   });
 
   it("falls back to the home .config OpenCode dir without an XDG config home", () => {
-    const homeDir = createTempDir("zentic-home-");
+    const homeDir = createTempDir("zentlink-home-");
 
     const configPath = resolveAgentHookConfigPath(opencodeAgentHookProvider, {
       env: {},
@@ -210,7 +212,7 @@ describe("OpenCode terminal agent hooks", () => {
     });
 
     expect(configPath).toBe(
-      join(homeDir, ".config", "opencode", "plugins", "zentic-terminal-activity.js"),
+      join(homeDir, ".config", "opencode", "plugins", "zentlink-terminal-activity.js"),
     );
   });
 
@@ -245,7 +247,7 @@ interface InstalledPlugin {
 }
 
 function loadInstalledPlugin(terminalId = "terminal-1", exited = Promise.resolve(0)) {
-  const configDir = createTempDir("zentic-opencode-runtime-");
+  const configDir = createTempDir("zentlink-opencode-runtime-");
   const { configPath } = installAgentHooks(opencodeAgentHookProvider, { configDir });
   const source = readFileSync(configPath, "utf8");
   const commands: string[][] = [];
@@ -254,7 +256,7 @@ function loadInstalledPlugin(terminalId = "terminal-1", exited = Promise.resolve
     source.replace("export default", "globalThis.plugin ="),
     {
       AbortController,
-      process: { env: { ZENTIC_TERMINAL_ID: terminalId } },
+      process: { env: { ZENTLINK_TERMINAL_ID: terminalId } },
       Bun: {
         spawn(command: string[]) {
           commands.push(command);

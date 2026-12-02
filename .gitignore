@@ -65,7 +65,7 @@ CLAUDE.local.md
 .debug.conversations/
 .debug/
 .dev/
-.zentic/
+.zentlink/
 .wrangler/
 **/.wrangler/
 **/.tanstack/
@@ -76,7 +76,7 @@ PLAN.md
 valknut-report.html/
 valknut-report.json/
 **/.playwright-mcp/
-**/.zentic-provider-history/
+**/.zentlink-provider-history/
 .claude/settings.local.json
 **/.claude/settings.local.json
 .claude/scheduled_tasks.lock

@@ -1,17 +1,17 @@
-# Zentic Docker Image
+# Zentlink Docker Image
 
-This directory contains the official Zentic daemon image.
+This directory contains the official Zentlink daemon image.
 
 The image runs the daemon headless and serves the bundled web UI from the same
 HTTP origin. Start it, then open the daemon URL in a browser.
 
 ```bash
-docker run -d --name zentic \
+docker run -d --name zentlink \
   -p 6767:6767 \
-  -e ZENTIC_PASSWORD=change-me \
-  -v "$PWD/zentic-home:/home/zentic" \
+  -e ZENTLINK_PASSWORD=change-me \
+  -v "$PWD/zentlink-home:/home/zentlink" \
   -v "$PWD:/workspace" \
-  ghcr.io/debin-ge/zentic:latest
+  ghcr.io/debin-ge/zentlink:latest
 ```
 
 Then open `http://localhost:6767`.
@@ -20,7 +20,7 @@ The base image intentionally does not bundle agent CLIs. Extend it with the
 agents you use:
 
 ```Dockerfile
-FROM ghcr.io/debin-ge/zentic:latest
+FROM ghcr.io/debin-ge/zentlink:latest
 
 USER root
 RUN npm install -g @openai/codex @anthropic-ai/claude-code

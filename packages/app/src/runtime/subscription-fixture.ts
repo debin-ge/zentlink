@@ -1,5 +1,5 @@
-import type { OwnedSubscription, SubscriptionObserver } from "@getzentic/client";
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
+import type { OwnedSubscription, SubscriptionObserver } from "@getzentlink/client";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
 
 /** Public observation dependency for the directory/host runtime tests. */
 export function subscriptionFixture<T>(

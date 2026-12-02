@@ -45,10 +45,10 @@ export const GIT_METADATA_EVENT_RULES = [
     refreshBase: true,
   },
   {
-    id: "zentic-worktree-metadata",
+    id: "zentlink-worktree-metadata",
     scope: "both",
     match: "exact",
-    path: "zentic/worktree.json",
+    path: "zentlink/worktree.json",
     route: "owner",
     refreshBase: true,
   },

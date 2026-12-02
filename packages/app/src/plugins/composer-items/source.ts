@@ -1,5 +1,5 @@
-import type { PluginComposer, PluginComposerSelector } from "@getzentic/plugin/client";
-import type { PluginComposersSource } from "@getzentic/plugin/client/host";
+import type { PluginComposer, PluginComposerSelector } from "@getzentlink/plugin/client";
+import type { PluginComposersSource } from "@getzentlink/plugin/client/host";
 import { agentComposer } from "@/composer/agent-composer";
 import type { ComposerState } from "@/composer/model";
 import { useSessionStore } from "@/stores/session-store";

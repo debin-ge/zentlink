@@ -50,7 +50,7 @@ test("describes a credential rejection with a single-line, bounded detail", () =
 
 describe("findMissingSessionFile", () => {
   test("reports a missing session file resolved against the working directory", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "zentic-provider-notices-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "zentlink-provider-notices-"));
     onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     const existing = path.join(dir, "existing.jsonl");
     writeFileSync(existing, "");

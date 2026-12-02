@@ -26,7 +26,7 @@ const COMPACT = { width: 390, height: 844 };
 function clientSource(workspaceId: string, agentId: string): string {
   return `import React from "react";
 import { Text, View, Pressable } from "react-native";
-import { useWorkspace, useRpc, useZentic } from "@getzentic/plugin/client";
+import { useWorkspace, useRpc, useZentlink } from "@getzentlink/plugin/client";
 import { useQuery } from "@tanstack/react-query";
 import { summary } from "./shared/rpc";
 
@@ -36,15 +36,15 @@ function StatusIcon({ size, theme }) {
 
 function Details({ workspaceId, theme, layout, close }) {
   const workspace = useWorkspace(workspaceId, (workspace) => workspace.name);
-  const zentic = useZentic();
+  const zentlink = useZentlink();
   const [ownerId, setOwnerId] = React.useState("");
   const [updates, setUpdates] = React.useState(0);
   const [failed, setFailed] = React.useState(false);
   React.useEffect(() => {
-    const owner = zentic.observeEvents(["project.update"]);
+    const owner = zentlink.observeEvents(["project.update"]);
     owner.subscribe({ snapshot(value) { setOwnerId(value.subscriptionId); }, update() { setUpdates((n) => n + 1); } });
     return () => { void owner.release(); };
-  }, [zentic]);
+  }, [zentlink]);
   const rpc = useRpc(summary);
   const query = useQuery({ queryKey: ["summary"], queryFn: () => rpc({}) });
   if (failed) throw new Error("Button content failed");
@@ -116,7 +116,7 @@ export default function contribute(client) {
     review.update({ visible: !hidePills });
     usage.update({ visible: !hidePills });
   };
-  void client.zentic.workspaces.list({ subscribe: {}, signal: lifetime.signal }).then(({ subscription }) => {
+  void client.zentlink.workspaces.list({ subscribe: {}, signal: lifetime.signal }).then(({ subscription }) => {
     subscription.subscribe({
       snapshot({ entries }) { for (const workspace of entries) applyWorkspace(workspace); },
       update(message) { if (message.type === "workspace_update" && message.payload.kind === "upsert") applyWorkspace(message.payload.workspace); },
@@ -129,16 +129,16 @@ export default function contribute(client) {
 async function installShowcase(workspaceId: string, agentId: string) {
   const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   const config = await client.getDaemonConfig();
-  const directory = await mkdtemp(path.join(tmpdir(), "zentic-buttons-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "zentlink-buttons-"));
   await mkdir(path.join(directory, "shared"));
   await writeFile(
-    path.join(directory, "zentic-plugin.json"),
+    path.join(directory, "zentlink-plugin.json"),
     JSON.stringify({ id: PLUGIN_ID, requirements: pluginRequirements }),
   );
   await writeFile(path.join(directory, "index.client.tsx"), clientSource(workspaceId, agentId));
   await writeFile(
     path.join(directory, "shared/rpc.ts"),
-    `import { defineRpc } from "@getzentic/plugin"; import { z } from "zod"; export const summary = defineRpc({ name: "summary", input: z.object({}), output: z.object({ message: z.string() }) });`,
+    `import { defineRpc } from "@getzentlink/plugin"; import { z } from "zod"; export const summary = defineRpc({ name: "summary", input: z.object({}), output: z.object({ message: z.string() }) });`,
   );
   await writeFile(
     path.join(directory, "index.server.ts"),

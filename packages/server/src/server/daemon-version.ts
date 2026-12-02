@@ -1,6 +1,6 @@
 import { PackageVersionResolutionError, resolvePackageVersion } from "./package-version.js";
 
-const SERVER_PACKAGE_NAME = "@getzentic/server";
+const SERVER_PACKAGE_NAME = "@getzentlink/server";
 
 export class DaemonVersionResolutionError extends PackageVersionResolutionError {}
 

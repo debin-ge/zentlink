@@ -1,7 +1,7 @@
-import type { WorkspaceLabelDefinition } from "@getzentic/protocol/workspace-labels";
-import { workspaceLabelKey } from "@getzentic/protocol/workspace-labels";
-import type { WorkspaceLabelListPayload } from "@getzentic/client/internal/daemon-client";
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
+import type { WorkspaceLabelDefinition } from "@getzentlink/protocol/workspace-labels";
+import { workspaceLabelKey } from "@getzentlink/protocol/workspace-labels";
+import type { WorkspaceLabelListPayload } from "@getzentlink/client/internal/daemon-client";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
 
 type WorkspaceLabelUpdate = Extract<SessionOutboundMessage, { type: "workspace.label.update" }>;
 

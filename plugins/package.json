@@ -1,5 +1,5 @@
 {
-  "name": "@getzentic/builtin-plugins",
+  "name": "@getzentlink/builtin-plugins",
   "version": "0.16.0-beta.2",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@getzentic/plugin": "*",
+    "@getzentlink/plugin": "*",
     "zod": "^4.4.3"
   },
   "devDependencies": {

@@ -12,21 +12,21 @@ import { existsSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir, uptime } from "node:os";
 import { join } from "node:path";
-import { runLocalZentic } from "./helpers/local-cli.ts";
+import { runLocalZentlink } from "./helpers/local-cli.ts";
 
 console.log("=== Daemon lock left behind by a reboot ===\n");
 
-const zenticHome = await mkdtemp(join(tmpdir(), "zentic-stale-boot-lock-"));
+const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-stale-boot-lock-"));
 const env = {
-  ZENTIC_HOME: zenticHome,
-  ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-  ZENTIC_DICTATION_ENABLED: "0",
-  ZENTIC_VOICE_MODE_ENABLED: "0",
+  ZENTLINK_HOME: zentlinkHome,
+  ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+  ZENTLINK_DICTATION_ENABLED: "0",
+  ZENTLINK_VOICE_MODE_ENABLED: "0",
 };
 
 // Stands in for the process that inherits the supervisor's PID after a reboot. It records a
 // signal rather than dying of it, so a late delivery cannot slip past the assertion.
-const signalMarker = join(zenticHome, "bystander-signalled");
+const signalMarker = join(zentlinkHome, "bystander-signalled");
 const bystander = spawn(
   process.execPath,
   [
@@ -45,7 +45,7 @@ assert(bystander.pid, "bystander process should have a pid");
 try {
   const beforeThisBoot = new Date(Date.now() - uptime() * 1000 - 60 * 60_000);
   await writeFile(
-    join(zenticHome, "zentic.pid"),
+    join(zentlinkHome, "zentlink.pid"),
     JSON.stringify({
       pid: bystander.pid,
       startedAt: beforeThisBoot.toISOString(),
@@ -57,8 +57,8 @@ try {
     }),
   );
 
-  const statusResult = await runLocalZentic(
-    ["daemon", "status", "--home", zenticHome, "--json"],
+  const statusResult = await runLocalZentlink(
+    ["daemon", "status", "--home", zentlinkHome, "--json"],
     env,
   );
   assert.strictEqual(
@@ -75,7 +75,7 @@ try {
   assert.strictEqual(status.pid, null, "status should not report the reused pid as the daemon");
   console.log("✓ daemon status reports stopped\n");
 
-  const stopResult = await runLocalZentic(["daemon", "stop", "--home", zenticHome], env);
+  const stopResult = await runLocalZentlink(["daemon", "stop", "--home", zentlinkHome], env);
   assert.strictEqual(
     stopResult.exitCode,
     0,
@@ -90,7 +90,7 @@ try {
   console.log("✓ daemon stop leaves the process holding that pid alone\n");
 } finally {
   bystander.kill("SIGKILL");
-  await rm(zenticHome, { recursive: true, force: true });
+  await rm(zentlinkHome, { recursive: true, force: true });
 }
 
 console.log("=== Daemon lock left behind by a reboot passed ===");

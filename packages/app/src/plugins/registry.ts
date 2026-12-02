@@ -1,11 +1,11 @@
-import { PluginTranslationRuntime } from "@getzentic/plugin/client/host";
+import { PluginTranslationRuntime } from "@getzentlink/plugin/client/host";
 import { i18n } from "@/i18n/i18next";
 import type { AudioEngine } from "@/audio";
 import { useMemo, useSyncExternalStore } from "react";
 import { QueryClient } from "@tanstack/react-query";
-import { createZenticApi } from "@getzentic/client";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import { assertPluginCompatibility } from "@getzentic/protocol/plugin-requirements";
+import { createZentlinkApi } from "@getzentlink/client";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import { assertPluginCompatibility } from "@getzentlink/protocol/plugin-requirements";
 import { resolveAppVersion } from "@/utils/app-version";
 import { createPluginClientRuntime } from "./client-runtime";
 import { createPluginSubscribe } from "./subscriptions";
@@ -22,12 +22,12 @@ export class PluginRegistry {
   private readonly disposed = new WeakSet<InstalledPlugin>();
   private readonly evaluationErrors = new Map<string, string>();
   private readonly catalogStatuses = new Map<string, PluginCatalogStatus>();
-  /** The client each host's installations were bound to; their Zentic API and RPCs call it. */
+  /** The client each host's installations were bound to; their Zentlink API and RPCs call it. */
   private readonly clientByHost = new Map<string, DaemonClient>();
 
   constructor(
     private readonly dependencies: {
-      localeSource: import("@getzentic/plugin/client/host").PluginLocaleSource;
+      localeSource: import("@getzentlink/plugin/client/host").PluginLocaleSource;
       version: string | null;
       createRuntime: typeof createPluginClientRuntime;
     },
@@ -78,7 +78,7 @@ export class PluginRegistry {
           plugin.id !== options.replacePluginId &&
           plugin.id === entry.id &&
           plugin.clientBundle === entry.clientBundle &&
-          plugin.requirements?.zentic === entry.requirements?.zentic,
+          plugin.requirements?.zentlink === entry.requirements?.zentlink,
       );
       return existing ? [existing] : [];
     });
@@ -107,7 +107,7 @@ export class PluginRegistry {
           lifetime,
           locale: this.dependencies.localeSource.getLocale(),
           i18n: new PluginTranslationRuntime(this.dependencies.localeSource),
-          zentic: createZenticApi(client),
+          zentlink: createZentlinkApi(client),
           invoke: (method, input) => client.invokePluginRpc(entry.id, method, input),
           subscribe: createPluginSubscribe({
             client,
@@ -146,9 +146,9 @@ export class PluginRegistry {
           this.publish(),
         );
         Object.assign(installation, evaluated);
-        const zentic = installation.zentic;
+        const zentlink = installation.zentlink;
         installation.cleanup = async () => {
-          const results = await Promise.allSettled([zentic.dispose(), evaluated.cleanup()]);
+          const results = await Promise.allSettled([zentlink.dispose(), evaluated.cleanup()]);
           const failures = results.filter((result) => result.status === "rejected");
           if (failures.length)
             throw new AggregateError(
@@ -161,7 +161,7 @@ export class PluginRegistry {
       } catch (error) {
         installation?.lifetime.abort();
         installation?.i18n.dispose();
-        void installation?.zentic
+        void installation?.zentlink
           .dispose()
           .catch((failure) => console.warn(`[Plugins] API cleanup failed for ${key}`, failure));
         this.evaluationErrors.set(key, error instanceof Error ? error.message : String(error));

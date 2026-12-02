@@ -1,4 +1,4 @@
-import type { DaemonClientTrace } from "@getzentic/client/internal/daemon-client";
+import type { DaemonClientTrace } from "@getzentlink/client/internal/daemon-client";
 
 type Fields = Record<string, string>;
 interface RenderSample {

@@ -3,11 +3,11 @@ import type {
   AgentModelDefinition,
   AgentProvider,
   ProviderSnapshotEntry,
-} from "@getzentic/protocol/agent-types";
-import type { AgentProviderDefinition } from "@getzentic/protocol/provider-manifest";
+} from "@getzentlink/protocol/agent-types";
+import type { AgentProviderDefinition } from "@getzentlink/protocol/provider-manifest";
 import type { DraftCommandTarget } from "@/agent-commands";
 import { i18n } from "@/i18n/i18next";
-import { compareMatchScores, scoreTextFields } from "@getzentic/protocol/search/text-match";
+import { compareMatchScores, scoreTextFields } from "@getzentlink/protocol/search/text-match";
 import { filterSelectableModels } from "./model-catalog";
 
 export interface ProviderSelectionModelRow {

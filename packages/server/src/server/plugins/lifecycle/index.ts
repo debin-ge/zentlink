@@ -1,9 +1,9 @@
 import { withPaseoAlias } from "../paseo-compat.js";
-import { validateBranchSlug } from "@getzentic/protocol/branch-slug";
+import { validateBranchSlug } from "@getzentlink/protocol/branch-slug";
 import {
   createLifecycleRegistration,
   pluginHookRegistry,
-} from "@getzentic/plugin/internal/lifecycle";
+} from "@getzentlink/plugin/internal/lifecycle";
 import { isDeepStrictEqual } from "node:util";
 import {
   serializeAgentTool,
@@ -11,24 +11,24 @@ import {
   type SessionOpenWireRequest,
   type PluginAgentTools,
 } from "../agent-tools.js";
-import type { AgentToolDefinition } from "@getzentic/plugin/server";
+import type { AgentToolDefinition } from "@getzentlink/plugin/server";
 import type { AgentStreamEvent } from "../../agent/agent-sdk-types.js";
 import { z } from "zod";
-import type { JsonValue } from "@getzentic/protocol/agent-types";
-import { CreateAgentRequestMessageSchema } from "@getzentic/protocol/messages";
+import type { JsonValue } from "@getzentlink/protocol/agent-types";
+import { CreateAgentRequestMessageSchema } from "@getzentlink/protocol/messages";
 import type {
   PluginHookAgent,
   PluginHookPayload,
   PluginHookContext,
   PluginLifecycleRegistration,
-} from "@getzentic/plugin/server";
-import { PARENT_AGENT_ID_LABEL } from "@getzentic/protocol/agent-labels";
+} from "@getzentlink/plugin/server";
+import { PARENT_AGENT_ID_LABEL } from "@getzentlink/protocol/agent-labels";
 import type {
   PluginHookRequests,
   PluginHookWorkspace,
   PluginHookEvents,
-} from "@getzentic/plugin/server";
-import { WorkspaceCreateRequestSchema } from "@getzentic/protocol/messages";
+} from "@getzentlink/plugin/server";
+import { WorkspaceCreateRequestSchema } from "@getzentlink/protocol/messages";
 import type { PersistedWorkspaceRecord } from "../../workspace-registry.js";
 
 export type PluginWireBeforeRequests = Omit<PluginHookRequests, "agent.open.before"> & {
@@ -311,7 +311,7 @@ export class PluginHookHandlers implements PluginLifecycleRegistration {
     id: string,
     name: string,
     input: unknown,
-    zentic: PluginHookContext["zentic"],
+    zentlink: PluginHookContext["zentlink"],
   ): Promise<unknown> {
     const controller = new AbortController();
     this.active.set(id, controller);
@@ -321,7 +321,7 @@ export class PluginHookHandlers implements PluginLifecycleRegistration {
         if (hookName === "agent.open.before") {
           return await this.openSession(
             input,
-            withPaseoAlias({ zentic, signal: controller.signal }),
+            withPaseoAlias({ zentlink, signal: controller.signal }),
           );
         }
         let request = validateBeforeRequest(hookName, input);
@@ -329,7 +329,7 @@ export class PluginHookHandlers implements PluginLifecycleRegistration {
           controller.signal.throwIfAborted();
           const result = await handler(
             { request: structuredClone(request) },
-            withPaseoAlias({ zentic, signal: controller.signal }),
+            withPaseoAlias({ zentlink, signal: controller.signal }),
           );
           if (result !== undefined) request = await validateBeforeResult(hookName, request, result);
         }
@@ -340,7 +340,7 @@ export class PluginHookHandlers implements PluginLifecycleRegistration {
         try {
           await handler(
             structuredClone(input),
-            withPaseoAlias({ zentic, signal: controller.signal }),
+            withPaseoAlias({ zentlink, signal: controller.signal }),
           );
         } catch (error) {
           if (

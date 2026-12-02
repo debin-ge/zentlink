@@ -4,7 +4,7 @@ import { isSameOrDescendantPath } from "../../utils/paths.js";
 import type {
   DaemonClient,
   FetchAgentHistoryEntry,
-} from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/client/internal/daemon-client";
 
 export function addDeleteOptions(cmd: Command): Command {
   return cmd
@@ -60,7 +60,7 @@ export async function runDeleteCommand(
     const error: CommandError = {
       code: "MISSING_ARGUMENT",
       message: "Agent ID required unless --all or --cwd is specified",
-      details: "Usage: zentic agent delete <id> | --all | --cwd <path>",
+      details: "Usage: zentlink agent delete <id> | --all | --cwd <path>",
     };
     throw error;
   }
@@ -82,7 +82,7 @@ export async function runDeleteCommand(
         const error: CommandError = {
           code: "AGENT_NOT_FOUND",
           message: `No agent found matching: ${id}`,
-          details: "Use `zentic ls` to list available agents",
+          details: "Use `zentlink ls` to list available agents",
         };
         throw error;
       }

@@ -19,7 +19,7 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "daemon",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "main",
         daemonPort: 6767,
         daemonListenHost: null,
@@ -30,7 +30,7 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "daemon",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "main",
         daemonPort: 6767,
         daemonListenHost: "localhost",
@@ -43,7 +43,7 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "daemon",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "main",
         daemonPort: 6767,
         daemonListenHost: "100.64.0.20",
@@ -56,7 +56,7 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "daemon",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "main",
         daemonPort: 6767,
         daemonListenHost: null,
@@ -64,10 +64,10 @@ describe("buildWorkspaceServiceEnv", () => {
       }),
     ).toEqual({
       HOST: "127.0.0.1",
-      ZENTIC_PORT: "5173",
-      ZENTIC_URL: "http://daemon--zentic.localhost:6767",
-      ZENTIC_SERVICE_DAEMON_PORT: "5173",
-      ZENTIC_SERVICE_DAEMON_URL: "http://daemon--zentic.localhost:6767",
+      ZENTLINK_PORT: "5173",
+      ZENTLINK_URL: "http://daemon--zentlink.localhost:6767",
+      ZENTLINK_SERVICE_DAEMON_PORT: "5173",
+      ZENTLINK_SERVICE_DAEMON_URL: "http://daemon--zentlink.localhost:6767",
     });
   });
 
@@ -75,7 +75,7 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "daemon",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "feature-x",
         daemonPort: 6767,
         daemonListenHost: null,
@@ -83,24 +83,24 @@ describe("buildWorkspaceServiceEnv", () => {
       }),
     ).toEqual({
       HOST: "127.0.0.1",
-      ZENTIC_PORT: "5173",
-      ZENTIC_URL: "http://daemon--feature-x--zentic.localhost:6767",
-      ZENTIC_SERVICE_DAEMON_PORT: "5173",
-      ZENTIC_SERVICE_DAEMON_URL: "http://daemon--feature-x--zentic.localhost:6767",
+      ZENTLINK_PORT: "5173",
+      ZENTLINK_URL: "http://daemon--feature-x--zentlink.localhost:6767",
+      ZENTLINK_SERVICE_DAEMON_PORT: "5173",
+      ZENTLINK_SERVICE_DAEMON_URL: "http://daemon--feature-x--zentlink.localhost:6767",
     });
   });
 
-  it("omits PORT while keeping ZENTIC_PORT", () => {
+  it("omits PORT while keeping ZENTLINK_PORT", () => {
     const env = buildWorkspaceServiceEnv({
       scriptName: "daemon",
-      projectSlug: "zentic",
+      projectSlug: "zentlink",
       branchName: "main",
       daemonPort: 6767,
       daemonListenHost: null,
       peers: [{ scriptName: "daemon", port: 5173 }],
     });
 
-    expect(env.ZENTIC_PORT).toBe("5173");
+    expect(env.ZENTLINK_PORT).toBe("5173");
     expect(env).not.toHaveProperty("PORT");
   });
 
@@ -108,7 +108,7 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "daemon",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "main",
         daemonPort: null,
         daemonListenHost: null,
@@ -116,8 +116,8 @@ describe("buildWorkspaceServiceEnv", () => {
       }),
     ).toEqual({
       HOST: "127.0.0.1",
-      ZENTIC_PORT: "5173",
-      ZENTIC_SERVICE_DAEMON_PORT: "5173",
+      ZENTLINK_PORT: "5173",
+      ZENTLINK_SERVICE_DAEMON_PORT: "5173",
     });
   });
 
@@ -125,7 +125,7 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "web",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "feature-x",
         daemonPort: 6767,
         daemonListenHost: null,
@@ -136,12 +136,12 @@ describe("buildWorkspaceServiceEnv", () => {
       }),
     ).toEqual({
       HOST: "127.0.0.1",
-      ZENTIC_PORT: "5173",
-      ZENTIC_URL: "http://web--feature-x--zentic.localhost:6767",
-      ZENTIC_SERVICE_API_PORT: "4000",
-      ZENTIC_SERVICE_API_URL: "http://api--feature-x--zentic.localhost:6767",
-      ZENTIC_SERVICE_WEB_PORT: "5173",
-      ZENTIC_SERVICE_WEB_URL: "http://web--feature-x--zentic.localhost:6767",
+      ZENTLINK_PORT: "5173",
+      ZENTLINK_URL: "http://web--feature-x--zentlink.localhost:6767",
+      ZENTLINK_SERVICE_API_PORT: "4000",
+      ZENTLINK_SERVICE_API_URL: "http://api--feature-x--zentlink.localhost:6767",
+      ZENTLINK_SERVICE_WEB_PORT: "5173",
+      ZENTLINK_SERVICE_WEB_URL: "http://web--feature-x--zentlink.localhost:6767",
     });
   });
 
@@ -149,7 +149,7 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "web",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "feature-x",
         daemonPort: 6767,
         daemonListenHost: null,
@@ -160,9 +160,9 @@ describe("buildWorkspaceServiceEnv", () => {
         ],
       }),
     ).toMatchObject({
-      ZENTIC_URL: "https://web--feature-x--zentic.services.example.com",
-      ZENTIC_SERVICE_API_URL: "https://api--feature-x--zentic.services.example.com",
-      ZENTIC_SERVICE_WEB_URL: "https://web--feature-x--zentic.services.example.com",
+      ZENTLINK_URL: "https://web--feature-x--zentlink.services.example.com",
+      ZENTLINK_SERVICE_API_URL: "https://api--feature-x--zentlink.services.example.com",
+      ZENTLINK_SERVICE_WEB_URL: "https://web--feature-x--zentlink.services.example.com",
     });
   });
 
@@ -170,7 +170,7 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(() =>
       buildWorkspaceServiceEnv({
         scriptName: "app-server",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "main",
         daemonPort: 6767,
         daemonListenHost: null,

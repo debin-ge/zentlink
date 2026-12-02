@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import pino from "pino";
 
-import { createTestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../test-utils/zentlink-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import {
   canRunRealProvider,
@@ -32,7 +32,7 @@ describe("daemon E2E (real claude) - model resolution on init", () => {
   test("runtimeInfo.model is set as soon as the agent starts running, not after turn completes", async () => {
     const logger = pino({ level: "silent" });
     const cwd = tmpCwd();
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       agentClients: createRealProviderClients(["claude"], logger),
       logger,
     });

@@ -6,19 +6,19 @@ import { withOutput } from "../../output/index.js";
 import { addJsonAndDaemonHostOptions } from "../../utils/command-options.js";
 
 export function createWorktreeCommand(): Command {
-  const worktree = new Command("worktree").description("Manage Zentic-managed git worktrees");
+  const worktree = new Command("worktree").description("Manage Zentlink-managed git worktrees");
 
   addJsonAndDaemonHostOptions(
     worktree
       .command("ls")
-      .description("List Zentic-managed git worktrees")
+      .description("List Zentlink-managed git worktrees")
       .option("--cwd <path>", "Repository directory (default: current)"),
   ).action(withOutput(runLsCommand));
 
   addJsonAndDaemonHostOptions(
     worktree
       .command("create")
-      .description("Create a Zentic-managed git worktree")
+      .description("Create a Zentlink-managed git worktree")
       .option("--mode <mode>", "Creation mode: branch-off, checkout-branch, or checkout-pr")
       .option("--new-branch <name>", "New branch name (--mode branch-off)")
       .option(

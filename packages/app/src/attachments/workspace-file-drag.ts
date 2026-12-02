@@ -1,7 +1,7 @@
 import type { WorkspaceFileComposerAttachment } from "./types";
 import { isWorkspaceFileComposerAttachment } from "./workspace-file";
 
-export const WORKSPACE_FILE_DRAG_MIME = "application/x-zentic-workspace-file+json";
+export const WORKSPACE_FILE_DRAG_MIME = "application/x-zentlink-workspace-file+json";
 
 export interface WorkspaceFileDragPayload {
   version: 1;

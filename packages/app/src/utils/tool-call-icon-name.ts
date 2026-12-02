@@ -1,8 +1,8 @@
-import type { AgentMessage } from "@getzentic/protocol/agent-message";
-import type { ToolCallDetail, ToolCallIconName } from "@getzentic/protocol/agent-types";
-import { isZenticToolName } from "@getzentic/protocol/tool-name-normalization";
+import type { AgentMessage } from "@getzentlink/protocol/agent-message";
+import type { ToolCallDetail, ToolCallIconName } from "@getzentlink/protocol/agent-types";
+import { isZentlinkToolName } from "@getzentlink/protocol/tool-name-normalization";
 
-export type ToolCallIcon = ToolCallIconName | "zentic";
+export type ToolCallIcon = ToolCallIconName | "zentlink";
 
 const TOOL_DETAIL_ICON_NAMES: Record<ToolCallDetail["type"], ToolCallIcon> = {
   shell: "square_terminal",
@@ -23,9 +23,9 @@ export function resolveToolCallIconName(
   detail?: ToolCallDetail,
   agentMessage?: AgentMessage,
 ): ToolCallIcon {
-  // Agent messages are Zentic deliveries; the wire detail's legacy "bot" icon is for old clients.
+  // Agent messages are Zentlink deliveries; the wire detail's legacy "bot" icon is for old clients.
   if (agentMessage) {
-    return "zentic";
+    return "zentlink";
   }
   const lowerName = toolName.trim().toLowerCase();
 
@@ -40,8 +40,8 @@ export function resolveToolCallIconName(
   if (lowerName === "speak") {
     return "mic_vocal";
   }
-  if (isZenticToolName(lowerName)) {
-    return "zentic";
+  if (isZentlinkToolName(lowerName)) {
+    return "zentlink";
   }
   if (lowerName === "task") {
     return "bot";

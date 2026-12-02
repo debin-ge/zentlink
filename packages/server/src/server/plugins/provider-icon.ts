@@ -1,6 +1,6 @@
 import { readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
-import { findSvgIconProblem } from "@getzentic/plugin";
+import { findSvgIconProblem } from "@getzentlink/plugin";
 
 export async function readPluginProviderIcon(
   pluginDirectory: string,

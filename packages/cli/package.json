@@ -1,10 +1,10 @@
 {
-  "name": "@getzentic/cli",
+  "name": "@getzentlink/cli",
   "version": "0.16.0-beta.2",
-  "description": "Zentic CLI - control your AI coding agents from the command line",
+  "description": "Zentlink CLI - control your AI coding agents from the command line",
   "license": "Apache-2.0",
   "bin": {
-    "zentic": "bin/zentic"
+    "zentlink": "bin/zentlink"
   },
   "files": [
     "bin",
@@ -29,9 +29,9 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.0.0",
-    "@getzentic/client": "0.16.0-beta.2",
-    "@getzentic/protocol": "0.16.0-beta.2",
-    "@getzentic/server": "0.16.0-beta.2",
+    "@getzentlink/client": "0.16.0-beta.2",
+    "@getzentlink/protocol": "0.16.0-beta.2",
+    "@getzentlink/server": "0.16.0-beta.2",
     "chalk": "^5.3.0",
     "commander": "^12.0.0",
     "mime-types": "^2.1.35",

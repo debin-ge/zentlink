@@ -7,7 +7,7 @@ import pino from "pino";
 
 import type { AgentPersistenceHandle, AgentTimelineItem } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../test-utils/zentlink-daemon.js";
 import {
   canRunRealProvider,
   createRealProviderClients,
@@ -27,7 +27,7 @@ async function withConnectedOpenCodeDaemon(
   run: (context: { client: DaemonClient }) => Promise<void>,
 ): Promise<void> {
   const logger = pino({ level: "silent" });
-  const daemon = await createTestZenticDaemon({
+  const daemon = await createTestZentlinkDaemon({
     agentClients: createRealProviderClients(["opencode"], logger),
     logger,
   });

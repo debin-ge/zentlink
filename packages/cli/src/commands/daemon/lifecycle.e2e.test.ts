@@ -5,8 +5,8 @@ import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { hashDaemonPassword } from "@getzentic/server/auth";
-import { startDaemonInstance, readDaemonInstance } from "@getzentic/server/daemon-control";
+import { hashDaemonPassword } from "@getzentlink/server/auth";
+import { startDaemonInstance, readDaemonInstance } from "@getzentlink/server/daemon-control";
 import { expect, test } from "vitest";
 import { connectToDaemon } from "../../utils/client.js";
 
@@ -23,10 +23,10 @@ async function port() {
 }
 
 async function fixture() {
-  const root = await mkdtemp(path.join(tmpdir(), "zentic lifecycle "));
+  const root = await mkdtemp(path.join(tmpdir(), "zentlink lifecycle "));
   const env = {
     ...Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTIC_")),
+      Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTLINK_")),
     ),
     HOME: root,
     USERPROFILE: root,
@@ -60,7 +60,7 @@ async function fixture() {
     });
     for (const home of homes) {
       try {
-        const lock = JSON.parse(await readFile(path.join(home, "zentic.pid"), "utf8"));
+        const lock = JSON.parse(await readFile(path.join(home, "zentlink.pid"), "utf8"));
         owned.set(home, lock);
       } catch {
         /* No acquired launch. */
@@ -101,7 +101,7 @@ async function fixture() {
   async function close() {
     for (const [home, captured] of owned) {
       try {
-        const lock = JSON.parse(await readFile(path.join(home, "zentic.pid"), "utf8"));
+        const lock = JSON.parse(await readFile(path.join(home, "zentlink.pid"), "utf8"));
         if (lock.pid === captured.pid && lock.startedAt === captured.startedAt) {
           await run(["daemon", "stop", "--home", home, "--force", "--timeout", "2"]);
         }
@@ -125,12 +125,12 @@ test("managed two-home restart retains its supervisor and never routes ordinary 
     await f.configure(b, `127.0.0.1:${portB}`);
     const launchA = await f.ok(["start", "--home", a, "--timeout", "30"]);
     const poisoned = {
-      ZENTIC_HOME: a,
-      ZENTIC_HOST: `127.0.0.1:${portA}`,
-      ZENTIC_LISTEN: `127.0.0.1:${portA}`,
+      ZENTLINK_HOME: a,
+      ZENTLINK_HOST: `127.0.0.1:${portA}`,
+      ZENTLINK_LISTEN: `127.0.0.1:${portA}`,
       PORT: String(portA),
-      ZENTIC_WEB_UI_ENABLED: "true",
-      ZENTIC_RELAY_ENABLED: "true",
+      ZENTLINK_WEB_UI_ENABLED: "true",
+      ZENTLINK_RELAY_ENABLED: "true",
     };
     const launchB = await f.ok(["daemon", "start", "--home", b, "--timeout", "30"], poisoned);
     expect(launchA.listen).toBe(`127.0.0.1:${portA}`);
@@ -139,7 +139,7 @@ test("managed two-home restart retains its supervisor and never routes ordinary 
     const beforeB = await f.liveStatus(b, poisoned);
     if (process.platform !== "win32") {
       for (const home of [a, b]) expect((await stat(home)).mode & 0o777).toBe(0o700);
-      expect(existsSync(path.join(f.root, ".zentic"))).toBe(false);
+      expect(existsSync(path.join(f.root, ".zentlink"))).toBe(false);
     }
 
     const repoB = path.join(f.root, "project-b");
@@ -209,7 +209,7 @@ test("local status uses the credential and reports the server id of a password-p
     config.daemon.auth = { password: await hashDaemonPassword("secret") };
     await writeFile(configPath, JSON.stringify(config));
     await f.ok(["start", "--home", home, "--timeout", "30"]);
-    const authenticated = await f.liveStatus(home, { ZENTIC_PASSWORD: "secret" });
+    const authenticated = await f.liveStatus(home, { ZENTLINK_PASSWORD: "secret" });
     expect(await f.ok(["daemon", "status", "--home", home])).toMatchObject({
       connectedDaemon: "reachable",
       serverId: authenticated.serverId,
@@ -294,15 +294,15 @@ test("worker restart preserves an already-running legacy supervisor's launch fla
         "--no-relay",
         "--no-web-ui",
       ],
-      // The legacy CLI translated --port into ZENTIC_LISTEN before spawning.
-      env: { ...f.env, ZENTIC_LISTEN: `127.0.0.1:${launchPort}` },
+      // The legacy CLI translated --port into ZENTLINK_LISTEN before spawning.
+      env: { ...f.env, ZENTLINK_LISTEN: `127.0.0.1:${launchPort}` },
       mode: "deployment",
       timeoutMs: 30_000,
     });
     const before = await f.liveStatus(home);
     expect(before.listen).toBe(`127.0.0.1:${launchPort}`);
     const restarted = await f.ok(["restart", "--home", home, "--timeout", "30"], {
-      ZENTIC_LISTEN: `127.0.0.1:${filePort}`,
+      ZENTLINK_LISTEN: `127.0.0.1:${filePort}`,
     });
     expect(restarted.supervisorPid).toBe(launch.instance.pid);
     expect(restarted.workerPid).not.toBe(before.workerPid);
@@ -322,13 +322,13 @@ test.skipIf(process.platform === "win32")(
       await f.configure(b, `127.0.0.1:${await port()}`);
       await writeFile(path.join(b, "server-id"), "saved-b");
       await f.ok(["start", "--home", a, "--timeout", "30"]);
-      await f.ok(["start", "--home", b, "--timeout", "30"], { ZENTIC_SERVER_ID: "live-b" });
+      await f.ok(["start", "--home", b, "--timeout", "30"], { ZENTLINK_SERVER_ID: "live-b" });
       const beforeA = await f.liveStatus(a);
       expect((await f.liveStatus(b)).serverId).toBe("live-b");
       await f.ok(["restart", "--home", b, "--timeout", "30"]);
-      const bLock = JSON.parse(await readFile(path.join(b, "zentic.pid"), "utf8"));
+      const bLock = JSON.parse(await readFile(path.join(b, "zentlink.pid"), "utf8"));
       await writeFile(
-        path.join(b, "zentic.pid"),
+        path.join(b, "zentlink.pid"),
         JSON.stringify({ ...bLock, listen: beforeA.listen }),
       );
       await writeFile(path.join(b, "server-id"), beforeA.serverId);
@@ -426,11 +426,11 @@ test("empty explicit selectors never select the ambient daemon or create local s
       ["start", "--home", ""],
       ["daemon", "config", "set", "daemon.relay.enabled", "true", "--home", ""],
     ]) {
-      const refused = await f.run(["--json", ...args], { ZENTIC_HOME: home });
+      const refused = await f.run(["--json", ...args], { ZENTLINK_HOME: home });
       expect(refused.code).toBe(1);
       expect(refused.stderr).toContain("TARGET_INVALID");
       expect((await f.liveStatus(home)).workerPid).toBe(before.workerPid);
-      expect(existsSync(path.join(f.root, "zentic.pid"))).toBe(false);
+      expect(existsSync(path.join(f.root, "zentlink.pid"))).toBe(false);
       expect(existsSync(path.join(f.root, "config.json"))).toBe(false);
     }
   } finally {
@@ -518,7 +518,7 @@ test("raw log following subscribes to a stored agent that exists only in B", asy
       [cli, "logs", agentId, "--follow", "--tail", "0", "--home", b],
       {
         cwd: f.root,
-        env: { ...f.env, ZENTIC_HOME: a, ZENTIC_HOST: launchA.listen },
+        env: { ...f.env, ZENTLINK_HOME: a, ZENTLINK_HOST: launchA.listen },
         stdio: ["ignore", "pipe", "pipe"],
       },
     );
@@ -572,7 +572,7 @@ test("foreground deployment retains environment until its owner ends the launch;
     await f.configure(home, fileEndpoint);
     deployment = spawn(process.execPath, [cli, "daemon", "run", "--home", home], {
       cwd: f.root,
-      env: { ...f.env, ZENTIC_LISTEN: deploymentEndpoint, ZENTIC_RELAY_ENABLED: "false" },
+      env: { ...f.env, ZENTLINK_LISTEN: deploymentEndpoint, ZENTLINK_RELAY_ENABLED: "false" },
       stdio: "ignore",
     });
     await expect
@@ -595,7 +595,7 @@ test("foreground deployment retains environment until its owner ends the launch;
       home,
     ]);
     expect(changed.overrideControlledPaths).toContain("daemon.listen");
-    const restarted = await f.ok(["restart", "--home", home], { ZENTIC_LISTEN: fileEndpoint });
+    const restarted = await f.ok(["restart", "--home", home], { ZENTLINK_LISTEN: fileEndpoint });
     expect(restarted.supervisorPid).toBe(before.pid);
     expect((await f.ok(["status", "--home", home])).listen).toBe(deploymentEndpoint);
     const exited = new Promise((resolve) => deployment!.once("exit", resolve));

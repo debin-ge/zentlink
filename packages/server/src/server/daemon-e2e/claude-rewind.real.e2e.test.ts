@@ -5,7 +5,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
 
 import type { AgentTimelineItem } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 import {
   canRunRealProvider,
   createRealProviderClients,
@@ -21,7 +24,7 @@ import {
 
 interface ClaudeRewindHarness {
   client: DaemonClient;
-  daemon: TestZenticDaemon;
+  daemon: TestZentlinkDaemon;
 }
 
 interface ClaudeRewindSession {
@@ -133,8 +136,8 @@ function buildTurns(scenario: RewindCase): ClaudeTurnSpec[] {
     const index = (offset + 1) as 1 | 2 | 3;
     return {
       index,
-      promptToken: `ZENTIC_RW_${prefix}_T${index}`,
-      doneToken: `ZENTIC_RW_${prefix}_T${index}_DONE`,
+      promptToken: `ZENTLINK_RW_${prefix}_T${index}`,
+      doneToken: `ZENTLINK_RW_${prefix}_T${index}_DONE`,
       fileName: `turn-${index}.txt`,
       content: `turn ${index} preserved content\n`,
     };
@@ -224,7 +227,7 @@ describe("daemon E2E (real claude) - rewind", () => {
       return;
     }
     const logger = pino({ level: "silent" });
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       agentClients: createRealProviderClients(["claude"], logger),
       logger,
     });
@@ -319,16 +322,16 @@ describe("daemon E2E (real claude) - rewind", () => {
       await sendClaudeReplyTurn(
         harness,
         session,
-        "ZENTIC_RW_NO_ROUNDTRIP_T1. Reply exactly: ZENTIC_RW_NO_ROUNDTRIP_T1_DONE",
+        "ZENTLINK_RW_NO_ROUNDTRIP_T1. Reply exactly: ZENTLINK_RW_NO_ROUNDTRIP_T1_DONE",
       );
       await sendClaudeReplyTurn(
         harness,
         session,
-        "ZENTIC_RW_NO_ROUNDTRIP_T2. Reply exactly: ZENTIC_RW_NO_ROUNDTRIP_T2_DONE",
+        "ZENTLINK_RW_NO_ROUNDTRIP_T2. Reply exactly: ZENTLINK_RW_NO_ROUNDTRIP_T2_DONE",
       );
 
       const beforeTimeline = await fetchTimelineItems(harness.client, session.agentId);
-      const targetMessageId = userMessageIdForToken(beforeTimeline, "ZENTIC_RW_NO_ROUNDTRIP_T2");
+      const targetMessageId = userMessageIdForToken(beforeTimeline, "ZENTLINK_RW_NO_ROUNDTRIP_T2");
       const sessionIdBeforeRewind = await runtimeSessionId(harness, session);
       expectSessionId(sessionIdBeforeRewind);
 
@@ -340,7 +343,7 @@ describe("daemon E2E (real claude) - rewind", () => {
       await sendClaudeReplyTurn(
         harness,
         session,
-        "ZENTIC_RW_NO_ROUNDTRIP_T3. Reply exactly: ZENTIC_RW_NO_ROUNDTRIP_T3_DONE",
+        "ZENTLINK_RW_NO_ROUNDTRIP_T3. Reply exactly: ZENTLINK_RW_NO_ROUNDTRIP_T3_DONE",
       );
 
       const finalSessionId = await runtimeSessionId(harness, session);

@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
-import { defineAgentTool } from "@getzentic/plugin/server";
+import { defineAgentTool } from "@getzentlink/plugin/server";
 import { serializeAgentTool } from "./agent-tools.js";
-import { serializeZenticToolInputParameters } from "../agent/tools/zentic-tool-serialization.js";
+import { serializeZentlinkToolInputParameters } from "../agent/tools/zentlink-tool-serialization.js";
 
 test("agent tool schemas survive the process boundary and catalog round trip", () => {
   const input = z
@@ -22,7 +22,7 @@ test("agent tool schemas survive the process boundary and catalog round trip", (
   const metadata = JSON.parse(JSON.stringify(serializeAgentTool(tool)));
   const restored = z.fromJSONSchema(metadata.inputSchema);
   expect(
-    serializeZenticToolInputParameters({
+    serializeZentlinkToolInputParameters({
       ...metadata,
       inputSchema: restored,
       handler: async () => ({ content: [] }),

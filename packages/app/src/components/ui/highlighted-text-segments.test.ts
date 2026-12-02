@@ -66,8 +66,8 @@ describe("findHighlightRanges", () => {
     expect(
       marked("billing", findHighlightRanges("bulling", "billing", { typoTolerant: true })),
     ).toBe("[billing]");
-    expect(marked("zentic-babysit", findHighlightRanges("zenbab", "zentic-babysit"))).toBe(
-      "[zen]tic-[bab]ysit",
+    expect(marked("zentlink-babysit", findHighlightRanges("zenbab", "zentlink-babysit"))).toBe(
+      "[zen]tlink-[bab]ysit",
     );
   });
   it("does not highlight a query assembled across separate words", () => {

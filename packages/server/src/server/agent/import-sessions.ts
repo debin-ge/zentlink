@@ -17,11 +17,11 @@ import type {
   FetchRecentProviderSessionsRequestMessage,
   ImportAgentRequestMessageSchema,
   RecentProviderSessionDescriptorPayload,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import {
   getParentAgentIdFromLabels,
   PARENT_AGENT_ID_LABEL,
-} from "@getzentic/protocol/agent-labels";
+} from "@getzentlink/protocol/agent-labels";
 import { createRealpathAwarePathMatcher } from "../../utils/path.js";
 
 type ImportAgentRequestMessage = z.infer<typeof ImportAgentRequestMessageSchema>;

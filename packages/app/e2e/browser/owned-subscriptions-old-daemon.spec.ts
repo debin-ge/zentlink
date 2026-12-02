@@ -66,10 +66,10 @@ async function startPublishedDaemonAgent(options: {
       });
       await page.addInitScript(
         ({ seededHost, preferences, settings }) => {
-          localStorage.setItem("@zentic:e2e", "1");
-          localStorage.setItem("@zentic:daemon-registry", JSON.stringify([seededHost]));
-          localStorage.setItem("@zentic:create-agent-preferences", JSON.stringify(preferences));
-          if (settings) localStorage.setItem("@zentic:app-settings", JSON.stringify(settings));
+          localStorage.setItem("@zentlink:e2e", "1");
+          localStorage.setItem("@zentlink:daemon-registry", JSON.stringify([seededHost]));
+          localStorage.setItem("@zentlink:create-agent-preferences", JSON.stringify(preferences));
+          if (settings) localStorage.setItem("@zentlink:app-settings", JSON.stringify(settings));
         },
         { seededHost: host, preferences: buildCreateAgentPreferences(), settings: appSettings },
       );

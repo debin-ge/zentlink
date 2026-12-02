@@ -467,12 +467,12 @@ export class FakePiSession implements PiRuntimeSession {
       type: "extension_ui_request",
       id: `submitted-user-${entry.id}`,
       method: "notify",
-      message: `ZENTIC_SUBMITTED_USER_ENTRY ${JSON.stringify({ entry })}`,
+      message: `ZENTLINK_SUBMITTED_USER_ENTRY ${JSON.stringify({ entry })}`,
     });
   }
 
   private handleTreeNavigationCommand(message: string): void {
-    const prefix = "/zentic_tree ";
+    const prefix = "/zentlink_tree ";
     if (!message.startsWith(prefix)) {
       return;
     }
@@ -488,7 +488,7 @@ export class FakePiSession implements PiRuntimeSession {
   }
 
   private handleEntryCaptureCommand(message: string): void {
-    const prefix = "/zentic_capture_entries ";
+    const prefix = "/zentlink_capture_entries ";
     if (!message.startsWith(prefix)) {
       return;
     }
@@ -509,7 +509,7 @@ export class FakePiSession implements PiRuntimeSession {
       type: "extension_ui_request",
       id: `capture-${requestId ?? reason}`,
       method: "notify",
-      message: `ZENTIC_ENTRY_CAPTURE ${JSON.stringify({
+      message: `ZENTLINK_ENTRY_CAPTURE ${JSON.stringify({
         reason,
         requestId,
         treeEntries: this.treeUserEntries,
@@ -525,7 +525,7 @@ export class FakePiSession implements PiRuntimeSession {
       type: "extension_ui_request",
       id: `command-${requestId}`,
       method: "notify",
-      message: `ZENTIC_COMMAND_RESULT ${JSON.stringify({ requestId, ...result })}`,
+      message: `ZENTLINK_COMMAND_RESULT ${JSON.stringify({ requestId, ...result })}`,
     });
   }
 }

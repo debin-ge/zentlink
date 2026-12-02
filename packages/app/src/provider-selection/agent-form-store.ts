@@ -1,5 +1,5 @@
-import type { AgentProviderDefinition } from "@getzentic/protocol/provider-manifest";
-import type { AgentModelDefinition, AgentProvider } from "@getzentic/protocol/agent-types";
+import type { AgentProviderDefinition } from "@getzentlink/protocol/provider-manifest";
+import type { AgentModelDefinition, AgentProvider } from "@getzentlink/protocol/agent-types";
 import type { FormPreferences } from "@/hooks/use-form-preferences";
 import {
   INITIAL_AGENT_FORM_RESOLUTION,

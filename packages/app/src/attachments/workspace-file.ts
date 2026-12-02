@@ -1,4 +1,4 @@
-import type { AgentAttachment } from "@getzentic/protocol/messages";
+import type { AgentAttachment } from "@getzentlink/protocol/messages";
 import type {
   UserComposerAttachment,
   WorkspaceFileComposerAttachment,

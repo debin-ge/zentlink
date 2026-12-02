@@ -1,6 +1,6 @@
 # NOTE: Maestro requires a config section for every flow file, even when used
 # via `runFlow`. Keep this aligned with the dev build application id.
-appId: sh.zentic
+appId: sh.zentlink
 ---
 # Reusable flow to handle dev client screens after launchApp
 # Works with both release builds (no-ops) and dev builds
@@ -27,6 +27,6 @@ appId: sh.zentic
 
 - runFlow:
     when:
-      visible: "Welcome to Zentic"
+      visible: "Welcome to Zentlink"
     commands:
-      - assertVisible: "Welcome to Zentic"
+      - assertVisible: "Welcome to Zentlink"

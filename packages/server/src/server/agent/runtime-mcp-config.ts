@@ -1,21 +1,21 @@
 import type { AgentSessionConfig, McpServerConfig } from "./agent-sdk-types.js";
 
-export const ZENTIC_MCP_SERVER_NAME = "zentic";
-const ZENTIC_MCP_PATHNAME = "/mcp/agents";
+export const ZENTLINK_MCP_SERVER_NAME = "zentlink";
+const ZENTLINK_MCP_PATHNAME = "/mcp/agents";
 
-export function stripInternalZenticMcpServer(config: AgentSessionConfig): AgentSessionConfig {
+export function stripInternalZentlinkMcpServer(config: AgentSessionConfig): AgentSessionConfig {
   const mcpServers = config.mcpServers;
   if (!mcpServers) {
     return config;
   }
 
-  const zenticServer = mcpServers[ZENTIC_MCP_SERVER_NAME];
-  if (!zenticServer || !isInternalZenticMcpServer(zenticServer)) {
+  const zentlinkServer = mcpServers[ZENTLINK_MCP_SERVER_NAME];
+  if (!zentlinkServer || !isInternalZentlinkMcpServer(zentlinkServer)) {
     return config;
   }
 
   const nextMcpServers = { ...mcpServers };
-  delete nextMcpServers[ZENTIC_MCP_SERVER_NAME];
+  delete nextMcpServers[ZENTLINK_MCP_SERVER_NAME];
 
   const next = { ...config };
   if (Object.keys(nextMcpServers).length > 0) {
@@ -26,7 +26,7 @@ export function stripInternalZenticMcpServer(config: AgentSessionConfig): AgentS
   return next;
 }
 
-export function withRuntimeZenticMcpServer(params: {
+export function withRuntimeZentlinkMcpServer(params: {
   config: AgentSessionConfig;
   agentId: string;
   mcpBaseUrl: string | null;
@@ -37,15 +37,15 @@ export function withRuntimeZenticMcpServer(params: {
    */
   mcpAuthToken: string | null;
 }): AgentSessionConfig {
-  const storedConfig = stripInternalZenticMcpServer(params.config);
-  if (!params.mcpBaseUrl || storedConfig.mcpServers?.[ZENTIC_MCP_SERVER_NAME]) {
+  const storedConfig = stripInternalZentlinkMcpServer(params.config);
+  if (!params.mcpBaseUrl || storedConfig.mcpServers?.[ZENTLINK_MCP_SERVER_NAME]) {
     return storedConfig;
   }
 
   return {
     ...storedConfig,
     mcpServers: {
-      [ZENTIC_MCP_SERVER_NAME]: {
+      [ZENTLINK_MCP_SERVER_NAME]: {
         type: "http",
         url: `${params.mcpBaseUrl}?callerAgentId=${params.agentId}`,
         ...(params.mcpAuthToken
@@ -57,13 +57,13 @@ export function withRuntimeZenticMcpServer(params: {
   };
 }
 
-function isInternalZenticMcpServer(config: McpServerConfig): boolean {
+function isInternalZentlinkMcpServer(config: McpServerConfig): boolean {
   if (config.type !== "http" && config.type !== "sse") {
     return false;
   }
 
   try {
-    return new URL(config.url).pathname === ZENTIC_MCP_PATHNAME;
+    return new URL(config.url).pathname === ZENTLINK_MCP_PATHNAME;
   } catch {
     return false;
   }

@@ -36,13 +36,13 @@ function hookPaths(root: string) {
   return {
     claude: join(root, "claude", "settings.json"),
     codex: join(root, "codex", "hooks.json"),
-    opencode: join(root, "opencode", "plugins", "zentic-terminal-activity.js"),
+    opencode: join(root, "opencode", "plugins", "zentlink-terminal-activity.js"),
   };
 }
 
-function createStore(zenticHome: string, enableTerminalAgentHooks: boolean): DaemonConfigStore {
+function createStore(zentlinkHome: string, enableTerminalAgentHooks: boolean): DaemonConfigStore {
   return new DaemonConfigStore(
-    zenticHome,
+    zentlinkHome,
     {
       mcp: { injectIntoAgents: false },
       providers: {},
@@ -57,8 +57,8 @@ function createStore(zenticHome: string, enableTerminalAgentHooks: boolean): Dae
 
 describe("applyTerminalAgentHookSetting", () => {
   it("leaves agent configs untouched when the setting is disabled", () => {
-    const root = createTempDir("zentic-hook-setting-");
-    const store = createStore(createTempDir("zentic-hook-setting-home-"), false);
+    const root = createTempDir("zentlink-hook-setting-");
+    const store = createStore(createTempDir("zentlink-hook-setting-home-"), false);
 
     applyTerminalAgentHookSetting({ store, install: createInstallEnv(root) });
 
@@ -69,8 +69,8 @@ describe("applyTerminalAgentHookSetting", () => {
   });
 
   it("installs agent hooks when the setting is enabled", () => {
-    const root = createTempDir("zentic-hook-setting-");
-    const store = createStore(createTempDir("zentic-hook-setting-home-"), true);
+    const root = createTempDir("zentlink-hook-setting-");
+    const store = createStore(createTempDir("zentlink-hook-setting-home-"), true);
 
     applyTerminalAgentHookSetting({ store, install: createInstallEnv(root) });
 
@@ -81,8 +81,8 @@ describe("applyTerminalAgentHookSetting", () => {
   });
 
   it("installs on enable and removes hooks on disable when toggled live", async () => {
-    const root = createTempDir("zentic-hook-setting-");
-    const store = createStore(createTempDir("zentic-hook-setting-home-"), false);
+    const root = createTempDir("zentlink-hook-setting-");
+    const store = createStore(createTempDir("zentlink-hook-setting-home-"), false);
     const paths = hookPaths(root);
 
     applyTerminalAgentHookSetting({ store, install: createInstallEnv(root) });

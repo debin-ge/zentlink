@@ -11,7 +11,7 @@ import {
   isProviderAvailable,
 } from "../src/server/daemon-e2e/agent-configs.js";
 import { DaemonClient } from "../src/server/test-utils/daemon-client.js";
-import { createTestZenticDaemon } from "../src/server/test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../src/server/test-utils/zentlink-daemon.js";
 
 function collectAssistantText(entries: Array<{ item: { type: string; text?: string } }>): string {
   return entries
@@ -50,9 +50,9 @@ async function verifyInjectedMcpForProvider(
   try {
     const prompt = [
       "List all your available MCP tools.",
-      "If you have a tool called list_agents or create_agent from a zentic MCP server, call list_agents once.",
-      "After checking, reply with exactly ZENTIC_MCP_FOUND.",
-      "If you do not have those tools, reply with exactly ZENTIC_MCP_NOT_FOUND.",
+      "If you have a tool called list_agents or create_agent from a zentlink MCP server, call list_agents once.",
+      "After checking, reply with exactly ZENTLINK_MCP_FOUND.",
+      "If you do not have those tools, reply with exactly ZENTLINK_MCP_NOT_FOUND.",
       "Do not say anything else.",
     ].join(" ");
 
@@ -82,16 +82,16 @@ async function verifyInjectedMcpForProvider(
         status: entry.item.status,
       }));
 
-    if (!assistantText.includes("ZENTIC_MCP_FOUND")) {
+    if (!assistantText.includes("ZENTLINK_MCP_FOUND")) {
       throw new Error(
-        `Expected assistant to confirm Zentic MCP availability. Assistant text:\n${assistantText}`,
+        `Expected assistant to confirm Zentlink MCP availability. Assistant text:\n${assistantText}`,
       );
     }
 
     const listAgentsCalls = toolCalls.filter(
       (call) =>
         call.name === "list_agents" ||
-        call.name === "zentic.list_agents" ||
+        call.name === "zentlink.list_agents" ||
         call.name.endsWith("__list_agents"),
     );
     if (listAgentsCalls.length === 0) {
@@ -132,10 +132,10 @@ async function main(): Promise<void> {
   const codexAvailable = await isProviderAvailable("codex");
 
   const logger = pino({ level: "silent" });
-  const rootCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-mcp-inject-real-"));
+  const rootCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-mcp-inject-real-"));
   const claudeCwd = path.join(rootCwd, "claude");
   const codexCwd = path.join(rootCwd, "codex");
-  const daemon = await createTestZenticDaemon({
+  const daemon = await createTestZentlinkDaemon({
     agentClients: {
       claude: new ClaudeAgentClient({ logger }),
       ...(codexAvailable ? { codex: new CodexAppServerAgentClient(logger) } : {}),

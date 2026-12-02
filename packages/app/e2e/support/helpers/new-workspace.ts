@@ -2,8 +2,8 @@ import { expect, type BrowserContext, type Page } from "@playwright/test";
 import type {
   CreateAgentRequestMessage,
   SessionInboundMessage,
-} from "@getzentic/protocol/messages";
-import type { DaemonClient as InternalDaemonClient } from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/protocol/messages";
+import type { DaemonClient as InternalDaemonClient } from "@getzentlink/client/internal/daemon-client";
 import { decodeWorkspaceIdFromPathSegment } from "@/utils/host-routes";
 import { connectDaemonClient, loadProtocolSchemas } from "./daemon-client-loader";
 import { daemonWsRoutePattern } from "./daemon-port";
@@ -13,18 +13,18 @@ import { withProjectOwnership } from "./project-ownership";
 
 type NewWorkspaceDaemonClient = Pick<
   InternalDaemonClient,
-  | "archiveZenticWorktree"
+  | "archiveZentlinkWorktree"
   | "archiveWorkspace"
   | "checkoutRefresh"
   | "close"
   | "connect"
-  | "createZenticWorktree"
+  | "createZentlinkWorktree"
   | "createWorkspace"
   | "createTerminal"
   | "killTerminal"
   | "fetchAgents"
   | "fetchWorkspaces"
-  | "getZenticWorktreeList"
+  | "getZentlinkWorktreeList"
   | "getDaemonConfig"
   | "installDirectoryPlugin"
   | "installPluginSource"
@@ -148,7 +148,7 @@ export async function archiveWorkspaceFromDaemon(
   workspaceDirectory: string,
   options?: { scope?: "workspace" | "worktree" },
 ): Promise<void> {
-  const payload = await client.archiveZenticWorktree({
+  const payload = await client.archiveZentlinkWorktree({
     worktreePath: workspaceDirectory,
     ...(options?.scope !== undefined ? { scope: options.scope } : {}),
   });
@@ -177,7 +177,7 @@ export async function createWorktreeViaDaemon(
   client: NewWorkspaceDaemonClient,
   input: { cwd: string; slug: string },
 ): Promise<OpenedProject> {
-  const payload = await client.createZenticWorktree({
+  const payload = await client.createZentlinkWorktree({
     cwd: input.cwd,
     worktreeSlug: input.slug,
   });

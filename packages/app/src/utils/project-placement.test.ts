@@ -11,12 +11,14 @@ describe("project-placement", () => {
     expect(placement.checkout.isGit).toBe(false);
   });
 
-  it("normalizes zentic worktree paths into the parent repo key", () => {
-    const placement = deriveProjectPlacementFromCwd("/Users/test/repo/.zentic/worktrees/feature-x");
+  it("normalizes zentlink worktree paths into the parent repo key", () => {
+    const placement = deriveProjectPlacementFromCwd(
+      "/Users/test/repo/.zentlink/worktrees/feature-x",
+    );
 
     expect(placement.projectKey).toBe("/Users/test/repo");
     expect(placement.projectName).toBe("repo");
-    expect(placement.checkout.cwd).toBe("/Users/test/repo/.zentic/worktrees/feature-x");
+    expect(placement.checkout.cwd).toBe("/Users/test/repo/.zentlink/worktrees/feature-x");
   });
 
   it("prefers an existing placement when present", () => {
@@ -29,7 +31,7 @@ describe("project-placement", () => {
         currentBranch: "main",
         remoteUrl: "https://github.com/acme/repo.git",
         worktreeRoot: "/Users/test/repo",
-        isZenticOwnedWorktree: false as const,
+        isZentlinkOwnedWorktree: false as const,
         mainRepoRoot: null,
       },
     };

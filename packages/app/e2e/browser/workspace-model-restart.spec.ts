@@ -64,7 +64,7 @@ interface RestartDaemonClientConfig {
 }
 
 interface SeededRestartHome {
-  zenticHome: string;
+  zentlinkHome: string;
   cwd: string;
   projectId: string;
   projectDisplayName: string;
@@ -83,10 +83,10 @@ function nowIso(): string {
 }
 
 async function seedRestartHome(): Promise<SeededRestartHome> {
-  const zenticHome = mkdtempSync(path.join(tmpdir(), "zentic-playwright-restart-home-"));
-  const cwd = mkdtempSync(path.join(tmpdir(), "zentic-playwright-restart-cwd-"));
-  const projectsDir = path.join(zenticHome, "projects");
-  const agentDir = path.join(zenticHome, "agents", projectDirNameFromCwd(cwd));
+  const zentlinkHome = mkdtempSync(path.join(tmpdir(), "zentlink-playwright-restart-home-"));
+  const cwd = mkdtempSync(path.join(tmpdir(), "zentlink-playwright-restart-cwd-"));
+  const projectsDir = path.join(zentlinkHome, "projects");
+  const agentDir = path.join(zentlinkHome, "agents", projectDirNameFromCwd(cwd));
   mkdirSync(projectsDir, { recursive: true });
   mkdirSync(agentDir, { recursive: true });
 
@@ -153,14 +153,14 @@ async function seedRestartHome(): Promise<SeededRestartHome> {
   );
 
   return {
-    zenticHome,
+    zentlinkHome,
     cwd,
     projectId: project.projectId,
     projectDisplayName,
     workspaceA: workspaceA.workspaceId,
     workspaceB: workspaceB.workspaceId,
     cleanup: () => {
-      rmSync(zenticHome, { recursive: true, force: true });
+      rmSync(zentlinkHome, { recursive: true, force: true });
       rmSync(cwd, { recursive: true, force: true });
     },
   };
@@ -229,7 +229,7 @@ async function waitForServer(port: number, child: ChildProcess): Promise<void> {
 }
 
 async function startRestartDaemon(input: {
-  zenticHome: string;
+  zentlinkHome: string;
   origin: string;
 }): Promise<StartedDaemon> {
   const port = await getAvailablePort();
@@ -242,12 +242,12 @@ async function startRestartDaemon(input: {
     cwd: serverDir,
     env: withDisabledE2ESpeechEnv({
       ...process.env,
-      ZENTIC_HOME: input.zenticHome,
-      ZENTIC_SERVER_ID: SERVER_ID,
-      ZENTIC_LISTEN: `127.0.0.1:${port}`,
-      ZENTIC_CORS_ORIGINS: input.origin,
-      ZENTIC_RELAY_ENABLED: "0",
-      ZENTIC_NODE_ENV: "development",
+      ZENTLINK_HOME: input.zentlinkHome,
+      ZENTLINK_SERVER_ID: SERVER_ID,
+      ZENTLINK_LISTEN: `127.0.0.1:${port}`,
+      ZENTLINK_CORS_ORIGINS: input.origin,
+      ZENTLINK_RELAY_ENABLED: "0",
+      ZENTLINK_NODE_ENV: "development",
       NODE_ENV: "development",
     }),
     stdio: ["ignore", "ignore", "pipe"],
@@ -327,10 +327,10 @@ async function seedBrowserForDaemon(page: Page, input: { serverId: string; port:
   });
   await page.evaluate(
     ({ daemon, preferences }) => {
-      localStorage.setItem("@zentic:e2e", "1");
-      localStorage.setItem("@zentic:daemon-registry", JSON.stringify([daemon]));
-      localStorage.removeItem("@zentic:settings");
-      localStorage.setItem("@zentic:create-agent-preferences", JSON.stringify(preferences));
+      localStorage.setItem("@zentlink:e2e", "1");
+      localStorage.setItem("@zentlink:daemon-registry", JSON.stringify([daemon]));
+      localStorage.removeItem("@zentlink:settings");
+      localStorage.setItem("@zentlink:create-agent-preferences", JSON.stringify(preferences));
     },
     {
       daemon: host,
@@ -411,7 +411,7 @@ test.describe("Workspace model restart regressions", () => {
     test.setTimeout(90_000);
     const seeded = await seedRestartHome();
     const origin = new URL(baseURL ?? "http://localhost").origin;
-    const daemon = await startRestartDaemon({ zenticHome: seeded.zenticHome, origin });
+    const daemon = await startRestartDaemon({ zentlinkHome: seeded.zentlinkHome, origin });
     const serverId = SERVER_ID;
     const client = await connectRestartDaemonClient(daemon.port);
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { DaemonClientConfig } from "@getzentic/client/internal/daemon-client";
-import { DaemonAuthenticationError } from "@getzentic/client/internal/daemon-client";
+import type { DaemonClientConfig } from "@getzentlink/client/internal/daemon-client";
+import { DaemonAuthenticationError } from "@getzentlink/client/internal/daemon-client";
 import type { DaemonConnectionDependencies, DaemonProbeClient } from "./test-daemon-connection";
 import { createHostLogger } from "@/runtime/host-logger";
 
@@ -59,9 +59,9 @@ class FakeDaemonProbe {
     createDesktopTransportFactory: () => null,
     buildDesktopTransportUrl: (target) => {
       if (target.transportType === "ssh") {
-        return `zentic+desktop://ssh?host=${encodeURIComponent(target.host)}`;
+        return `zentlink+desktop://ssh?host=${encodeURIComponent(target.host)}`;
       }
-      return `zentic+desktop://${target.transportType}?path=${encodeURIComponent(target.transportPath)}`;
+      return `zentlink+desktop://${target.transportType}?path=${encodeURIComponent(target.transportPath)}`;
     },
     createClient: (config) => {
       const client = new FakeDaemonClient(this, config);
@@ -209,9 +209,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     const { connectToDaemon } = await import("./test-daemon-connection");
     const result = await connectToDaemon(
       {
-        id: "socket:/tmp/zentic.sock",
+        id: "socket:/tmp/zentlink.sock",
         type: "directSocket",
-        path: "/tmp/zentic.sock",
+        path: "/tmp/zentlink.sock",
       },
       undefined,
       probe.deps,
@@ -219,7 +219,7 @@ describe("test-daemon-connection connectToDaemon", () => {
     await result.client.close();
 
     expect(probe.createdConfigs()[0]?.url).toBe(
-      "zentic+desktop://socket?path=%2Ftmp%2Fzentic.sock",
+      "zentlink+desktop://socket?path=%2Ftmp%2Fzentlink.sock",
     );
   });
 
@@ -228,7 +228,7 @@ describe("test-daemon-connection connectToDaemon", () => {
     const transportFactory = vi.fn();
     const result = await connectToDaemon(
       {
-        id: "ssh:deploy%40example.com:2222:%2Fkeys%2Fzentic",
+        id: "ssh:deploy%40example.com:2222:%2Fkeys%2Fzentlink",
         type: "remoteSsh",
         host: "deploy@example.com",
         sshPort: 2222,
@@ -243,7 +243,7 @@ describe("test-daemon-connection connectToDaemon", () => {
     await result.client.close();
 
     expect(probe.createdConfigs()[0]).toMatchObject({
-      url: "zentic+desktop://ssh?host=deploy%40example.com",
+      url: "zentlink+desktop://ssh?host=deploy%40example.com",
       transportFactory,
     });
   });

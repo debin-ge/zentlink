@@ -193,7 +193,7 @@ describe("relay websocket URLs", () => {
 });
 
 describe("shouldUseTlsForDefaultHostedRelay", () => {
-  test("returns true for the hosted Zentic relay on port 443", () => {
+  test("returns true for the hosted Zentlink relay on port 443", () => {
     expect(shouldUseTlsForDefaultHostedRelay("relay.zentic.sh:443")).toBe(true);
   });
 

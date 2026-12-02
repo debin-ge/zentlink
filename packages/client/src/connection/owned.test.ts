@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { OwnedSubscriptions } from "./owned.js";
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
 
 interface Snapshot {
   subscriptionId: string;

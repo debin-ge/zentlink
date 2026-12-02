@@ -4,7 +4,7 @@ import assert from "node:assert";
 import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { runZenticCli, startTestDaemon } from "./helpers/test-daemon.ts";
+import { runZentlinkCli, startTestDaemon } from "./helpers/test-daemon.ts";
 
 console.log("=== Agent Open Command Tests ===\n");
 
@@ -15,18 +15,18 @@ if (process.platform !== "linux") {
 
 const daemon = await startTestDaemon();
 
-// runZenticCli sets HOME to the daemon's home, where the CLI looks for
-// ~/Applications/Zentic.AppImage on Linux. The fake app records its launch.
-const launchRecord = join(daemon.zenticHome, "desktop-launches.txt");
-const fakeDesktop = join(daemon.zenticHome, "Applications", "Zentic.AppImage");
-await mkdir(join(daemon.zenticHome, "Applications"), { recursive: true });
+// runZentlinkCli sets HOME to the daemon's home, where the CLI looks for
+// ~/Applications/Zentlink.AppImage on Linux. The fake app records its launch.
+const launchRecord = join(daemon.zentlinkHome, "desktop-launches.txt");
+const fakeDesktop = join(daemon.zentlinkHome, "Applications", "Zentlink.AppImage");
+await mkdir(join(daemon.zentlinkHome, "Applications"), { recursive: true });
 await writeFile(fakeDesktop, `#!/bin/sh\necho "$@" >> "${launchRecord}"\n`);
 await chmod(fakeDesktop, 0o755);
 
 try {
   {
     console.log("Test 1: an unknown agent ID fails without opening Desktop");
-    const result = await runZenticCli(daemon, [
+    const result = await runZentlinkCli(daemon, [
       "agent",
       "open",
       "does-not-exist",

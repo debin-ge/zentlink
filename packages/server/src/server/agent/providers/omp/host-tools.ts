@@ -2,9 +2,9 @@ import type { Logger } from "pino";
 
 import {
   addModelVisibleStructuredContent,
-  serializeZenticToolInputParameters,
-} from "../../tools/zentic-tool-serialization.js";
-import type { ZenticToolCatalog, ZenticToolResult } from "../../tools/types.js";
+  serializeZentlinkToolInputParameters,
+} from "../../tools/zentlink-tool-serialization.js";
+import type { ZentlinkToolCatalog, ZentlinkToolResult } from "../../tools/types.js";
 import type { OmpRuntimeSession } from "./runtime.js";
 import type { OmpMcpBridge } from "./mcp-bridge.js";
 import {
@@ -25,18 +25,18 @@ interface PendingOmpHostToolCall {
 
 interface OmpHostToolRouterInput {
   runtimeSession: OmpRuntimeSession;
-  catalog?: ZenticToolCatalog;
+  catalog?: ZentlinkToolCatalog;
   bridge?: OmpMcpBridge;
   logger: Logger;
 }
 
-export function serializeOmpHostTools(catalog: ZenticToolCatalog): OmpRpcHostToolDefinition[] {
+export function serializeOmpHostTools(catalog: ZentlinkToolCatalog): OmpRpcHostToolDefinition[] {
   return [...catalog.tools.values()].map((tool) => {
     const definition: OmpRpcHostToolDefinition = {
       name: tool.name,
       description: tool.description,
       loadMode: "essential",
-      parameters: serializeZenticToolInputParameters(tool),
+      parameters: serializeZentlinkToolInputParameters(tool),
     };
     if (tool.title) {
       definition.label = tool.title;
@@ -92,7 +92,7 @@ function sendMissingCatalogResult(
   runtimeSession.sendHostToolResult(
     toOmpHostToolErrorResult(
       request.id,
-      `Host tool "${request.toolName}" was called before Zentic tools were registered`,
+      `Host tool "${request.toolName}" was called before Zentlink tools were registered`,
     ),
   );
 }
@@ -103,7 +103,7 @@ function isOmpHostToolEventType(type: string): boolean {
 
 export class OmpHostToolRouter {
   private readonly runtimeSession: OmpRuntimeSession;
-  private readonly catalog?: ZenticToolCatalog;
+  private readonly catalog?: ZentlinkToolCatalog;
   readonly bridge?: OmpMcpBridge;
   private readonly logger: Logger;
   private readonly pendingCalls = new Map<string, PendingOmpHostToolCall>();
@@ -202,7 +202,7 @@ export class OmpHostToolRouter {
     this.idleWaiters.clear();
   }
 
-  private sendUpdate(callId: string, result: ZenticToolResult): void {
+  private sendUpdate(callId: string, result: ZentlinkToolResult): void {
     const update: OmpRpcHostToolUpdate = {
       type: "host_tool_update",
       id: callId,
@@ -212,7 +212,7 @@ export class OmpHostToolRouter {
   }
 }
 
-function toOmpHostToolResult(id: string, result: ZenticToolResult): OmpRpcHostToolResult {
+function toOmpHostToolResult(id: string, result: ZentlinkToolResult): OmpRpcHostToolResult {
   const modelVisibleResult = addModelVisibleStructuredContent(result);
   const mappedResult = toOmpAgentToolResult(modelVisibleResult);
   return {
@@ -236,7 +236,7 @@ function toOmpHostToolErrorResult(id: string, error: unknown): OmpRpcHostToolRes
   };
 }
 
-function toOmpAgentToolResult(result: ZenticToolResult): OmpAgentToolResult {
+function toOmpAgentToolResult(result: ZentlinkToolResult): OmpAgentToolResult {
   const mapped: OmpAgentToolResult = {
     content: result.content.map((item) => ({ ...item })),
   };

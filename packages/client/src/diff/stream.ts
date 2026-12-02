@@ -4,8 +4,8 @@ import {
   type DiffBegin,
   type DiffBody,
   type DiffFrame,
-} from "@getzentic/protocol/binary-frames/index";
-import type { ParsedDiffFile } from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/binary-frames/index";
+import type { ParsedDiffFile } from "@getzentlink/protocol/messages";
 import type { DiffState } from "./index.js";
 
 /** Owns revision assembly. End, rather than a local body count, commits the snapshot. */

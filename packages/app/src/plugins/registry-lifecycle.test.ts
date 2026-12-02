@@ -2,8 +2,8 @@ import { getPluginClientApi } from "./client-state/api";
 import { filePanelTitle } from "@/file-panels/choice/presentation";
 import { i18n } from "@/i18n/i18next";
 import { createPluginHosts } from "./hosts";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { ZenticApi } from "@getzentic/client";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { ZentlinkApi } from "@getzentlink/client";
 import { expect, test } from "vitest";
 import { PluginRegistry } from "./registry";
 
@@ -30,17 +30,17 @@ function observingClient() {
 }
 
 function registry(
-  localeSource: import("@getzentic/plugin/client/host").PluginLocaleSource = {
+  localeSource: import("@getzentlink/plugin/client/host").PluginLocaleSource = {
     getLocale: () => "en",
     subscribe: () => () => {},
   },
 ) {
-  const setupClients = new Map<string, ZenticApi>();
+  const setupClients = new Map<string, ZentlinkApi>();
   const plugins = new PluginRegistry({
     localeSource,
     version: "0.8.0",
     createRuntime: (installation) => {
-      setupClients.set(installation.id, installation.zentic);
+      setupClients.set(installation.id, installation.zentlink);
       return {
         hosts: createPluginHosts(
           {
@@ -51,7 +51,7 @@ function registry(
           },
           installation.lifetime.signal,
         ),
-        zentic: getPluginClientApi(installation).zentic,
+        zentlink: getPluginClientApi(installation).zentlink,
         i18n: installation.i18n,
         rpc: async () => {
           throw new Error("Unexpected plugin RPC");
@@ -77,17 +77,17 @@ function registry(
 function catalog(id: string, body = "return function() {};") {
   return {
     id,
-    requirements: { zentic: ">=0.8.0" },
-    clientBundle: `(function() { return { default: function(plugin) { plugin.zentic.observeEvents(["${id}"]); ${body} } }; })`,
+    requirements: { zentlink: ">=0.8.0" },
+    clientBundle: `(function() { return { default: function(plugin) { plugin.zentlink.observeEvents(["${id}"]); ${body} } }; })`,
   };
 }
 
-test("setup and every surface share the installation's one Zentic client", () => {
+test("setup and every surface share the installation's one Zentlink client", () => {
   const h = registry();
   h.plugins.installCatalog("host", [catalog("deploys")], { client: h.client, audio });
 
   const [installation] = h.plugins.getSnapshot();
-  expect(h.setupClients.get("deploys")).toBe(installation.zentic);
+  expect(h.setupClients.get("deploys")).toBe(installation.zentlink);
   expect(h.open).toEqual(new Set(["deploys"]));
 });
 
@@ -120,9 +120,11 @@ test("reloading a plugin ends the old installation's subscriptions", async () =>
 
   const [second] = h.plugins.getSnapshot();
   expect(second).not.toBe(first);
-  expect(second.zentic).not.toBe(first.zentic);
-  await expect(first.zentic.dispose()).resolves.toBeUndefined();
-  expect(() => first.zentic.observeEvents(["project.update"])).toThrow("Zentic API is disposed");
+  expect(second.zentlink).not.toBe(first.zentlink);
+  await expect(first.zentlink.dispose()).resolves.toBeUndefined();
+  expect(() => first.zentlink.observeEvents(["project.update"])).toThrow(
+    "Zentlink API is disposed",
+  );
   expect(h.open).toEqual(new Set(["reloaded"]));
 });
 
@@ -175,10 +177,10 @@ test("locale snapshots preserve installation state and observations, then releas
   const translated = {
     ...catalog("notes"),
     clientBundle: `(function(require) {
-    const {defineTranslations} = require("@getzentic/plugin/client");
+    const {defineTranslations} = require("@getzentlink/plugin/client");
     const messages = defineTranslations({resources:{en:{title:"Notes"},"zh-CN":{title:"笔记"}}});
     return {default(plugin) {
-      plugin.zentic.observeEvents(["notes"]);
+      plugin.zentlink.observeEvents(["notes"]);
       plugin.addScreen({id:"notes",title:messages.message("title"),Component:function Notes(){return null;}});
       plugin.addFilePanel({id:"notes",title:messages.message("title"),icon:"FileText",files:{extensions:["notes"]},Component:function NotesFile(){return null;}});
       return function(){};
@@ -202,7 +204,7 @@ test("locale snapshots preserve installation state and observations, then releas
   expect(before.locale).toBe("en");
   expect(
     before.i18n.resolve(
-      before.surfaces[0].title as import("@getzentic/plugin/client").PluginText,
+      before.surfaces[0].title as import("@getzentlink/plugin/client").PluginText,
       before.locale,
     ),
   ).toBe("Notes");
@@ -215,13 +217,13 @@ test("locale snapshots preserve installation state and observations, then releas
   expect(after.filePanels[0].Component).toBe(before.filePanels[0].Component);
   expect(
     after.i18n.resolve(
-      after.surfaces[0].title as import("@getzentic/plugin/client").PluginText,
+      after.surfaces[0].title as import("@getzentlink/plugin/client").PluginText,
       after.locale,
     ),
   ).toBe("笔记");
   expect(after.lifetime).toBe(before.lifetime);
   expect(after.queryClient).toBe(before.queryClient);
-  expect(after.zentic).toBe(before.zentic);
+  expect(after.zentlink).toBe(before.zentlink);
   expect(after.surfaces[0].Component).toBe(before.surfaces[0].Component);
   expect(h.open).toEqual(new Set(["notes"]));
   const translatedSnapshot = h.plugins.getSnapshot();

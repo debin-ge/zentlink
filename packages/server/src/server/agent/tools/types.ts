@@ -1,7 +1,7 @@
 import type { z } from "zod";
-import type { ProviderZenticToolsPolicy } from "@getzentic/protocol/provider-config";
+import type { ProviderZentlinkToolsPolicy } from "@getzentlink/protocol/provider-config";
 
-export class ZenticToolInputError extends Error {
+export class ZentlinkToolInputError extends Error {
   readonly status = 400;
 
   constructor(
@@ -9,51 +9,51 @@ export class ZenticToolInputError extends Error {
     readonly issues?: z.ZodError["issues"],
   ) {
     super(message);
-    this.name = "ZenticToolInputError";
+    this.name = "ZentlinkToolInputError";
   }
 }
 
-export interface ZenticToolExecutionContext {
+export interface ZentlinkToolExecutionContext {
   signal?: AbortSignal;
-  sendUpdate?: (update: ZenticToolResult) => void;
+  sendUpdate?: (update: ZentlinkToolResult) => void;
 }
 
-export interface ZenticToolResult {
+export interface ZentlinkToolResult {
   content: Array<{ type: string; text?: string; [key: string]: unknown }>;
   structuredContent?: unknown;
   isError?: boolean;
 }
 
-export interface ZenticToolConfig {
+export interface ZentlinkToolConfig {
   title?: string;
   description?: string;
   inputSchema?: z.ZodRawShape | z.ZodType;
   outputSchema?: z.ZodRawShape;
 }
 
-export interface ZenticToolDefinition extends ZenticToolConfig {
+export interface ZentlinkToolDefinition extends ZentlinkToolConfig {
   name: string;
   description: string;
-  handler: (input: unknown, context: ZenticToolExecutionContext) => Promise<ZenticToolResult>;
+  handler: (input: unknown, context: ZentlinkToolExecutionContext) => Promise<ZentlinkToolResult>;
 }
 
-export interface ZenticToolCatalog {
-  tools: ReadonlyMap<string, ZenticToolDefinition>;
-  getTool(name: string): ZenticToolDefinition | undefined;
+export interface ZentlinkToolCatalog {
+  tools: ReadonlyMap<string, ZentlinkToolDefinition>;
+  getTool(name: string): ZentlinkToolDefinition | undefined;
   executeTool(
     name: string,
     input: unknown,
-    context?: ZenticToolExecutionContext,
-  ): Promise<ZenticToolResult>;
+    context?: ZentlinkToolExecutionContext,
+  ): Promise<ZentlinkToolResult>;
 }
 
-export interface ZenticToolRuntimeContext {
+export interface ZentlinkToolRuntimeContext {
   callerAgentId?: string;
-  zenticToolPolicy?: ProviderZenticToolsPolicy;
+  zentlinkToolPolicy?: ProviderZentlinkToolsPolicy;
   enableVoiceTools?: boolean;
   voiceOnly?: boolean;
 }
 
-export type ZenticToolCatalogFactory = (
-  context: ZenticToolRuntimeContext,
-) => ZenticToolCatalog | Promise<ZenticToolCatalog>;
+export type ZentlinkToolCatalogFactory = (
+  context: ZentlinkToolRuntimeContext,
+) => ZentlinkToolCatalog | Promise<ZentlinkToolCatalog>;

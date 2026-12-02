@@ -10,7 +10,10 @@ import type {
   AgentStreamEvent,
 } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 import {
   canRunRealProvider,
   createRealProviderClient,
@@ -78,7 +81,7 @@ function collectUserMessageEvents(client: DaemonClient, agentId: string): AgentS
 
 describe.each(CONTRACT_CASES)("daemon E2E (real $provider) - user_message contract", (entry) => {
   let canRun = false;
-  let daemon: TestZenticDaemon | null = null;
+  let daemon: TestZentlinkDaemon | null = null;
   let client: DaemonClient | null = null;
   let cwd: string | null = null;
 
@@ -94,7 +97,7 @@ describe.each(CONTRACT_CASES)("daemon E2E (real $provider) - user_message contra
 
     cwd = tmpCwd(entry.provider);
     const logger = pino({ level: "silent" });
-    daemon = await createTestZenticDaemon({
+    daemon = await createTestZentlinkDaemon({
       agentClients: { [entry.provider]: createRealProviderClient(entry.provider, logger) },
       logger,
     });
@@ -124,7 +127,7 @@ describe.each(CONTRACT_CASES)("daemon E2E (real $provider) - user_message contra
         throw new Error(`${entry.title} user-message contract test was not initialized`);
       }
 
-      const prompt = `ZENTIC_USER_MESSAGE_CONTRACT_${entry.provider.toUpperCase()}. Reply exactly: OK.`;
+      const prompt = `ZENTLINK_USER_MESSAGE_CONTRACT_${entry.provider.toUpperCase()}. Reply exactly: OK.`;
       const agent = await client.createAgent({
         cwd,
         title: `${entry.provider}-user-message-contract`,

@@ -9,8 +9,8 @@ import {
   type DiffFrame,
   type DiffBegin,
   type DiffBody,
-} from "@getzentic/protocol/binary-frames/index";
-import type { ParsedDiffFile } from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/binary-frames/index";
+import type { ParsedDiffFile } from "@getzentlink/protocol/messages";
 import {
   CHECKOUT_DIFF_MAX_STRUCTURED_BYTES,
   resolveCheckoutDiffBase,
@@ -43,15 +43,15 @@ export interface CheckoutDiffSubscription {
 // Old clients receive the same JSON snapshot while the shared engine owns reads and observation.
 export class CheckoutDiffManager {
   readonly streams: DiffSubscriptions;
-  private readonly zenticHome: string;
+  private readonly zentlinkHome: string;
   constructor(options: {
     logger: pino.Logger;
-    zenticHome: string;
+    zentlinkHome: string;
     workspaceGitService: Pick<WorkspaceGitService, "requestWorkingTreeWatch">;
     workspaceRuntimeStore: WorkspaceRuntimeStore;
   }) {
     this.streams = new DiffSubscriptions(options.workspaceGitService);
-    this.zenticHome = options.zenticHome;
+    this.zentlinkHome = options.zentlinkHome;
   }
   readCommitFile(input: CommitFileRead) {
     return this.streams.readCommitFile(input);
@@ -128,7 +128,7 @@ export class CheckoutDiffManager {
     };
     try {
       const baseRef = await resolveCheckoutDiffBase(cwd, params.compare, {
-        zenticHome: this.zenticHome,
+        zentlinkHome: this.zentlinkHome,
       });
       if (!baseRef) return { initial: { cwd, files: [], error: null }, unsubscribe() {} };
       const subscription = await this.streams.subscribe(
@@ -138,7 +138,7 @@ export class CheckoutDiffManager {
           checkoutBase:
             params.compare.mode === "uncommitted"
               ? undefined
-              : { compare: params.compare, zenticHome: this.zenticHome },
+              : { compare: params.compare, zentlinkHome: this.zentlinkHome },
           head:
             params.compare.mode === "base" ? { kind: "rev", rev: "HEAD" } : { kind: "worktree" },
           mergeBase: params.compare.mode !== "uncommitted",

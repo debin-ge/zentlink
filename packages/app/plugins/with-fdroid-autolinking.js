@@ -18,23 +18,23 @@ const FDROID_ABI_VERSION_CODE_ENTRIES = Object.entries(FDROID_ABI_VERSION_CODE_S
   .map(([abi, suffix]) => `    "${abi}": ${suffix},`)
   .join("\n");
 
-const FDROID_ABI_VERSION_CODE_BLOCK = `// Zentic F-Droid single-ABI version codes
-def zenticAbiVersionCodes = [
+const FDROID_ABI_VERSION_CODE_BLOCK = `// Zentlink F-Droid single-ABI version codes
+def zentlinkAbiVersionCodes = [
 ${FDROID_ABI_VERSION_CODE_ENTRIES}
 ]
-def zenticArchitectures = (findProperty("reactNativeArchitectures") ?: "")
+def zentlinkArchitectures = (findProperty("reactNativeArchitectures") ?: "")
     .toString()
     .split(",")
     .collect { it.trim() }
     .findAll { !it.isEmpty() }
 
-if (zenticArchitectures.size() == 1) {
-    def zenticAbi = zenticArchitectures[0]
-    def zenticAbiVersionCode = zenticAbiVersionCodes[zenticAbi]
-    if (zenticAbiVersionCode == null) {
-        throw new GradleException("Unsupported Zentic Android ABI: " + zenticAbi)
+if (zentlinkArchitectures.size() == 1) {
+    def zentlinkAbi = zentlinkArchitectures[0]
+    def zentlinkAbiVersionCode = zentlinkAbiVersionCodes[zentlinkAbi]
+    if (zentlinkAbiVersionCode == null) {
+        throw new GradleException("Unsupported Zentlink Android ABI: " + zentlinkAbi)
     }
-    android.defaultConfig.versionCode = android.defaultConfig.versionCode * 10 + zenticAbiVersionCode
+    android.defaultConfig.versionCode = android.defaultConfig.versionCode * 10 + zentlinkAbiVersionCode
 }
 `;
 
@@ -53,7 +53,7 @@ function configureFdroidAppBuildGradle(contents) {
     );
   }
 
-  if (!configuredContents.includes("// Zentic F-Droid single-ABI version codes")) {
+  if (!configuredContents.includes("// Zentlink F-Droid single-ABI version codes")) {
     configuredContents = `${configuredContents.trimEnd()}\n\n${FDROID_ABI_VERSION_CODE_BLOCK}`;
   }
 

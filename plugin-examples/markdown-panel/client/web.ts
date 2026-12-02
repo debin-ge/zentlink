@@ -1,4 +1,4 @@
-import type { PluginFilePanelProps } from "@getzentic/plugin/client";
+import type { PluginFilePanelProps } from "@getzentlink/plugin/client";
 import type { EditorView, EditorViewConfig } from "@codemirror/view";
 import { Platform } from "react-native";
 

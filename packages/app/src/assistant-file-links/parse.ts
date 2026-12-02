@@ -302,7 +302,7 @@ export function parseAssistantFileLink(
   if (options.decodeHref) {
     let parsedUrl: URL;
     try {
-      parsedUrl = new URL(trimmed, "http://zentic.invalid");
+      parsedUrl = new URL(trimmed, "http://zentlink.invalid");
     } catch {
       return null;
     }

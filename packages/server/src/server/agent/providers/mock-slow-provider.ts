@@ -30,7 +30,7 @@ export class MockSlowProviderClient implements AgentClient {
   readonly capabilities = CAPABILITIES;
 
   async isAvailable(): Promise<boolean> {
-    return process.env.ZENTIC_ENABLE_MOCK_SLOW === "true";
+    return process.env.ZENTLINK_ENABLE_MOCK_SLOW === "true";
   }
 
   async fetchCatalog(

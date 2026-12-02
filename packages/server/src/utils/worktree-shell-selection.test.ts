@@ -78,7 +78,7 @@ describe("worktree shell selection", () => {
     try {
       mkdirSync(join(worktreePath, ".git"), { recursive: true });
       writeFileSync(
-        join(worktreePath, "zentic.json"),
+        join(worktreePath, "zentlink.json"),
         JSON.stringify({
           worktree: {
             teardown: ["Write-Output 'teardown'"],
@@ -131,7 +131,7 @@ describe("worktree shell selection", () => {
     process.env.BASH_ENV = "should-not-leak";
     try {
       writeFileSync(
-        join(worktreePath, "zentic.json"),
+        join(worktreePath, "zentlink.json"),
         JSON.stringify({
           worktree: {
             setup: ["Write-Output 'setup'"],
@@ -145,11 +145,11 @@ describe("worktree shell selection", () => {
         worktreePath,
         branchName: "main",
         runtimeEnv: {
-          ZENTIC_SOURCE_CHECKOUT_PATH: worktreePath,
-          ZENTIC_ROOT_PATH: worktreePath,
-          ZENTIC_WORKTREE_PATH: worktreePath,
-          ZENTIC_BRANCH_NAME: "main",
-          ZENTIC_WORKTREE_PORT: "12345",
+          ZENTLINK_SOURCE_CHECKOUT_PATH: worktreePath,
+          ZENTLINK_ROOT_PATH: worktreePath,
+          ZENTLINK_WORKTREE_PATH: worktreePath,
+          ZENTLINK_BRANCH_NAME: "main",
+          ZENTLINK_WORKTREE_PORT: "12345",
         },
         onEvent: () => {},
       });

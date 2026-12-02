@@ -27,13 +27,13 @@ describe("GitHub repository search", () => {
       JSON.stringify([
         {
           id: " R_recent ",
-          name: " zentic ",
-          nameWithOwner: " debin-ge/zentic ",
+          name: " zentlink ",
+          nameWithOwner: " debin-ge/zentlink ",
           description: null,
           isPrivate: false,
           updatedAt: "2026-07-15T12:00:00Z",
-          sshUrl: " git@github.com:debin-ge/zentic.git ",
-          url: "https://github.com/debin-ge/zentic",
+          sshUrl: " git@github.com:debin-ge/zentlink.git ",
+          url: "https://github.com/debin-ge/zentlink",
         },
       ]),
       "ssh\n",
@@ -48,12 +48,12 @@ describe("GitHub repository search", () => {
     ).resolves.toEqual([
       {
         id: "R_recent",
-        name: "zentic",
-        nameWithOwner: "debin-ge/zentic",
+        name: "zentlink",
+        nameWithOwner: "debin-ge/zentlink",
         description: null,
         visibility: "public",
         updatedAt: "2026-07-15T12:00:00Z",
-        cloneUrl: "git@github.com:debin-ge/zentic.git",
+        cloneUrl: "git@github.com:debin-ge/zentlink.git",
       },
     ]);
     expect(runner.calls).toEqual([

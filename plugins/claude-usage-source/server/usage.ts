@@ -16,7 +16,7 @@ import {
   type UsageReport,
   type UsageWindow,
   type UsageDetail,
-} from "@getzentic/plugin/server/usage";
+} from "@getzentlink/plugin/server/usage";
 
 const ApiNumberSchema = z.coerce.number().finite();
 

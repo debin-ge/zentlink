@@ -24,8 +24,8 @@ if (process.argv.includes("--version")) {
   console.log("fake-cli 1.0.0");
   process.exit(0);
 }
-const expected = JSON.parse(process.env.ZENTIC_EXPECTED_ARGV_JSON);
-const sliceFrom = process.env.ZENTIC_ARGV_SLICE_FROM ? Number(process.env.ZENTIC_ARGV_SLICE_FROM) : 2;
+const expected = JSON.parse(process.env.ZENTLINK_EXPECTED_ARGV_JSON);
+const sliceFrom = process.env.ZENTLINK_ARGV_SLICE_FROM ? Number(process.env.ZENTLINK_ARGV_SLICE_FROM) : 2;
 const actual = process.argv.slice(sliceFrom);
 if (JSON.stringify(actual) !== JSON.stringify(expected)) {
   console.error("ARGV_MISMATCH");
@@ -42,10 +42,10 @@ function makeFixture(): {
   assertScript: string;
   expectedArgs: string[];
 } {
-  const root = mkdtempSync(path.join(tmpdir(), "zentic spawn regression "));
+  const root = mkdtempSync(path.join(tmpdir(), "zentlink spawn regression "));
   tempDirs.push(root);
 
-  const fakeDaemonNode = path.join(root, "Fake Zentic.exe");
+  const fakeDaemonNode = path.join(root, "Fake Zentlink.exe");
   copyFileSync(process.execPath, fakeDaemonNode);
 
   const expectedArgs = ["--config", JSON_ARG];
@@ -58,7 +58,7 @@ if (process.argv.includes("--version")) {
   process.exit(0);
 }
 
-const expected = JSON.parse(process.env.ZENTIC_EXPECTED_ARGV_JSON);
+const expected = JSON.parse(process.env.ZENTLINK_EXPECTED_ARGV_JSON);
 const actual = process.argv.slice(2);
 if (JSON.stringify(actual) !== JSON.stringify(expected)) {
   console.error("ARGV_MISMATCH");
@@ -135,7 +135,7 @@ async function runFixture(params: {
       // Terminal color settings must not add Node warnings to the argv fixture's stderr.
       NO_COLOR: undefined,
       FORCE_COLOR: undefined,
-      ZENTIC_EXPECTED_ARGV_JSON: JSON.stringify(["--config", JSON_ARG]),
+      ZENTLINK_EXPECTED_ARGV_JSON: JSON.stringify(["--config", JSON_ARG]),
     },
     stdio: ["ignore", "pipe", "pipe"],
     ...(params.shell === undefined ? {} : { shell: params.shell }),
@@ -153,11 +153,11 @@ interface LaunchFixture {
 }
 
 function makeLaunchFixture(ext: "exe" | "cmd" | "bat"): LaunchFixture {
-  const root = mkdtempSync(path.join(tmpdir(), `zentic-launch-${ext}-`));
+  const root = mkdtempSync(path.join(tmpdir(), `zentlink-launch-${ext}-`));
   tempDirs.push(root);
 
   // Unique base name so a globally installed binary cannot satisfy findExecutable.
-  const command = `zentic-launch-fake-${path.basename(root)}`;
+  const command = `zentlink-launch-fake-${path.basename(root)}`;
   const userArgs = ["--config", JSON_ARG];
   const expectedArgvJson = JSON.stringify(userArgs);
 
@@ -223,8 +223,8 @@ async function findAndLaunch(fixture: LaunchFixture): Promise<{
         ...process.env,
         NO_COLOR: undefined,
         FORCE_COLOR: undefined,
-        ZENTIC_EXPECTED_ARGV_JSON: fixture.expectedArgvJson,
-        ZENTIC_ARGV_SLICE_FROM: String(fixture.sliceFrom),
+        ZENTLINK_EXPECTED_ARGV_JSON: fixture.expectedArgvJson,
+        ZENTLINK_ARGV_SLICE_FROM: String(fixture.sliceFrom),
       },
       stdio: ["ignore", "pipe", "pipe"],
     });

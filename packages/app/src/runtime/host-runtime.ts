@@ -1,9 +1,9 @@
 import { createHostPluginClientBundleStore } from "@/plugins/client-bundles";
 import { watchdog } from "@/watchdog";
 import { createHostLogger } from "./host-logger";
-import { createHostChannelTransport } from "@getzentic/client/internal/hosts";
-import type { OwnedSubscription } from "@getzentic/client";
-import type { HostDirectory } from "@getzentic/protocol/hosts";
+import { createHostChannelTransport } from "@getzentlink/client/internal/hosts";
+import type { OwnedSubscription } from "@getzentlink/client";
+import type { HostDirectory } from "@getzentlink/protocol/hosts";
 import { useSyncExternalStore, useMemo } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import equal from "fast-deep-equal/es6";
@@ -13,7 +13,7 @@ import {
   type DaemonClientConfig,
   type ConnectionState,
   type FetchAgentsOptions,
-} from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/client/internal/daemon-client";
 import {
   connectionFromListen,
   createRemoteSshHostConnection,
@@ -36,7 +36,10 @@ import {
   shouldUseTlsForDefaultHostedRelay,
 } from "@/utils/daemon-endpoints";
 import { resolveAppVersion } from "@/utils/app-version";
-import { ConnectionOfferSchema, type ConnectionOffer } from "@getzentic/protocol/connection-offer";
+import {
+  ConnectionOfferSchema,
+  type ConnectionOffer,
+} from "@getzentlink/protocol/connection-offer";
 import { HostConfirmations, type HostConfirmationRequest } from "./host-confirmation";
 import { shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { isWeb } from "@/constants/platform";
@@ -55,8 +58,8 @@ import {
 } from "@/desktop/daemon/desktop-daemon-transport";
 import { getDesktopHost } from "@/desktop/host";
 import { readDesktopManagedLocalCredential } from "@/desktop/daemon/local-credential";
-import { CLIENT_CAPS } from "@getzentic/protocol/client-capabilities";
-import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getzentic/protocol/browser-automation/rpc-schemas";
+import { CLIENT_CAPS } from "@getzentlink/protocol/client-capabilities";
+import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getzentlink/protocol/browser-automation/rpc-schemas";
 import {
   useSessionStore,
   toDaemonServerInfo,
@@ -1596,11 +1599,11 @@ export class HostRuntimeController {
   }
 }
 
-const REGISTRY_STORAGE_KEY = "@zentic:daemon-registry";
+const REGISTRY_STORAGE_KEY = "@zentlink:daemon-registry";
 const LOCALHOST_FALLBACK_ENDPOINT = "localhost:6767";
 const DEFAULT_LOCALHOST_BOOTSTRAP_TIMEOUT_MS = 2500;
-const E2E_STORAGE_KEY = "@zentic:e2e";
-const INITIAL_DAEMON_CONNECTION_HINT_GLOBAL_KEY = "__ZENTIC_INITIAL_DAEMON_CONNECTION__";
+const E2E_STORAGE_KEY = "@zentlink:e2e";
+const INITIAL_DAEMON_CONNECTION_HINT_GLOBAL_KEY = "__ZENTLINK_INITIAL_DAEMON_CONNECTION__";
 
 export interface InitialDaemonConnectionHint {
   listen: string;
@@ -2118,7 +2121,7 @@ export class HostRuntimeStore {
   }): Promise<{ profile: HostProfile; serverId: string; hostname: string | null }> {
     return this.probeAndUpsertConnection({
       label: input.label,
-      // The daemon hashes and compares the password verbatim (`zentic daemon
+      // The daemon hashes and compares the password verbatim (`zentlink daemon
       // set-password` keeps what it reads), so whitespace is significant here.
       password: input.password ? input.password : undefined,
       connection: createRemoteSshHostConnection(input),
@@ -2933,7 +2936,7 @@ export class HostRuntimeStore {
 }
 
 let singletonHostRuntimeStore: HostRuntimeStore | null = null;
-const HOST_RUNTIME_STORE_GLOBAL_KEY = "__zenticHostRuntimeStore";
+const HOST_RUNTIME_STORE_GLOBAL_KEY = "__zentlinkHostRuntimeStore";
 
 export function getHostRuntimeStore(): HostRuntimeStore {
   if (singletonHostRuntimeStore) {

@@ -1,4 +1,4 @@
-import type { PluginListItem } from "@getzentic/protocol/messages";
+import type { PluginListItem } from "@getzentlink/protocol/messages";
 import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";

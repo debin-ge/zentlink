@@ -43,52 +43,52 @@ describe("resolveAssistantImageSource", () => {
   it("falls back to filesystem root for absolute paths outside the workspace", () => {
     expect(
       resolveAssistantImageSource({
-        source: "/tmp/zentic-codex-screenshot.png",
+        source: "/tmp/zentlink-codex-screenshot.png",
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
       kind: "file_rpc",
       cwd: "/",
-      path: "/tmp/zentic-codex-screenshot.png",
+      path: "/tmp/zentlink-codex-screenshot.png",
     });
   });
 
   it("uses the same home-root target as file previews for tilde paths", () => {
     expect(
       resolveAssistantImageSource({
-        source: "~/.zentic/screenshots/output.png",
+        source: "~/.zentlink/screenshots/output.png",
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
       kind: "file_rpc",
       cwd: "~",
-      path: "~/.zentic/screenshots/output.png",
+      path: "~/.zentlink/screenshots/output.png",
     });
   });
 
   it("normalizes file URIs into file RPC requests", () => {
     expect(
       resolveAssistantImageSource({
-        source: "file:///tmp/zentic-codex-screenshot.png",
+        source: "file:///tmp/zentlink-codex-screenshot.png",
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
       kind: "file_rpc",
       cwd: "/",
-      path: "/tmp/zentic-codex-screenshot.png",
+      path: "/tmp/zentlink-codex-screenshot.png",
     });
   });
 
   it("normalizes markdown-encoded Windows paths into file RPC requests", () => {
     expect(
       resolveAssistantImageSource({
-        source: "C:%5CUsers%5Chanse%5CAppData%5CLocal%5CTemp%5Czentic-attachments%5Cimage.png",
+        source: "C:%5CUsers%5Chanse%5CAppData%5CLocal%5CTemp%5Czentlink-attachments%5Cimage.png",
         workspaceRoot: "C:/Users/hanse/eatingkat",
       }),
     ).toEqual({
       kind: "file_rpc",
       cwd: "C:/",
-      path: "C:/Users/hanse/AppData/Local/Temp/zentic-attachments/image.png",
+      path: "C:/Users/hanse/AppData/Local/Temp/zentlink-attachments/image.png",
     });
   });
 

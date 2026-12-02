@@ -1,6 +1,6 @@
-import type { PluginServerContext } from "@getzentic/plugin/server";
+import type { PluginServerContext } from "@getzentlink/plugin/server";
 import { z } from "zod";
-import { windowFromReportedDuration } from "@getzentic/plugin/server/usage";
+import { windowFromReportedDuration } from "@getzentlink/plugin/server/usage";
 
 let fetches = 0;
 export default function contribute(server: PluginServerContext) {

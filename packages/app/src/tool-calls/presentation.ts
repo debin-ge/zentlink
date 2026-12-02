@@ -1,8 +1,8 @@
-import type { AgentMessage } from "@getzentic/protocol/agent-message";
-import { buildAgentMessageDisplay } from "@getzentic/protocol/zentic-tool-presentation/index";
+import type { AgentMessage } from "@getzentlink/protocol/agent-message";
+import { buildAgentMessageDisplay } from "@getzentlink/protocol/zentlink-tool-presentation/index";
 import type { PlanOutcome } from "@/components/plan-card";
 import type { ComponentType } from "react";
-import type { ToolCallDetail } from "@getzentic/protocol/agent-types";
+import type { ToolCallDetail } from "@getzentlink/protocol/agent-types";
 import type { ToolCallDisplayInput } from "@/utils/tool-call-display";
 import { buildToolCallDisplayModel } from "@/utils/tool-call-display";
 import { extractToolCallFilePath } from "@/utils/extract-tool-call-file-path";

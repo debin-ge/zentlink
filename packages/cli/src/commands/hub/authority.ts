@@ -1,4 +1,4 @@
-import { BRAND_HUB_URL } from "@getzentic/protocol/brand-domains";
+import { BRAND_HUB_URL } from "@getzentlink/protocol/brand-domains";
 import type { HubCredentialStore } from "./credentials.js";
 import { HubCommandError } from "./error.js";
 import { normalizeHubOrigin } from "./origin.js";
@@ -17,19 +17,19 @@ interface ResolveHubInput {
 export const DEFAULT_HUB_ORIGIN = BRAND_HUB_URL;
 
 export function resolveHubOrigin(input: ResolveHubInput): string {
-  const configuredOrigin = input.options.origin ?? input.env.ZENTIC_HUB_URL;
+  const configuredOrigin = input.options.origin ?? input.env.ZENTLINK_HUB_URL;
   const selectedOrigin =
     configuredOrigin ?? input.credentials.active()?.origin ?? DEFAULT_HUB_ORIGIN;
   return normalizeHubOrigin(selectedOrigin);
 }
 
 export function resolveHubCredential(input: ResolveHubInput & { origin: string }): string {
-  const explicitCredential = input.options.apiKey ?? input.env.ZENTIC_HUB_API_KEY;
+  const explicitCredential = input.options.apiKey ?? input.env.ZENTLINK_HUB_API_KEY;
   if (explicitCredential !== undefined) return explicitCredential;
   const stored = input.credentials.get(input.origin);
   if (stored !== null) return stored.credential;
   throw new HubCommandError(
     "HUB_API_KEY_REQUIRED",
-    `No stored Hub login matches ${input.origin}. Run \`zentic hub login ${input.origin}\`, pass --api-key <secret>, or set ZENTIC_HUB_API_KEY.`,
+    `No stored Hub login matches ${input.origin}. Run \`zentlink hub login ${input.origin}\`, pass --api-key <secret>, or set ZENTLINK_HUB_API_KEY.`,
   );
 }

@@ -60,8 +60,8 @@ export function addHubLoginCommand(parent: Command, dependencies: HubLoginDepend
     addHubResolutionHelp(
       parent
         .command("login")
-        .description("Log in to a Zentic Hub for CLI access")
-        .argument("[origin]", "Zentic Hub origin"),
+        .description("Log in to a Zentlink Hub for CLI access")
+        .argument("[origin]", "Zentlink Hub origin"),
     ),
   ).action(
     withOutput(async (...args) => {

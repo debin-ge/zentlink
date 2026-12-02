@@ -1,3 +1,3 @@
 # desktop
 
-Electron desktop app for Zentic.
+Electron desktop app for Zentlink.

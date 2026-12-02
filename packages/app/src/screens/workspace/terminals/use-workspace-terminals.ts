@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { TerminalProfile } from "@getzentic/protocol/messages";
-import { resolveTerminalProfileLaunch } from "@getzentic/protocol/terminal-profiles";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { TerminalProfile } from "@getzentlink/protocol/messages";
+import { resolveTerminalProfileLaunch } from "@getzentlink/protocol/terminal-profiles";
 import type { WorkspaceDescriptor } from "@/stores/session-store";
 import { useTranslation } from "react-i18next";
 import { useReplicaQuery } from "@/data/query";

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
 import { createHostBackgroundWorkModel } from "./host";
 
 test("retries a failed observation and receives subsequent updates", async () => {

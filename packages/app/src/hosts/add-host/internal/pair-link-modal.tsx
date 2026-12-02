@@ -1,4 +1,4 @@
-import { BRAND_APP_URL } from "@getzentic/protocol/brand-domains";
+import { BRAND_APP_URL } from "@getzentlink/protocol/brand-domains";
 import { useCallback, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Text, View } from "react-native";
@@ -8,7 +8,7 @@ import { Link } from "lucide-react-native";
 import type { HostProfile } from "@/types/host-connection";
 import { useHosts, useHostMutations, type PasswordRequiredPairing } from "@/runtime/host-runtime";
 import { parseRelayConnectionUri } from "@/utils/daemon-endpoints";
-import { parseConnectionOfferFromUrl } from "@getzentic/protocol/connection-offer";
+import { parseConnectionOfferFromUrl } from "@getzentlink/protocol/connection-offer";
 import {
   AdaptiveModalSheet,
   AdaptiveTextInput,

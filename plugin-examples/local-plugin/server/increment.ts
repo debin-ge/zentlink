@@ -1,4 +1,4 @@
-import type { RpcInput } from "@getzentic/plugin";
+import type { RpcInput } from "@getzentlink/plugin";
 import { incrementRpc } from "../shared/increment";
 
 export function increment(input: RpcInput<typeof incrementRpc>) {

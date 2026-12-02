@@ -11,7 +11,7 @@ import {
   type DaemonTestContext,
 } from "../test-utils/index.js";
 import { createWorktree as createWorktreePrimitive } from "../../utils/worktree.js";
-import type { PullRequestMergeable } from "@getzentic/protocol/messages";
+import type { PullRequestMergeable } from "@getzentlink/protocol/messages";
 
 const GhPrViewSchema = z.object({
   state: z.string(),
@@ -60,11 +60,11 @@ const testWithGitHubCliAuth = hasRequiredGitHubCliAuth ? test : test.skip;
 
 function initGitRepo(repoDir: string): void {
   execSync("git init -b main", { cwd: repoDir, stdio: "pipe" });
-  execSync("git config user.email 'zentic-test@example.com'", {
+  execSync("git config user.email 'zentlink-test@example.com'", {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execSync("git config user.name 'Zentic Test'", {
+  execSync("git config user.name 'Zentlink Test'", {
     cwd: repoDir,
     stdio: "pipe",
   });
@@ -216,7 +216,7 @@ describe("daemon checkout PR merge loop", () => {
             branchName: "merge-pr-squash",
           },
 
-          zenticHome: ctx.daemon.zenticHome,
+          zentlinkHome: ctx.daemon.zentlinkHome,
         });
         worktreePath = worktree.worktreePath;
 
@@ -284,7 +284,7 @@ describe("daemon checkout PR merge loop", () => {
         });
         expect(readFetchedFile(repoDir, "feature.txt")).toBe("squash merge\n");
 
-        const archiveResult = await ctx.client.archiveZenticWorktree({
+        const archiveResult = await ctx.client.archiveZentlinkWorktree({
           worktreePath: worktree.worktreePath,
         });
         expect(archiveResult.error).toBeNull();
@@ -297,7 +297,7 @@ describe("daemon checkout PR merge loop", () => {
         agentId = null;
       } finally {
         if (worktreePath) {
-          await ctx.client.archiveZenticWorktree({ worktreePath }).catch(() => undefined);
+          await ctx.client.archiveZentlinkWorktree({ worktreePath }).catch(() => undefined);
         }
         if (agentId) {
           await ctx.client.deleteAgent(agentId).catch(() => undefined);

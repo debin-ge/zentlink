@@ -1,12 +1,12 @@
 import { MspConnection } from "./connection.js";
 import { MuseError } from "./errors.js";
 import { todoSchema, outputSchema } from "./wire.js";
-import type { ProviderEvent } from "@getzentic/plugin/server/provider";
+import type { ProviderEvent } from "@getzentlink/plugin/server/provider";
 import type { z } from "zod";
 import type {
   ProviderTimelineItem,
   ProviderToolCallDetail,
-} from "@getzentic/plugin/server/provider";
+} from "@getzentlink/plugin/server/provider";
 import { patchSchema, toolArgsSchema, deltaSchema, type WireItem } from "./wire.js";
 
 export function unifiedDiff(content: string): string {

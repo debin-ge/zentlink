@@ -1,10 +1,10 @@
 import { useCallback } from "react";
-import { copyText, SidebarRow } from "@getzentic/plugin/client/ui";
+import { copyText, SidebarRow } from "@getzentlink/plugin/client/ui";
 import type {
   PluginButtonRegistration,
   PluginClientContext,
   PluginSidebarItemProps,
-} from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
 import { messages } from "./client/messages";
 import { Notes } from "./client/notes";
 

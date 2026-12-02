@@ -1,5 +1,5 @@
-import type { PluginTimelineItemProps } from "@getzentic/plugin/client";
-import { StreamedText } from "@getzentic/plugin/client/ui";
+import type { PluginTimelineItemProps } from "@getzentlink/plugin/client";
+import { StreamedText } from "@getzentlink/plugin/client/ui";
 import { useMemo } from "react";
 import { z } from "zod";
 

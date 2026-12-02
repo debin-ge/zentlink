@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   TerminalStreamOpcode,
   decodeTerminalStreamFrame,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 import {
   createTerminalRestoreDelivery,
   encodeTerminalRestoreFrame,

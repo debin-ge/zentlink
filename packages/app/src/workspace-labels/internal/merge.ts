@@ -1,5 +1,5 @@
-import type { WorkspaceLabelDefinition } from "@getzentic/protocol/workspace-labels";
-import { workspaceLabelKey } from "@getzentic/protocol/workspace-labels";
+import type { WorkspaceLabelDefinition } from "@getzentlink/protocol/workspace-labels";
+import { workspaceLabelKey } from "@getzentlink/protocol/workspace-labels";
 
 export interface HostLabelCatalog {
   serverId: string;

@@ -4,7 +4,7 @@ import type {
   ComboboxProps,
   SelectProps,
   ToggleProps,
-} from "@getzentic/plugin/client/ui";
+} from "@getzentlink/plugin/client/ui";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

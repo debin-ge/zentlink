@@ -75,7 +75,7 @@ export function SiteFooter({ width = "default" }: SiteFooterProps) {
         <div className="space-y-3">
           <p className="text-extra-muted-foreground">{t("footer.community")}</p>
           <div className="space-y-2">
-            <ExternalLink href="https://github.com/debin-ge/zentic">GitHub</ExternalLink>
+            <ExternalLink href="https://github.com/debin-ge/zentlink">GitHub</ExternalLink>
           </div>
         </div>
         <div className="space-y-3">
@@ -83,7 +83,7 @@ export function SiteFooter({ width = "default" }: SiteFooterProps) {
           <div className="space-y-2">
             <ExternalLink href={appStoreUrl}>App Store</ExternalLink>
             <ExternalLink href={playStoreUrl}>Google Play</ExternalLink>
-            <ExternalLink href="https://github.com/debin-ge/zentic/releases">
+            <ExternalLink href="https://github.com/debin-ge/zentlink/releases">
               {t("footer.desktop")}
             </ExternalLink>
             <ExternalLink href={webAppUrl}>{t("footer.webApp")}</ExternalLink>

@@ -5,8 +5,8 @@ function isTruthyEnv(value: string | undefined): boolean {
   return normalized === "1" || normalized === "true" || normalized === "yes" || normalized === "on";
 }
 
-export function isZenticDictationDebugEnabled(): boolean {
-  return isTruthyEnv(process.env.ZENTIC_DICTATION_DEBUG);
+export function isZentlinkDictationDebugEnabled(): boolean {
+  return isTruthyEnv(process.env.ZENTLINK_DICTATION_DEBUG);
 }
 
 export function resolveRecordingsDebugDir(explicitEnvVarName: string): string | null {
@@ -15,7 +15,7 @@ export function resolveRecordingsDebugDir(explicitEnvVarName: string): string | 
     return resolve(explicit.trim());
   }
 
-  if (!isZenticDictationDebugEnabled()) {
+  if (!isZentlinkDictationDebugEnabled()) {
     return null;
   }
 

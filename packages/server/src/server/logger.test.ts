@@ -14,7 +14,7 @@ const repoRoot = path.resolve(fileURLToPath(new URL("../../../..", import.meta.u
 const loggerModuleUrl = new URL("./logger.ts", import.meta.url).href;
 
 async function runLoggerFixture(source: string): Promise<{ stdout: string; stderr: string }> {
-  const tempDir = await mkdtemp(path.join(tmpdir(), "zentic-logger-fixture-"));
+  const tempDir = await mkdtemp(path.join(tmpdir(), "zentlink-logger-fixture-"));
   const runnerPath = path.join(tempDir, "runner.mjs");
   await writeFile(
     runnerPath,
@@ -51,10 +51,10 @@ async function runLoggerFixture(source: string): Promise<{ stdout: string; stder
 }
 
 describe("resolveLogConfig", () => {
-  const zenticHome = "/tmp/zentic-logger-tests";
+  const zentlinkHome = "/tmp/zentlink-logger-tests";
 
   it("defaults to stdout JSON without file logging", () => {
-    const result = resolveLogConfig(undefined, { zenticHome });
+    const result = resolveLogConfig(undefined, { zentlinkHome });
 
     expect(result).toEqual({
       level: "info",
@@ -66,7 +66,7 @@ describe("resolveLogConfig", () => {
   });
 
   it("keeps legacy level and format as stdout configuration", () => {
-    const result = resolveLogConfig({ level: "warn", format: "pretty" }, { zenticHome });
+    const result = resolveLogConfig({ level: "warn", format: "pretty" }, { zentlinkHome });
 
     expect(result).toEqual({
       level: "warn",
@@ -95,7 +95,7 @@ describe("resolveLogConfig", () => {
       },
     };
 
-    expect(resolveLogConfig(config, { zenticHome })).toEqual({
+    expect(resolveLogConfig(config, { zentlinkHome })).toEqual({
       level: "debug",
       console: {
         level: "warn",
@@ -103,7 +103,7 @@ describe("resolveLogConfig", () => {
       },
       file: {
         level: "debug",
-        path: path.resolve(zenticHome, "logs", "programmatic.log"),
+        path: path.resolve(zentlinkHome, "logs", "programmatic.log"),
       },
     });
   });
@@ -120,7 +120,7 @@ describe("resolveLogConfig", () => {
       },
     };
 
-    expect(resolveLogConfig(config, { zenticHome })).toEqual({
+    expect(resolveLogConfig(config, { zentlinkHome })).toEqual({
       level: "info",
       console: {
         level: "warn",
@@ -128,7 +128,7 @@ describe("resolveLogConfig", () => {
       },
       file: {
         level: "info",
-        path: path.resolve(zenticHome, "daemon.log"),
+        path: path.resolve(zentlinkHome, "daemon.log"),
       },
     });
   });
@@ -136,29 +136,29 @@ describe("resolveLogConfig", () => {
 
 describe("loadConfig logger config", () => {
   it("applies log format env at the config boundary", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zentic-logger-config-"));
-    const zenticHome = path.join(root, ".zentic");
-    await mkdir(zenticHome, { recursive: true });
+    const root = await mkdtemp(path.join(tmpdir(), "zentlink-logger-config-"));
+    const zentlinkHome = path.join(root, ".zentlink");
+    await mkdir(zentlinkHome, { recursive: true });
     await writeFile(
-      path.join(zenticHome, "config.json"),
+      path.join(zentlinkHome, "config.json"),
       JSON.stringify({ version: 1, log: { format: "json" } }),
     );
 
-    const config = loadConfig(zenticHome, {
-      env: { ZENTIC_LOG_FORMAT: "pretty" },
+    const config = loadConfig(zentlinkHome, {
+      env: { ZENTLINK_LOG_FORMAT: "pretty" },
     });
 
     expect(config.log?.format).toBe("pretty");
-    expect(resolveLogConfig(config, { zenticHome }).console.format).toBe("pretty");
+    expect(resolveLogConfig(config, { zentlinkHome }).console.format).toBe("pretty");
   });
 });
 
 describe("createRootLogger", () => {
   it("includes the daemon version in child logger entries", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-logger-version-"));
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-logger-version-"));
 
     const { stdout } = await runLoggerFixture(`
-      const logger = createRootLogger(undefined, { zenticHome: ${JSON.stringify(zenticHome)} });
+      const logger = createRootLogger(undefined, { zentlinkHome: ${JSON.stringify(zentlinkHome)} });
       logger.child({ name: "fixture" }).info("versioned child logger");
       logger.flush();
     `);
@@ -173,29 +173,29 @@ describe("createRootLogger", () => {
   });
 
   it("writes JSON to stdout by default and does not initialize file logging", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-logger-default-"));
-    const missingLogDir = path.join(zenticHome, "logs");
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-logger-default-"));
+    const missingLogDir = path.join(zentlinkHome, "logs");
 
     const { stdout } = await runLoggerFixture(`
-      const logger = createRootLogger(undefined, { zenticHome: ${JSON.stringify(zenticHome)} });
+      const logger = createRootLogger(undefined, { zentlinkHome: ${JSON.stringify(zentlinkHome)} });
       logger.info({ proof: "stdout-default" }, "default logger");
       logger.flush();
     `);
 
     expect(stdout).toContain('"proof":"stdout-default"');
     expect(stdout).toContain('"msg":"default logger"');
-    expect(existsSync(path.join(zenticHome, "daemon.log"))).toBe(false);
+    expect(existsSync(path.join(zentlinkHome, "daemon.log"))).toBe(false);
     expect(existsSync(missingLogDir)).toBe(false);
   });
 
   it("writes to an explicit file target without creating rotation files", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-logger-file-"));
-    const logPath = path.join(zenticHome, "logs", "programmatic.log");
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-logger-file-"));
+    const logPath = path.join(zentlinkHome, "logs", "programmatic.log");
 
     await runLoggerFixture(`
       const logger = createRootLogger(
         { log: { file: { path: ${JSON.stringify(logPath)} } } },
-        { zenticHome: ${JSON.stringify(zenticHome)} },
+        { zentlinkHome: ${JSON.stringify(zentlinkHome)} },
       );
       logger.info({ proof: "file-explicit" }, "explicit file logger");
       logger.flush();
@@ -210,13 +210,13 @@ describe("createRootLogger", () => {
   });
 
   it("can disable file output for supervised workers", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-logger-no-worker-file-"));
-    const logPath = path.join(zenticHome, "daemon.log");
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-logger-no-worker-file-"));
+    const logPath = path.join(zentlinkHome, "daemon.log");
 
     const { stdout } = await runLoggerFixture(`
       const logger = createRootLogger(
         { log: { file: { path: ${JSON.stringify(logPath)} } } },
-        { zenticHome: ${JSON.stringify(zenticHome)}, file: false },
+        { zentlinkHome: ${JSON.stringify(zentlinkHome)}, file: false },
       );
       logger.info({ proof: "stdout-only" }, "worker logger");
       logger.flush();
@@ -228,11 +228,11 @@ describe("createRootLogger", () => {
   });
 
   it("keeps pretty output available as a format choice", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-logger-pretty-"));
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-logger-pretty-"));
 
     const { stdout } = await runLoggerFixture(`
       const logger = createRootLogger({ level: "info", format: "pretty" }, {
-        zenticHome: ${JSON.stringify(zenticHome)},
+        zentlinkHome: ${JSON.stringify(zentlinkHome)},
       });
       logger.info("pretty logger");
       logger.flush();

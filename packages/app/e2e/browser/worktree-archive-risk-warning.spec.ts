@@ -88,7 +88,7 @@ async function answerArchiveWarning(
   return await warning;
 }
 
-// A clean Zentic worktree's primary git action in the workspace header is Archive.
+// A clean Zentlink worktree's primary git action in the workspace header is Archive.
 function gitActionsArchiveButton(page: Page) {
   return page.getByTestId("changes-primary-cta").and(page.getByLabel("Archive workspace"));
 }
@@ -178,7 +178,7 @@ async function relayDaemon(
         response.payload = {
           ...response.payload,
           isGit: false,
-          isZenticOwnedWorktree: false,
+          isZentlinkOwnedWorktree: false,
           repoRoot: null,
           currentBranch: null,
           isDirty: null,

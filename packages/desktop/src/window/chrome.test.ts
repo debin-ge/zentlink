@@ -42,7 +42,7 @@ describe("desktop window chrome", () => {
 
   it("serializes the validated mode for preload", () => {
     expect(windowChromeModeArgument("custom-windows")).toBe(
-      "--zentic-window-chrome-mode=custom-windows",
+      "--zentlink-window-chrome-mode=custom-windows",
     );
   });
 });

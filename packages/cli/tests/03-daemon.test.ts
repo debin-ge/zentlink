@@ -3,7 +3,7 @@
 /**
  * Phase 2: Daemon Command Tests
  *
- * Tests daemon commands with an isolated ZENTIC_HOME.
+ * Tests daemon commands with an isolated ZENTLINK_HOME.
  *
  * Tests:
  * - daemon --help shows subcommands
@@ -24,17 +24,17 @@ import { mkdtemp, readFile, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
 import { dirname, join } from "path";
 import YAML from "yaml";
-import { runLocalZentic } from "./helpers/local-cli.ts";
+import { runLocalZentlink } from "./helpers/local-cli.ts";
 
 console.log("=== Daemon Commands ===\n");
 
 // Keep restart off default 6767 to avoid collisions with any existing daemon.
 const port = 10000 + Math.floor(Math.random() * 50000);
-const zenticHome = await mkdtemp(join(tmpdir(), "zentic-test-home-"));
+const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-test-home-"));
 const require = createRequire(import.meta.url);
 
 function daemonCommand(args: string[]) {
-  return runLocalZentic(["daemon", ...args], { ZENTIC_HOME: zenticHome });
+  return runLocalZentlink(["daemon", ...args], { ZENTLINK_HOME: zentlinkHome });
 }
 
 async function stopChildProcess(child: ChildProcess): Promise<void> {
@@ -51,13 +51,13 @@ async function stopChildProcess(child: ChildProcess): Promise<void> {
 }
 
 function resolveDaemonWorkerEntry(): string {
-  let currentDir = dirname(require.resolve("@getzentic/server"));
+  let currentDir = dirname(require.resolve("@getzentlink/server"));
 
   while (true) {
     const packageJsonPath = join(currentDir, "package.json");
     if (existsSync(packageJsonPath)) {
       const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf-8"));
-      if (packageJson.name === "@getzentic/server") {
+      if (packageJson.name === "@getzentlink/server") {
         const candidates = [
           join(currentDir, "dist", "server", "server", "daemon-worker.js"),
           join(currentDir, "src", "server", "daemon-worker.ts"),
@@ -73,12 +73,12 @@ function resolveDaemonWorkerEntry(): string {
     currentDir = parentDir;
   }
 
-  throw new Error("Unable to resolve @getzentic/server package root");
+  throw new Error("Unable to resolve @getzentlink/server package root");
 }
 
 async function tailDaemonLog(): Promise<string> {
   try {
-    const log = await readFile(join(zenticHome, "daemon.log"), "utf-8");
+    const log = await readFile(join(zentlinkHome, "daemon.log"), "utf-8");
     return log.split("\n").slice(-30).join("\n");
   } catch {
     return "<daemon log unavailable>";
@@ -111,7 +111,7 @@ try {
   // Test 1: daemon --help shows subcommands
   {
     console.log("Test 1: daemon --help shows subcommands");
-    const result = await runLocalZentic(["daemon", "--help"]);
+    const result = await runLocalZentlink(["daemon", "--help"]);
     assert.strictEqual(result.exitCode, 0, "daemon --help should exit 0");
     assert(result.stdout.includes("start"), "help should mention start");
     assert(result.stdout.includes("status"), "help should mention status");
@@ -166,7 +166,7 @@ try {
     const status = JSON.parse(result.stdout);
     assert.strictEqual(status.serverId, undefined, "stopped observation must not invent identity");
     assert.strictEqual(status.localDaemon, "stopped", "json status should report stopped");
-    assert.strictEqual(status.home, zenticHome, "json status should reflect the isolated home");
+    assert.strictEqual(status.home, zentlinkHome, "json status should reflect the isolated home");
     assert.strictEqual(
       status.hostname,
       null,
@@ -176,8 +176,8 @@ try {
   }
 
   {
-    const result = await runLocalZentic(["--host", "127.0.0.1:1", "daemon", "status", "--json"], {
-      ZENTIC_HOME: zenticHome,
+    const result = await runLocalZentlink(["--host", "127.0.0.1:1", "daemon", "status", "--json"], {
+      ZENTLINK_HOME: zentlinkHome,
     });
     assert.strictEqual(result.exitCode, 1, "an explicit endpoint must not report local status");
     assert.match(result.stderr, /127.0.0.1:1/);
@@ -210,9 +210,9 @@ try {
     console.log("Test 8: daemon status probes live relay state over local IPC");
     const listen =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\zentic-status-${process.pid}-${Date.now()}`
-        : join(zenticHome, "status.sock");
-    const configPath = join(zenticHome, "config.json");
+        ? `\\\\.\\pipe\\zentlink-status-${process.pid}-${Date.now()}`
+        : join(zentlinkHome, "status.sock");
+    const configPath = join(zentlinkHome, "config.json");
     const config = JSON.parse(await readFile(configPath, "utf-8"));
     config.daemon = {
       ...config.daemon,
@@ -220,7 +220,7 @@ try {
       relay: { ...config.daemon?.relay, enabled: false },
     };
     await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf-8");
-    // A supervised daemon owns and heartbeats zentic.pid. Launch the worker
+    // A supervised daemon owns and heartbeats zentlink.pid. Launch the worker
     // directly so this fixture naturally has a reachable daemon without a PID file.
     const workerEntry = resolveDaemonWorkerEntry();
     const workerArgs = workerEntry.endsWith(".ts")
@@ -230,11 +230,11 @@ try {
       cwd: join(import.meta.dirname, ".."),
       env: {
         ...process.env,
-        ZENTIC_HOME: zenticHome,
-        ZENTIC_LISTEN: listen,
-        ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-        ZENTIC_DICTATION_ENABLED: "0",
-        ZENTIC_VOICE_MODE_ENABLED: "0",
+        ZENTLINK_HOME: zentlinkHome,
+        ZENTLINK_LISTEN: listen,
+        ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+        ZENTLINK_DICTATION_ENABLED: "0",
+        ZENTLINK_VOICE_MODE_ENABLED: "0",
         CI: "true",
       },
       stdio: "ignore",
@@ -291,7 +291,7 @@ try {
       const nestedReload = await daemonCommand(["reload", "--host", listen, "--json"]);
       assert.strictEqual(nestedReload.exitCode, 0, nestedReload.stderr);
       assert.deepStrictEqual(JSON.parse(nestedReload.stdout), {
-        restartCommand: `zentic daemon restart --host ${JSON.stringify(listen)}`,
+        restartCommand: `zentlink daemon restart --host ${JSON.stringify(listen)}`,
         appliedPaths: ["daemon.browserTools.enabled"],
         restartRequiredPaths: [],
         overrideControlledPaths: ["daemon.listen"],
@@ -299,12 +299,12 @@ try {
 
       reloadConfig.daemon.browserTools.enabled = false;
       await writeFile(configPath, `${JSON.stringify(reloadConfig, null, 2)}\n`, "utf-8");
-      const aliasReload = await runLocalZentic(["reload", "--host", listen, "--json"], {
-        ZENTIC_HOME: zenticHome,
+      const aliasReload = await runLocalZentlink(["reload", "--host", listen, "--json"], {
+        ZENTLINK_HOME: zentlinkHome,
       });
       assert.strictEqual(aliasReload.exitCode, 0, aliasReload.stderr);
       assert.deepStrictEqual(JSON.parse(aliasReload.stdout), {
-        restartCommand: `zentic daemon restart --host ${JSON.stringify(listen)}`,
+        restartCommand: `zentlink daemon restart --host ${JSON.stringify(listen)}`,
         appliedPaths: ["daemon.browserTools.enabled"],
         restartRequiredPaths: [],
         overrideControlledPaths: [],
@@ -313,7 +313,7 @@ try {
       const yamlReload = await daemonCommand(["reload", "--host", listen, "--format", "yaml"]);
       assert.strictEqual(yamlReload.exitCode, 0, yamlReload.stderr);
       assert.deepStrictEqual(YAML.parse(yamlReload.stdout), {
-        restartCommand: `zentic daemon restart --host ${JSON.stringify(listen)}`,
+        restartCommand: `zentlink daemon restart --host ${JSON.stringify(listen)}`,
         appliedPaths: [],
         restartRequiredPaths: [],
         overrideControlledPaths: [],
@@ -322,16 +322,16 @@ try {
       const humanReload = await daemonCommand(["reload", "--host", listen]);
       assert.match(humanReload.stdout, /Configuration reloaded\./);
 
-      const foreignHome = await mkdtemp(join(tmpdir(), "zentic-test-foreign-home-"));
+      const foreignHome = await mkdtemp(join(tmpdir(), "zentlink-test-foreign-home-"));
       try {
         await writeFile(
           join(foreignHome, "config.json"),
           `${JSON.stringify({ daemon: { listen, relay: { enabled: false } } }, null, 2)}\n`,
           "utf-8",
         );
-        const foreignPairing = await runLocalZentic(
+        const foreignPairing = await runLocalZentlink(
           ["daemon", "pair", "--home", foreignHome, "--json"],
-          { ZENTIC_HOME: foreignHome },
+          { ZENTLINK_HOME: foreignHome },
         );
         assert.strictEqual(foreignPairing.exitCode, 1);
         assert.match(foreignPairing.stderr, /RELAY_DISABLED/);
@@ -348,7 +348,7 @@ try {
   // Test 9: explicit offline relay consent persists for subsequent pairing
   {
     console.log("Test 9: daemon pair --relay persists offline relay consent");
-    const configPath = join(zenticHome, "config.json");
+    const configPath = join(zentlinkHome, "config.json");
     const config = JSON.parse(await readFile(configPath, "utf-8"));
     config.daemon = {
       ...config.daemon,
@@ -378,7 +378,7 @@ try {
   // Best-effort daemon cleanup in case assertions fail before explicit stop.
   await daemonCommand(["stop", "--force"]);
   // Clean up temp directory
-  await rm(zenticHome, { recursive: true, force: true });
+  await rm(zentlinkHome, { recursive: true, force: true });
 }
 
 console.log("=== All daemon tests passed ===");

@@ -225,7 +225,7 @@ test.each(["text", "reasoning"] as const)(
             {
               type: "tool",
               id: "screenshot",
-              name: "zentic_browser_screenshot",
+              name: "zentlink_browser_screenshot",
               executed: false,
               state: {
                 status: "completed",

@@ -182,7 +182,7 @@ describe("Claude Keychain token usage", () => {
     ) as unknown as typeof fetch;
     const report = await fetchUsage({ route: { store: "keychain" } }, fetchApi, {
       platform: "darwin",
-      claudeHome: "/nonexistent-zentic-test-home",
+      claudeHome: "/nonexistent-zentlink-test-home",
       readKeychainCredentials: async () => credentials,
     });
     expect(report.status).toBe("unavailable");

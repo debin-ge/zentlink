@@ -1,6 +1,6 @@
 import type { Command } from "commander";
 import { connectToDaemon } from "../../utils/client.js";
-import type { AgentDeepLinkTarget } from "@getzentic/protocol/agent-deep-link";
+import type { AgentDeepLinkTarget } from "@getzentlink/protocol/agent-deep-link";
 import { openDesktopWithAgent } from "../open.js";
 import type {
   CommandError,
@@ -26,7 +26,7 @@ const openAgentSchema: OutputSchema<OpenAgentResult> = {
 
 export function addOpenOptions(command: Command): Command {
   return command
-    .description("Open an existing agent in Zentic Desktop")
+    .description("Open an existing agent in Zentlink Desktop")
     .argument("<agent-id>", "Existing agent ID")
     .option("--server <server-id>", "Server ID (defaults to the local daemon)");
 }
@@ -64,7 +64,7 @@ async function resolveAgentTarget(
       const error: CommandError = {
         code: "AGENT_NOT_FOUND",
         message: `Agent not found: ${agentId}`,
-        details: 'Use "zentic ls" to list available agents',
+        details: 'Use "zentlink ls" to list available agents',
       };
       throw error;
     }

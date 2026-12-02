@@ -3,8 +3,8 @@ import {
   DaemonClient,
   getDaemonAuthFailureReason,
   type DaemonAuthFailureReason,
-} from "@getzentic/client/internal/daemon-client";
-import type { DaemonClientConfig } from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/client/internal/daemon-client";
+import type { DaemonClientConfig } from "@getzentlink/client/internal/daemon-client";
 import type { HostConnection } from "@/types/host-connection";
 import { createAppWebSocketFactory } from "@/runtime/websocket-factory";
 import { createHostLogger } from "@/runtime/host-logger";

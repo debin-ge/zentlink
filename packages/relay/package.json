@@ -1,7 +1,7 @@
 {
-  "name": "@getzentic/relay",
+  "name": "@getzentlink/relay",
   "version": "0.16.0-beta.2",
-  "description": "Zentic relay for bridging daemon and client connections",
+  "description": "Zentlink relay for bridging daemon and client connections",
   "license": "Apache-2.0",
   "files": [
     "dist",

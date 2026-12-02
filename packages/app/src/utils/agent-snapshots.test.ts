@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { AgentSnapshotPayload } from "@getzentic/protocol/messages";
-import { PARENT_AGENT_ID_LABEL } from "@getzentic/protocol/agent-labels";
+import type { AgentSnapshotPayload } from "@getzentlink/protocol/messages";
+import { PARENT_AGENT_ID_LABEL } from "@getzentlink/protocol/agent-labels";
 import { isControlActive, readSelectOption } from "@/agent-controls/option-controls";
 import { normalizeAgentSnapshot, projectAgentSnapshot } from "./agent-snapshots";
 

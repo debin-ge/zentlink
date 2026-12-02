@@ -11,10 +11,10 @@ export interface RenderProfileSample {
 }
 
 declare global {
-  var __ZENTIC_RENDER_PROFILE__: RenderProfileSample[] | undefined;
-  var __ZENTIC_RENDER_PROFILE_REASONS__: Record<string, Record<string, number>> | undefined;
-  var __ZENTIC_RESET_RENDER_PROFILE__: (() => void) | undefined;
-  var __ZENTIC_RENDER_PROFILE_ENABLED__: boolean | undefined;
+  var __ZENTLINK_RENDER_PROFILE__: RenderProfileSample[] | undefined;
+  var __ZENTLINK_RENDER_PROFILE_REASONS__: Record<string, Record<string, number>> | undefined;
+  var __ZENTLINK_RESET_RENDER_PROFILE__: (() => void) | undefined;
+  var __ZENTLINK_RENDER_PROFILE_ENABLED__: boolean | undefined;
 }
 
 function getSearchParam(name: string): string | null {
@@ -38,20 +38,20 @@ interface RenderSink {
 function createBrowserSink(): RenderSink {
   return {
     isEnabled: () =>
-      globalThis.__ZENTIC_RENDER_PROFILE_ENABLED__ === true ||
+      globalThis.__ZENTLINK_RENDER_PROFILE_ENABLED__ === true ||
       getSearchParam("renderProfile") === "1",
     render(sample) {
-      globalThis.__ZENTIC_RENDER_PROFILE__ ??= [];
-      globalThis.__ZENTIC_RESET_RENDER_PROFILE__ ??= () => {
-        globalThis.__ZENTIC_RENDER_PROFILE__ = [];
-        globalThis.__ZENTIC_RENDER_PROFILE_REASONS__ = {};
+      globalThis.__ZENTLINK_RENDER_PROFILE__ ??= [];
+      globalThis.__ZENTLINK_RESET_RENDER_PROFILE__ ??= () => {
+        globalThis.__ZENTLINK_RENDER_PROFILE__ = [];
+        globalThis.__ZENTLINK_RENDER_PROFILE_REASONS__ = {};
       };
       // Browser QA compares cumulative commit counts until an explicit reset.
-      globalThis.__ZENTIC_RENDER_PROFILE__.push(sample);
+      globalThis.__ZENTLINK_RENDER_PROFILE__.push(sample);
     },
     reasons(id, reasons) {
-      globalThis.__ZENTIC_RENDER_PROFILE_REASONS__ ??= {};
-      const counts = (globalThis.__ZENTIC_RENDER_PROFILE_REASONS__[id] ??= {});
+      globalThis.__ZENTLINK_RENDER_PROFILE_REASONS__ ??= {};
+      const counts = (globalThis.__ZENTLINK_RENDER_PROFILE_REASONS__[id] ??= {});
       for (const reason of reasons) counts[reason] = (counts[reason] ?? 0) + 1;
     },
   };

@@ -1,20 +1,20 @@
-import { brandDocsUrl } from "@getzentic/protocol/brand-domains";
+import { brandDocsUrl } from "@getzentlink/protocol/brand-domains";
 import { confirm, isCancel, log } from "@clack/prompts";
 import { Command } from "commander";
 import chalk from "chalk";
-import { generateLocalPairingOffer } from "@getzentic/server/pairing";
-import { readDaemonInstance } from "@getzentic/server/daemon-control";
+import { generateLocalPairingOffer } from "@getzentlink/server/pairing";
+import { readDaemonInstance } from "@getzentlink/server/daemon-control";
 import {
   readPersistedConfig,
   editPersistedConfig,
   resolveConfigFromPersisted,
-} from "@getzentic/server/configuration";
+} from "@getzentlink/server/configuration";
 import { connectToDaemon } from "../../utils/client.js";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 import { addJsonAndDaemonHostOptions, withGlobalOptions } from "../../utils/command-options.js";
 import { formatPairingInstructions } from "../../output/pairing.js";
-import { parseConnectionOfferFromUrl } from "@getzentic/protocol/connection-offer";
-import { serializeRelayConnectionUri } from "@getzentic/protocol/daemon-endpoints";
+import { parseConnectionOfferFromUrl } from "@getzentlink/protocol/connection-offer";
+import { serializeRelayConnectionUri } from "@getzentlink/protocol/daemon-endpoints";
 
 interface PairOptions {
   daemonTarget: DaemonTarget;
@@ -69,25 +69,25 @@ export function pairCommand(): Command {
 }
 
 export async function resolveLocalPairingOffer(options: {
-  zenticHome: string;
+  zentlinkHome: string;
   enableRelay?: boolean;
 }): Promise<PairingOffer> {
-  const instance = await readDaemonInstance(options.zenticHome);
+  const instance = await readDaemonInstance(options.zentlinkHome);
   if (instance)
     return resolveDaemonPairingOffer(
-      { kind: "instance", home: options.zenticHome },
+      { kind: "instance", home: options.zentlinkHome },
       options.enableRelay,
     );
   if (options.enableRelay)
-    editPersistedConfig(options.zenticHome, "daemon.relay.enabled", { value: true });
+    editPersistedConfig(options.zentlinkHome, "daemon.relay.enabled", { value: true });
   const config = resolveConfigFromPersisted(
-    options.zenticHome,
-    readPersistedConfig(options.zenticHome, { defaultsIfMissing: true }),
+    options.zentlinkHome,
+    readPersistedConfig(options.zentlinkHome, { defaultsIfMissing: true }),
     { env: {} },
   );
 
   return generateLocalPairingOffer({
-    zenticHome: options.zenticHome,
+    zentlinkHome: options.zentlinkHome,
     relayEnabled: config.relayEnabled,
     relayEndpoint: config.relayEndpoint,
     relayPublicEndpoint: config.relayPublicEndpoint,
@@ -111,7 +111,7 @@ async function resolveDaemonPairingOffer(
   try {
     const serverInfo = client.getLastServerInfoMessage();
     if (serverInfo?.features?.daemonStatusRpc !== true) {
-      throw new Error("Update the Zentic daemon before pairing from this command.");
+      throw new Error("Update the Zentlink daemon before pairing from this command.");
     }
 
     let offer = await client.getDaemonPairingOffer({
@@ -119,7 +119,7 @@ async function resolveDaemonPairingOffer(
     });
     if (!offer.relayEnabled && enableRelay) {
       if (serverInfo.features.relayConfig !== true) {
-        throw new Error("Update the Zentic daemon before enabling relay from this command.");
+        throw new Error("Update the Zentlink daemon before enabling relay from this command.");
       }
       await client.patchDaemonConfig({ relay: { enabled: true } });
       try {
@@ -142,7 +142,9 @@ async function resolveDaemonPairingOffer(
 }
 
 export async function confirmRelayPairing(): Promise<boolean> {
-  log.message("Your connection is end-to-end encrypted. Zentic cannot read your code or messages.");
+  log.message(
+    "Your connection is end-to-end encrypted. Zentlink cannot read your code or messages.",
+  );
   log.message(`Learn how it works: ${RELAY_DOCS_URL}`);
   const answer = await confirm({
     message: "Enable relay to pair a device?",
@@ -164,14 +166,14 @@ export async function runPairCommand(options: PairOptions): Promise<void> {
   const target = options.daemonTarget;
   const resolveOffer = (enableRelay: boolean) =>
     target.kind === "instance"
-      ? resolveLocalPairingOffer({ zenticHome: target.home, enableRelay })
+      ? resolveLocalPairingOffer({ zentlinkHome: target.home, enableRelay })
       : resolveDaemonPairingOffer(target, enableRelay);
   const offline = target.kind === "instance" && !(await readDaemonInstance(target.home));
   const pairing = await resolveOffer(options.relay === true);
 
   if (offline)
     output.writeStderr(
-      `Offline pairing offer. Start with: zentic daemon start --home ${JSON.stringify(target.kind === "instance" ? target.home : "")}\n`,
+      `Offline pairing offer. Start with: zentlink daemon start --home ${JSON.stringify(target.kind === "instance" ? target.home : "")}\n`,
     );
 
   outputPairingResult(pairing, options, output);
@@ -188,12 +190,12 @@ function outputPairingResult(
         `${JSON.stringify({
           code: "RELAY_DISABLED",
           message: "Relay pairing is disabled for this daemon.",
-          action: "Run zentic daemon pair --relay --json to enable it explicitly.",
+          action: "Run zentlink daemon pair --relay --json to enable it explicitly.",
         })}\n`,
       );
     } else {
       output.writeStderr(`${chalk.red("Relay pairing is disabled for this daemon.")}\n`);
-      output.writeStderr(`${chalk.yellow("Run zentic daemon pair --relay to enable it.")}\n`);
+      output.writeStderr(`${chalk.yellow("Run zentlink daemon pair --relay to enable it.")}\n`);
     }
     output.setExitCode(1);
     return;

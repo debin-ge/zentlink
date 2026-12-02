@@ -1,9 +1,9 @@
-import { defineSubscription } from "@getzentic/plugin";
-import type { PluginSubscriptionClosed } from "@getzentic/plugin/client";
-import { subscribePluginRpc } from "@getzentic/plugin/client/host";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { SubscriptionObserver } from "@getzentic/client";
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
+import { defineSubscription } from "@getzentlink/plugin";
+import type { PluginSubscriptionClosed } from "@getzentlink/plugin/client";
+import { subscribePluginRpc } from "@getzentlink/plugin/client/host";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { SubscriptionObserver } from "@getzentlink/client";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
 import { expect, it } from "vitest";
 import { z } from "zod";
 import { createPluginSubscribe } from "./subscriptions";

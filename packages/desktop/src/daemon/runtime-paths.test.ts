@@ -50,8 +50,8 @@ describe("runtime-paths", () => {
     mocks.existsSync.mockReturnValue(true);
     setProcessRuntime({
       platform: "darwin",
-      execPath: "/Applications/Zentic.app/Contents/MacOS/Zentic",
-      resourcesPath: "/Applications/Zentic.app/Contents/Resources",
+      execPath: "/Applications/Zentlink.app/Contents/MacOS/Zentlink",
+      resourcesPath: "/Applications/Zentlink.app/Contents/Resources",
     });
   });
 
@@ -66,7 +66,7 @@ describe("runtime-paths", () => {
 
   it("uses the macOS Helper executable for packaged daemon node launches", () => {
     expect(resolveNodeExecPath()).toBe(
-      "/Applications/Zentic.app/Contents/Frameworks/Zentic Helper.app/Contents/MacOS/Zentic Helper",
+      "/Applications/Zentlink.app/Contents/Frameworks/Zentlink Helper.app/Contents/MacOS/Zentlink Helper",
     );
   });
 });

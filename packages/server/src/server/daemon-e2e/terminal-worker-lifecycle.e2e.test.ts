@@ -99,17 +99,17 @@ async function startSupervisor(
   const port = options.port ?? (await getAvailablePort());
   const env: NodeJS.ProcessEnv = {
     ...Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTIC_")),
+      Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTLINK_")),
     ),
     HOME: home,
     USERPROFILE: home,
-    ZENTIC_HOME: home,
-    ZENTIC_LISTEN: `127.0.0.1:${port}`,
-    ZENTIC_RELAY_ENABLED: "false",
-    ZENTIC_NODE_INSPECT: "0",
-    ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-    ZENTIC_DICTATION_ENABLED: "0",
-    ZENTIC_VOICE_MODE_ENABLED: "0",
+    ZENTLINK_HOME: home,
+    ZENTLINK_LISTEN: `127.0.0.1:${port}`,
+    ZENTLINK_RELAY_ENABLED: "false",
+    ZENTLINK_NODE_INSPECT: "0",
+    ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+    ZENTLINK_DICTATION_ENABLED: "0",
+    ZENTLINK_VOICE_MODE_ENABLED: "0",
     CI: "true",
   };
   if (options.pathPrefix) {
@@ -148,7 +148,7 @@ async function connect(harness: Harness): Promise<DaemonClient> {
   }, "cannot connect to the daemon");
 }
 
-// A plain `zentic daemon stop`: SIGTERM on POSIX, the shutdown RPC where there is no signal
+// A plain `zentlink daemon stop`: SIGTERM on POSIX, the shutdown RPC where there is no signal
 // for it (Windows refuses a graceful stop without one).
 async function stopDaemon(harness: Harness): Promise<void> {
   await stopDaemonInstance(harness.home, {
@@ -342,7 +342,7 @@ afterEach(async () => {
         }
       }
     }
-    await reapTerminalWorkers({ zenticHome: harness.home, gracefulMs: 0 }).catch(() => undefined);
+    await reapTerminalWorkers({ zentlinkHome: harness.home, gracefulMs: 0 }).catch(() => undefined);
     rmSync(harness.home, { recursive: true, force: true });
   }
   for (const pid of extraPids) {
@@ -408,7 +408,7 @@ describe("terminals across daemon restarts", { timeout: 240_000 }, () => {
     const listing = JSON.stringify({
       path: path.join(fakeBin, "global"),
       dependencies: {
-        "@getzentic/cli": {
+        "@getzentlink/cli": {
           version: resolveDaemonVersion(import.meta.url),
           path: SERVER_ROOT,
         },
@@ -419,9 +419,9 @@ describe("terminals across daemon restarts", { timeout: 240_000 }, () => {
       fakeNpm,
       `const args = process.argv.slice(2);
 const has = (...tokens) => tokens.every((token) => args.includes(token));
-if (has("-g", "ls", "@getzentic/cli", "--json", "--depth=0", "--long")) {
+if (has("-g", "ls", "@getzentlink/cli", "--json", "--depth=0", "--long")) {
   process.stdout.write(${JSON.stringify(listing)} + "\\n");
-} else if (args[0] === "install" && has("-g", "@getzentic/cli@latest")) {
+} else if (args[0] === "install" && has("-g", "@getzentlink/cli@latest")) {
   // The installed version is already the running one: nothing to do.
 } else {
   process.stderr.write("unexpected npm call: " + args.join(" ") + "\\n");
@@ -583,7 +583,7 @@ describe("terminals when the daemon stops", { timeout: 240_000 }, () => {
       recordId: "stale-record",
       pid: reused.pid!,
       socketPath: resolveTerminalWorkerSocketPath({
-        zenticHome: harness.home,
+        zentlinkHome: harness.home,
         workerPid: reused.pid!,
         recordId: "stale-record",
       }),
@@ -610,7 +610,7 @@ describe("terminals when the daemon stops", { timeout: 240_000 }, () => {
       recordId: "stale-record",
       pid: reused.pid!,
       socketPath: resolveTerminalWorkerSocketPath({
-        zenticHome: harness.home,
+        zentlinkHome: harness.home,
         workerPid: reused.pid!,
         recordId: "stale-record",
       }),
@@ -639,15 +639,15 @@ describe("a worker launched from its own copy", { timeout: 240_000 }, () => {
       createRequire(import.meta.url).resolve("node-pty/package.json"),
     );
     const entry = prepareTerminalWorkerRuntime({
-      zenticHome: home,
-      zenticVersion: "0.0.0-copy",
+      zentlinkHome: home,
+      zentlinkVersion: "0.0.0-copy",
       bundleDirectory,
       nodePtyDirectory,
     });
 
     const launched = await launchTerminalWorker({
-      zenticHome: home,
-      zenticVersion: "0.0.0-copy",
+      zentlinkHome: home,
+      zentlinkVersion: "0.0.0-copy",
       entry,
     });
     extraPids.add(launched.record.pid);
@@ -658,7 +658,7 @@ describe("a worker launched from its own copy", { timeout: 240_000 }, () => {
         secret: launched.record.secret,
       }),
       closeTerminals: async () => {
-        await reapTerminalWorkers({ zenticHome: home });
+        await reapTerminalWorkers({ zentlinkHome: home });
       },
     });
     try {

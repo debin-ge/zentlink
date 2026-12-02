@@ -3,7 +3,7 @@ import { useRevealedText } from "@/hooks/use-revealed-text";
 import { runPluginClientBundle, type PluginClientRuntime } from "./evaluate";
 
 const runtime = {
-  zentic: {},
+  zentlink: {},
   async rpc() {},
   openSettings() {},
   openScreen() {},
@@ -30,15 +30,15 @@ function bundle(body: string): string {
 }
 
 describe("evaluatePluginClientBundle", () => {
-  it("gives Paseo plugins the zentic API and client helpers under their Paseo names", () => {
+  it("gives Paseo plugins the zentlink API and client helpers under their Paseo names", () => {
     expect(() =>
       evaluatePluginClientBundle(
         "paseo-plugin",
         bundle(`
-          const sdk = require("@getzentic/plugin/client");
-          if (plugin.paseo !== plugin.zentic) throw new Error("missing plugin.paseo");
+          const sdk = require("@getzentlink/plugin/client");
+          if (plugin.paseo !== plugin.zentlink) throw new Error("missing plugin.paseo");
           if (Object.keys(plugin).includes("paseo")) throw new Error("paseo is enumerable");
-          if (sdk.usePaseo !== sdk.useZentic) throw new Error("missing usePaseo");
+          if (sdk.usePaseo !== sdk.useZentlink) throw new Error("missing usePaseo");
           if (typeof sdk.getPaseoClient !== "function") throw new Error("missing getPaseoClient");
         `),
       ),
@@ -646,7 +646,7 @@ describe("evaluatePluginClientBundle", () => {
     const plugin = evaluatePluginClientBundle(
       "review",
       bundle(`
-        if (!plugin.zentic || !plugin.rpc || !plugin.openSurface || !plugin.openPanel || !plugin.addComposerPill) {
+        if (!plugin.zentlink || !plugin.rpc || !plugin.openSurface || !plugin.openPanel || !plugin.addComposerPill) {
           throw new Error("missing client runtime");
         }
       `),
@@ -775,11 +775,11 @@ describe("evaluatePluginClientBundle", () => {
     ).toThrow("must return a cleanup function");
   });
 
-  it("provides the host Icon component through @getzentic/plugin/client/ui", () => {
+  it("provides the host Icon component through @getzentlink/plugin/client/ui", () => {
     const plugin = evaluatePluginClientBundle(
       "example",
       `(function(require) {
-        const { Icon } = require("@getzentic/plugin/client/ui");
+        const { Icon } = require("@getzentlink/plugin/client/ui");
         const module = { exports: {} };
         module.exports.default = function(plugin) {
           plugin.addScreen({ id: "main", title: "Main", Component: function Surface() {
@@ -797,11 +797,11 @@ describe("evaluatePluginClientBundle", () => {
     expect(element).toMatchObject({ props: { size: 18, color: "#123456" } });
   });
 
-  it("provides Zentic UI through @getzentic/plugin/client/ui", () => {
+  it("provides Zentlink UI through @getzentlink/plugin/client/ui", () => {
     const plugin = evaluatePluginClientBundle(
       "example",
       `(function(require) {
-        const { Icon, Modal, useToast, SettingsSection, SidebarRow, StreamedText } = require("@getzentic/plugin/client/ui");
+        const { Icon, Modal, useToast, SettingsSection, SidebarRow, StreamedText } = require("@getzentlink/plugin/client/ui");
         const module = { exports: {} };
         module.exports.default = function(plugin) {
           if (typeof Icon !== "function" || typeof Modal !== "function" || typeof Modal.Content !== "function" || typeof useToast !== "function" || typeof SettingsSection !== "function" || typeof SidebarRow !== "function" || typeof StreamedText !== "function") {
@@ -821,8 +821,8 @@ describe("evaluatePluginClientBundle", () => {
     const plugin = evaluatePluginClientBundle(
       "legacy-reveal",
       bundle(`
-        const legacy = require("@getzentic/plugin/client/react-native");
-        const ui = require("@getzentic/plugin/client/ui");
+        const legacy = require("@getzentlink/plugin/client/react-native");
+        const ui = require("@getzentlink/plugin/client/ui");
         if (typeof legacy.useRevealedText !== "function") throw new Error("Missing legacy reveal hook");
         if (legacy.StreamedText !== ui.StreamedText) throw new Error("Missing current UI exports");
         if ("useRevealedText" in ui) throw new Error("Legacy hook leaked into current UI");
@@ -837,13 +837,13 @@ describe("evaluatePluginClientBundle", () => {
       evaluatePluginClientBundle(
         "example",
         `(function(require) {
-      const shared = require("@getzentic/plugin");
-      const client = require("@getzentic/plugin/client");
-      const { ExternalLink, Loading, Markdown } = require("@getzentic/plugin/client/ui");
+      const shared = require("@getzentlink/plugin");
+      const client = require("@getzentlink/plugin/client");
+      const { ExternalLink, Loading, Markdown } = require("@getzentlink/plugin/client/ui");
       if (typeof Markdown !== "function") throw new Error("Markdown");
       if (typeof ExternalLink !== "function") throw new Error("ExternalLink");
       if (typeof Loading !== "function") throw new Error("Loading");
-      for (const name of ["useZentic", "useRpc", "useSettings", "useAgent", "useWorkspace", "openExternalUrl", "useFileText", "useFileBytes", "useFileUrl", "PluginFileConflictError", "PluginFileDeletedError"]) {
+      for (const name of ["useZentlink", "useRpc", "useSettings", "useAgent", "useWorkspace", "openExternalUrl", "useFileText", "useFileBytes", "useFileUrl", "PluginFileConflictError", "PluginFileDeletedError"]) {
         if (name in shared || typeof client[name] !== "function") throw new Error(name);
       }
       if ("Icon" in shared || typeof shared.PluginAttachmentItemSchema.parse !== "function") throw new Error("shared exports");
@@ -854,14 +854,14 @@ describe("evaluatePluginClientBundle", () => {
   });
 
   it.each([
-    "@getzentic/plugin/server",
-    "@getzentic/plugin/server/provider",
-    "@getzentic/plugin/server/acp",
-    "@getzentic/plugin/client/host",
-    "@getzentic/plugin/react-native",
-    "@getzentic/plugin/ui",
-    "@getzentic/plugin/host",
-    "@zentic/plugin",
+    "@getzentlink/plugin/server",
+    "@getzentlink/plugin/server/provider",
+    "@getzentlink/plugin/server/acp",
+    "@getzentlink/plugin/client/host",
+    "@getzentlink/plugin/react-native",
+    "@getzentlink/plugin/ui",
+    "@getzentlink/plugin/host",
+    "@zentlink/plugin",
   ])("rejects %s in the client loader", (specifier) => {
     expect(() =>
       evaluatePluginClientBundle(
@@ -871,11 +871,11 @@ describe("evaluatePluginClientBundle", () => {
     ).toThrow("not available in plugin client code");
   });
 
-  it("resolves shared RPC helpers from @getzentic/plugin", () => {
+  it("resolves shared RPC helpers from @getzentlink/plugin", () => {
     const plugin = evaluatePluginClientBundle(
       "example",
       `(function(require) {
-        const { defineRpc, defineAttachmentSource } = require("@getzentic/plugin");
+        const { defineRpc, defineAttachmentSource } = require("@getzentlink/plugin");
         const search = defineRpc({ name: "issues.search", input: {}, output: {} });
         const module = { exports: {} };
         module.exports.default = function(plugin) {
@@ -930,18 +930,18 @@ it("binds imported getters to each originating installation across delayed callb
     hosts: {
       getSnapshot: () => [],
       subscribe: () => () => {},
-      getZenticClient(serverId) {
+      getZentlinkClient(serverId) {
         calls.push(`${installation}/${serverId}`);
-        return runtime.zentic;
+        return runtime.zentlink;
       },
     },
   });
   const source = bundle(`
-    const { getZenticClient } = require("@getzentic/plugin/client");
-    getZenticClient("entry-host");
+    const { getZentlinkClient } = require("@getzentlink/plugin/client");
+    getZentlinkClient("entry-host");
     plugin.addCommandCenterItem({
       id: "read", title: "Read", icon: "Server", context: "global",
-      onSelect: async () => { await Promise.resolve(); getZenticClient("target-host"); },
+      onSelect: async () => { await Promise.resolve(); getZentlinkClient("target-host"); },
     });
   `);
   const first = runPluginClientBundle("same-id", source, hostRuntime("first"));

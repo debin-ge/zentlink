@@ -1,4 +1,4 @@
-import { AgentTimelineItemPayloadSchema } from "@getzentic/protocol/messages";
+import { AgentTimelineItemPayloadSchema } from "@getzentlink/protocol/messages";
 import { describe, expect, test } from "vitest";
 
 import type { AgentTimelineItem } from "./agent-sdk-types.js";

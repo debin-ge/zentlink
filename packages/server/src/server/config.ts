@@ -1,13 +1,13 @@
-import { BRAND_APP_URL, BRAND_RELAY_ENDPOINT } from "@getzentic/protocol/brand-domains";
+import { BRAND_APP_URL, BRAND_RELAY_ENDPOINT } from "@getzentlink/protocol/brand-domains";
 import { configurationEnvironment } from "./config-environment.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveZenticNodeEnv } from "./zentic-env.js";
+import { resolveZentlinkNodeEnv } from "./zentlink-env.js";
 import { z } from "zod";
 import { expandTilde } from "../utils/path.js";
 
-import type { ZenticDaemonConfig } from "./bootstrap.js";
+import type { ZentlinkDaemonConfig } from "./bootstrap.js";
 import {
   loadPersistedConfig,
   LogFormatSchema,
@@ -20,7 +20,7 @@ import type {
   ProviderOverride,
 } from "./agent/provider-launch-config.js";
 import { ProviderOverrideSchema } from "./agent/provider-launch-config.js";
-import { AgentProviderSchema } from "@getzentic/protocol/provider-manifest";
+import { AgentProviderSchema } from "@getzentlink/protocol/provider-manifest";
 import { hashDaemonPassword } from "./auth.js";
 import { resolveSpeechConfig } from "./speech/speech-config-resolver.js";
 import { readSpeechSettings } from "./speech/speech-settings.js";
@@ -103,7 +103,7 @@ function normalizeLogEnv(value: string | undefined): string | undefined {
 function resolveGitProcessConfig(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
-): NonNullable<ZenticDaemonConfig["git"]> {
+): NonNullable<ZentlinkDaemonConfig["git"]> {
   return resolveGitProcessPolicy({
     env,
     persisted: persisted.daemon?.git,
@@ -126,8 +126,8 @@ function resolveLogConfigFromEnv(
   env: NodeJS.ProcessEnv,
   persisted: PersistedConfig,
 ): PersistedConfig["log"] {
-  const level = parseLogLevelEnv(env.ZENTIC_LOG_LEVEL ?? env.ZENTIC_LOG);
-  const format = parseLogFormatEnv(env.ZENTIC_LOG_FORMAT);
+  const level = parseLogLevelEnv(env.ZENTLINK_LOG_LEVEL ?? env.ZENTLINK_LOG);
+  const format = parseLogFormatEnv(env.ZENTLINK_LOG_FORMAT);
   const console = resolveConsoleLogConfigFromEnv(env, persisted.log?.console);
   const file = resolveFileLogConfigFromEnv(env, persisted.log?.file);
 
@@ -148,8 +148,8 @@ function resolveConsoleLogConfigFromEnv(
   env: NodeJS.ProcessEnv,
   persisted: NonNullable<PersistedConfig["log"]>["console"],
 ): NonNullable<PersistedConfig["log"]>["console"] {
-  const level = parseLogLevelEnv(env.ZENTIC_LOG_CONSOLE_LEVEL);
-  const format = parseLogFormatEnv(env.ZENTIC_LOG_CONSOLE_FORMAT);
+  const level = parseLogLevelEnv(env.ZENTLINK_LOG_CONSOLE_LEVEL);
+  const format = parseLogFormatEnv(env.ZENTLINK_LOG_CONSOLE_FORMAT);
   if (level === undefined && format === undefined) return undefined;
   return {
     ...persisted,
@@ -162,10 +162,10 @@ function resolveFileLogConfigFromEnv(
   env: NodeJS.ProcessEnv,
   persisted: NonNullable<PersistedConfig["log"]>["file"],
 ): NonNullable<PersistedConfig["log"]>["file"] {
-  const level = parseLogLevelEnv(env.ZENTIC_LOG_FILE_LEVEL);
-  const filePath = nonEmptyEnv(env.ZENTIC_LOG_FILE_PATH);
-  const maxSize = nonEmptyEnv(env.ZENTIC_LOG_FILE_ROTATE_SIZE);
-  const maxFiles = parsePositiveIntegerEnv(env.ZENTIC_LOG_FILE_ROTATE_COUNT);
+  const level = parseLogLevelEnv(env.ZENTLINK_LOG_FILE_LEVEL);
+  const filePath = nonEmptyEnv(env.ZENTLINK_LOG_FILE_PATH);
+  const maxSize = nonEmptyEnv(env.ZENTLINK_LOG_FILE_ROTATE_SIZE);
+  const maxFiles = parsePositiveIntegerEnv(env.ZENTLINK_LOG_FILE_ROTATE_COUNT);
   const hasRotateOverride = maxSize !== undefined || maxFiles !== undefined;
   if (level === undefined && filePath === undefined && !hasRotateOverride) return undefined;
   return {
@@ -304,18 +304,18 @@ function resolveRelayEndpoints(input: ResolveRelayInput): {
   publicEndpoint: string;
 } {
   const endpoint =
-    input.env.ZENTIC_RELAY_ENDPOINT ??
+    input.env.ZENTLINK_RELAY_ENDPOINT ??
     input.persisted.daemon?.relay?.endpoint ??
     DEFAULT_RELAY_ENDPOINT;
   const publicEndpoint =
-    input.env.ZENTIC_RELAY_PUBLIC_ENDPOINT ??
+    input.env.ZENTLINK_RELAY_PUBLIC_ENDPOINT ??
     input.persisted.daemon?.relay?.publicEndpoint ??
     endpoint;
   return { endpoint, publicEndpoint };
 }
 
 function resolveRelayConfig(input: ResolveRelayInput): ResolvedRelay {
-  const environmentEnabled = parseBooleanEnv(input.env.ZENTIC_RELAY_ENABLED);
+  const environmentEnabled = parseBooleanEnv(input.env.ZENTLINK_RELAY_ENABLED);
   // COMPAT(relayOptInDefault): daemons whose startup config omitted this field
   // retain relay-on removal semantics until 2027-01-31. Modern homes use false.
   const enabled =
@@ -327,12 +327,12 @@ function resolveRelayConfig(input: ResolveRelayInput): ResolvedRelay {
   const useTls =
     input.cliRelayUseTls ??
     resolveTlsFromEnv(
-      input.env.ZENTIC_RELAY_USE_TLS,
+      input.env.ZENTLINK_RELAY_USE_TLS,
       input.persisted.daemon?.relay?.useTls,
       endpoint === DEFAULT_RELAY_ENDPOINT,
     );
   const publicUseTls = resolveTlsFromEnv(
-    input.env.ZENTIC_RELAY_PUBLIC_USE_TLS,
+    input.env.ZENTLINK_RELAY_PUBLIC_USE_TLS,
     input.persisted.daemon?.relay?.publicUseTls,
     useTls,
   );
@@ -360,7 +360,7 @@ function resolveServiceProxyPublicBaseUrl(value: string | null): string | null {
   try {
     return new URL(value).toString().replace(/\/$/, "");
   } catch {
-    throw new Error(`Invalid ZENTIC_SERVICE_PROXY_PUBLIC_BASE_URL: ${value}`);
+    throw new Error(`Invalid ZENTLINK_SERVICE_PROXY_PUBLIC_BASE_URL: ${value}`);
   }
 }
 
@@ -369,20 +369,20 @@ function resolveServiceProxyConfig(
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): ResolvedServiceProxy {
   const enabledShim =
-    parseBooleanEnv(env.ZENTIC_SERVICE_PROXY_ENABLED) ?? persisted.daemon?.serviceProxy?.enabled;
+    parseBooleanEnv(env.ZENTLINK_SERVICE_PROXY_ENABLED) ?? persisted.daemon?.serviceProxy?.enabled;
   // COMPAT(serviceProxyEnabled): added 2026-06-02, remove after 2026-12-02.
   // `enabled=false` used to disable the separate service proxy listener. Localhost
   // service proxying is now always enabled; this only suppresses optional layers.
   const optionalLayersEnabled = enabledShim !== false;
   const publicBaseUrl = optionalLayersEnabled
     ? resolveServiceProxyPublicBaseUrl(
-        env.ZENTIC_SERVICE_PROXY_PUBLIC_BASE_URL ??
+        env.ZENTLINK_SERVICE_PROXY_PUBLIC_BASE_URL ??
           persisted.daemon?.serviceProxy?.publicBaseUrl ??
           null,
       )
     : null;
   const standaloneListen = optionalLayersEnabled
-    ? (env.ZENTIC_SERVICE_PROXY_LISTEN ?? persisted.daemon?.serviceProxy?.listen ?? null)
+    ? (env.ZENTLINK_SERVICE_PROXY_LISTEN ?? persisted.daemon?.serviceProxy?.listen ?? null)
     : null;
 
   return { publicBaseUrl, standaloneListen };
@@ -394,20 +394,20 @@ interface ResolvedWebUi {
 }
 
 function resolveWebUiConfig(
-  zenticHome: string,
+  zentlinkHome: string,
   env: NodeJS.ProcessEnv,
   cli: CliConfigOverrides | undefined,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): ResolvedWebUi {
   const enabled =
     cli?.webUiEnabled ??
-    parseBooleanEnv(env.ZENTIC_WEB_UI_ENABLED) ??
+    parseBooleanEnv(env.ZENTLINK_WEB_UI_ENABLED) ??
     persisted.features?.webUi?.enabled ??
     false;
-  const rawDistDir = env.ZENTIC_WEB_UI_DIST_DIR ?? persisted.features?.webUi?.distDir;
+  const rawDistDir = env.ZENTLINK_WEB_UI_DIST_DIR ?? persisted.features?.webUi?.distDir;
   const trimmedDistDir = rawDistDir?.trim();
   const distDir = trimmedDistDir
-    ? path.resolve(path.isAbsolute(trimmedDistDir) ? trimmedDistDir : zenticHome, trimmedDistDir)
+    ? path.resolve(path.isAbsolute(trimmedDistDir) ? trimmedDistDir : zentlinkHome, trimmedDistDir)
     : BUNDLED_WEB_UI_DIST_DIR;
   return {
     enabled,
@@ -419,7 +419,7 @@ function resolveVoiceLlmConfig(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): ResolvedVoiceLlm {
-  const envVoiceLlmProvider = parseOptionalVoiceLlmProvider(env.ZENTIC_VOICE_LLM_PROVIDER);
+  const envVoiceLlmProvider = parseOptionalVoiceLlmProvider(env.ZENTLINK_VOICE_LLM_PROVIDER);
   const persistedVoiceLlmProvider = parseOptionalVoiceLlmProvider(
     persisted.features?.voiceMode?.llm?.provider,
   );
@@ -434,8 +434,8 @@ function resolveCorsAllowedOrigins(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): string[] {
-  const envCorsOrigins = env.ZENTIC_CORS_ORIGINS
-    ? env.ZENTIC_CORS_ORIGINS.split(",").map((s) => s.trim())
+  const envCorsOrigins = env.ZENTLINK_CORS_ORIGINS
+    ? env.ZENTLINK_CORS_ORIGINS.split(",").map((s) => s.trim())
     : [];
   const persistedCorsOrigins = persisted.daemon?.cors?.allowedOrigins ?? [];
   return Array.from(
@@ -468,13 +468,13 @@ function resolveTrustedProxiesConfig(
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): TrustedProxiesConfig {
   return (
-    parseTrustedProxiesEnv(env.ZENTIC_TRUSTED_PROXIES) ??
+    parseTrustedProxiesEnv(env.ZENTLINK_TRUSTED_PROXIES) ??
     persisted.daemon?.trustedProxies ??
     DEFAULT_TRUSTED_PROXIES
   );
 }
 
-// ZENTIC_LISTEN can be:
+// ZENTLINK_LISTEN can be:
 // - host:port (TCP)
 // - /path/to/socket (Unix socket)
 // - unix:///path/to/socket (Unix socket)
@@ -486,7 +486,7 @@ function resolveListenAddress(
 ): string {
   return (
     cli?.listen ??
-    env.ZENTIC_LISTEN ??
+    env.ZENTLINK_LISTEN ??
     persisted.daemon?.listen ??
     `127.0.0.1:${env.PORT ?? DEFAULT_PORT}`
   );
@@ -495,8 +495,8 @@ function resolveListenAddress(
 function resolveAuthConfig(
   env: NodeJS.ProcessEnv,
   persisted: ReturnType<typeof loadPersistedConfig>,
-): ZenticDaemonConfig["auth"] {
-  const envPassword = env.ZENTIC_PASSWORD?.trim();
+): ZentlinkDaemonConfig["auth"] {
+  const envPassword = env.ZENTLINK_PASSWORD?.trim();
   if (envPassword) {
     return { password: hashDaemonPassword(envPassword) };
   }
@@ -506,7 +506,7 @@ function resolveAuthConfig(
 }
 
 function resolveWorktreesRoot(
-  zenticHome: string,
+  zentlinkHome: string,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): string | undefined {
   const configuredRoot = persisted.worktrees?.root?.trim();
@@ -517,7 +517,7 @@ function resolveWorktreesRoot(
   const expandedRoot = expandTilde(configuredRoot);
   return path.isAbsolute(expandedRoot)
     ? path.resolve(expandedRoot)
-    : path.resolve(zenticHome, expandedRoot);
+    : path.resolve(zentlinkHome, expandedRoot);
 }
 
 function resolveAppendSystemPrompt(persisted: ReturnType<typeof loadPersistedConfig>): string {
@@ -560,11 +560,11 @@ function resolveStaticLoadConfigSettings(
     ...resolveProfileLists(persisted),
     hostnames: mergeHostnames([
       persisted.daemon?.hostnames,
-      parseHostnamesEnv(env.ZENTIC_HOSTNAMES ?? env.ZENTIC_ALLOWED_HOSTS),
+      parseHostnamesEnv(env.ZENTLINK_HOSTNAMES ?? env.ZENTLINK_ALLOWED_HOSTS),
       cli?.hostnames,
     ]),
     trustedProxies: resolveTrustedProxiesConfig(env, persisted),
-    appBaseUrl: env.ZENTIC_APP_BASE_URL ?? persisted.app?.baseUrl ?? DEFAULT_APP_BASE_URL,
+    appBaseUrl: env.ZENTLINK_APP_BASE_URL ?? persisted.app?.baseUrl ?? DEFAULT_APP_BASE_URL,
   };
 }
 
@@ -576,7 +576,7 @@ interface ResolveConfigFromPersistedOptions {
 
 // Startup values, including authentication, never enter runtime settings resolution.
 export type ResolvedDaemonSettings = Pick<
-  ZenticDaemonConfig,
+  ZentlinkDaemonConfig,
   | "corsAllowedOrigins"
   | "hostnames"
   | "trustedProxies"
@@ -605,10 +605,10 @@ export type ResolvedDaemonSettings = Pick<
 >;
 
 export function resolveConfigFromPersisted(
-  zenticHome: string,
+  zentlinkHome: string,
   persisted: PersistedConfig,
   options?: ResolveConfigFromPersistedOptions,
-): ZenticDaemonConfig {
+): ZentlinkDaemonConfig {
   const env = configurationEnvironment(options?.env ?? process.env);
   const cli = options?.cli;
   const relayEnabledFallback =
@@ -621,19 +621,19 @@ export function resolveConfigFromPersisted(
     cliRelayUseTls: cli?.relayUseTls,
     enabledFallback: relayEnabledFallback,
   });
-  const { openai, speech } = resolveSpeechConfig({ zenticHome, env, persisted });
+  const { openai, speech } = resolveSpeechConfig({ zentlinkHome, env, persisted });
   const voiceLlm = resolveVoiceLlmConfig(env, persisted);
   return {
     ...settings,
     listen: resolveListenAddress(env, cli, persisted),
-    zenticHome,
-    desktopManaged: env.ZENTIC_DESKTOP_MANAGED === "1",
-    worktreesRoot: resolveWorktreesRoot(zenticHome, persisted),
+    zentlinkHome,
+    desktopManaged: env.ZENTLINK_DESKTOP_MANAGED === "1",
+    worktreesRoot: resolveWorktreesRoot(zentlinkHome, persisted),
     pluginRegistries: persisted.pluginRegistries,
-    pluginRegistryUrl: env.ZENTIC_PLUGIN_REGISTRY,
+    pluginRegistryUrl: env.ZENTLINK_PLUGIN_REGISTRY,
     mcpDebug: env.MCP_DEBUG === "1",
-    isDev: resolveZenticNodeEnv(env) === "development",
-    agentStoragePath: path.join(zenticHome, "agents"),
+    isDev: resolveZentlinkNodeEnv(env) === "development",
+    agentStoragePath: path.join(zentlinkHome, "agents"),
     staticDir: "public",
     agentClients: {},
     relayEnabledMutable: relay.enabledMutable,
@@ -642,7 +642,7 @@ export function resolveConfigFromPersisted(
     relayUseTls: relay.useTls,
     relayPublicUseTls: relay.publicUseTls,
     serviceProxy: resolveServiceProxyConfig(env, persisted),
-    webUi: resolveWebUiConfig(zenticHome, env, cli, persisted),
+    webUi: resolveWebUiConfig(zentlinkHome, env, cli, persisted),
     auth: resolveAuthConfig(env, persisted),
     openai,
     speech,
@@ -697,11 +697,11 @@ export function resolveReloadableConfig(
 }
 
 export function loadConfig(
-  zenticHome: string,
+  zentlinkHome: string,
   options?: Omit<ResolveConfigFromPersistedOptions, "relayEnabledFallback">,
-): ZenticDaemonConfig {
-  const persisted = loadPersistedConfig(zenticHome);
-  return resolveConfigFromPersisted(zenticHome, persisted, options);
+): ZentlinkDaemonConfig {
+  const persisted = loadPersistedConfig(zentlinkHome);
+  return resolveConfigFromPersisted(zentlinkHome, persisted, options);
 }
 
 function parsePositiveGitOverride(value: string | undefined): boolean {
@@ -740,26 +740,28 @@ function resolveCoreDaemonOverridePaths(
   cli: CliConfigOverrides | undefined,
 ): string[] {
   const paths: string[] = [];
-  if (cli?.listen !== undefined || env.ZENTIC_LISTEN !== undefined) {
+  if (cli?.listen !== undefined || env.ZENTLINK_LISTEN !== undefined) {
     paths.push("daemon.listen");
   }
   if (cli?.mcpEnabled !== undefined) paths.push("daemon.mcp.enabled");
   if (cli?.mcpInjectIntoAgents !== undefined) paths.push("daemon.mcp.injectIntoAgents");
   // Hostname sources append instead of replacing one another, so a launch value
   // does not prevent a persisted hostname edit from taking effect.
-  if (parseTrustedProxiesEnv(env.ZENTIC_TRUSTED_PROXIES) !== undefined) {
+  if (parseTrustedProxiesEnv(env.ZENTLINK_TRUSTED_PROXIES) !== undefined) {
     paths.push("daemon.trustedProxies");
   }
-  if (parsePositiveGitOverride(env.ZENTIC_GIT_MAX_PROCESSES_PER_SECOND)) {
+  if (parsePositiveGitOverride(env.ZENTLINK_GIT_MAX_PROCESSES_PER_SECOND)) {
     paths.push("daemon.git.maxProcessesPerSecond");
   }
   if (
-    parsePositiveGitOverride(env.ZENTIC_GIT_MAX_PROCESS_CONCURRENCY ?? env.ZENTIC_GIT_CONCURRENCY)
+    parsePositiveGitOverride(
+      env.ZENTLINK_GIT_MAX_PROCESS_CONCURRENCY ?? env.ZENTLINK_GIT_CONCURRENCY,
+    )
   ) {
     paths.push("daemon.git.maxProcessConcurrency");
   }
-  if (env.ZENTIC_APP_BASE_URL !== undefined) paths.push("app.baseUrl");
-  if (env.ZENTIC_PASSWORD?.trim()) paths.push("daemon.auth.password");
+  if (env.ZENTLINK_APP_BASE_URL !== undefined) paths.push("app.baseUrl");
+  if (env.ZENTLINK_PASSWORD?.trim()) paths.push("daemon.auth.password");
   return paths;
 }
 
@@ -768,17 +770,20 @@ function resolveRelayOverridePaths(
   cli: CliConfigOverrides | undefined,
 ): string[] {
   const paths: string[] = [];
-  if (cli?.relayEnabled !== undefined || parseBooleanEnv(env.ZENTIC_RELAY_ENABLED) !== undefined) {
+  if (
+    cli?.relayEnabled !== undefined ||
+    parseBooleanEnv(env.ZENTLINK_RELAY_ENABLED) !== undefined
+  ) {
     paths.push("daemon.relay.enabled");
   }
-  if (env.ZENTIC_RELAY_ENDPOINT !== undefined) paths.push("daemon.relay.endpoint");
-  if (env.ZENTIC_RELAY_PUBLIC_ENDPOINT !== undefined) {
+  if (env.ZENTLINK_RELAY_ENDPOINT !== undefined) paths.push("daemon.relay.endpoint");
+  if (env.ZENTLINK_RELAY_PUBLIC_ENDPOINT !== undefined) {
     paths.push("daemon.relay.publicEndpoint");
   }
-  if (cli?.relayUseTls !== undefined || env.ZENTIC_RELAY_USE_TLS !== undefined) {
+  if (cli?.relayUseTls !== undefined || env.ZENTLINK_RELAY_USE_TLS !== undefined) {
     paths.push("daemon.relay.useTls");
   }
-  if (env.ZENTIC_RELAY_PUBLIC_USE_TLS !== undefined) {
+  if (env.ZENTLINK_RELAY_PUBLIC_USE_TLS !== undefined) {
     paths.push("daemon.relay.publicUseTls");
   }
   return paths;
@@ -789,40 +794,43 @@ function resolveServiceAndWebUiOverridePaths(
   cli: CliConfigOverrides | undefined,
 ): string[] {
   const paths: string[] = [];
-  const serviceProxyEnabled = parseBooleanEnv(env.ZENTIC_SERVICE_PROXY_ENABLED);
+  const serviceProxyEnabled = parseBooleanEnv(env.ZENTLINK_SERVICE_PROXY_ENABLED);
   if (serviceProxyEnabled !== undefined) paths.push("daemon.serviceProxy.enabled");
-  if (env.ZENTIC_SERVICE_PROXY_LISTEN !== undefined || serviceProxyEnabled === false) {
+  if (env.ZENTLINK_SERVICE_PROXY_LISTEN !== undefined || serviceProxyEnabled === false) {
     paths.push("daemon.serviceProxy.listen");
   }
-  if (env.ZENTIC_SERVICE_PROXY_PUBLIC_BASE_URL !== undefined || serviceProxyEnabled === false) {
+  if (env.ZENTLINK_SERVICE_PROXY_PUBLIC_BASE_URL !== undefined || serviceProxyEnabled === false) {
     paths.push("daemon.serviceProxy.publicBaseUrl");
   }
 
-  if (cli?.webUiEnabled !== undefined || parseBooleanEnv(env.ZENTIC_WEB_UI_ENABLED) !== undefined) {
+  if (
+    cli?.webUiEnabled !== undefined ||
+    parseBooleanEnv(env.ZENTLINK_WEB_UI_ENABLED) !== undefined
+  ) {
     paths.push("features.webUi.enabled");
   }
-  if (env.ZENTIC_WEB_UI_DIST_DIR !== undefined) paths.push("features.webUi.distDir");
+  if (env.ZENTLINK_WEB_UI_DIST_DIR !== undefined) paths.push("features.webUi.distDir");
   return paths;
 }
 
 function resolveLogOverrideControlledPaths(env: NodeJS.ProcessEnv): string[] {
   const paths: string[] = [];
-  if (parseLogLevelEnv(env.ZENTIC_LOG_LEVEL ?? env.ZENTIC_LOG) !== undefined) {
+  if (parseLogLevelEnv(env.ZENTLINK_LOG_LEVEL ?? env.ZENTLINK_LOG) !== undefined) {
     paths.push("log.level");
   }
-  if (parseLogFormatEnv(env.ZENTIC_LOG_FORMAT) !== undefined) paths.push("log.format");
-  if (parseLogLevelEnv(env.ZENTIC_LOG_CONSOLE_LEVEL) !== undefined) {
+  if (parseLogFormatEnv(env.ZENTLINK_LOG_FORMAT) !== undefined) paths.push("log.format");
+  if (parseLogLevelEnv(env.ZENTLINK_LOG_CONSOLE_LEVEL) !== undefined) {
     paths.push("log.console.level");
   }
-  if (parseLogFormatEnv(env.ZENTIC_LOG_CONSOLE_FORMAT) !== undefined) {
+  if (parseLogFormatEnv(env.ZENTLINK_LOG_CONSOLE_FORMAT) !== undefined) {
     paths.push("log.console.format");
   }
-  if (parseLogLevelEnv(env.ZENTIC_LOG_FILE_LEVEL) !== undefined) paths.push("log.file.level");
-  if (nonEmptyEnv(env.ZENTIC_LOG_FILE_PATH) !== undefined) paths.push("log.file.path");
-  if (nonEmptyEnv(env.ZENTIC_LOG_FILE_ROTATE_SIZE) !== undefined) {
+  if (parseLogLevelEnv(env.ZENTLINK_LOG_FILE_LEVEL) !== undefined) paths.push("log.file.level");
+  if (nonEmptyEnv(env.ZENTLINK_LOG_FILE_PATH) !== undefined) paths.push("log.file.path");
+  if (nonEmptyEnv(env.ZENTLINK_LOG_FILE_ROTATE_SIZE) !== undefined) {
     paths.push("log.file.rotate.maxSize");
   }
-  if (parsePositiveIntegerEnv(env.ZENTIC_LOG_FILE_ROTATE_COUNT) !== undefined) {
+  if (parsePositiveIntegerEnv(env.ZENTLINK_LOG_FILE_ROTATE_COUNT) !== undefined) {
     paths.push("log.file.rotate.maxFiles");
   }
   return paths;
@@ -833,8 +841,8 @@ function resolveSpeechOverrideControlledPaths(
   persisted: PersistedConfig,
 ): string[] {
   const paths = Object.keys(readSpeechSettings(persisted, env).envOverrides);
-  if (env.ZENTIC_VOICE_LLM_PROVIDER !== undefined) paths.push("features.voiceMode.llm.provider");
-  if (env.ZENTIC_LOCAL_MODELS_DIR !== undefined) paths.push("providers.local.modelsDir");
+  if (env.ZENTLINK_VOICE_LLM_PROVIDER !== undefined) paths.push("features.voiceMode.llm.provider");
+  if (env.ZENTLINK_LOCAL_MODELS_DIR !== undefined) paths.push("providers.local.modelsDir");
   return paths;
 }
 

@@ -43,7 +43,7 @@ describe("resolveWorkspaceMapKeyByIdentity", () => {
         "workspace-1",
         createWorkspace({
           id: "workspace-1",
-          workspaceDirectory: "/repo/.zentic/worktrees/feature",
+          workspaceDirectory: "/repo/.zentlink/worktrees/feature",
         }),
       ],
     ]);

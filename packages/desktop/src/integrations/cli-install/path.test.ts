@@ -9,10 +9,10 @@ describe("cli-install-path", () => {
       resolveCliInstallSourcePath({
         platform: "darwin",
         isPackaged: true,
-        executablePath: "/Applications/Zentic.app/Contents/MacOS/Zentic",
-        shimPath: "/Applications/Zentic.app/Contents/Resources/bin/zentic",
+        executablePath: "/Applications/Zentlink.app/Contents/MacOS/Zentlink",
+        shimPath: "/Applications/Zentlink.app/Contents/Resources/bin/zentlink",
       }),
-    ).toBe("/Applications/Zentic.app/Contents/Resources/bin/zentic");
+    ).toBe("/Applications/Zentlink.app/Contents/Resources/bin/zentlink");
   });
 
   it("prefers the original AppImage path on linux", () => {
@@ -20,11 +20,11 @@ describe("cli-install-path", () => {
       resolveCliInstallSourcePath({
         platform: "linux",
         isPackaged: true,
-        executablePath: "/tmp/.mount_zentic123/zentic",
-        shimPath: "/tmp/.mount_zentic123/resources/bin/zentic",
-        appImagePath: "/home/user/Applications/Zentic.AppImage",
+        executablePath: "/tmp/.mount_zentlink123/zentlink",
+        shimPath: "/tmp/.mount_zentlink123/resources/bin/zentlink",
+        appImagePath: "/home/user/Applications/Zentlink.AppImage",
       }),
-    ).toBe("/home/user/Applications/Zentic.AppImage");
+    ).toBe("/home/user/Applications/Zentlink.AppImage");
   });
 
   it("uses the bundled shim for packaged linux installs outside an AppImage", () => {
@@ -32,10 +32,10 @@ describe("cli-install-path", () => {
       resolveCliInstallSourcePath({
         platform: "linux",
         isPackaged: true,
-        executablePath: "/opt/Zentic/Zentic",
-        shimPath: "/opt/Zentic/resources/bin/zentic",
+        executablePath: "/opt/Zentlink/Zentlink",
+        shimPath: "/opt/Zentlink/resources/bin/zentlink",
       }),
-    ).toBe("/opt/Zentic/resources/bin/zentic");
+    ).toBe("/opt/Zentlink/resources/bin/zentlink");
   });
 
   it("falls back to the shim on windows and in development", () => {
@@ -43,25 +43,26 @@ describe("cli-install-path", () => {
       resolveCliInstallSourcePath({
         platform: "win32",
         isPackaged: true,
-        executablePath: "C:\\Users\\user\\AppData\\Local\\Programs\\Zentic\\Zentic.exe",
-        shimPath: "C:\\Users\\user\\AppData\\Local\\Programs\\Zentic\\resources\\bin\\zentic.cmd",
+        executablePath: "C:\\Users\\user\\AppData\\Local\\Programs\\Zentlink\\Zentlink.exe",
+        shimPath:
+          "C:\\Users\\user\\AppData\\Local\\Programs\\Zentlink\\resources\\bin\\zentlink.cmd",
       }),
-    ).toBe("C:\\Users\\user\\AppData\\Local\\Programs\\Zentic\\resources\\bin\\zentic.cmd");
+    ).toBe("C:\\Users\\user\\AppData\\Local\\Programs\\Zentlink\\resources\\bin\\zentlink.cmd");
 
     expect(
       resolveCliInstallSourcePath({
         platform: "linux",
         isPackaged: false,
-        executablePath: "/opt/Zentic/zentic",
-        shimPath: "/opt/Zentic/resources/bin/zentic",
+        executablePath: "/opt/Zentlink/zentlink",
+        shimPath: "/opt/Zentlink/resources/bin/zentlink",
       }),
-    ).toBe("/opt/Zentic/resources/bin/zentic");
+    ).toBe("/opt/Zentlink/resources/bin/zentlink");
   });
 });
 
 describe("CLI executable selection", () => {
   const resolveWorkspaceCli = () =>
-    createRequire(import.meta.url).resolve("@getzentic/cli/bin/zentic");
+    createRequire(import.meta.url).resolve("@getzentlink/cli/bin/zentlink");
 
   it("uses the workspace CLI for an unpackaged Electron launcher", () => {
     expect(
@@ -79,17 +80,17 @@ describe("CLI executable selection", () => {
       resolveCliShimPath({
         platform: "linux",
         isPackaged: true,
-        executablePath: "/opt/Zentic/zentic",
+        executablePath: "/opt/Zentlink/zentlink",
         resolveWorkspaceCli,
       }),
-    ).toBe(path.join("/opt/Zentic", "resources", "bin", "zentic"));
+    ).toBe(path.join("/opt/Zentlink", "resources", "bin", "zentlink"));
     expect(
       resolveCliShimPath({
         platform: "darwin",
         isPackaged: true,
-        executablePath: "/Applications/Zentic.app/Contents/MacOS/Zentic",
+        executablePath: "/Applications/Zentlink.app/Contents/MacOS/Zentlink",
         resolveWorkspaceCli,
       }),
-    ).toBe(path.join("/Applications/Zentic.app", "Contents", "Resources", "bin", "zentic"));
+    ).toBe(path.join("/Applications/Zentlink.app", "Contents", "Resources", "bin", "zentlink"));
   });
 });

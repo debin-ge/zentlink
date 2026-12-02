@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { AgentCapabilityFlags } from "@getzentic/protocol/agent-types";
+import type { AgentCapabilityFlags } from "@getzentlink/protocol/agent-types";
 
 export type RewindMode = "conversation" | "files" | "both";
 

@@ -4,7 +4,7 @@ import type {
   ProviderModel,
   ProviderMode,
   ProviderStatus,
-} from "@getzentic/plugin/server/provider";
+} from "@getzentlink/plugin/server/provider";
 import { probe } from "./process.js";
 import { AntigravityError } from "./wire.js";
 
@@ -15,7 +15,7 @@ const modes: readonly ProviderMode[] = [
     colorTier: "dangerous",
     label: "Full access",
     description:
-      "Antigravity cannot ask for permission when another app drives it. Zentic starts it with --dangerously-skip-permissions.",
+      "Antigravity cannot ask for permission when another app drives it. Zentlink starts it with --dangerously-skip-permissions.",
     isUnattended: true,
   },
 ];

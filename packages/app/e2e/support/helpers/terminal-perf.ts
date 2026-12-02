@@ -17,7 +17,7 @@ export async function getTerminalBufferText(page: Page): Promise<string> {
   return page.evaluate(() => {
     const term = (
       window as Window & {
-        __zenticTerminal?: {
+        __zentlinkTerminal?: {
           buffer: {
             active: {
               length: number;
@@ -27,7 +27,7 @@ export async function getTerminalBufferText(page: Page): Promise<string> {
           onWriteParsed: (cb: () => void) => { dispose: () => void };
         };
       }
-    ).__zenticTerminal;
+    ).__zentlinkTerminal;
     if (!term) {
       return "";
     }
@@ -129,13 +129,13 @@ export interface LatencySample {
 export async function measureKeystrokeLatency(page: Page, char: string): Promise<number> {
   await page.evaluate(() => {
     const win = window as Window & {
-      __zenticTerminal?: { onWriteParsed: (cb: () => void) => { dispose: () => void } };
+      __zentlinkTerminal?: { onWriteParsed: (cb: () => void) => { dispose: () => void } };
       __perfKeystroke?: { promise: Promise<number> | null };
     };
-    if (!win.__zenticTerminal) {
-      throw new Error("__zenticTerminal not available");
+    if (!win.__zentlinkTerminal) {
+      throw new Error("__zentlinkTerminal not available");
     }
-    const term = win.__zenticTerminal;
+    const term = win.__zentlinkTerminal;
 
     const state = (win.__perfKeystroke = {
       promise: null as Promise<number> | null,
@@ -214,7 +214,7 @@ export async function expectTerminalCursor(
   expected: { shape: "bar" | "underline"; blinking: boolean },
 ): Promise<void> {
   const observed = await page.evaluate(async () => {
-    const terminal = (window as Window & { __zenticTerminal?: Terminal }).__zenticTerminal;
+    const terminal = (window as Window & { __zentlinkTerminal?: Terminal }).__zentlinkTerminal;
     if (!terminal) throw new Error("Terminal did not mount");
     const source = Array.from(document.querySelectorAll(".xterm-screen canvas")).find(
       (canvas): canvas is HTMLCanvasElement =>

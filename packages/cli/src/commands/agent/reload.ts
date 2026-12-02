@@ -59,7 +59,7 @@ export async function reloadAgent(
     const error: CommandError = {
       code: "MISSING_AGENT_ID",
       message: "Agent ID is required",
-      details: "Usage: zentic agent reload <id-or-name>",
+      details: "Usage: zentlink agent reload <id-or-name>",
     };
     throw error;
   }
@@ -72,7 +72,7 @@ export async function reloadAgent(
       const error: CommandError = {
         code: "AGENT_NOT_FOUND",
         message: `Agent not found: ${agentIdArg}`,
-        details: 'Use "zentic ls" to list available agents',
+        details: 'Use "zentlink ls" to list available agents',
       };
       throw error;
     }

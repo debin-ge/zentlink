@@ -50,7 +50,7 @@ jobs:
 
       - name: Unit tests
         run: |
-          npm run test --workspace=@getzentic/protocol
-          npm run test --workspace=@getzentic/client
-          npm run test:unit --workspace=@getzentic/server
-          npm run test:unit --workspace=@getzentic/cli
+          npm run test --workspace=@getzentlink/protocol
+          npm run test --workspace=@getzentlink/client
+          npm run test:unit --workspace=@getzentlink/server
+          npm run test:unit --workspace=@getzentlink/cli

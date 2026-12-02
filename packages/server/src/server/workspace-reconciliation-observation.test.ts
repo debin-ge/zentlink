@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { ProjectCheckoutLitePayload } from "@getzentic/protocol/messages";
+import type { ProjectCheckoutLitePayload } from "@getzentlink/protocol/messages";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../test-utils/test-logger.js";
@@ -257,7 +257,7 @@ class ObservedPlacements {
       currentBranch: branch,
       remoteUrl: null,
       worktreeRoot: rootPath,
-      isZenticOwnedWorktree: false,
+      isZentlinkOwnedWorktree: false,
       mainRepoRoot: null,
     });
   }
@@ -380,7 +380,7 @@ class ObservedPlacements {
         currentBranch: null,
         remoteUrl: null,
         worktreeRoot: null,
-        isZenticOwnedWorktree: false,
+        isZentlinkOwnedWorktree: false,
         mainRepoRoot: null,
       }
     );

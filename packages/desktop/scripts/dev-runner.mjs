@@ -144,8 +144,8 @@ spawnChild("metro", "npx", ["expo", "start", "--port", String(expoPort)], {
     ...colorEnv,
     BROWSER: "none",
     APP_VARIANT: "development",
-    EXPO_PUBLIC_ZENTIC_DEV_BUILD_LABEL: devBuildLabel,
-    ZENTIC_WEB_PLATFORM: "electron",
+    EXPO_PUBLIC_ZENTLINK_DEV_BUILD_LABEL: devBuildLabel,
+    ZENTLINK_WEB_PLATFORM: "electron",
   },
 });
 

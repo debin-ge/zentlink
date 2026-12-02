@@ -4,8 +4,8 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $env:PATH = "$ScriptDir\..\node_modules\.bin;$env:PATH"
 
-# Derive ZENTIC_HOME: stable name for worktrees, temporary dir otherwise
-if (-not $env:ZENTIC_HOME) {
+# Derive ZENTLINK_HOME: stable name for worktrees, temporary dir otherwise
+if (-not $env:ZENTLINK_HOME) {
     $GitDir = git rev-parse --git-dir 2>$null
     $GitCommonDir = git rev-parse --git-common-dir 2>$null
 
@@ -13,31 +13,31 @@ if (-not $env:ZENTIC_HOME) {
         # Inside a worktree — derive a stable home from the worktree name
         $WorktreeRoot = git rev-parse --show-toplevel
         $WorktreeName = (Split-Path -Leaf $WorktreeRoot).ToLower() -replace '[^a-z0-9-]', '-' -replace '-+', '-' -replace '^-|-$', ''
-        $env:ZENTIC_HOME = "$env:USERPROFILE\.zentic-$WorktreeName"
-        New-Item -ItemType Directory -Force -Path $env:ZENTIC_HOME | Out-Null
+        $env:ZENTLINK_HOME = "$env:USERPROFILE\.zentlink-$WorktreeName"
+        New-Item -ItemType Directory -Force -Path $env:ZENTLINK_HOME | Out-Null
     } else {
-        $env:ZENTIC_HOME = Join-Path ([System.IO.Path]::GetTempPath()) "zentic-dev-$([System.Guid]::NewGuid().ToString('N').Substring(0,6))"
-        New-Item -ItemType Directory -Force -Path $env:ZENTIC_HOME | Out-Null
+        $env:ZENTLINK_HOME = Join-Path ([System.IO.Path]::GetTempPath()) "zentlink-dev-$([System.Guid]::NewGuid().ToString('N').Substring(0,6))"
+        New-Item -ItemType Directory -Force -Path $env:ZENTLINK_HOME | Out-Null
         # Register cleanup on exit
-        $TempZenticHome = $env:ZENTIC_HOME
+        $TempZentlinkHome = $env:ZENTLINK_HOME
         Register-EngineEvent PowerShell.Exiting -Action {
-            Remove-Item -Recurse -Force $TempZenticHome -ErrorAction SilentlyContinue
+            Remove-Item -Recurse -Force $TempZentlinkHome -ErrorAction SilentlyContinue
         } | Out-Null
     }
 }
 
 # Share speech models with the main install to avoid duplicate downloads
-if (-not $env:ZENTIC_LOCAL_MODELS_DIR) {
-    $env:ZENTIC_LOCAL_MODELS_DIR = "$env:USERPROFILE\.zentic\models\local-speech"
-    New-Item -ItemType Directory -Force -Path $env:ZENTIC_LOCAL_MODELS_DIR | Out-Null
+if (-not $env:ZENTLINK_LOCAL_MODELS_DIR) {
+    $env:ZENTLINK_LOCAL_MODELS_DIR = "$env:USERPROFILE\.zentlink\models\local-speech"
+    New-Item -ItemType Directory -Force -Path $env:ZENTLINK_LOCAL_MODELS_DIR | Out-Null
 }
 
 Write-Host @"
 ======================================================
-  Zentic Dev (Windows)
+  Zentlink Dev (Windows)
 ======================================================
-  Home:    $($env:ZENTIC_HOME)
-  Models:  $($env:ZENTIC_LOCAL_MODELS_DIR)
+  Home:    $($env:ZENTLINK_HOME)
+  Models:  $($env:ZENTLINK_LOCAL_MODELS_DIR)
   Daemon:  localhost:6768
 ======================================================
 "@
@@ -45,13 +45,13 @@ Write-Host @"
 # Allow any origin in dev so Electron on random ports all work.
 # SECURITY: wildcard CORS is unsafe in production — only acceptable here because
 # the daemon binds to localhost and this script is never used for production.
-$env:ZENTIC_CORS_ORIGINS = "*"
+$env:ZENTLINK_CORS_ORIGINS = "*"
 
 # Configure the app to auto-connect to this daemon on localhost
 $env:APP_VARIANT = "development"
 $env:EXPO_PUBLIC_LOCAL_DAEMON = "localhost:6768"
-$env:EXPO_PUBLIC_ZENTIC_DEV_BUILD_LABEL = (git branch --show-current).Trim()
-$env:ZENTIC_LISTEN = "127.0.0.1:6768"
+$env:EXPO_PUBLIC_ZENTLINK_DEV_BUILD_LABEL = (git branch --show-current).Trim()
+$env:ZENTLINK_LISTEN = "127.0.0.1:6768"
 $env:BROWSER = "none"
 
 # Run both with concurrently

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Modal, TextInput, ScrollView } from "@getzentic/plugin/client/ui";
-import { useTranslation, type PluginSurfaceProps } from "@getzentic/plugin/client";
+import { Modal, TextInput, ScrollView } from "@getzentlink/plugin/client/ui";
+import { useTranslation, type PluginSurfaceProps } from "@getzentlink/plugin/client";
 import { messages } from "./messages";
 
 function useStyles(theme: PluginSurfaceProps["theme"], compact: boolean) {

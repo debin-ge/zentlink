@@ -2,8 +2,11 @@ import type {
   AgentStreamEventPayload,
   ProviderSubagentDescriptorPayload,
   SessionOutboundMessage,
-} from "@getzentic/protocol/messages";
-import { DaemonConnectionError, type DaemonClient } from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/protocol/messages";
+import {
+  DaemonConnectionError,
+  type DaemonClient,
+} from "@getzentlink/client/internal/daemon-client";
 import { create } from "zustand";
 import { applyStreamEvent } from "@/types/stream";
 import {
@@ -12,7 +15,7 @@ import {
   type TimelineCursor,
 } from "@/timeline/session-stream-reducers";
 import type { StreamItem } from "@/types/stream";
-import type { AgentLifecycleStatus } from "@getzentic/protocol/agent-lifecycle";
+import type { AgentLifecycleStatus } from "@getzentlink/protocol/agent-lifecycle";
 
 export interface ProviderSubagentTimelineState {
   tail: StreamItem[];

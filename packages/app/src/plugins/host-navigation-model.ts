@@ -1,4 +1,4 @@
-import type { PluginSurfaceProps } from "@getzentic/plugin/client";
+import type { PluginSurfaceProps } from "@getzentlink/plugin/client";
 import type { NavigateToWorkspaceInput } from "@/stores/navigation-active-workspace-store";
 import { isHttpUrl } from "@/utils/http-url";
 

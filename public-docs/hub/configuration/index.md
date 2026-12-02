@@ -8,22 +8,22 @@ category: Hub
 
 # Hub configuration
 
-Each organization trigger is one self-contained YAML file. Keep triggers in your repository and deploy them with `zentic hub deploy`:
+Each organization trigger is one self-contained YAML file. Keep triggers in your repository and deploy them with `zentlink hub deploy`:
 
 ```text
-.zentic/
+.zentlink/
 └── triggers/
     └── <trigger>.yml
 ```
 
 ## Generated starter trigger
 
-Run `zentic hub init` from the repository the agent should work in. Setup selects an app connection and an available agent runtime, asks which user may trigger it, validates the result, and writes one file. It then asks whether to deploy. Interactive `zentic hub login` connects the daemon and points to this command; it does not write trigger files.
+Run `zentlink hub init` from the repository the agent should work in. Setup selects an app connection and an available agent runtime, asks which user may trigger it, validates the result, and writes one file. It then asks whether to deploy. Interactive `zentlink hub login` connects the daemon and points to this command; it does not write trigger files.
 
 For a Slack connection named `my-team`, the generated document looks like this:
 
 ```yaml
-# .zentic/triggers/slack-help.yml
+# .zentlink/triggers/slack-help.yml
 name: slack-help
 enabled: true
 on:
@@ -48,7 +48,7 @@ run:
     Answer with hub.reply, then complete this request and call hub.finish_execution when done.
 
     <user-prompt>
-    ${{ zentic.prompt }}
+    ${{ zentlink.prompt }}
     </user-prompt>
   outputs:
     slack.reply:
@@ -60,7 +60,7 @@ run:
 
 `continuation.mode: conversation` keeps follow-ups in the same provider conversation on the same agent. The prompt asks the agent to reply and then call `hub.finish_execution`; replying alone does not finish the execution.
 
-A Discord starter uses `discord.mention`, your Discord user ID, and `discord.reply`. A GitHub starter uses `github.issue_comment`, restricts the repository to the current GitHub remote, and requires both `@zentic` and your GitHub username. GitHub's starter has no explicit reply output declaration.
+A Discord starter uses `discord.mention`, your Discord user ID, and `discord.reply`. A GitHub starter uses `github.issue_comment`, restricts the repository to the current GitHub remote, and requires both `@zentlink` and your GitHub username. GitHub's starter has no explicit reply output declaration.
 
 Setup asks before replacing the selected trigger file. It preserves other triggers and any existing legacy bundle. Read [Hub security](/docs/hub/security) before widening `from_users` or the agent's authority.
 
@@ -86,42 +86,42 @@ Use a positive duration in `ms`, `s`, `m`, or `h`, up to `24h`. Omitting the fie
 Run from the repository root:
 
 ```sh
-zentic hub login https://hub.example.com
-zentic hub deploy --dry-run
-zentic hub deploy
+zentlink hub login https://hub.example.com
+zentlink hub deploy --dry-run
+zentlink hub deploy
 ```
 
-Both deploy commands discover direct `.zentic/triggers/*.yml` files in deterministic path order. The CLI rejects nested files, `.yaml` extensions, symlinked trigger paths, and unreadable files. It does not search parent directories.
+Both deploy commands discover direct `.zentlink/triggers/*.yml` files in deterministic path order. The CLI rejects nested files, `.yaml` extensions, symlinked trigger paths, and unreadable files. It does not search parent directories.
 
 Dry-run validates each document against Hub without storing a revision. Deployment validates all documents first, then installs them one at a time through the organization trigger API. Installation creates or updates a trigger by its YAML `name`. If a later install fails, the error lists the files already installed; those revisions remain active. Errors name paths without printing file contents or credentials.
 
 Origin precedence:
 
 1. `--hub`
-2. `ZENTIC_HUB_URL`
+2. `ZENTLINK_HUB_URL`
 3. Active stored login
 4. `https://hub.zentic.sh`
 
 Credential precedence:
 
 1. `--api-key`
-2. `ZENTIC_HUB_API_KEY`
+2. `ZENTLINK_HUB_API_KEY`
 3. Stored login for the exact resolved origin
 
 Flags and environment keys are not stored. Endpoint and credential behavior is unchanged between deploy and dry-run.
 
 ## Legacy project bundles
 
-Existing project bundles use `.zentic/hub.yml`, direct `.zentic/workflows/*.yml` files, and referenced files below `.zentic/workflows/partials/`. `hub.yml` owns named environments and agents; each workflow owns its trigger and ordered steps.
+Existing project bundles use `.zentlink/hub.yml`, direct `.zentlink/workflows/*.yml` files, and referenced files below `.zentlink/workflows/partials/`. `hub.yml` owns named environments and agents; each workflow owns its trigger and ordered steps.
 
 Select the legacy deployment path explicitly:
 
 ```sh
-zentic hub deploy --project my-project --dry-run
-zentic hub deploy --project my-project
+zentlink hub deploy --project my-project --dry-run
+zentlink hub deploy --project my-project
 ```
 
-These commands send the complete bundle through the project configuration API. Dry-run validates without recording or activating a revision. `zentic hub init` does not create or migrate these bundles.
+These commands send the complete bundle through the project configuration API. Dry-run validates without recording or activating a revision. `zentlink hub init` does not create or migrate these bundles.
 
 The following source and revision behavior applies to legacy project bundles.
 

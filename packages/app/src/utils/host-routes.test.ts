@@ -46,8 +46,8 @@ describe("workspace route parsing", () => {
   });
 
   it("decodes non-canonical base64url workspace IDs used by older links", () => {
-    expect(decodeWorkspaceIdFromPathSegment("L2hvbWUvdXNlci9kZXYvemVudGlj")).toBe(
-      "/home/user/dev/zentic",
+    expect(decodeWorkspaceIdFromPathSegment("L2hvbWUvdXNlci9kZXYvemVudGxpbms")).toBe(
+      "/home/user/dev/zentlink",
     );
   });
 

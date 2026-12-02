@@ -5,8 +5,8 @@ import { usePullRequestConnection } from "@/git/pull-request-connection";
 import type {
   CheckoutPrStatusResponse,
   PullRequestTimelineResponse,
-} from "@getzentic/protocol/messages";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/protocol/messages";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 import { useCheckoutPrStatusQuery } from "@/git/use-pr-status-query";
 import type { Forge } from "@/git/forge";
 import { i18n } from "@/i18n/i18next";

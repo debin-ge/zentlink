@@ -3,8 +3,8 @@ import type {
   AgentModelDefinition,
   AgentProvider,
   ProviderSnapshotEntry,
-} from "@getzentic/protocol/agent-types";
-import type { ScheduleCadence, ScheduleSummary } from "@getzentic/protocol/schedule/types";
+} from "@getzentlink/protocol/agent-types";
+import type { ScheduleCadence, ScheduleSummary } from "@getzentlink/protocol/schedule/types";
 import type { FormPreferences } from "@/create-agent-preferences/preferences";
 import { formatThinkingOptionLabel } from "@/agent-controls/labels";
 import {

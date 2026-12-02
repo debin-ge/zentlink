@@ -14,21 +14,21 @@
 #   bash packages/app/maestro/test-workspace-create-android-crash.sh
 #
 # Optional environment:
-#   ZENTIC_MAESTRO_APP_ID=sh.zentic.debug
-#   ZENTIC_MAESTRO_DIRECT_ENDPOINT=127.0.0.1:6767
-#   ZENTIC_MAESTRO_DAEMON_WS_URL=ws://127.0.0.1:6767/ws
-#   ZENTIC_MAESTRO_PROJECT_PATH=/path/to/git/repo
+#   ZENTLINK_MAESTRO_APP_ID=sh.zentlink.debug
+#   ZENTLINK_MAESTRO_DIRECT_ENDPOINT=127.0.0.1:6767
+#   ZENTLINK_MAESTRO_DAEMON_WS_URL=ws://127.0.0.1:6767/ws
+#   ZENTLINK_MAESTRO_PROJECT_PATH=/path/to/git/repo
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 FLOW_TEMPLATE="$REPO_ROOT/packages/app/maestro/workspace-create-android-crash.yaml"
 FLOW_TEMPLATE_DIR="$REPO_ROOT/packages/app/maestro"
-OUT_DIR="/tmp/zentic-workspace-create-android-$(date +%s)"
+OUT_DIR="/tmp/zentlink-workspace-create-android-$(date +%s)"
 CLIENT_EXPORTS="$REPO_ROOT/packages/client/dist/daemon-client.js"
 
-export ZENTIC_MAESTRO_APP_ID="${ZENTIC_MAESTRO_APP_ID:-sh.zentic.debug}"
-export ZENTIC_MAESTRO_DIRECT_ENDPOINT="${ZENTIC_MAESTRO_DIRECT_ENDPOINT:-127.0.0.1:6767}"
-export ZENTIC_MAESTRO_DAEMON_WS_URL="${ZENTIC_MAESTRO_DAEMON_WS_URL:-ws://127.0.0.1:6767/ws}"
+export ZENTLINK_MAESTRO_APP_ID="${ZENTLINK_MAESTRO_APP_ID:-sh.zentlink.debug}"
+export ZENTLINK_MAESTRO_DIRECT_ENDPOINT="${ZENTLINK_MAESTRO_DIRECT_ENDPOINT:-127.0.0.1:6767}"
+export ZENTLINK_MAESTRO_DAEMON_WS_URL="${ZENTLINK_MAESTRO_DAEMON_WS_URL:-ws://127.0.0.1:6767/ws}"
 
 require_command() {
   if ! command -v "$1" >/dev/null 2>&1; then
@@ -48,9 +48,9 @@ render_flow() {
   local target="$2"
   mkdir -p "$(dirname "$target")"
   perl -0pe '
-    s/\$\{ZENTIC_MAESTRO_APP_ID\}/$ENV{ZENTIC_MAESTRO_APP_ID}/g;
-    s/\$\{ZENTIC_MAESTRO_DIRECT_ENDPOINT\}/$ENV{ZENTIC_MAESTRO_DIRECT_ENDPOINT}/g;
-    s/\$\{ZENTIC_MAESTRO_PROJECT_NAME\}/$ENV{ZENTIC_MAESTRO_PROJECT_NAME}/g;
+    s/\$\{ZENTLINK_MAESTRO_APP_ID\}/$ENV{ZENTLINK_MAESTRO_APP_ID}/g;
+    s/\$\{ZENTLINK_MAESTRO_DIRECT_ENDPOINT\}/$ENV{ZENTLINK_MAESTRO_DIRECT_ENDPOINT}/g;
+    s/\$\{ZENTLINK_MAESTRO_PROJECT_NAME\}/$ENV{ZENTLINK_MAESTRO_PROJECT_NAME}/g;
   ' "$source" > "$target"
 }
 
@@ -70,31 +70,31 @@ fi
 
 mkdir -p "$OUT_DIR"
 
-if [ -z "${ZENTIC_MAESTRO_PROJECT_PATH:-}" ]; then
-  PROJECT_PARENT="$(mktemp -d /tmp/zentic-maestro-project-XXXXXX)"
+if [ -z "${ZENTLINK_MAESTRO_PROJECT_PATH:-}" ]; then
+  PROJECT_PARENT="$(mktemp -d /tmp/zentlink-maestro-project-XXXXXX)"
   PROJECT_BASENAME="aaa-workspace-create-android-$(basename "$PROJECT_PARENT")"
-  export ZENTIC_MAESTRO_PROJECT_PATH="$PROJECT_PARENT/$PROJECT_BASENAME"
-  mkdir -p "$ZENTIC_MAESTRO_PROJECT_PATH"
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" init >/dev/null
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" checkout -b main >/dev/null 2>&1 || true
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" config user.name "Zentic Maestro"
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" config user.email "maestro@getzentic.local"
-  printf "# Workspace create Android repro\n" > "$ZENTIC_MAESTRO_PROJECT_PATH/README.md"
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" add README.md
-  git -C "$ZENTIC_MAESTRO_PROJECT_PATH" commit -m "Initial commit" >/dev/null
+  export ZENTLINK_MAESTRO_PROJECT_PATH="$PROJECT_PARENT/$PROJECT_BASENAME"
+  mkdir -p "$ZENTLINK_MAESTRO_PROJECT_PATH"
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" init >/dev/null
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" checkout -b main >/dev/null 2>&1 || true
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" config user.name "Zentlink Maestro"
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" config user.email "maestro@getzentlink.local"
+  printf "# Workspace create Android repro\n" > "$ZENTLINK_MAESTRO_PROJECT_PATH/README.md"
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" add README.md
+  git -C "$ZENTLINK_MAESTRO_PROJECT_PATH" commit -m "Initial commit" >/dev/null
 else
   PROJECT_PARENT=""
 fi
 
-export ZENTIC_MAESTRO_PROJECT_NAME="${ZENTIC_MAESTRO_PROJECT_NAME:-$(basename "$ZENTIC_MAESTRO_PROJECT_PATH")}"
+export ZENTLINK_MAESTRO_PROJECT_NAME="${ZENTLINK_MAESTRO_PROJECT_NAME:-$(basename "$ZENTLINK_MAESTRO_PROJECT_PATH")}"
 
 echo "=== Workspace Create Android Crash Harness ==="
 echo "Output dir: $OUT_DIR"
-echo "App id: $ZENTIC_MAESTRO_APP_ID"
-echo "Android direct endpoint: $ZENTIC_MAESTRO_DIRECT_ENDPOINT"
-echo "Daemon websocket: $ZENTIC_MAESTRO_DAEMON_WS_URL"
-echo "Project: $ZENTIC_MAESTRO_PROJECT_PATH"
-echo "Project name: $ZENTIC_MAESTRO_PROJECT_NAME"
+echo "App id: $ZENTLINK_MAESTRO_APP_ID"
+echo "Android direct endpoint: $ZENTLINK_MAESTRO_DIRECT_ENDPOINT"
+echo "Daemon websocket: $ZENTLINK_MAESTRO_DAEMON_WS_URL"
+echo "Project: $ZENTLINK_MAESTRO_PROJECT_PATH"
+echo "Project name: $ZENTLINK_MAESTRO_PROJECT_NAME"
 
 FLOW="$OUT_DIR/workspace-create-android-crash.rendered.yaml"
 render_flow_tree
@@ -111,8 +111,8 @@ import { pathToFileURL } from "node:url";
 import WebSocket from "ws";
 
 const repoRoot = process.env.REPO_ROOT;
-const projectPath = process.env.ZENTIC_MAESTRO_PROJECT_PATH;
-const daemonUrl = process.env.ZENTIC_MAESTRO_DAEMON_WS_URL;
+const projectPath = process.env.ZENTLINK_MAESTRO_PROJECT_PATH;
+const daemonUrl = process.env.ZENTLINK_MAESTRO_DAEMON_WS_URL;
 if (!repoRoot || !projectPath || !daemonUrl) {
   throw new Error("Missing required environment for daemon project setup.");
 }

@@ -42,7 +42,7 @@ export function resolveWorkspaceTitle(input: { title?: string; reset?: boolean }
     throw {
       code: "MISSING_TITLE",
       message: "Title cannot be empty",
-      details: "Usage: zentic workspace rename <workspace-id> <title> | --reset",
+      details: "Usage: zentlink workspace rename <workspace-id> <title> | --reset",
     } satisfies CommandError;
   }
   return title;
@@ -62,7 +62,7 @@ export async function runRenameCommand(
     throw {
       code: "DAEMON_NOT_RUNNING",
       message: `Cannot connect to daemon at ${host}: ${message}`,
-      details: "Start the daemon with: zentic daemon start",
+      details: "Start the daemon with: zentlink daemon start",
     } satisfies CommandError;
   });
   try {

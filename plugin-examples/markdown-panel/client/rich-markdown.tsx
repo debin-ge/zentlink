@@ -5,8 +5,8 @@ import {
   type PluginFilePanelProps,
   useFileText,
   useTabState,
-} from "@getzentic/plugin/client";
-import { Loading, Markdown } from "@getzentic/plugin/client/ui";
+} from "@getzentlink/plugin/client";
+import { Loading, Markdown } from "@getzentlink/plugin/client/ui";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { type MarkdownEditorHandle, mountEditor } from "./web";

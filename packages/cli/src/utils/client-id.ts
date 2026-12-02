@@ -1,4 +1,4 @@
-import { ensurePrivateDirectory } from "@getzentic/server/daemon-control";
+import { ensurePrivateDirectory } from "@getzentlink/server/daemon-control";
 import { readFile, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";

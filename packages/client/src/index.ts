@@ -1,15 +1,15 @@
-import { workspaceLabelKey } from "@getzentic/protocol/workspace-labels";
+import { workspaceLabelKey } from "@getzentlink/protocol/workspace-labels";
 export type { TerminalReplayEvent, TerminalStreamEvent } from "./terminal-stream-router.js";
-import type { AgentAddress } from "@getzentic/protocol/addresses";
-import { parentAddressLabels } from "@getzentic/protocol/agent-labels";
-export type { AgentAddress } from "@getzentic/protocol/addresses";
-import { createHostActions, type ZenticHostActions } from "./hosts/index.js";
-export type { ZenticHostActions } from "./hosts/index.js";
-export type { HostAdd, HostUpdate, HostSummary, HostDirectory } from "@getzentic/protocol/hosts";
+import type { AgentAddress } from "@getzentlink/protocol/addresses";
+import { parentAddressLabels } from "@getzentlink/protocol/agent-labels";
+export type { AgentAddress } from "@getzentlink/protocol/addresses";
+import { createHostActions, type ZentlinkHostActions } from "./hosts/index.js";
+export type { ZentlinkHostActions } from "./hosts/index.js";
+export type { HostAdd, HostUpdate, HostSummary, HostDirectory } from "@getzentlink/protocol/hosts";
 import type { OwnedSubscription } from "./connection/index.js";
 export type { OwnedSubscription, SubscriptionObserver } from "./connection/index.js";
 import type { DaemonClientConfig } from "./daemon-client.js";
-import type { AgentPermissionResponse, JsonValue } from "@getzentic/protocol/agent-types";
+import type { AgentPermissionResponse, JsonValue } from "@getzentlink/protocol/agent-types";
 import type {
   AgentSnapshotPayload,
   CreationSnapshot,
@@ -37,25 +37,25 @@ import type {
   SessionOutboundMessage,
   WorkspaceDescriptorPayload,
   WorkspaceCreateRequest,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import { DaemonClient, type CreateAgentRequestOptions } from "./daemon-client.js";
 import {
   createTerminalActions,
-  type ZenticTerminalActions,
-  type ZenticWorkspaceTerminalActions,
+  type ZentlinkTerminalActions,
+  type ZentlinkWorkspaceTerminalActions,
 } from "./terminals/index.js";
 export type {
-  ZenticTerminal,
-  ZenticTerminalActions,
-  ZenticTerminalHandle,
-  ZenticTerminalCreateOptions,
-  ZenticTerminalListOptions,
-  ZenticTerminalListResult,
-  ZenticTerminalCaptureOptions,
-  ZenticTerminalCaptureResult,
-  ZenticWorkspaceTerminalActions,
+  ZentlinkTerminal,
+  ZentlinkTerminalActions,
+  ZentlinkTerminalHandle,
+  ZentlinkTerminalCreateOptions,
+  ZentlinkTerminalListOptions,
+  ZentlinkTerminalListResult,
+  ZentlinkTerminalCaptureOptions,
+  ZentlinkTerminalCaptureResult,
+  ZentlinkWorkspaceTerminalActions,
 } from "./terminals/index.js";
-import type { PluginTimelineItem } from "@getzentic/protocol/agent-types";
+import type { PluginTimelineItem } from "@getzentlink/protocol/agent-types";
 import type {
   AgentBackgroundWorkItem,
   FetchAgentsEntry,
@@ -82,14 +82,14 @@ export type ConnectionState =
   | { status: "disconnected"; reason?: string }
   | { status: "disposed" };
 
-export interface ZenticLogger {
+export interface ZentlinkLogger {
   debug(obj: object, msg?: string): void;
   info(obj: object, msg?: string): void;
   warn(obj: object, msg?: string): void;
   error(obj: object, msg?: string): void;
 }
 
-export interface ZenticClientConfig {
+export interface ZentlinkClientConfig {
   capabilities?: DaemonClientConfig["capabilities"];
   url: string;
   clientId?: string;
@@ -98,7 +98,7 @@ export interface ZenticClientConfig {
   password?: string;
   authHeader?: string;
   suppressSendErrors?: boolean;
-  logger?: ZenticLogger;
+  logger?: ZentlinkLogger;
   connectTimeoutMs?: number;
   e2ee?: {
     enabled?: boolean;
@@ -113,87 +113,87 @@ export interface ZenticClientConfig {
   runtimeMetricsWindowMs?: number;
 }
 
-export type ZenticWorkspace = WorkspaceDescriptorPayload;
-export type ZenticAgent = AgentSnapshotPayload;
-export type ZenticAgentListOptions = FetchAgentsOptions;
-export type ZenticProject = WorkspaceProjectDescriptorPayload;
-export type ZenticProjectListOptions = Omit<ProjectListRequestMessage, "type" | "requestId"> & {
+export type ZentlinkWorkspace = WorkspaceDescriptorPayload;
+export type ZentlinkAgent = AgentSnapshotPayload;
+export type ZentlinkAgentListOptions = FetchAgentsOptions;
+export type ZentlinkProject = WorkspaceProjectDescriptorPayload;
+export type ZentlinkProjectListOptions = Omit<ProjectListRequestMessage, "type" | "requestId"> & {
   requestId?: string;
 };
-export type ZenticProjectListResult = ProjectListResponseMessage["payload"];
-export type ZenticProjectUpdate = Extract<
+export type ZentlinkProjectListResult = ProjectListResponseMessage["payload"];
+export type ZentlinkProjectUpdate = Extract<
   SessionOutboundMessage,
   { type: "project.update" }
 >["payload"];
-export type ZenticProjectUpdateHandler = (update: ZenticProjectUpdate) => void;
+export type ZentlinkProjectUpdateHandler = (update: ZentlinkProjectUpdate) => void;
 
-export interface ZenticAgentListResult {
-  subscription?: OwnedSubscription<ZenticAgentListResult>;
+export interface ZentlinkAgentListResult {
+  subscription?: OwnedSubscription<ZentlinkAgentListResult>;
   requestId: string;
   subscriptionId?: string | null;
   entries: FetchAgentsEntry[];
   pageInfo: FetchAgentsPageInfo;
 }
-export type ZenticWorkspaceListOptions = Omit<
+export type ZentlinkWorkspaceListOptions = Omit<
   FetchWorkspacesRequestMessage,
   "type" | "requestId"
 > & {
   requestId?: string;
 };
 
-export interface ZenticWorkspaceListResult {
-  subscription?: OwnedSubscription<ZenticWorkspaceListResult>;
+export interface ZentlinkWorkspaceListResult {
+  subscription?: OwnedSubscription<ZentlinkWorkspaceListResult>;
   requestId: string;
   subscriptionId?: string | null;
-  entries: ZenticWorkspace[];
+  entries: ZentlinkWorkspace[];
   pageInfo: FetchWorkspacesResponseMessage["payload"]["pageInfo"];
 }
 
-export interface ZenticWorkspaceOpenOptions {
+export interface ZentlinkWorkspaceOpenOptions {
   cwd: string;
   requestId?: string;
 }
 
-export type ZenticWorkspaceCreateOptions = Omit<
+export type ZentlinkWorkspaceCreateOptions = Omit<
   WorkspaceCreateRequest,
   "type" | "requestId" | "agent" | "subscribe"
 > & {
   requestId?: string;
   agent?: Omit<
-    ZenticAgentCreateOptions,
+    ZentlinkAgentCreateOptions,
     "worktree" | "git" | "onEvent" | "idempotencyKey" | "requestId"
   >;
   onEvent?: (snapshot: CreationSnapshot) => void;
 };
 
-export interface ZenticWorkspaceArchiveResult {
+export interface ZentlinkWorkspaceArchiveResult {
   requestId: string;
   workspaceId: string;
   archivedAt: string | null;
   error: string | null;
 }
 
-export type ZenticWorkspaceUpdate = Extract<
+export type ZentlinkWorkspaceUpdate = Extract<
   SessionOutboundMessage,
   { type: "workspace_update" }
 >["payload"];
 
-export type ZenticWorkspaceUpdateHandler = (update: ZenticWorkspaceUpdate) => void;
+export type ZentlinkWorkspaceUpdateHandler = (update: ZentlinkWorkspaceUpdate) => void;
 
-export interface ZenticWorkspaceHandle {
+export interface ZentlinkWorkspaceHandle {
   readonly id: string;
   readonly projectId: string | null;
   readonly directory: string | null;
   readonly name: string | null;
-  readonly status: ZenticWorkspace["status"] | null;
-  /** Data plugins stored on the workspace. Zentic never reads a key. */
-  readonly metadata: NonNullable<ZenticWorkspace["metadata"]> | null;
+  readonly status: ZentlinkWorkspace["status"] | null;
+  /** Data plugins stored on the workspace. Zentlink never reads a key. */
+  readonly metadata: NonNullable<ZentlinkWorkspace["metadata"]> | null;
   readonly agents: {
-    create(options: ZenticWorkspaceAgentCreateOptions): Promise<ZenticAgentHandle>;
+    create(options: ZentlinkWorkspaceAgentCreateOptions): Promise<ZentlinkAgentHandle>;
   };
-  readonly terminals: ZenticWorkspaceTerminalActions;
-  current(): ZenticWorkspace | null;
-  refresh(options?: { requestId?: string }): Promise<ZenticWorkspace | null>;
+  readonly terminals: ZentlinkWorkspaceTerminalActions;
+  current(): ZentlinkWorkspace | null;
+  refresh(options?: { requestId?: string }): Promise<ZentlinkWorkspace | null>;
   setTitle(title: string | null, requestId?: string): Promise<{ title: string | null }>;
   /** Top-level keys replace; `null` removes the key. Needs a host with `entityMetadata`. */
   setMetadata(patch: Record<string, JsonValue>): Promise<void>;
@@ -203,76 +203,76 @@ export interface ZenticWorkspaceHandle {
     baseRef: string;
     requestId?: string;
   }): Promise<{ baseRef: string | null }>;
-  archive(requestId?: string): Promise<ZenticWorkspaceArchiveResult>;
+  archive(requestId?: string): Promise<ZentlinkWorkspaceArchiveResult>;
   /**
    * Subscribes to already-emitted daemon workspace_update events for this id.
    * This returns a local unsubscribe function; it does not own app cache state or
    * send a daemon unsubscribe RPC. Call `workspaces.list({ subscribe: {} })` when
    * the daemon should start streaming workspace directory updates.
    */
-  subscribe(handler: (update: ZenticWorkspaceUpdate) => void): () => void;
+  subscribe(handler: (update: ZentlinkWorkspaceUpdate) => void): () => void;
 }
 
-export interface ZenticProjectActions {
-  list(options?: ZenticProjectListOptions): Promise<ZenticProjectListResult>;
-  subscribe(handler: ZenticProjectUpdateHandler): () => void;
+export interface ZentlinkProjectActions {
+  list(options?: ZentlinkProjectListOptions): Promise<ZentlinkProjectListResult>;
+  subscribe(handler: ZentlinkProjectUpdateHandler): () => void;
 }
 
-export interface ZenticWorkspaceActions {
-  list(options: ZenticWorkspaceListOptions & { subscribe: {} }): Promise<
-    ZenticWorkspaceListResult & {
+export interface ZentlinkWorkspaceActions {
+  list(options: ZentlinkWorkspaceListOptions & { subscribe: {} }): Promise<
+    ZentlinkWorkspaceListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<ZenticWorkspaceListResult>;
+      subscription: OwnedSubscription<ZentlinkWorkspaceListResult>;
     }
   >;
-  list(options?: ZenticWorkspaceListOptions): Promise<ZenticWorkspaceListResult>;
-  ref(workspace: string | ZenticWorkspace): ZenticWorkspaceHandle;
+  list(options?: ZentlinkWorkspaceListOptions): Promise<ZentlinkWorkspaceListResult>;
+  ref(workspace: string | ZentlinkWorkspace): ZentlinkWorkspaceHandle;
   open(
-    input: string | ZenticWorkspaceOpenOptions,
+    input: string | ZentlinkWorkspaceOpenOptions,
     requestId?: string,
-  ): Promise<ZenticWorkspaceHandle>;
-  create(options: ZenticWorkspaceCreateOptions): Promise<ZenticWorkspaceHandle>;
+  ): Promise<ZentlinkWorkspaceHandle>;
+  create(options: ZentlinkWorkspaceCreateOptions): Promise<ZentlinkWorkspaceHandle>;
   archive(
-    workspace: string | ZenticWorkspaceHandle,
+    workspace: string | ZentlinkWorkspaceHandle,
     requestId?: string,
-  ): Promise<ZenticWorkspaceArchiveResult>;
+  ): Promise<ZentlinkWorkspaceArchiveResult>;
   /**
    * Local event subscription over the low-level driver's workspace_update stream.
    * The returned function only removes this SDK listener.
    */
-  subscribe(handler: ZenticWorkspaceUpdateHandler): () => void;
+  subscribe(handler: ZentlinkWorkspaceUpdateHandler): () => void;
 }
 
-type ZenticAgentSessionConfig = CreateAgentRequestMessage["config"];
-export type ZenticAgentProvider = ZenticAgentSessionConfig["provider"];
+type ZentlinkAgentSessionConfig = CreateAgentRequestMessage["config"];
+export type ZentlinkAgentProvider = ZentlinkAgentSessionConfig["provider"];
 
-export type ZenticProviderFeatureValues = Record<string, unknown>;
+export type ZentlinkProviderFeatureValues = Record<string, unknown>;
 
-export interface ZenticAgentConfig {
+export interface ZentlinkAgentConfig {
   /** Provider and model in `provider/model` format. */
   provider: string;
-  modeId?: ZenticAgentSessionConfig["modeId"];
-  thinkingOptionId?: ZenticAgentSessionConfig["thinkingOptionId"];
+  modeId?: ZentlinkAgentSessionConfig["modeId"];
+  thinkingOptionId?: ZentlinkAgentSessionConfig["thinkingOptionId"];
   /** @deprecated Put these in `options`; they are folded into it on send. */
-  featureValues?: ZenticProviderFeatureValues;
+  featureValues?: ZentlinkProviderFeatureValues;
   /**
    * JSON-safe provider settings, validated by the selected provider. They include the settings the
    * provider offers a composer control for, such as `service_tier` or `fast_mode`.
    */
-  options?: ZenticAgentSessionConfig["providerOptions"];
-  systemPrompt?: ZenticAgentSessionConfig["systemPrompt"];
-  toolPolicy?: ZenticAgentSessionConfig["toolPolicy"];
-  mcpServers?: ZenticAgentSessionConfig["mcpServers"];
+  options?: ZentlinkAgentSessionConfig["providerOptions"];
+  systemPrompt?: ZentlinkAgentSessionConfig["systemPrompt"];
+  toolPolicy?: ZentlinkAgentSessionConfig["toolPolicy"];
+  mcpServers?: ZentlinkAgentSessionConfig["mcpServers"];
 }
 
-export interface ZenticAgentCreateOptions {
+export interface ZentlinkAgentCreateOptions {
   idempotencyKey?: string;
   agentId?: string;
   onEvent?: (snapshot: CreationSnapshot) => void;
-  config: ZenticAgentConfig;
+  config: ZentlinkAgentConfig;
   cwd: string;
-  parent?: string | AgentAddress | ZenticAgentHandle;
-  title?: ZenticAgentSessionConfig["title"];
+  parent?: string | AgentAddress | ZentlinkAgentHandle;
+  title?: ZentlinkAgentSessionConfig["title"];
   env?: CreateAgentRequestMessage["env"];
   prompt?: string;
   clientMessageId?: string;
@@ -294,14 +294,14 @@ export interface ZenticAgentCreateOptions {
   metadata?: CreateAgentRequestMessage["metadata"];
 }
 
-export type ZenticWorkspaceAgentCreateOptions = Omit<ZenticAgentCreateOptions, "cwd">;
+export type ZentlinkWorkspaceAgentCreateOptions = Omit<ZentlinkAgentCreateOptions, "cwd">;
 
-export interface ZenticAgentRefetchResult {
-  agent: ZenticAgent;
+export interface ZentlinkAgentRefetchResult {
+  agent: ZentlinkAgent;
   project: ProjectPlacementPayload | null;
 }
 
-export interface ZenticAgentTimelineRefetchOptions {
+export interface ZentlinkAgentTimelineRefetchOptions {
   direction?: FetchAgentTimelineDirection;
   cursor?: FetchAgentTimelineCursor;
   limit?: number;
@@ -314,40 +314,40 @@ export interface ZenticAgentTimelineRefetchOptions {
   requestId?: string;
 }
 
-export type ZenticAgentSendOptions = SendMessageOptions;
+export type ZentlinkAgentSendOptions = SendMessageOptions;
 
-export interface ZenticAgentRunOptions extends ZenticAgentSendOptions {
+export interface ZentlinkAgentRunOptions extends ZentlinkAgentSendOptions {
   timeoutMs?: number;
 }
 
-export type ZenticAgentRunResult = WaitForFinishResult;
-export type ZenticAgentPermissionResponse = AgentPermissionResponse;
+export type ZentlinkAgentRunResult = WaitForFinishResult;
+export type ZentlinkAgentPermissionResponse = AgentPermissionResponse;
 
-export interface ZenticAgentRespondToPermissionOptions {
+export interface ZentlinkAgentRespondToPermissionOptions {
   requestId: string;
-  response: ZenticAgentPermissionResponse;
+  response: ZentlinkAgentPermissionResponse;
 }
 
-export interface ZenticAgentCommandsOptions {
+export interface ZentlinkAgentCommandsOptions {
   requestId?: string;
 }
 
-export type ZenticAgentCommandsResult = ListCommandsResponse["payload"];
+export type ZentlinkAgentCommandsResult = ListCommandsResponse["payload"];
 
-export type ZenticAgentUpdate = Extract<
+export type ZentlinkAgentUpdate = Extract<
   SessionOutboundMessage,
   { type: "agent_update" }
 >["payload"];
 
-export type ZenticAgentStream = Extract<
+export type ZentlinkAgentStream = Extract<
   SessionOutboundMessage,
   { type: "agent_stream" }
 >["payload"];
 
-export type ZenticAgentUpdateHandler = (update: ZenticAgentUpdate) => void;
+export type ZentlinkAgentUpdateHandler = (update: ZentlinkAgentUpdate) => void;
 
-export type ZenticAgentTimelineEvent =
-  | ZenticAgentStream
+export type ZentlinkAgentTimelineEvent =
+  | ZentlinkAgentStream
   | {
       agentId: string;
       event: { type: "replacement"; epoch: string };
@@ -359,16 +359,16 @@ export type ZenticAgentTimelineEvent =
     }
   | { agentId: string; event: { type: "error"; error: string } };
 
-export type ZenticAgentTimelineSubscription = ReturnType<DaemonClient["subscribeAgentTimeline"]>;
+export type ZentlinkAgentTimelineSubscription = ReturnType<DaemonClient["subscribeAgentTimeline"]>;
 
-export interface ZenticAgentTimelineHandle {
+export interface ZentlinkAgentTimelineHandle {
   append(item: Omit<PluginTimelineItem, "pluginId">): Promise<{ seq: number; epoch: string }>;
   /**
    * Fetches a fresh timeline page through the existing daemon RPC. If the daemon
    * includes an agent snapshot in the response, the parent handle is updated to
    * that value.
    */
-  refetch(options?: ZenticAgentTimelineRefetchOptions): Promise<FetchAgentTimelinePayload>;
+  refetch(options?: ZentlinkAgentTimelineRefetchOptions): Promise<FetchAgentTimelinePayload>;
   /**
    * Delivers live events only. After reconnect, subscription_restored precedes
    * subsequent updates. History may have been missed; use refetch() to request
@@ -377,22 +377,24 @@ export interface ZenticAgentTimelineHandle {
    * Await the returned unsubscribe function's `ready` promise before starting
    * work that must be observed. It rejects if establishment fails.
    */
-  subscribe(handler: (event: ZenticAgentTimelineEvent) => void): ZenticAgentTimelineSubscription;
+  subscribe(
+    handler: (event: ZentlinkAgentTimelineEvent) => void,
+  ): ZentlinkAgentTimelineSubscription;
 }
 
-export type ZenticAgentBackgroundWorkItem = AgentBackgroundWorkItem;
+export type ZentlinkAgentBackgroundWorkItem = AgentBackgroundWorkItem;
 
-export interface ZenticAgentBackgroundWorkHandle {
+export interface ZentlinkAgentBackgroundWorkHandle {
   /** Stop one item and wait for provider confirmation. */
   stop(
-    item: ZenticAgentBackgroundWorkItem,
+    item: ZentlinkAgentBackgroundWorkItem,
     options?: { requestId?: string; timeout?: number },
   ): Promise<void>;
   /** Reads the agent's current background work once. */
   list(options?: {
     requestId?: string;
     timeout?: number;
-  }): Promise<ZenticAgentBackgroundWorkItem[]>;
+  }): Promise<ZentlinkAgentBackgroundWorkItem[]>;
   /**
    * Calls `listener` with the agent's current list once the subscription is established, again
    * after each reconnect, then with the full list each time it changes. Returns the unsubscribe
@@ -403,17 +405,17 @@ export interface ZenticAgentBackgroundWorkHandle {
    * reconnect reads the list again.
    */
   subscribe(
-    listener: (items: ZenticAgentBackgroundWorkItem[]) => void,
-    options?: ZenticAgentBackgroundWorkSubscribeOptions,
+    listener: (items: ZentlinkAgentBackgroundWorkItem[]) => void,
+    options?: ZentlinkAgentBackgroundWorkSubscribeOptions,
   ): () => void;
 }
 
-export interface ZenticAgentBackgroundWorkSubscribeOptions {
+export interface ZentlinkAgentBackgroundWorkSubscribeOptions {
   /** Receives the error when reading the agent's current list fails. */
   onError?: (error: unknown) => void;
 }
 
-export interface ZenticAgentHandle {
+export interface ZentlinkAgentHandle {
   readonly id: string;
   readonly address: AgentAddress;
   /**
@@ -425,34 +427,34 @@ export interface ZenticAgentHandle {
    */
   readonly workspaceId: string | null;
   readonly cwd: string | null;
-  readonly status: ZenticAgent["status"] | null;
-  readonly capabilities: ZenticAgent["capabilities"] | null;
-  readonly availableModes: ZenticAgent["availableModes"] | null;
-  readonly pendingPermissions: ZenticAgent["pendingPermissions"] | null;
-  readonly activeTurn: NonNullable<ZenticAgent["activeTurn"]> | null;
-  readonly lastUsage: NonNullable<ZenticAgent["lastUsage"]> | null;
-  readonly lastError: NonNullable<ZenticAgent["lastError"]> | null;
+  readonly status: ZentlinkAgent["status"] | null;
+  readonly capabilities: ZentlinkAgent["capabilities"] | null;
+  readonly availableModes: ZentlinkAgent["availableModes"] | null;
+  readonly pendingPermissions: ZentlinkAgent["pendingPermissions"] | null;
+  readonly activeTurn: NonNullable<ZentlinkAgent["activeTurn"]> | null;
+  readonly lastUsage: NonNullable<ZentlinkAgent["lastUsage"]> | null;
+  readonly lastError: NonNullable<ZentlinkAgent["lastError"]> | null;
   /** @deprecated Use `controls` and `options`. */
-  readonly features: NonNullable<ZenticAgent["features"]> | null;
+  readonly features: NonNullable<ZentlinkAgent["features"]> | null;
   /** The provider options the agent runs with: `config.json` defaults merged with its own. */
-  readonly options: NonNullable<ZenticAgent["options"]> | null;
+  readonly options: NonNullable<ZentlinkAgent["options"]> | null;
   /** How the provider wants its options drawn. Controls hold no value; read `options`. */
-  readonly controls: NonNullable<ZenticAgent["controls"]> | null;
-  /** Data plugins stored on the agent. Zentic never reads a key. */
-  readonly metadata: NonNullable<ZenticAgent["metadata"]> | null;
-  readonly runtimeInfo: NonNullable<ZenticAgent["runtimeInfo"]> | null;
-  readonly archivedAt: NonNullable<ZenticAgent["archivedAt"]> | null;
-  readonly timeline: ZenticAgentTimelineHandle;
-  readonly backgroundWork: ZenticAgentBackgroundWorkHandle;
-  current(): ZenticAgent | null;
-  refresh(requestId?: string): Promise<ZenticAgentRefetchResult | null>;
+  readonly controls: NonNullable<ZentlinkAgent["controls"]> | null;
+  /** Data plugins stored on the agent. Zentlink never reads a key. */
+  readonly metadata: NonNullable<ZentlinkAgent["metadata"]> | null;
+  readonly runtimeInfo: NonNullable<ZentlinkAgent["runtimeInfo"]> | null;
+  readonly archivedAt: NonNullable<ZentlinkAgent["archivedAt"]> | null;
+  readonly timeline: ZentlinkAgentTimelineHandle;
+  readonly backgroundWork: ZentlinkAgentBackgroundWorkHandle;
+  current(): ZentlinkAgent | null;
+  refresh(requestId?: string): Promise<ZentlinkAgentRefetchResult | null>;
   /**
    * Reopens the provider session with current configuration, rerunning session-open hooks.
    * Interrupts a running turn and returns the refreshed snapshot.
    */
-  reload(options?: { requestId?: string }): Promise<ZenticAgentRefetchResult | null>;
-  send(text: string, options?: ZenticAgentSendOptions): Promise<void>;
-  respondToPermission(options: ZenticAgentRespondToPermissionOptions): Promise<void>;
+  reload(options?: { requestId?: string }): Promise<ZentlinkAgentRefetchResult | null>;
+  send(text: string, options?: ZentlinkAgentSendOptions): Promise<void>;
+  respondToPermission(options: ZentlinkAgentRespondToPermissionOptions): Promise<void>;
   /**
    * Changes the agent's own options: top-level keys replace, `null` removes the key so the
    * `config.json` default (or the provider's own default) applies again. Resolves once the
@@ -462,9 +464,9 @@ export interface ZenticAgentHandle {
   /** Top-level keys replace; `null` removes the key. Needs a host with `entityMetadata`. */
   setMetadata(patch: Record<string, JsonValue>): Promise<void>;
   /** Sends a prompt and resolves when that turn finishes or needs attention. */
-  run(text: string, options?: ZenticAgentRunOptions): Promise<ZenticAgentRunResult>;
+  run(text: string, options?: ZentlinkAgentRunOptions): Promise<ZentlinkAgentRunResult>;
   /** Waits for the current turn, including one started with `prompt`. */
-  waitForFinish(timeoutMs?: number): Promise<ZenticAgentRunResult>;
+  waitForFinish(timeoutMs?: number): Promise<ZentlinkAgentRunResult>;
   /**
    * Asks the running session for the slash commands and skills it actually
    * loaded. Providers answer from the live session, so this sees built-in and
@@ -472,111 +474,111 @@ export interface ZenticAgentHandle {
    * `error` string; a provider that cannot answer reports it there rather than
    * rejecting.
    */
-  commands(options?: ZenticAgentCommandsOptions): Promise<ZenticAgentCommandsResult>;
+  commands(options?: ZentlinkAgentCommandsOptions): Promise<ZentlinkAgentCommandsResult>;
   archive(): Promise<{ archivedAt: string }>;
   detach(): Promise<void>;
-  subscribe(handler: (update: ZenticAgentUpdate) => void): () => void;
+  subscribe(handler: (update: ZentlinkAgentUpdate) => void): () => void;
 }
 
-export interface ZenticAgentActions {
-  list(options: ZenticAgentListOptions & { subscribe: {} }): Promise<
-    ZenticAgentListResult & {
+export interface ZentlinkAgentActions {
+  list(options: ZentlinkAgentListOptions & { subscribe: {} }): Promise<
+    ZentlinkAgentListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<ZenticAgentListResult>;
+      subscription: OwnedSubscription<ZentlinkAgentListResult>;
     }
   >;
-  list(options?: ZenticAgentListOptions): Promise<ZenticAgentListResult>;
-  ref(agent: string | ZenticAgent): ZenticAgentHandle;
-  create(options: ZenticAgentCreateOptions): Promise<ZenticAgentHandle>;
+  list(options?: ZentlinkAgentListOptions): Promise<ZentlinkAgentListResult>;
+  ref(agent: string | ZentlinkAgent): ZentlinkAgentHandle;
+  create(options: ZentlinkAgentCreateOptions): Promise<ZentlinkAgentHandle>;
   /**
    * Local event subscription over the low-level driver's agent_update stream.
    * The returned function only removes this SDK listener.
    */
-  subscribe(handler: ZenticAgentUpdateHandler): () => void;
+  subscribe(handler: ZentlinkAgentUpdateHandler): () => void;
 }
 
-export type ZenticProviderModelsResult = ListProviderModelsResponseMessage["payload"];
-export type ZenticProviderModesResult = ListProviderModesResponseMessage["payload"];
-type ZenticProviderControlsDraft = ProviderControlsListRequestMessage["draftConfig"];
-export interface ZenticProviderControlsInput extends Omit<
-  ZenticProviderControlsDraft,
+export type ZentlinkProviderModelsResult = ListProviderModelsResponseMessage["payload"];
+export type ZentlinkProviderModesResult = ListProviderModesResponseMessage["payload"];
+type ZentlinkProviderControlsDraft = ProviderControlsListRequestMessage["draftConfig"];
+export interface ZentlinkProviderControlsInput extends Omit<
+  ZentlinkProviderControlsDraft,
   "provider" | "model"
 > {
   /** Provider and model in `provider/model` format. */
   provider: string;
 }
-export type ZenticProviderControlsResult = ProviderControlsListResponseMessage["payload"];
-/** @deprecated Use `ZenticProviderControlsInput`. */
-export type ZenticProviderFeaturesInput = Omit<
+export type ZentlinkProviderControlsResult = ProviderControlsListResponseMessage["payload"];
+/** @deprecated Use `ZentlinkProviderControlsInput`. */
+export type ZentlinkProviderFeaturesInput = Omit<
   ListProviderFeaturesRequestMessage["draftConfig"],
   "provider" | "model"
 > & { provider: string };
-/** @deprecated Use `ZenticProviderControlsResult`. */
-export type ZenticProviderFeaturesResult = ListProviderFeaturesResponseMessage["payload"];
-export type ZenticProviderAvailabilityResult = ListAvailableProvidersResponse["payload"];
-export type ZenticProviderSnapshotResult = GetProvidersSnapshotResponseMessage["payload"];
-export type ZenticProviderSnapshotUpdate = Extract<
+/** @deprecated Use `ZentlinkProviderControlsResult`. */
+export type ZentlinkProviderFeaturesResult = ListProviderFeaturesResponseMessage["payload"];
+export type ZentlinkProviderAvailabilityResult = ListAvailableProvidersResponse["payload"];
+export type ZentlinkProviderSnapshotResult = GetProvidersSnapshotResponseMessage["payload"];
+export type ZentlinkProviderSnapshotUpdate = Extract<
   SessionOutboundMessage,
   { type: "providers_snapshot_update" }
 >["payload"];
-export type ZenticProviderRefreshResult = RefreshProvidersSnapshotResponseMessage["payload"];
-export type ZenticProviderDiagnosticResult = ProviderDiagnosticResponseMessage["payload"];
-export type ZenticProviderUsageResult = ProviderUsageListResponseMessage["payload"];
-export interface ZenticProviderUsageOptions {
+export type ZentlinkProviderRefreshResult = RefreshProvidersSnapshotResponseMessage["payload"];
+export type ZentlinkProviderDiagnosticResult = ProviderDiagnosticResponseMessage["payload"];
+export type ZentlinkProviderUsageResult = ProviderUsageListResponseMessage["payload"];
+export interface ZentlinkProviderUsageOptions {
   requestId?: string;
 }
 
-export interface ZenticProviderListOptions {
+export interface ZentlinkProviderListOptions {
   cwd?: string;
   requestId?: string;
 }
 
-export interface ZenticProviderRefreshOptions {
+export interface ZentlinkProviderRefreshOptions {
   cwd?: string;
-  providers?: ZenticAgentProvider[];
+  providers?: ZentlinkAgentProvider[];
   requestId?: string;
 }
 
-export interface ZenticProviderWaitOptions extends ZenticProviderListOptions {
+export interface ZentlinkProviderWaitOptions extends ZentlinkProviderListOptions {
   timeoutMs?: number;
 }
 
-export interface ZenticProviderActions {
+export interface ZentlinkProviderActions {
   listModels(
-    provider: ZenticAgentProvider,
-    options?: ZenticProviderListOptions,
-  ): Promise<ZenticProviderModelsResult>;
+    provider: ZentlinkAgentProvider,
+    options?: ZentlinkProviderListOptions,
+  ): Promise<ZentlinkProviderModelsResult>;
   listModes(
-    provider: ZenticAgentProvider,
-    options?: ZenticProviderListOptions,
-  ): Promise<ZenticProviderModesResult>;
+    provider: ZentlinkAgentProvider,
+    options?: ZentlinkProviderListOptions,
+  ): Promise<ZentlinkProviderModesResult>;
   /**
    * The controls a draft agent would show and the options it would run with, resolved by the
    * daemon from `config.json` defaults and the draft's own `providerOptions`.
    */
   listControls(
-    draftConfig: ZenticProviderControlsInput,
+    draftConfig: ZentlinkProviderControlsInput,
     options?: { requestId?: string },
-  ): Promise<ZenticProviderControlsResult>;
+  ): Promise<ZentlinkProviderControlsResult>;
   /** @deprecated Use `listControls`. */
   listFeatures(
-    draftConfig: ZenticProviderFeaturesInput,
+    draftConfig: ZentlinkProviderFeaturesInput,
     options?: { requestId?: string },
-  ): Promise<ZenticProviderFeaturesResult>;
-  listAvailable(options?: { requestId?: string }): Promise<ZenticProviderAvailabilityResult>;
-  snapshot(options?: ZenticProviderListOptions): Promise<ZenticProviderSnapshotResult>;
+  ): Promise<ZentlinkProviderFeaturesResult>;
+  listAvailable(options?: { requestId?: string }): Promise<ZentlinkProviderAvailabilityResult>;
+  snapshot(options?: ZentlinkProviderListOptions): Promise<ZentlinkProviderSnapshotResult>;
   /** Resolves after the daemon's lazy provider discovery has finished. */
-  waitForReady(options?: ZenticProviderWaitOptions): Promise<ZenticProviderSnapshotResult>;
-  refresh(options?: ZenticProviderRefreshOptions): Promise<ZenticProviderRefreshResult>;
+  waitForReady(options?: ZentlinkProviderWaitOptions): Promise<ZentlinkProviderSnapshotResult>;
+  refresh(options?: ZentlinkProviderRefreshOptions): Promise<ZentlinkProviderRefreshResult>;
   diagnostic(
-    provider: ZenticAgentProvider,
+    provider: ZentlinkAgentProvider,
     options?: { requestId?: string },
-  ): Promise<ZenticProviderDiagnosticResult>;
-  listUsage(options?: ZenticProviderUsageOptions): Promise<ZenticProviderUsageResult>;
-  subscribe(handler: (update: ZenticProviderSnapshotUpdate) => void): () => void;
+  ): Promise<ZentlinkProviderDiagnosticResult>;
+  listUsage(options?: ZentlinkProviderUsageOptions): Promise<ZentlinkProviderUsageResult>;
+  subscribe(handler: (update: ZentlinkProviderSnapshotUpdate) => void): () => void;
 }
 
-export interface ZenticConfigActions {
+export interface ZentlinkConfigActions {
   /**
    * Reads daemon config through the existing config RPC. Provider profiles,
    * custom provider entries, keys/env, custom binaries, and provider enablement
@@ -596,32 +598,32 @@ export interface ZenticConfigActions {
   ): Promise<{ requestId: string; config: MutableDaemonConfig }>;
 }
 
-export interface ZenticApi {
-  readonly hosts: ZenticHostActions;
+export interface ZentlinkApi {
+  readonly hosts: ZentlinkHostActions;
   dispose(): Promise<void>;
   observeEvents: DaemonClient["observeEvents"];
-  readonly terminals: ZenticTerminalActions;
-  readonly workspaces: ZenticWorkspaceActions;
-  readonly projects: ZenticProjectActions;
-  readonly agents: ZenticAgentActions;
-  readonly providers: ZenticProviderActions;
-  readonly config: ZenticConfigActions;
+  readonly terminals: ZentlinkTerminalActions;
+  readonly workspaces: ZentlinkWorkspaceActions;
+  readonly projects: ZentlinkProjectActions;
+  readonly agents: ZentlinkAgentActions;
+  readonly providers: ZentlinkProviderActions;
+  readonly config: ZentlinkConfigActions;
 }
 
-export interface ZenticClient extends ZenticApi {
+export interface ZentlinkClient extends ZentlinkApi {
   connect(): Promise<void>;
   close(): Promise<void>;
   ensureConnected(): void;
   getConnectionState(): ConnectionState;
 }
 
-export function createZenticClient(config: ZenticClientConfig): ZenticClient {
+export function createZentlinkClient(config: ZentlinkClientConfig): ZentlinkClient {
   const daemonClient = new DaemonClient({
     ...config,
     clientId: config.clientId ?? createGeneratedClientId(),
     clientType: "cli",
   });
-  const api = createZenticApi(daemonClient);
+  const api = createZentlinkApi(daemonClient);
   return {
     ...api,
     connect: () => daemonClient.connect(),
@@ -638,7 +640,7 @@ export function createZenticClient(config: ZenticClientConfig): ZenticClient {
 }
 
 function toDaemonAgentCreateOptions(
-  options: ZenticAgentCreateOptions,
+  options: ZentlinkAgentCreateOptions,
   placement?: { workspaceId: string; cwd: string },
   serverId?: string,
 ): CreateAgentRequestOptions {
@@ -674,16 +676,16 @@ function toDaemonAgentCreateOptions(
   };
 }
 
-export function createZenticApi(
+export function createZentlinkApi(
   daemonClient: DaemonClient,
   scopeOptions?: { signal?: AbortSignal },
-): ZenticApi {
+): ZentlinkApi {
   const handles = new Set<{ release(): Promise<void> }>();
-  const agentListeners = new Set<ZenticAgentUpdateHandler>();
-  const workspaceListeners = new Set<ZenticWorkspaceUpdateHandler>();
+  const agentListeners = new Set<ZentlinkAgentUpdateHandler>();
+  const workspaceListeners = new Set<ZentlinkWorkspaceUpdateHandler>();
   const lifetime = new AbortController();
   const own = <T extends { release(): Promise<void> }>(create: () => T): T => {
-    if (lifetime.signal.aborted) throw new Error("Zentic API is disposed");
+    if (lifetime.signal.aborted) throw new Error("Zentlink API is disposed");
     const handle = create();
     handles.add(handle);
     const release = handle.release.bind(handle);
@@ -693,15 +695,15 @@ export function createZenticApi(
     };
     return handle;
   };
-  const listenAgents = (handler: ZenticAgentUpdateHandler) => {
-    if (lifetime.signal.aborted) throw new Error("Zentic API is disposed");
+  const listenAgents = (handler: ZentlinkAgentUpdateHandler) => {
+    if (lifetime.signal.aborted) throw new Error("Zentlink API is disposed");
     agentListeners.add(handler);
     return () => {
       agentListeners.delete(handler);
     };
   };
-  const listenWorkspaces = (handler: ZenticWorkspaceUpdateHandler) => {
-    if (lifetime.signal.aborted) throw new Error("Zentic API is disposed");
+  const listenWorkspaces = (handler: ZentlinkWorkspaceUpdateHandler) => {
+    if (lifetime.signal.aborted) throw new Error("Zentlink API is disposed");
     workspaceListeners.add(handler);
     return () => {
       workspaceListeners.delete(handler);
@@ -714,7 +716,7 @@ export function createZenticApi(
     () => own(() => daemonClient.observeAgentBackgroundWork()),
   );
   const createAgent = async (
-    options: ZenticAgentCreateOptions,
+    options: ZentlinkAgentCreateOptions,
     placement?: { workspaceId: string; cwd: string },
   ) => {
     const serverId = daemonClient.getLastServerInfoMessage()?.serverId;
@@ -784,16 +786,18 @@ export function createZenticApi(
     };
   };
 
-  function listWorkspaces(options: ZenticWorkspaceListOptions & { subscribe: {} }): Promise<
-    ZenticWorkspaceListResult & {
+  function listWorkspaces(options: ZentlinkWorkspaceListOptions & { subscribe: {} }): Promise<
+    ZentlinkWorkspaceListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<ZenticWorkspaceListResult>;
+      subscription: OwnedSubscription<ZentlinkWorkspaceListResult>;
     }
   >;
-  function listWorkspaces(options?: ZenticWorkspaceListOptions): Promise<ZenticWorkspaceListResult>;
+  function listWorkspaces(
+    options?: ZentlinkWorkspaceListOptions,
+  ): Promise<ZentlinkWorkspaceListResult>;
   async function listWorkspaces(
-    options?: ZenticWorkspaceListOptions,
-  ): Promise<ZenticWorkspaceListResult> {
+    options?: ZentlinkWorkspaceListOptions,
+  ): Promise<ZentlinkWorkspaceListResult> {
     if (!options?.subscribe) return daemonClient.fetchWorkspaces(options);
     if (options.subscribe.subscriptionId !== undefined)
       throw new Error("Subscription IDs are assigned by the host");
@@ -808,14 +812,14 @@ export function createZenticApi(
     return { ...(await subscription.ready), subscription };
   }
 
-  function listAgents(options: ZenticAgentListOptions & { subscribe: {} }): Promise<
-    ZenticAgentListResult & {
+  function listAgents(options: ZentlinkAgentListOptions & { subscribe: {} }): Promise<
+    ZentlinkAgentListResult & {
       subscriptionId: string;
-      subscription: OwnedSubscription<ZenticAgentListResult>;
+      subscription: OwnedSubscription<ZentlinkAgentListResult>;
     }
   >;
-  function listAgents(options?: ZenticAgentListOptions): Promise<ZenticAgentListResult>;
-  async function listAgents(options?: ZenticAgentListOptions): Promise<ZenticAgentListResult> {
+  function listAgents(options?: ZentlinkAgentListOptions): Promise<ZentlinkAgentListResult>;
+  async function listAgents(options?: ZentlinkAgentListOptions): Promise<ZentlinkAgentListResult> {
     if (!options?.subscribe) return daemonClient.fetchAgents(options);
     if (options.subscribe.subscriptionId !== undefined)
       throw new Error("Subscription IDs are assigned by the host");
@@ -832,7 +836,11 @@ export function createZenticApi(
 
   return {
     dispose,
-    hosts: createHostActions(daemonClient, { own, signal: lifetime.signal, api: createZenticApi }),
+    hosts: createHostActions(daemonClient, {
+      own,
+      signal: lifetime.signal,
+      api: createZentlinkApi,
+    }),
     observeEvents,
     terminals,
     projects: {
@@ -915,18 +923,18 @@ export function createZenticApi(
   };
 }
 
-type WorkspaceHandleFactory = (workspace: string | ZenticWorkspace) => ZenticWorkspaceHandle;
-type AgentHandleFactory = (agent: string | ZenticAgent) => ZenticAgentHandle;
+type WorkspaceHandleFactory = (workspace: string | ZentlinkWorkspace) => ZentlinkWorkspaceHandle;
+type AgentHandleFactory = (agent: string | ZentlinkAgent) => ZentlinkAgentHandle;
 type CreateAgent = (
-  options: ZenticAgentCreateOptions,
+  options: ZentlinkAgentCreateOptions,
   placement?: { workspaceId: string; cwd: string },
-) => Promise<ZenticAgentHandle>;
+) => Promise<ZentlinkAgentHandle>;
 
 function createWorkspaceHandleFactory(
   daemonClient: DaemonClient,
   createAgent: CreateAgent,
-  terminals: ZenticTerminalActions,
-  listen: (handler: ZenticWorkspaceUpdateHandler) => () => void,
+  terminals: ZentlinkTerminalActions,
+  listen: (handler: ZentlinkWorkspaceUpdateHandler) => () => void,
 ): WorkspaceHandleFactory {
   return (workspace) => {
     const id = typeof workspace === "string" ? workspace : workspace.id;
@@ -1010,7 +1018,7 @@ function createWorkspaceHandleFactory(
 
 function createAgentHandleFactory(
   daemonClient: DaemonClient,
-  listen: (handler: ZenticAgentUpdateHandler) => () => void,
+  listen: (handler: ZentlinkAgentUpdateHandler) => () => void,
   subscribeTimeline: DaemonClient["subscribeAgentTimeline"],
   observeBackgroundWork: () => ReturnType<DaemonClient["observeAgentBackgroundWork"]>,
 ): AgentHandleFactory {
@@ -1019,7 +1027,7 @@ function createAgentHandleFactory(
     let current = typeof agent === "string" ? null : agent;
 
     let serverId = daemonClient.getLastServerInfoMessage()?.serverId;
-    const handle: ZenticAgentHandle = {
+    const handle: ZentlinkAgentHandle = {
       id,
       get address() {
         serverId ??= daemonClient.getLastServerInfoMessage()?.serverId;
@@ -1223,9 +1231,9 @@ function createAgentHandleFactory(
 async function openWorkspace(
   daemonClient: DaemonClient,
   createWorkspaceHandle: WorkspaceHandleFactory,
-  input: string | ZenticWorkspaceOpenOptions,
+  input: string | ZentlinkWorkspaceOpenOptions,
   requestId?: string,
-): Promise<ZenticWorkspaceHandle> {
+): Promise<ZentlinkWorkspaceHandle> {
   const options = typeof input === "string" ? { cwd: input, requestId } : input;
   const result = await daemonClient.openProject(options.cwd, options.requestId);
   if (result.error || !result.workspace) {
@@ -1234,14 +1242,14 @@ async function openWorkspace(
   return createWorkspaceHandle(result.workspace);
 }
 
-function resolveWorkspaceId(workspace: string | ZenticWorkspaceHandle): string {
+function resolveWorkspaceId(workspace: string | ZentlinkWorkspaceHandle): string {
   return typeof workspace === "string" ? workspace : workspace.id;
 }
 
 function foreignParentHandle(
-  parent: ZenticAgentCreateOptions["parent"],
+  parent: ZentlinkAgentCreateOptions["parent"],
   serverId: string | undefined,
-): ZenticAgentHandle | null {
+): ZentlinkAgentHandle | null {
   if (!parent || typeof parent === "string" || !("address" in parent)) return null;
   return parent.address.serverId === serverId ? null : parent;
 }
@@ -1249,15 +1257,15 @@ function foreignParentHandle(
 // A host inherits background from a caller it can see. A parent on another host is invisible to
 // it, so a handle passes its own value on. A bare foreign address can't; pass background then.
 async function inheritParentBackground(
-  options: ZenticAgentCreateOptions,
-  parent: ZenticAgentHandle,
-): Promise<ZenticAgentCreateOptions> {
+  options: ZentlinkAgentCreateOptions,
+  parent: ZentlinkAgentHandle,
+): Promise<ZentlinkAgentCreateOptions> {
   const snapshot = parent.current() ?? (await parent.refresh())?.agent;
   return snapshot?.background ? { ...options, background: true } : options;
 }
 
 function encodeParent(
-  parent: string | AgentAddress | ZenticAgentHandle,
+  parent: string | AgentAddress | ZentlinkAgentHandle,
   serverId?: string,
 ): Pick<CreateAgentRequestOptions, "callerAgentId" | "labels"> {
   if (typeof parent === "string") return { callerAgentId: parent };
@@ -1281,8 +1289,8 @@ function parseProviderModel(selection: string): { provider: string; model: strin
 
 function listProviderUsage(
   daemonClient: DaemonClient,
-  options?: ZenticProviderUsageOptions,
-): Promise<ZenticProviderUsageResult> {
+  options?: ZentlinkProviderUsageOptions,
+): Promise<ZentlinkProviderUsageResult> {
   daemonClient.ensureConnected();
   // COMPAT(providerUsageList): added in v0.1.98, remove after 2027-02-28 once daemon floor >= v0.1.98.
   if (daemonClient.getLastServerInfoMessage()?.features?.providerUsageList !== true) {
@@ -1295,26 +1303,26 @@ async function waitForProvidersReady(
   daemonClient: DaemonClient,
   observation: ReturnType<DaemonClient["observeEvents"]>,
   signal: AbortSignal,
-  options: ZenticProviderWaitOptions = {},
-): Promise<ZenticProviderSnapshotResult> {
+  options: ZentlinkProviderWaitOptions = {},
+): Promise<ZentlinkProviderSnapshotResult> {
   const { timeoutMs = 60_000, ...snapshotOptions } = options;
 
   try {
     await observation.ready;
-    if (signal.aborted) throw new Error("Zentic API is disposed");
-    return await new Promise<ZenticProviderSnapshotResult>((resolve, reject) => {
+    if (signal.aborted) throw new Error("Zentlink API is disposed");
+    return await new Promise<ZentlinkProviderSnapshotResult>((resolve, reject) => {
       let settled = false;
       let requestId: string | null = null;
       let snapshotCwd: string | undefined;
-      const pendingUpdates = new Map<string | undefined, ZenticProviderSnapshotUpdate>();
-      let latestEntries: ZenticProviderSnapshotResult["entries"] = [];
+      const pendingUpdates = new Map<string | undefined, ZentlinkProviderSnapshotUpdate>();
+      let latestEntries: ZentlinkProviderSnapshotResult["entries"] = [];
 
       const cleanup = () => {
         clearTimeout(timeout);
         unsubscribe();
         signal.removeEventListener("abort", abort);
       };
-      const finish = (snapshot: ZenticProviderSnapshotResult) => {
+      const finish = (snapshot: ZentlinkProviderSnapshotResult) => {
         if (settled) return;
         settled = true;
         cleanup();
@@ -1326,7 +1334,7 @@ async function waitForProvidersReady(
         cleanup();
         reject(error instanceof Error ? error : new Error(String(error)));
       };
-      const updateMatches = (update: ZenticProviderSnapshotUpdate) => update.cwd === snapshotCwd;
+      const updateMatches = (update: ZentlinkProviderSnapshotUpdate) => update.cwd === snapshotCwd;
 
       const unsubscribe = observation.subscribe({
         snapshot: () => {},
@@ -1343,7 +1351,7 @@ async function waitForProvidersReady(
           finish({ ...update, requestId });
         },
       });
-      const abort = () => fail(new Error("Zentic API is disposed"));
+      const abort = () => fail(new Error("Zentlink API is disposed"));
       signal.addEventListener("abort", abort, { once: true });
 
       const timeout = setTimeout(() => {
@@ -1388,7 +1396,7 @@ function createGeneratedClientId(): string {
     typeof globalThis.crypto?.randomUUID === "function"
       ? globalThis.crypto.randomUUID()
       : Math.random().toString(36).slice(2);
-  return `zentic-sdk-${randomId}`;
+  return `zentlink-sdk-${randomId}`;
 }
 
 export type { DiffCompare, DiffState, DiffEntry, ResolvedShas } from "./diff/index.js";

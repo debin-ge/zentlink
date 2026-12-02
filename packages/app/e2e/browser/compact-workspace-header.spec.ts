@@ -22,7 +22,7 @@ const labels = {
     title: "workspace-with-a-very-long-release-and-investigation-name",
     project: "project-with-a-very-long-customer-integration-name",
   },
-  short: { title: "main", project: "Zentic" },
+  short: { title: "main", project: "Zentlink" },
 };
 
 async function openNamedWorkspace(page: Page, names: typeof labels.long) {
@@ -110,13 +110,13 @@ for (const width of [320, 390]) {
 
 const KEEP_ALIVE = 'node -e "setInterval(() => {}, 1000)"';
 const WEB_SERVER =
-  "node -e \"require('http').createServer((q, r) => r.end('ok')).listen(process.env.ZENTIC_PORT)\"";
+  "node -e \"require('http').createServer((q, r) => r.end('ok')).listen(process.env.ZENTLINK_PORT)\"";
 
 async function openWorkspaceWithScripts(page: Page) {
   const workspace = await seedWorkspace({
     repoPrefix: "compact-scripts-",
     repo: {
-      zenticConfig: {
+      zentlinkConfig: {
         scripts: {
           lint: { type: "script", command: KEEP_ALIVE },
           web: { type: "service", command: WEB_SERVER },

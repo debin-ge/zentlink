@@ -146,15 +146,15 @@ export function applyMacWindowControlsUpdate(input: {
 }
 
 export function registerWindowManager(input: { mode: DesktopWindowChromeMode }): void {
-  ipcMain.handle("zentic:window:minimize", (event) => {
+  ipcMain.handle("zentlink:window:minimize", (event) => {
     BrowserWindow.fromWebContents(event.sender)?.minimize();
   });
 
-  ipcMain.handle("zentic:window:close", (event) => {
+  ipcMain.handle("zentlink:window:close", (event) => {
     BrowserWindow.fromWebContents(event.sender)?.close();
   });
 
-  ipcMain.handle("zentic:window:toggleMaximize", (event) => {
+  ipcMain.handle("zentlink:window:toggleMaximize", (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) return;
     if (win.isMaximized()) {
@@ -164,21 +164,21 @@ export function registerWindowManager(input: { mode: DesktopWindowChromeMode }):
     }
   });
 
-  ipcMain.handle("zentic:window:isFullscreen", (event) => {
+  ipcMain.handle("zentlink:window:isFullscreen", (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     return win?.isFullScreen() ?? false;
   });
 
-  ipcMain.handle("zentic:window:isMaximized", (event) => {
+  ipcMain.handle("zentlink:window:isMaximized", (event) => {
     return BrowserWindow.fromWebContents(event.sender)?.isMaximized() ?? false;
   });
 
-  ipcMain.handle("zentic:window:setFullscreen", (event, fullscreen: unknown) => {
+  ipcMain.handle("zentlink:window:setFullscreen", (event, fullscreen: unknown) => {
     if (typeof fullscreen !== "boolean") return;
     BrowserWindow.fromWebContents(event.sender)?.setFullScreen(fullscreen);
   });
 
-  ipcMain.handle("zentic:window:setBadgeCount", (_event, count?: unknown) => {
+  ipcMain.handle("zentlink:window:setBadgeCount", (_event, count?: unknown) => {
     if (process.platform === "darwin" || process.platform === "linux") {
       const badgeCount = readBadgeCount(count);
       try {
@@ -193,7 +193,7 @@ export function registerWindowManager(input: { mode: DesktopWindowChromeMode }):
     }
   });
 
-  ipcMain.handle("zentic:window:updateChrome", (event, update?: unknown) => {
+  ipcMain.handle("zentlink:window:updateChrome", (event, update?: unknown) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) {
       return;
@@ -222,7 +222,7 @@ export function setupWindowResizeEvents(win: BrowserWindow): void {
     if (win.isDestroyed() || win.webContents.isDestroyed()) {
       return;
     }
-    win.webContents.send("zentic:window:resized", {});
+    win.webContents.send("zentlink:window:resized", {});
   };
 
   win.on("resize", notifyResized);

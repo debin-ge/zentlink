@@ -13,11 +13,11 @@ Start your daemon with that environment variable set. Then turn on **Enable plug
 **Settings → Plugins** and install the example:
 
 ```bash
-zentic plugin add /absolute/path/to/zentic/plugin-examples/linear
-zentic plugin ls linear
+zentlink plugin add /absolute/path/to/zentlink/plugin-examples/linear
+zentlink plugin ls linear
 ```
 
-Use `zentic plugin reload linear` after source edits. Changing the API key requires restarting the
+Use `zentlink plugin reload linear` after source edits. Changing the API key requires restarting the
 daemon with the new environment; installing or reloading plugin source does not.
 
 The split entry point demonstrates the complete attachment-source pattern:

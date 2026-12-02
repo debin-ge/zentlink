@@ -1,6 +1,6 @@
 import { watch } from "node:fs";
-import type { SubscriptionInput } from "@getzentic/plugin";
-import { execCommand } from "@getzentic/plugin/server";
+import type { SubscriptionInput } from "@getzentlink/plugin";
+import { execCommand } from "@getzentlink/plugin/server";
 import type { ChangedFile, diffWatch } from "../shared/diff";
 
 const SETTLE_MS = 150;

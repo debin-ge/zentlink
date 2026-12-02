@@ -19,8 +19,8 @@ import {
   formatResolvedCommand,
   getTerminalProfileIcon,
   substitutePrompt,
-} from "@getzentic/protocol/terminal-profiles";
-import type { TerminalProfile } from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/terminal-profiles";
+import type { TerminalProfile } from "@getzentlink/protocol/messages";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import type { Theme } from "@/styles/theme";
 import {

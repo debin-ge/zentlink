@@ -10,15 +10,17 @@ describe("deriveProjectKey", () => {
     deriveProjectKey({ rootPath, remoteUrl, worktreeRoot: rootPath, mainRepoRoot: null });
 
   test.each([
-    "https://github.com/debin-ge/zentic.git",
-    "ssh://git@github.com/debin-ge/zentic.git",
-    "git@github.com:debin-ge/zentic.git",
+    "https://github.com/debin-ge/zentlink.git",
+    "ssh://git@github.com/debin-ge/zentlink.git",
+    "git@github.com:debin-ge/zentlink.git",
   ])("normalizes common remote form %s", (remoteUrl) => {
-    expect(derive(remoteUrl)).toBe("remote:github.com/debin-ge/zentic");
+    expect(derive(remoteUrl)).toBe("remote:github.com/debin-ge/zentlink");
   });
 
   test("normalizes GitHub casing", () => {
-    expect(derive("git@github.com:Debin-Ge/Zentic.git")).toBe("remote:github.com/debin-ge/zentic");
+    expect(derive("git@github.com:Debin-Ge/Zentlink.git")).toBe(
+      "remote:github.com/debin-ge/zentlink",
+    );
   });
 
   test("preserves self-hosted paths and explicit ports", () => {
@@ -28,8 +30,8 @@ describe("deriveProjectKey", () => {
   });
 
   test("groups an SSH remote whether or not its default port is spelled out", () => {
-    expect(derive("ssh://git@github.com:22/debin-ge/zentic.git")).toBe(
-      derive("ssh://git@github.com/debin-ge/zentic.git"),
+    expect(derive("ssh://git@github.com:22/debin-ge/zentlink.git")).toBe(
+      derive("ssh://git@github.com/debin-ge/zentlink.git"),
     );
   });
 
@@ -75,11 +77,11 @@ describe("deriveProjectKey", () => {
 
   test("keeps a repository root distinct from one of its subprojects", () => {
     const worktreeRoot = path.resolve("host-a", "repo");
-    const remoteUrl = "git@github.com:debin-ge/zentic.git";
+    const remoteUrl = "git@github.com:debin-ge/zentlink.git";
 
     expect(
       deriveProjectKey({ rootPath: worktreeRoot, remoteUrl, worktreeRoot, mainRepoRoot: null }),
-    ).toBe("remote:github.com/debin-ge/zentic");
+    ).toBe("remote:github.com/debin-ge/zentlink");
     expect(
       deriveProjectKey({
         rootPath: path.join(worktreeRoot, "packages", "app"),
@@ -87,11 +89,11 @@ describe("deriveProjectKey", () => {
         worktreeRoot,
         mainRepoRoot: null,
       }),
-    ).toBe("remote:github.com/debin-ge/zentic#subdir:packages/app");
+    ).toBe("remote:github.com/debin-ge/zentlink#subdir:packages/app");
   });
 
   test("groups the same subproject across different absolute checkout roots", () => {
-    const remoteUrl = "git@github.com:debin-ge/zentic.git";
+    const remoteUrl = "git@github.com:debin-ge/zentlink.git";
     const deriveSubproject = (worktreeRoot: string) =>
       deriveProjectKey({
         rootPath: path.join(worktreeRoot, "packages", "app"),
@@ -111,10 +113,10 @@ describe("deriveProjectGroupingDisplayName", () => {
     expect(
       deriveProjectGroupingDisplayName({
         rootPath: path.resolve("repo"),
-        remoteUrl: "git@github.com:debin-ge/zentic.git",
+        remoteUrl: "git@github.com:debin-ge/zentlink.git",
         worktreeRoot: path.resolve("repo"),
       }),
-    ).toBe("debin-ge/zentic");
+    ).toBe("debin-ge/zentlink");
   });
 
   test("uses the selected directory name without a remote", () => {

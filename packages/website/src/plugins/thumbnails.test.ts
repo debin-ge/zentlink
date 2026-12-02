@@ -12,8 +12,8 @@ import { handlePluginThumbnailRequest, pluginCardScreenshot } from "./thumbnails
 import { PluginCard } from "./plugin-card";
 import type { Plugin } from "./registry";
 
-const source = "https://cdn.jsdelivr.net/npm/zentic-example@1.2.3/preview.png";
-const video = "https://cdn.jsdelivr.net/npm/zentic-example@1.2.3/demo.mp4";
+const source = "https://cdn.jsdelivr.net/npm/zentlink-example@1.2.3/preview.png";
+const video = "https://cdn.jsdelivr.net/npm/zentlink-example@1.2.3/demo.mp4";
 const plugin: Plugin = {
   id: "acme/example",
   name: "Example",
@@ -23,7 +23,7 @@ const plugin: Plugin = {
   repository: { url: "https://github.com/acme/example" },
   artifact: {
     kind: "npm",
-    package: "zentic-example",
+    package: "zentlink-example",
     version: "1.2.3",
     resolved: "https://registry.npmjs.org/example.tgz",
     integrity: "sha512-YWJj",

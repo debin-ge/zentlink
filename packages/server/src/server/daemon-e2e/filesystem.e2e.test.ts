@@ -42,8 +42,8 @@ describe("checkout discard", () => {
       }
       try {
         git(["init", "-b", "main"]);
-        git(["config", "user.name", "Zentic Test"]);
-        git(["config", "user.email", "test@getzentic.local"]);
+        git(["config", "user.name", "Zentlink Test"]);
+        git(["config", "user.email", "test@getzentlink.local"]);
         git(["config", "core.autocrlf", "false"]);
         const nested = path.join(cwd, "apps", "web");
         mkdirSync(nested, { recursive: true });

@@ -1,4 +1,4 @@
-import type { CheckoutCheckDetails } from "@getzentic/protocol/messages";
+import type { CheckoutCheckDetails } from "@getzentlink/protocol/messages";
 import type { PullRequestContextAttachment } from "@/attachments/types";
 import { type Forge, getForgePresentation } from "@/git/forge";
 import {

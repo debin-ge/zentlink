@@ -3,7 +3,7 @@ import {
   MockLoadTestAgentClient,
   MockLoadTestAgentSession,
 } from "../agent/providers/mock-load-test-agent.js";
-import { createTestZenticDaemon } from "./zentic-daemon.js";
+import { createTestZentlinkDaemon } from "./zentlink-daemon.js";
 
 const firstResponse = Promise.withResolvers<void>();
 
@@ -43,7 +43,7 @@ class RetryQuestionClient extends MockLoadTestAgentClient {
 }
 
 async function main(): Promise<void> {
-  const daemon = await createTestZenticDaemon({
+  const daemon = await createTestZentlinkDaemon({
     agentClients: { mock: new RetryQuestionClient() },
     isDev: true,
     mcpEnabled: false,

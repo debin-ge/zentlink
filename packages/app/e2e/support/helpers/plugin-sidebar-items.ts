@@ -15,7 +15,7 @@ export const COMPACT = { width: 390, height: 844 };
 /** A plugin written against the current API: a screen, header and footer items, a command. */
 const SHOWCASE_SOURCE = `import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { SidebarRow } from "@getzentic/plugin/client/ui";
+import { SidebarRow } from "@getzentlink/plugin/client/ui";
 
 function DeploysScreen({ theme }) {
   return <View style={{ flex: 1, padding: 24 }}><Text style={{ color: theme.colors.foreground }}>Deploys screen body</Text></View>;
@@ -81,8 +81,8 @@ export default function contribute(client) {
  */
 const BOTS_SOURCE = `import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { useZentic } from "@getzentic/plugin/client";
-import { SidebarRow, SidebarSeparator } from "@getzentic/plugin/client/ui";
+import { useZentlink } from "@getzentlink/plugin/client";
+import { SidebarRow, SidebarSeparator } from "@getzentlink/plugin/client/ui";
 
 const BOTS = [
   { id: "bot-1", name: "Bot 1" },
@@ -154,12 +154,12 @@ function BotsItem({ theme, currentScreen, openScreen, openPopover }) {
 }
 
 function AlertsItem() {
-  const zentic = useZentic();
+  const zentlink = useZentlink();
   React.useEffect(() => {
-    const observation = zentic.observeEvents(["project.update"]);
+    const observation = zentlink.observeEvents(["project.update"]);
     observation.subscribe({ snapshot(value) { globalThis.__botAlertsObservation = value.subscriptionId; }, update() {} });
     return () => { void observation.release(); };
-  }, [zentic]);
+  }, [zentlink]);
   return <SidebarRow icon="Bell" onPress={() => {}} />;
 }
 
@@ -204,10 +204,10 @@ export async function installSidebarPlugins() {
     [LEGACY_PLUGIN_ID, LEGACY_SOURCE],
     [BOTS_PLUGIN_ID, BOTS_SOURCE],
   ] as const) {
-    const directory = await mkdtemp(path.join(tmpdir(), `zentic-${id}-`));
+    const directory = await mkdtemp(path.join(tmpdir(), `zentlink-${id}-`));
     directories.push(directory);
     await writeFile(
-      path.join(directory, "zentic-plugin.json"),
+      path.join(directory, "zentlink-plugin.json"),
       JSON.stringify({ id, requirements: pluginRequirements }),
     );
     await writeFile(path.join(directory, "index.client.tsx"), source);

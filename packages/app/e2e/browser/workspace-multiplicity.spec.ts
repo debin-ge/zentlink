@@ -163,7 +163,7 @@ test.describe("Workspace multiplicity creation flow", () => {
       expect(descriptor?.workspaceKind).toBe("worktree");
 
       await client
-        .archiveZenticWorktree({ worktreePath: worktree.workspaceDirectory })
+        .archiveZentlinkWorktree({ worktreePath: worktree.workspaceDirectory })
         .catch(() => undefined);
     } finally {
       await seeded.cleanup();

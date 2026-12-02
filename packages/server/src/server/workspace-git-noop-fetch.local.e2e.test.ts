@@ -97,18 +97,18 @@ async function waitForCondition(
 
 function seedFetchFixture(): {
   originRoot: string;
-  zenticHome: string;
+  zentlinkHome: string;
   repoRoot: string;
   worktrees: string[];
 } {
-  const fixtureRoot = mkdtempSync(join(tmpdir(), "zentic-noop-fetch-"));
+  const fixtureRoot = mkdtempSync(join(tmpdir(), "zentlink-noop-fetch-"));
   cleanupPaths.push(fixtureRoot);
   const repoRoot = join(fixtureRoot, "repo");
   const originRoot = join(fixtureRoot, "origin.git");
-  const zenticHome = join(fixtureRoot, "zentic-home");
+  const zentlinkHome = join(fixtureRoot, "zentlink-home");
   const worktreesRoot = join(fixtureRoot, "worktrees");
   mkdirSync(repoRoot, { recursive: true });
-  mkdirSync(zenticHome, { recursive: true });
+  mkdirSync(zentlinkHome, { recursive: true });
   mkdirSync(worktreesRoot, { recursive: true });
 
   git(repoRoot, ["init", "-b", "main"]);
@@ -145,7 +145,7 @@ function seedFetchFixture(): {
     return cwd;
   });
 
-  return { originRoot, zenticHome, repoRoot, worktrees };
+  return { originRoot, zentlinkHome, repoRoot, worktrees };
 }
 
 function advanceOriginRef(originRoot: string, ref: string): void {
@@ -180,7 +180,7 @@ async function measureFetchScenario(
 
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ level: "silent" }),
-    zenticHome: fixture.zenticHome,
+    zentlinkHome: fixture.zentlinkHome,
     deps: {
       runGitFetch: async (cwd, observer) => {
         fetchStarted.resolve();
@@ -270,7 +270,7 @@ async function measureExternalFetchScenario(
   const initialFetchCompleted = createDeferred<void>();
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ level: "silent" }),
-    zenticHome: fixture.zenticHome,
+    zentlinkHome: fixture.zentlinkHome,
     deps: {
       runGitFetch: async (cwd, observer) => {
         const result = await fetchWorkspaceGitRemote(cwd, observer);

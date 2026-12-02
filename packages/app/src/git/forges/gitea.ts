@@ -6,9 +6,9 @@ import {
   type ClientForgeLogicModule,
   type MergeCapability,
 } from "@/git/client-forge-module";
-import type { CheckoutPrMergeMethod } from "@getzentic/protocol/messages";
-import { CHECK_TRAIT_WARNING } from "@getzentic/protocol/check-traits";
-import { mapGiteaCommitState } from "@getzentic/protocol/gitea-status";
+import type { CheckoutPrMergeMethod } from "@getzentlink/protocol/messages";
+import { CHECK_TRAIT_WARNING } from "@getzentlink/protocol/check-traits";
+import { mapGiteaCommitState } from "@getzentlink/protocol/gitea-status";
 
 const GiteaMergeFactsSchema = z
   .object({

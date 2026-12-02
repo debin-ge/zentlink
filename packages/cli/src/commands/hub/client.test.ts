@@ -33,7 +33,7 @@ describe("Hub HTTP client", () => {
         body: {
           status: "authorized",
           interval: 5,
-          credential: "zentic_cli_prefix_durable-secret-value",
+          credential: "zentlink_cli_prefix_durable-secret-value",
           organizationId: "organization-1",
         },
       };
@@ -63,8 +63,8 @@ describe("Hub HTTP client", () => {
             projects: [
               {
                 id: "a50e05af-4f20-4c8f-8dcc-58e5ea360663",
-                slug: "zentic",
-                name: "Zentic",
+                slug: "zentlink",
+                name: "Zentlink",
               },
             ],
           },
@@ -83,7 +83,7 @@ describe("Hub HTTP client", () => {
     const projects = await hub.listProjects(origin, "human-secret");
     const token = await hub.issueEnrollmentToken(origin, "human-secret");
 
-    assert.equal(projects[0]?.slug, "zentic");
+    assert.equal(projects[0]?.slug, "zentlink");
     assert.equal(token, "one-time-enrollment-token-with-enough-length");
     assert.deepEqual(
       requests.map((request) => request.url),
@@ -163,12 +163,12 @@ describe("Hub HTTP client", () => {
               slug: "debin-ge",
               accountLogin: "debin-ge",
               accountType: "Organization",
-              repositories: ["debin-ge/zentic"],
+              repositories: ["debin-ge/zentlink"],
             },
           ],
-          discord: [{ slug: "zentic", guildName: "Zentic" }],
-          slack: [{ slug: "zentic", teamName: "Zentic" }],
-          linear: [{ slug: "zentic-linear", organizationName: "Zentic" }],
+          discord: [{ slug: "zentlink", guildName: "Zentlink" }],
+          slack: [{ slug: "zentlink", teamName: "Zentlink" }],
+          linear: [{ slug: "zentlink-linear", organizationName: "Zentlink" }],
         },
       }),
       requests,
@@ -177,8 +177,8 @@ describe("Hub HTTP client", () => {
     const resources = await new HubHttpClient().listConfigurationResources(origin, "secret");
 
     assert.equal(resources.daemons[0]?.slug, "macbook");
-    assert.equal(resources.discord[0]?.slug, "zentic");
-    assert.equal(resources.linear[0]?.slug, "zentic-linear");
+    assert.equal(resources.discord[0]?.slug, "zentlink");
+    assert.equal(resources.linear[0]?.slug, "zentlink-linear");
     assert.equal(requests[0]?.url, "/api/v1/configuration-resources");
   });
 
@@ -197,7 +197,7 @@ describe("Hub HTTP client", () => {
           requestId: "request-1",
           issues: [
             {
-              path: [".zentic/workflows/answer.yml", "steps", "work", "agent"],
+              path: [".zentlink/workflows/answer.yml", "steps", "work", "agent"],
               message: "unknown named agent operator-secret",
             },
           ],
@@ -212,7 +212,7 @@ describe("Hub HTTP client", () => {
         origin,
         apiKey: "operator-secret",
         projectSlug: "studio",
-        files: [{ path: ".zentic/hub.yml", content: "sensitive bundle content" }],
+        files: [{ path: ".zentlink/hub.yml", content: "sensitive bundle content" }],
       }),
       (error: unknown) => {
         assert.ok(error instanceof HubCommandError);
@@ -223,7 +223,7 @@ describe("Hub HTTP client", () => {
         assert.equal(error.details?.includes("sensitive bundle content"), false);
         assert.equal(
           error.details,
-          ".zentic/workflows/answer.yml: steps.work.agent: unknown named agent [redacted]",
+          ".zentlink/workflows/answer.yml: steps.work.agent: unknown named agent [redacted]",
         );
         return true;
       },

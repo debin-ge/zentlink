@@ -1,4 +1,4 @@
-import { MAX_RELAY_WEBSOCKET_MESSAGE_BYTES } from "@getzentic/protocol/websocket-message-limit";
+import { MAX_RELAY_WEBSOCKET_MESSAGE_BYTES } from "@getzentlink/protocol/websocket-message-limit";
 import { resolve, dirname, basename } from "path";
 import {
   open as openFile,
@@ -13,9 +13,12 @@ import {
 import { tmpdir } from "node:os";
 import { setImmediate } from "node:timers/promises";
 import { TTLCache } from "@isaacs/ttlcache";
-import type { CheckoutCommit, CheckoutCommitFile } from "@getzentic/protocol/messages";
-import { parseGitHubRemoteIdentity, parseGitRemoteLocation } from "@getzentic/protocol/git-remote";
-import { maxSecuredPlaintextByteLength } from "@getzentic/relay";
+import type { CheckoutCommit, CheckoutCommitFile } from "@getzentlink/protocol/messages";
+import {
+  parseGitHubRemoteIdentity,
+  parseGitRemoteLocation,
+} from "@getzentlink/protocol/git-remote";
+import { maxSecuredPlaintextByteLength } from "@getzentlink/relay";
 import type { Logger } from "pino";
 import type { ParsedDiffFile } from "../server/utils/diff-highlighter.js";
 import {
@@ -42,16 +45,16 @@ import { parseGitRevParsePath, resolveGitRevParsePath } from "./git-rev-parse-pa
 import { runGitCommand, type RunGitCommand } from "./run-git-command.js";
 import { readGitFileContents, readGitFileContentAtRef } from "./git-file-contents.js";
 import { unquoteGitPath } from "./git-quoted-path.js";
-import { isZenticOwnedWorktreeCwd, resolveZenticWorktreesBaseRoot } from "./worktree.js";
+import { isZentlinkOwnedWorktreeCwd, resolveZentlinkWorktreesBaseRoot } from "./worktree.js";
 import {
   branchNameFromRef,
-  findZenticWorktreeRootForCwd,
-  hasZenticWorktreeMetadata,
-  getZenticWorktreeChangeRequestHintForBranch,
-  type ZenticWorktreeMetadata,
-  readZenticWorktreeMetadata,
-  rebindZenticWorktreeChangeRequestHint,
-  setZenticWorktreeBaseRef,
+  findZentlinkWorktreeRootForCwd,
+  hasZentlinkWorktreeMetadata,
+  getZentlinkWorktreeChangeRequestHintForBranch,
+  type ZentlinkWorktreeMetadata,
+  readZentlinkWorktreeMetadata,
+  rebindZentlinkWorktreeChangeRequestHint,
+  setZentlinkWorktreeBaseRef,
 } from "./worktree-metadata.js";
 const READ_ONLY_GIT_ENV = {
   GIT_OPTIONAL_LOCKS: "0",
@@ -887,7 +890,7 @@ export interface CheckoutStatus {
   isGit: false;
 }
 
-export interface CheckoutStatusGitNonZentic {
+export interface CheckoutStatusGitNonZentlink {
   isGit: true;
   repoRoot: string;
   mainRepoRoot: string | null;
@@ -905,10 +908,10 @@ export interface CheckoutStatusGitNonZentic {
   behindOfOrigin: number | null;
   hasRemote: boolean;
   remoteUrl: string | null;
-  isZenticOwnedWorktree: false;
+  isZentlinkOwnedWorktree: false;
 }
 
-export interface CheckoutStatusGitZentic {
+export interface CheckoutStatusGitZentlink {
   isGit: true;
   repoRoot: string;
   mainRepoRoot: string;
@@ -923,10 +926,10 @@ export interface CheckoutStatusGitZentic {
   behindOfOrigin: number | null;
   hasRemote: boolean;
   remoteUrl: string | null;
-  isZenticOwnedWorktree: true;
+  isZentlinkOwnedWorktree: true;
 }
 
-export type CheckoutStatusGit = CheckoutStatusGitNonZentic | CheckoutStatusGitZentic;
+export type CheckoutStatusGit = CheckoutStatusGitNonZentlink | CheckoutStatusGitZentlink;
 
 export type CheckoutStatusResult = CheckoutStatus | CheckoutStatusGit;
 
@@ -953,7 +956,7 @@ export interface MergeFromBaseOptions {
 }
 
 export interface CheckoutContext {
-  zenticHome?: string;
+  zentlinkHome?: string;
   worktreesRoot?: string;
   logger?: Pick<Logger, "trace" | "warn">;
   facts?: CheckoutSnapshotFacts | null;
@@ -971,7 +974,7 @@ export type CheckoutSnapshotFacts =
       remoteUrl: string | null;
       absoluteGitDir: string | null;
       gitCommonDir: string | null;
-      zenticWorktree: ZenticWorktreeForCwd;
+      zentlinkWorktree: ZentlinkWorktreeForCwd;
       storedBaseRef: string | null;
       resolvedBaseRef: string | null;
       mainRepoRoot: string | null;
@@ -1142,25 +1145,31 @@ async function getMainRepoRootFromCommonDir(
     },
   );
   const worktrees = parseWorktreeList(worktreeOut);
-  const zenticPaths = new Set(
+  const zentlinkPaths = new Set(
     (
       await Promise.all(
-        worktrees.map(async (wt) => ((await hasZenticWorktreeMetadata(wt.path)) ? wt.path : null)),
+        worktrees.map(async (wt) =>
+          (await hasZentlinkWorktreeMetadata(wt.path)) ? wt.path : null,
+        ),
       )
     ).filter((p) => p !== null),
   );
-  const nonBareNonZentic = worktrees.filter(
+  const nonBareNonZentlink = worktrees.filter(
     (wt) =>
       !wt.isBare &&
-      !zenticPaths.has(wt.path) &&
-      !isZenticWorktreePath(wt.path, {
-        zenticHome: context?.zenticHome,
+      !zentlinkPaths.has(wt.path) &&
+      !isZentlinkWorktreePath(wt.path, {
+        zentlinkHome: context?.zentlinkHome,
         worktreesRoot: context?.worktreesRoot,
       }),
   );
-  const childrenOfBareRepo = nonBareNonZentic.filter((wt) => isDescendantPath(wt.path, normalized));
+  const childrenOfBareRepo = nonBareNonZentlink.filter((wt) =>
+    isDescendantPath(wt.path, normalized),
+  );
   const mainChild = childrenOfBareRepo.find((wt) => basename(wt.path) === "main");
-  return mainChild?.path ?? childrenOfBareRepo[0]?.path ?? nonBareNonZentic[0]?.path ?? normalized;
+  return (
+    mainChild?.path ?? childrenOfBareRepo[0]?.path ?? nonBareNonZentlink[0]?.path ?? normalized
+  );
 }
 
 export interface GitWorktreeEntry {
@@ -1169,15 +1178,15 @@ export interface GitWorktreeEntry {
   isBare?: boolean;
 }
 
-/** Check whether a path is under Zentic's worktree root. */
-export function isZenticWorktreePath(
+/** Check whether a path is under Zentlink's worktree root. */
+export function isZentlinkWorktreePath(
   p: string,
-  options?: { zenticHome?: string; worktreesRoot?: string },
+  options?: { zentlinkHome?: string; worktreesRoot?: string },
 ): boolean {
-  if (options?.worktreesRoot || options?.zenticHome) {
-    return isDescendantPath(p, resolveZenticWorktreesBaseRoot(options));
+  if (options?.worktreesRoot || options?.zentlinkHome) {
+    return isDescendantPath(p, resolveZentlinkWorktreesBaseRoot(options));
   }
-  return /[/\\]\.zentic[/\\]worktrees[/\\]/.test(p);
+  return /[/\\]\.zentlink[/\\]worktrees[/\\]/.test(p);
 }
 
 /** True when `child` is strictly inside `parent` (handles both `/` and `\`). */
@@ -1261,53 +1270,53 @@ export async function renameCurrentBranch(
 
   const currentBranch = await getCurrentBranch(cwd);
   if (currentBranch) {
-    await rebindZenticWorktreeChangeRequestHint(worktreeRoot, previousBranch, currentBranch);
+    await rebindZentlinkWorktreeChangeRequestHint(worktreeRoot, previousBranch, currentBranch);
   }
   return { previousBranch, currentBranch };
 }
 
-type ZenticWorktreeForCwd =
-  | { isZenticOwnedWorktree: false }
-  | { isZenticOwnedWorktree: true; worktreeRoot: string };
+type ZentlinkWorktreeForCwd =
+  | { isZentlinkOwnedWorktree: false }
+  | { isZentlinkOwnedWorktree: true; worktreeRoot: string };
 
-interface ZenticWorktreeLookupOptions {
+interface ZentlinkWorktreeLookupOptions {
   context?: CheckoutContext;
   knownWorktreeRoot?: string | null;
   knownGitCommonDir?: string | null;
 }
 
-async function getZenticWorktreeForCwd(
+async function getZentlinkWorktreeForCwd(
   cwd: string,
-  options: ZenticWorktreeLookupOptions = {},
-): Promise<ZenticWorktreeForCwd> {
+  options: ZentlinkWorktreeLookupOptions = {},
+): Promise<ZentlinkWorktreeForCwd> {
   // Fast-path reject: non-worktree paths do not need expensive ownership checks.
-  if (!/[\\/]worktrees[\\/]/.test(cwd) && (await findZenticWorktreeRootForCwd(cwd)) === null) {
-    return { isZenticOwnedWorktree: false };
+  if (!/[\\/]worktrees[\\/]/.test(cwd) && (await findZentlinkWorktreeRootForCwd(cwd)) === null) {
+    return { isZentlinkOwnedWorktree: false };
   }
 
-  const ownership = await isZenticOwnedWorktreeCwd(cwd, {
-    zenticHome: options.context?.zenticHome,
+  const ownership = await isZentlinkOwnedWorktreeCwd(cwd, {
+    zentlinkHome: options.context?.zentlinkHome,
     worktreesRoot: options.context?.worktreesRoot,
     knownGitCommonDir: options.knownGitCommonDir,
   });
   if (!ownership.allowed) {
-    return { isZenticOwnedWorktree: false };
+    return { isZentlinkOwnedWorktree: false };
   }
 
   return {
-    isZenticOwnedWorktree: true,
+    isZentlinkOwnedWorktree: true,
     worktreeRoot: options.knownWorktreeRoot ?? (await getWorktreeRoot(cwd, options.context)) ?? cwd,
   };
 }
 
 // Worktrees created before baseRef existed only stored the stripped name; it resolves
 // local-first, which is the base they were actually cut from.
-function storedBaseRefFromMetadata(metadata: ZenticWorktreeMetadata | null): string | null {
+function storedBaseRefFromMetadata(metadata: ZentlinkWorktreeMetadata | null): string | null {
   return metadata?.baseRef ?? metadata?.baseRefName ?? null;
 }
 
-async function readZenticWorktreeBaseRef(worktreeRoot: string): Promise<string | null> {
-  return storedBaseRefFromMetadata(await readZenticWorktreeMetadata(worktreeRoot));
+async function readZentlinkWorktreeBaseRef(worktreeRoot: string): Promise<string | null> {
+  return storedBaseRefFromMetadata(await readZentlinkWorktreeMetadata(worktreeRoot));
 }
 
 async function getStoredBaseRefForCwd(
@@ -1317,8 +1326,10 @@ async function getStoredBaseRefForCwd(
   if (context?.facts?.isGit) {
     return context.facts.storedBaseRef;
   }
-  const ownership = await getZenticWorktreeForCwd(cwd, { context });
-  return ownership.isZenticOwnedWorktree ? readZenticWorktreeBaseRef(ownership.worktreeRoot) : null;
+  const ownership = await getZentlinkWorktreeForCwd(cwd, { context });
+  return ownership.isZentlinkOwnedWorktree
+    ? readZentlinkWorktreeBaseRef(ownership.worktreeRoot)
+    : null;
 }
 
 export async function setCheckoutBaseBranch(input: {
@@ -1327,8 +1338,8 @@ export async function setCheckoutBaseBranch(input: {
   context?: CheckoutContext;
 }): Promise<string> {
   await requireGitRepo(input.cwd);
-  const ownership = await getZenticWorktreeForCwd(input.cwd, { context: input.context });
-  if (!ownership.isZenticOwnedWorktree) throw new Error("Workspace is not a Zentic worktree");
+  const ownership = await getZentlinkWorktreeForCwd(input.cwd, { context: input.context });
+  if (!ownership.isZentlinkOwnedWorktree) throw new Error("Workspace is not a Zentlink worktree");
   const requested = input.baseRef.trim();
   const qualified = requested.startsWith("refs/");
   const candidates = qualified
@@ -1343,7 +1354,7 @@ export async function setCheckoutBaseBranch(input: {
     if (valid.exitCode !== 0 || !(await doesGitRefExist(input.cwd, candidate))) continue;
     const worktreeRoot = await getWorktreeRoot(input.cwd);
     if (!worktreeRoot) throw new NotGitRepoError(input.cwd);
-    await setZenticWorktreeBaseRef({ worktreeRoot, baseRef: candidate });
+    await setZentlinkWorktreeBaseRef({ worktreeRoot, baseRef: candidate });
     return candidate;
   }
   throw new Error(`Base branch not found: ${requested}`);
@@ -1921,7 +1932,7 @@ interface CheckoutInspectionContext {
   remoteUrl: string | null;
   absoluteGitDir: string | null;
   gitCommonDir: string | null;
-  zenticWorktree: ZenticWorktreeForCwd;
+  zentlinkWorktree: ZentlinkWorktreeForCwd;
 }
 
 async function inspectCheckoutContext(
@@ -1939,7 +1950,7 @@ async function inspectCheckoutContext(
     resolveAbsoluteGitDir(cwd, context),
     resolveGitCommonDir(cwd, context),
   ]);
-  const zenticWorktree = await getZenticWorktreeForCwd(cwd, {
+  const zentlinkWorktree = await getZentlinkWorktreeForCwd(cwd, {
     context,
     knownWorktreeRoot: root,
     knownGitCommonDir: gitCommonDir,
@@ -1951,7 +1962,7 @@ async function inspectCheckoutContext(
     remoteUrl,
     absoluteGitDir,
     gitCommonDir,
-    zenticWorktree,
+    zentlinkWorktree,
   };
 }
 
@@ -2043,10 +2054,10 @@ function buildPullRequestLookupTargetFromPushConfig(
 }
 
 function buildPullRequestLookupTargetFromMetadata(
-  metadata: ZenticWorktreeMetadata | null,
+  metadata: ZentlinkWorktreeMetadata | null,
   currentBranch: string,
 ): PullRequestStatusLookupTarget | null {
-  const target = getZenticWorktreeChangeRequestHintForBranch(metadata, currentBranch);
+  const target = getZentlinkWorktreeChangeRequestHintForBranch(metadata, currentBranch);
   if (!target) {
     return null;
   }
@@ -2127,7 +2138,7 @@ async function resolvePullRequestLookupTargetFromPushConfig(
 async function resolveFactsPullRequestLookupTarget(input: {
   cwd: string;
   inspected: CheckoutInspectionContext;
-  metadata: ZenticWorktreeMetadata | null;
+  metadata: ZentlinkWorktreeMetadata | null;
   branchRemoteName: string | null;
   branchMergeRef: string | null;
   branchRemoteUrl: string | null;
@@ -2180,10 +2191,10 @@ export async function getCheckoutSnapshotFacts(
     return { isGit: false };
   }
 
-  const zenticWorktreeMetadata = inspected.zenticWorktree.isZenticOwnedWorktree
-    ? await readZenticWorktreeMetadata(inspected.zenticWorktree.worktreeRoot)
+  const zentlinkWorktreeMetadata = inspected.zentlinkWorktree.isZentlinkOwnedWorktree
+    ? await readZentlinkWorktreeMetadata(inspected.zentlinkWorktree.worktreeRoot)
     : null;
-  const storedBaseRef = storedBaseRefFromMetadata(zenticWorktreeMetadata);
+  const storedBaseRef = storedBaseRefFromMetadata(zentlinkWorktreeMetadata);
   const resolvedBaseRef = storedBaseRef ?? (await resolveBaseRef(cwd, context));
   const mainRepoRoot = await getMainRepoRootFromCommonDir(
     cwd,
@@ -2226,7 +2237,7 @@ export async function getCheckoutSnapshotFacts(
   let pullRequestLookupTarget = await resolveFactsPullRequestLookupTarget({
     cwd,
     inspected,
-    metadata: zenticWorktreeMetadata,
+    metadata: zentlinkWorktreeMetadata,
     branchRemoteName,
     branchMergeRef,
     branchRemoteUrl,
@@ -2247,7 +2258,7 @@ export async function getCheckoutSnapshotFacts(
     remoteUrl: inspected.remoteUrl,
     absoluteGitDir: inspected.absoluteGitDir,
     gitCommonDir: inspected.gitCommonDir,
-    zenticWorktree: inspected.zenticWorktree,
+    zentlinkWorktree: inspected.zentlinkWorktree,
     storedBaseRef,
     resolvedBaseRef,
     mainRepoRoot,
@@ -2262,7 +2273,7 @@ export async function getCheckoutSnapshotFacts(
 export const PER_FILE_DIFF_MAX_BYTES = 1024 * 1024; // 1MB
 export const TOTAL_DIFF_MAX_BYTES = 2 * 1024 * 1024; // 2MB
 const CHECKOUT_DIFF_FRAME_HEADROOM_BYTES = 1024 * 1024;
-// Temporary until diffs load lazily per file. The Zentic relay's 32 MiB frame limit is
+// Temporary until diffs load lazily per file. The Zentlink relay's 32 MiB frame limit is
 // binding: string frames are encrypted and base64-encoded. Reserve 1 MiB plaintext for
 // the surrounding WebSocket JSON envelope after inverting that exact wire expansion.
 export const CHECKOUT_DIFF_MAX_STRUCTURED_BYTES =
@@ -2413,7 +2424,7 @@ export async function getCheckoutStatus(
   const worktreeRoot = facts.worktreeRoot;
   const currentBranch = facts.currentBranch;
   const remoteUrl = facts.remoteUrl;
-  const zenticWorktree = facts.zenticWorktree;
+  const zentlinkWorktree = facts.zentlinkWorktree;
   const isDirty = await isWorkingTreeDirty(cwd, context);
   const hasRemote = remoteUrl !== null;
   const baseRef = facts.resolvedBaseRef;
@@ -2436,7 +2447,7 @@ export async function getCheckoutStatus(
   const aheadOfOrigin = upstreamStatus?.aheadBehind.ahead ?? null;
   const behindOfOrigin = upstreamStatus?.aheadBehind.behind ?? null;
 
-  if (zenticWorktree.isZenticOwnedWorktree && baseRef) {
+  if (zentlinkWorktree.isZentlinkOwnedWorktree && baseRef) {
     return {
       isGit: true,
       repoRoot: worktreeRoot,
@@ -2452,7 +2463,7 @@ export async function getCheckoutStatus(
       behindOfOrigin,
       hasRemote,
       remoteUrl,
-      isZenticOwnedWorktree: true,
+      isZentlinkOwnedWorktree: true,
     };
   }
 
@@ -2472,7 +2483,7 @@ export async function getCheckoutStatus(
     behindOfOrigin,
     hasRemote,
     remoteUrl,
-    isZenticOwnedWorktree: false,
+    isZentlinkOwnedWorktree: false,
   };
 }
 
@@ -3666,7 +3677,7 @@ export async function prepareAllChangesIndex(cwd: string, baseRef: string) {
 // write-tree rewrites its index. A private snapshot prevents an index read from
 // invalidating the observation that requested it.
 export async function snapshotComparisonIndex(cwd: string) {
-  const directory = await mkdtemp(resolve(tmpdir(), "zentic-comparison-index-"));
+  const directory = await mkdtemp(resolve(tmpdir(), "zentlink-comparison-index-"));
   const indexFile = resolve(directory, "index");
   try {
     const index = await runGitCommand(["rev-parse", "--git-path", "index"], {
@@ -4525,7 +4536,7 @@ function getUnavailablePullRequestStatus(
   }
   if (
     facts?.isGit === true &&
-    facts.zenticWorktree.isZenticOwnedWorktree &&
+    facts.zentlinkWorktree.isZentlinkOwnedWorktree &&
     facts.pullRequestLookupTarget === null
   ) {
     return buildPullRequestStatusResult(null, "authenticated");

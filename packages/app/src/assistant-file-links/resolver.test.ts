@@ -32,7 +32,7 @@ it.each([
 it.each([
   ["C:/repo/docs", "../README.md", "C:/repo/README.md"],
   ["C:/repo/docs", "../../", "C:/"],
-  ["~/.zentic/docs", "../guide.md", "~/.zentic/guide.md"],
+  ["~/.zentlink/docs", "../guide.md", "~/.zentlink/guide.md"],
   ["/repo/docs", "/other/file.md", "/other/file.md"],
   ["/repo/docs", "file:///other/file.md", "/other/file.md"],
   ["/repo/docs", "guide/details.md#L3", "/repo/docs/guide/details.md"],
@@ -278,15 +278,15 @@ describe("classifyForResolution", () => {
   });
 
   it("keeps tilde paths as direct file targets", () => {
-    const result = classifyForResolution({ href: "~/.zentic/plans/file-preview.md" }, CONTEXT);
+    const result = classifyForResolution({ href: "~/.zentlink/plans/file-preview.md" }, CONTEXT);
 
     expect(result).toEqual({
       kind: "resolved",
       value: {
         kind: "file",
         target: {
-          raw: "~/.zentic/plans/file-preview.md",
-          path: "~/.zentic/plans/file-preview.md",
+          raw: "~/.zentlink/plans/file-preview.md",
+          path: "~/.zentlink/plans/file-preview.md",
           lineStart: undefined,
           lineEnd: undefined,
         },

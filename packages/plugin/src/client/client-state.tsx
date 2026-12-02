@@ -34,7 +34,7 @@ export function usePluginClientStateSource(): PluginClientStateSource | null {
 }
 
 /** Shared selection semantics for host surfaces and plugin entities. */
-export function useZenticSelector<Entity, Selection>(
+export function useZentlinkSelector<Entity, Selection>(
   source: { subscribe(listener: () => void): () => void },
   read: () => Entity,
   selector: (entity: Entity) => Selection,
@@ -84,7 +84,7 @@ function createEntityHook<Ref, Entity>(
       return entity !== null && selector ? selector(entity) : entity;
     }
     const equality = equals ?? (selector ? shallowEqual : Object.is);
-    return useZenticSelector(source, () => read(source, ref), select, equality);
+    return useZentlinkSelector(source, () => read(source, ref), select, equality);
   }
   return useEntity;
 }
@@ -119,7 +119,7 @@ function createCollectionHook<Snapshot extends { readonly ref: unknown; readonly
   ): readonly Snapshot["ref"][] | readonly Group<Snapshot["ref"]>[] {
     const source = useStateSource(terminals);
     const project = useMemo(() => createCollectionQuery<Snapshot>(), []);
-    return useZenticSelector(
+    return useZentlinkSelector(
       source,
       () => read(source, query),
       (snapshots) => project(snapshots, query),

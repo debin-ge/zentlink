@@ -27,9 +27,9 @@ test("Sessions shows an empty placeholder when the host has no history", async (
     });
     await page.addInitScript(
       ({ seededHost, preferences }) => {
-        localStorage.setItem("@zentic:e2e", "1");
-        localStorage.setItem("@zentic:daemon-registry", JSON.stringify([seededHost]));
-        localStorage.setItem("@zentic:create-agent-preferences", JSON.stringify(preferences));
+        localStorage.setItem("@zentlink:e2e", "1");
+        localStorage.setItem("@zentlink:daemon-registry", JSON.stringify([seededHost]));
+        localStorage.setItem("@zentlink:create-agent-preferences", JSON.stringify(preferences));
       },
       { seededHost: host, preferences: buildCreateAgentPreferences() },
     );

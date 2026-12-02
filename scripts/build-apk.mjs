@@ -17,9 +17,9 @@ const app = path.join(root, "packages/app");
 const env = {
   ...process.env,
   APP_VARIANT: "production",
-  ZENTIC_WATCHDOG_BUILD: "1",
-  ZENTIC_DIAGNOSTIC_BUILD_TIME: new Date().toISOString(),
-  ZENTIC_DIAGNOSTIC_REVISION:
+  ZENTLINK_WATCHDOG_BUILD: "1",
+  ZENTLINK_DIAGNOSTIC_BUILD_TIME: new Date().toISOString(),
+  ZENTLINK_DIAGNOSTIC_REVISION:
     execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim() +
     (execFileSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf8" }).trim()
       ? "-dirty"
@@ -46,7 +46,7 @@ run(
   ],
   path.join(app, "android"),
 );
-const destination = path.join(root, `artifacts/zentic-dogfood-${target}.apk`);
+const destination = path.join(root, `artifacts/zentlink-dogfood-${target}.apk`);
 mkdirSync(path.dirname(destination), { recursive: true });
 copyFileSync(path.join(app, "android/app/build/outputs/apk/release/app-release.apk"), destination);
-console.log(`\nDiagnostic release APK: ${destination}\nLogs: Downloads/Zentic diagnostics\n`);
+console.log(`\nDiagnostic release APK: ${destination}\nLogs: Downloads/Zentlink diagnostics\n`);

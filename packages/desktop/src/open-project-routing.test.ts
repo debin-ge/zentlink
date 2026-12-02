@@ -6,23 +6,23 @@ import { parseOpenProjectPathFromArgv } from "./open-project-routing";
 
 describe("open-project-routing", () => {
   it("returns a bare absolute path argument", () => {
-    const projectPath = mkdtempSync(path.join(tmpdir(), "zentic-open-project-"));
+    const projectPath = mkdtempSync(path.join(tmpdir(), "zentlink-open-project-"));
 
     expect(
       parseOpenProjectPathFromArgv({
-        argv: ["/Applications/Zentic.app/Contents/MacOS/Zentic", projectPath],
+        argv: ["/Applications/Zentlink.app/Contents/MacOS/Zentlink", projectPath],
         isDefaultApp: false,
       }),
     ).toBe(projectPath);
   });
 
   it("finds a bare absolute path even when Chromium noise args appear first", () => {
-    const projectPath = mkdtempSync(path.join(tmpdir(), "zentic-open-project-"));
+    const projectPath = mkdtempSync(path.join(tmpdir(), "zentlink-open-project-"));
 
     expect(
       parseOpenProjectPathFromArgv({
         argv: [
-          "/Applications/Zentic.app/Contents/MacOS/Zentic",
+          "/Applications/Zentlink.app/Contents/MacOS/Zentlink",
           "--allow-file-access-from-files",
           "--no-sandbox",
           projectPath,
@@ -33,31 +33,35 @@ describe("open-project-routing", () => {
   });
 
   it("does not treat flags as project paths", () => {
-    const projectPath = mkdtempSync(path.join(tmpdir(), "zentic-open-project-"));
+    const projectPath = mkdtempSync(path.join(tmpdir(), "zentlink-open-project-"));
     const flagLikeDirectory = path.join(projectPath, "--version");
     mkdirSync(flagLikeDirectory);
 
     expect(
       parseOpenProjectPathFromArgv({
-        argv: ["/Applications/Zentic.app/Contents/MacOS/Zentic", "--version", flagLikeDirectory],
+        argv: [
+          "/Applications/Zentlink.app/Contents/MacOS/Zentlink",
+          "--version",
+          flagLikeDirectory,
+        ],
         isDefaultApp: false,
       }),
     ).toBe(flagLikeDirectory);
 
     expect(
       parseOpenProjectPathFromArgv({
-        argv: ["/Applications/Zentic.app/Contents/MacOS/Zentic", "--version"],
+        argv: ["/Applications/Zentlink.app/Contents/MacOS/Zentlink", "--version"],
         isDefaultApp: false,
       }),
     ).toBeNull();
   });
 
   it("returns the path from an explicit --open-project flag for backward compatibility", () => {
-    const projectPath = mkdtempSync(path.join(tmpdir(), "zentic-open-project-"));
+    const projectPath = mkdtempSync(path.join(tmpdir(), "zentlink-open-project-"));
 
     expect(
       parseOpenProjectPathFromArgv({
-        argv: ["/Applications/Zentic.app/Contents/MacOS/Zentic", "--open-project", projectPath],
+        argv: ["/Applications/Zentlink.app/Contents/MacOS/Zentlink", "--open-project", projectPath],
         isDefaultApp: false,
       }),
     ).toBe(projectPath);

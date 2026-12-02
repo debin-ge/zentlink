@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="packages/website/public/logo.svg" width="64" height="64" alt="Zentic logo">
+  <img src="packages/website/public/logo.svg" width="64" height="64" alt="Zentlink logo">
 </p>
 
-<h1 align="center">Zentic</h1>
+<h1 align="center">Zentlink</h1>
 
 <p align="center">
   <a href="README.md">English</a> ·
@@ -12,33 +12,33 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/debin-ge/zentic/releases">
-    <img src="https://img.shields.io/github/v/release/debin-ge/zentic?style=flat&logo=github" alt="GitHub release">
+  <a href="https://github.com/debin-ge/zentlink/releases">
+    <img src="https://img.shields.io/github/v/release/debin-ge/zentlink?style=flat&logo=github" alt="GitHub release">
   </a>
 </p>
 
 <p align="center">One interface for Claude Code, Codex, Copilot, OpenCode, Pi, Antigravity, and Muse Code agents.</p>
 
 <p align="center">
-  <img src="https://zentic.sh/hero-mockup.png" alt="Zentic app screenshot" width="100%">
+  <img src="https://zentic.sh/hero-mockup.png" alt="Zentlink app screenshot" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://zentic.sh/mobile-mockup.png" alt="Zentic mobile app" width="100%">
+  <img src="https://zentic.sh/mobile-mockup.png" alt="Zentlink mobile app" width="100%">
 </p>
 
-Zentic is an open source agentic development environment for desktop, mobile, web, and CLI. Open the desktop app and work: agents, editor, terminals, diffs, pull requests, and a browser in one window. Run many agents at once, each in its own worktree, on one machine or several. The mobile app is the full app, native on iOS and Android.
+Zentlink is an open source agentic development environment for desktop, mobile, web, and CLI. Open the desktop app and work: agents, editor, terminals, diffs, pull requests, and a browser in one window. Run many agents at once, each in its own worktree, on one machine or several. The mobile app is the full app, native on iOS and Android.
 
 - **Parallel agents:** Run many agents at once, each in its own worktree.
-- **Built-in orchestration:** Agents in Zentic can create worktrees, launch other agents, and talk to them, across providers.
+- **Built-in orchestration:** Agents in Zentlink can create worktrees, launch other agents, and talk to them, across providers.
 - **Complete development workflow:** Edit files, review diffs, open pull requests, and run terminals, in split panes you arrange how you want.
 - **Self-hosted:** Agents run on your machine with your full dev environment. Use your tools, your configs, and your skills.
 - **Multi-provider:** Claude Code, Codex, Copilot, OpenCode, Pi, Antigravity, and Muse Code through the same interface. Pick the right model for each job.
 - **Voice control:** Dictate tasks or talk through problems in voice mode. Hands-free when you need it.
 - **Cross-device:** iOS, Android, desktop, web, and CLI. Start work at your desk, check in from your phone, script it from the terminal.
-- **Privacy-first:** Zentic doesn't have any telemetry, tracking, or forced log-ins.
+- **Privacy-first:** Zentlink doesn't have any telemetry, tracking, or forced log-ins.
 
-[Run parallel tasks in Zentic](https://zentic.sh/docs/parallel-development): start agents in separate worktrees, review their diffs, run each app, and check it in the built-in browser.
+[Run parallel tasks in Zentlink](https://zentic.sh/docs/parallel-development): start agents in separate worktrees, review their diffs, run each app, and check it in the built-in browser.
 
 ## Plugins
 
@@ -49,7 +49,7 @@ iOS, and Android. Write a plugin once and it is on your phone.
 - **Agent lifecycle:** change configuration, environment, and MCP servers, answer permissions, follow up when a turn ends.
 - **Providers:** add a coding agent as a provider.
 
-Install from the registry with `zentic plugin add owner/slug`, or from Git or a local directory.
+Install from the registry with `zentlink plugin add owner/slug`, or from Git or a local directory.
 
 **[Browse plugins](https://zentic.sh/plugins)** · **[Plugin docs](https://zentic.sh/docs/plugins)**
 
@@ -57,7 +57,7 @@ Plugins run with access to your daemon machine and inside connected clients; ins
 
 ## Getting Started
 
-Zentic runs a local server called the daemon that manages your coding agents. Clients like the desktop app, mobile app, web app, and CLI connect to it.
+Zentlink runs a local server called the daemon that manages your coding agents. Clients like the desktop app, mobile app, web app, and CLI connect to it.
 
 ### Prerequisites
 
@@ -73,7 +73,7 @@ You need at least one agent CLI installed and configured with your credentials:
 
 ### Desktop app (recommended)
 
-Download it from [zentic.sh/download](https://zentic.sh/download) or the [GitHub releases page](https://github.com/debin-ge/zentic/releases). Open the app and the daemon starts automatically. Nothing else to install.
+Download it from [zentic.sh/download](https://zentic.sh/download) or the [GitHub releases page](https://github.com/debin-ge/zentlink/releases). Open the app and the daemon starts automatically. Nothing else to install.
 
 To connect from your phone, open **Settings → your host → Pair Device**.
 
@@ -82,11 +82,11 @@ To connect from your phone, open **Settings → your host → Pair Device**.
 For a server, a VM, or any machine without the desktop app. Install the CLI and start the daemon:
 
 ```bash
-npm install -g @getzentic/cli
-zentic
+npm install -g @getzentlink/cli
+zentlink
 ```
 
-Zentic starts, then asks whether to enable the end-to-end encrypted relay for device pairing. If you decline, connect directly over TCP, Tailscale, or another VPN. The desktop, mobile, and web apps connect to this daemon like any other host.
+Zentlink starts, then asks whether to enable the end-to-end encrypted relay for device pairing. If you decline, connect directly over TCP, Tailscale, or another VPN. The desktop, mobile, and web apps connect to this daemon like any other host.
 
 For full setup and configuration, see:
 
@@ -96,45 +96,45 @@ For full setup and configuration, see:
 
 ### Docker
 
-Run the Zentic daemon and self-hosted web UI in Docker:
+Run the Zentlink daemon and self-hosted web UI in Docker:
 
 ```bash
-docker run -d --name zentic \
+docker run -d --name zentlink \
   -p 6767:6767 \
-  -e ZENTIC_PASSWORD=change-me \
-  -v "$PWD/zentic-home:/home/zentic" \
+  -e ZENTLINK_PASSWORD=change-me \
+  -v "$PWD/zentlink-home:/home/zentlink" \
   -v "$PWD:/workspace" \
-  ghcr.io/debin-ge/zentic:latest
+  ghcr.io/debin-ge/zentlink:latest
 ```
 
-Open `http://localhost:6767` after it starts. Extend the base image with the agent CLIs you use, then provide credentials through environment variables or the persistent `/home/zentic` volume. See the [Docker documentation](docs/docker.md) for full setup details.
+Open `http://localhost:6767` after it starts. Extend the base image with the agent CLIs you use, then provide credentials through environment variables or the persistent `/home/zentlink` volume. See the [Docker documentation](docs/docker.md) for full setup details.
 
 ## CLI
 
 Everything you can do in the app, you can do from the terminal.
 
 ```bash
-zentic run --provider claude/opus-4.6 "implement user authentication"
-zentic run --provider codex/gpt-5.5 --worktree feature-x "implement feature X"
+zentlink run --provider claude/opus-4.6 "implement user authentication"
+zentlink run --provider codex/gpt-5.5 --worktree feature-x "implement feature X"
 
-zentic ls                           # list running agents
-zentic attach abc123                # stream live output
-zentic send abc123 "also add tests" # follow-up task
+zentlink ls                           # list running agents
+zentlink attach abc123                # stream live output
+zentlink send abc123 "also add tests" # follow-up task
 
 # run on a remote daemon; --cwd is a path on that host
-zentic run --host workstation.local:6767 --cwd /workspace "run the full test suite"
+zentlink run --host workstation.local:6767 --cwd /workspace "run the full test suite"
 ```
 
 See the [full CLI reference](https://zentic.sh/docs/cli) for more.
 
 ## TypeScript SDK
 
-Build issue integrations, dashboards, and orchestration services with `@getzentic/client`:
+Build issue integrations, dashboards, and orchestration services with `@getzentlink/client`:
 
 ```ts
-import { createZenticClient } from "@getzentic/client";
+import { createZentlinkClient } from "@getzentlink/client";
 
-const client = createZenticClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createZentlinkClient({ url: "ws://127.0.0.1:6767/ws" });
 await client.connect();
 
 const agent = await client.agents.create({
@@ -153,25 +153,25 @@ See the [SDK quickstart](https://zentic.sh/docs/sdk/quickstart), [recipes](https
 
 ## Skills
 
-Skills teach your agent to use Zentic to orchestrate other agents.
+Skills teach your agent to use Zentlink to orchestrate other agents.
 
 ```bash
-npx skills add debin-ge/zentic
+npx skills add debin-ge/zentlink
 ```
 
 Then use them in any agent conversation:
 
-- `/zentic-handoff` — hand off work between agents. I use this to plan with Claude and then handoff to Codex to implement.
-- `/zentic-advisor` — spin up a single agent as an advisor for a second opinion, without delegating the work itself.
-- `/zentic-committee` — form a committee of two contrasting agents to step back, do root cause analysis, and produce a plan.
+- `/zentlink-handoff` — hand off work between agents. I use this to plan with Claude and then handoff to Codex to implement.
+- `/zentlink-advisor` — spin up a single agent as an advisor for a second opinion, without delegating the work itself.
+- `/zentlink-committee` — form a committee of two contrasting agents to step back, do root cause analysis, and produce a plan.
 
 ## Development
 
 Quick monorepo package map:
 
-- `packages/server`: Zentic daemon (agent process orchestration, WebSocket API, MCP server)
+- `packages/server`: Zentlink daemon (agent process orchestration, WebSocket API, MCP server)
 - `packages/app`: Expo client (iOS, Android, web)
-- `packages/cli`: `zentic` CLI for daemon and agent workflows
+- `packages/cli`: `zentlink` CLI for daemon and agent workflows
 - `packages/desktop`: Electron desktop app
 - `packages/relay`: Relay transport and encryption used by the daemon and clients
 - `packages/website`: Marketing site and documentation (`zentic.sh`)
@@ -197,8 +197,8 @@ npm run typecheck
 
 ## Related projects
 
-- [debin-ge/zentic-relay](https://github.com/debin-ge/zentic-relay) — official distributed relay, written in Elixir
-- [zentic-vscode](https://marketplace.visualstudio.com/items?itemName=hinnes.zentic-vscode) — VS Code extension
+- [debin-ge/zentlink-relay](https://github.com/debin-ge/zentlink-relay) — official distributed relay, written in Elixir
+- [zentlink-vscode](https://marketplace.visualstudio.com/items?itemName=hinnes.zentlink-vscode) — VS Code extension
 
 ## License
 

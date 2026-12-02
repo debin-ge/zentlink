@@ -1,13 +1,13 @@
-import { PluginTranslationRuntime } from "@getzentic/plugin/client/host";
+import { PluginTranslationRuntime } from "@getzentlink/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
-import { createZenticApi, type ZenticApi } from "@getzentic/client";
-import { DaemonClient } from "@getzentic/client/internal/daemon-client";
+import { createZentlinkApi, type ZentlinkApi } from "@getzentlink/client";
+import { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 import {
   defineRpc,
   type PluginAgentSnapshot,
   type PluginWorkspaceSnapshot,
-} from "@getzentic/plugin";
-import { type PluginCommandCenterItemContribution } from "@getzentic/plugin/client";
+} from "@getzentlink/plugin";
+import { type PluginCommandCenterItemContribution } from "@getzentlink/plugin/client";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { InstalledPlugin } from "../types";
@@ -29,9 +29,9 @@ const workspace: PluginWorkspaceSnapshot = {
   indicatorLabel: "Running",
   id: "workspace-1",
   projectId: "project-1",
-  projectDisplayName: "Zentic",
-  projectRootPath: "/repo/zentic",
-  directory: "/repo/zentic/review",
+  projectDisplayName: "Zentlink",
+  projectRootPath: "/repo/zentlink",
+  directory: "/repo/zentlink/review",
   projectKind: "git",
   kind: "worktree",
   name: "Review",
@@ -84,7 +84,7 @@ function plugin(onAgentSelect: AgentCommandItem["onSelect"]): InstalledPlugin {
     lifetime: new AbortController(),
     locale: "en",
     i18n: new PluginTranslationRuntime({ getLocale: () => "en", subscribe: () => () => {} }),
-    zentic: createZenticApi(
+    zentlink: createZentlinkApi(
       new DaemonClient({
         url: "ws://127.0.0.1:1",
         clientId: "plugin-command-test",
@@ -214,11 +214,11 @@ describe("plugin Command Center contributions", () => {
   it("supplies the direct API, typed RPC, snapshots, and narrow navigation", async () => {
     const opened: string[] = [];
     let rpcValue = 0;
-    let receivedZentic: ZenticApi | null = null;
+    let receivedZentlink: ZentlinkApi | null = null;
     const installed = plugin(async (context) => {
       expect(context.workspace).toBe(workspace);
       expect(context.agent).toBe(agent);
-      receivedZentic = context.zentic;
+      receivedZentlink = context.zentlink;
       rpcValue = (await context.rpc(inspect, { value: 4 })).value;
       context.openSurface("main");
       context.openPanel("details", { location: "explorer" });
@@ -249,7 +249,7 @@ describe("plugin Command Center contributions", () => {
 
     expect(rpcValue).toBe(5);
     // Commands use the plugin's one client.
-    expect(receivedZentic).toBe(installed.zentic);
+    expect(receivedZentlink).toBe(installed.zentlink);
     expect(opened).toEqual(["review/surface/main", "review/agent/details/agent-1/explorer"]);
   });
 

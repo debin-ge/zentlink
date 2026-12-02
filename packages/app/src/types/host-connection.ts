@@ -1,18 +1,18 @@
-import type { ConnectionOffer } from "@getzentic/protocol/connection-offer";
+import type { ConnectionOffer } from "@getzentlink/protocol/connection-offer";
 import {
   normalizeHostPort,
   normalizeLoopbackToLocalhost,
   shouldUseTlsForDefaultHostedRelay,
-} from "@getzentic/protocol/daemon-endpoints";
+} from "@getzentlink/protocol/daemon-endpoints";
 import {
   DirectTcpHostConnectionSchema,
   type DirectTcpHostConnection as WireDirectTcpHostConnection,
-} from "@getzentic/protocol/host-connection-schema";
+} from "@getzentlink/protocol/host-connection-schema";
 import {
   DEFAULT_SSH_DAEMON_PORT,
   validatePort,
   validateSshHost,
-} from "@getzentic/protocol/ssh-transport";
+} from "@getzentlink/protocol/ssh-transport";
 import {
   type HostAppearance,
   defaultHostAppearance,

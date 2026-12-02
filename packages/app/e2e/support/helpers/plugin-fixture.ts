@@ -4,15 +4,15 @@ import path from "node:path";
 import { z } from "zod";
 import appPackage from "../../../package.json";
 
-export const pluginRequirements = { zentic: `>=${appPackage.version}` };
+export const pluginRequirements = { zentlink: `>=${appPackage.version}` };
 
 export async function copyPluginExample(name: string) {
-  const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-example-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-example-"));
   try {
     await cp(path.resolve(__dirname, "../../../../../plugin-examples", name), directory, {
       recursive: true,
     });
-    const manifestPath = path.join(directory, "zentic-plugin.json");
+    const manifestPath = path.join(directory, "zentlink-plugin.json");
     const manifest = z
       .record(z.string(), z.unknown())
       .parse(JSON.parse(await readFile(manifestPath, "utf8")));

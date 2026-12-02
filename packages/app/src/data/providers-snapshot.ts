@@ -1,6 +1,6 @@
 import { CancelledError, type QueryClient } from "@tanstack/react-query";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { GetProvidersSnapshotResponseMessage } from "@getzentic/protocol/messages";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { GetProvidersSnapshotResponseMessage } from "@getzentlink/protocol/messages";
 import {
   providerSnapshotCache,
   ProviderSnapshotCacheMissError,
@@ -9,7 +9,7 @@ import {
 import { queryClient as singletonQueryClient } from "./query-client";
 import { replaceProviderSnapshotIcons } from "@/data/provider-icons";
 import { agentCommandsQueryRoot } from "@/agent-commands/cache";
-import type { AgentProvider } from "@getzentic/protocol/agent-types";
+import type { AgentProvider } from "@getzentlink/protocol/agent-types";
 import { normalizeWorkspacePath } from "@/utils/workspace-identity";
 
 export const PROVIDERS_SNAPSHOT_QUERY_ROOT = "providersSnapshot";

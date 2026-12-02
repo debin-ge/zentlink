@@ -23,12 +23,12 @@ test("retains, replaces, and removes snapshots by resolved workspace directory",
 });
 
 test("retains refreshed Git changes without a workspace subscription", async () => {
-  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "zentic-runtime-store-")));
+  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "zentlink-runtime-store-")));
   const repo = path.join(root, "repo");
   let now = Date.now();
   const service = new WorkspaceGitServiceImpl({
     logger: pino({ enabled: false }),
-    zenticHome: path.join(root, "home"),
+    zentlinkHome: path.join(root, "home"),
     deps: { now: () => new Date(now) },
   });
   const store = createWorkspaceRuntimeStore();

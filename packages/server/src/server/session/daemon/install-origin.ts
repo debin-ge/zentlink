@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { isRealpathInsideRoot } from "../../../utils/path.js";
-import { ZENTIC_CLI_PACKAGE, type NpmGlobalZenticInstall } from "./npm-global-cli.js";
+import { ZENTLINK_CLI_PACKAGE, type NpmGlobalZentlinkInstall } from "./npm-global-cli.js";
 
 const PackageJsonSchema = z.object({ name: z.string().optional() }).passthrough();
 
@@ -31,16 +31,16 @@ export function resolveNpmGlobalPrefix(serverPackageRoot: string | null): string
 }
 
 export function validateDaemonInstallOrigin(
-  install: NpmGlobalZenticInstall,
+  install: NpmGlobalZentlinkInstall,
   daemonVersion: string | null,
   runtime: DaemonInstallOriginRuntime = daemonInstallOriginRuntime,
 ): string | null {
   if (install.isLinked) {
-    return `The global ${ZENTIC_CLI_PACKAGE} install is linked; self-update only supports normal npm global installs.`;
+    return `The global ${ZENTLINK_CLI_PACKAGE} install is linked; self-update only supports normal npm global installs.`;
   }
 
   if (daemonVersion && install.version !== daemonVersion) {
-    return `This daemon is not running from the npm global ${ZENTIC_CLI_PACKAGE} install (global npm has ${install.version}, daemon is ${daemonVersion}).`;
+    return `This daemon is not running from the npm global ${ZENTLINK_CLI_PACKAGE} install (global npm has ${install.version}, daemon is ${daemonVersion}).`;
   }
 
   const currentServerPackageRoot = runtime.resolveCurrentServerPackageRoot();
@@ -49,7 +49,7 @@ export function validateDaemonInstallOrigin(
   }
 
   if (!isCurrentServerUnderNpmInstall(currentServerPackageRoot, install)) {
-    return `This daemon is not running from the npm global ${ZENTIC_CLI_PACKAGE} install.`;
+    return `This daemon is not running from the npm global ${ZENTLINK_CLI_PACKAGE} install.`;
   }
 
   return null;
@@ -57,7 +57,7 @@ export function validateDaemonInstallOrigin(
 
 function isCurrentServerUnderNpmInstall(
   currentServerPackageRoot: string,
-  install: NpmGlobalZenticInstall,
+  install: NpmGlobalZentlinkInstall,
 ): boolean {
   const roots = install.globalRootPath
     ? [install.packagePath, globalNodeModulesPath(install.globalRootPath)]
@@ -74,7 +74,7 @@ function globalNodeModulesPath(globalRootPath: string): string {
 }
 
 function resolveCurrentServerPackageRoot(): string | null {
-  return resolvePackageRootFrom(fileURLToPath(import.meta.url), "@getzentic/server");
+  return resolvePackageRootFrom(fileURLToPath(import.meta.url), "@getzentlink/server");
 }
 
 function resolvePackageRootFrom(startPath: string, packageName: string): string | null {

@@ -3,7 +3,7 @@ import type {
   PluginUpdateResult,
   PluginUpdateSelection,
   PluginUpdateProposal,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 
 interface UpdateClient {
   previewPluginUpdates(input: {

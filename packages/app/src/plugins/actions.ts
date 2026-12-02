@@ -1,14 +1,14 @@
 import { pluginComposersSource } from "./composer-items/source";
 import { getPluginClientApi } from "./client-state/api";
-import { callPluginRpc } from "@getzentic/plugin/client/host";
+import { callPluginRpc } from "@getzentlink/plugin/client/host";
 import type {
   PluginAgentCommandContext,
   PluginCommandCapabilities,
   PluginPanelLocation,
   PluginScreenParams,
   PluginWorkspaceCommandContext,
-} from "@getzentic/plugin/client";
-import type { PluginClientStateSource } from "@getzentic/plugin/client/host";
+} from "@getzentlink/plugin/client";
+import type { PluginClientStateSource } from "@getzentlink/plugin/client/host";
 import { resolvePluginPanelOpenLocation } from "./workspace-panels/locations";
 import { parsePluginOpenScreenInput } from "./surface-contribution";
 import type { InstalledPlugin } from "./types";
@@ -34,7 +34,7 @@ export function createPluginCapabilities(
     navigation.openSurface(plugin.id, screenId, params);
   }
   return {
-    zentic: getPluginClientApi(plugin).zentic,
+    zentlink: getPluginClientApi(plugin).zentlink,
     rpc: (contract, input) => callPluginRpc(contract, plugin.invoke, input),
     openSettings(screenId) {
       if (!plugin.settingsScreens.some((screen) => screen.id === screenId))

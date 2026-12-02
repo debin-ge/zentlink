@@ -250,7 +250,7 @@ describe("recordDescriptorState", () => {
     const titledMain = makeDescriptor({
       id: "ws1",
       workspaceDirectory: WS1,
-      name: "Zentic main",
+      name: "Zentlink main",
       currentBranch: "main",
     });
     h.service.syncObservers([titledMain]);

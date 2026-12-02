@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { getElectronHost } from "@/desktop/electron/host";
 import type { BrowserKeyboardPolicy } from "@/keyboard";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getzentic/protocol/messages";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@getzentlink/protocol/messages";
 
 type BrowserAutomationExecuteRequest = Extract<
   SessionOutboundMessage,
@@ -191,7 +191,7 @@ export interface DesktopHostBridge {
 
 declare global {
   interface Window {
-    zenticDesktop?: DesktopHostBridge;
+    zentlinkDesktop?: DesktopHostBridge;
   }
 }
 

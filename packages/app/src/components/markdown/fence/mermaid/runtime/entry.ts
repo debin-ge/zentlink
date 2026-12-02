@@ -10,7 +10,7 @@ declare global {
     ReactNativeWebView?: {
       postMessage?: (data: string) => void;
     };
-    __ZENTIC_MERMAID_RUNTIME_RECEIVE__?: (message: unknown) => void;
+    __ZENTLINK_MERMAID_RUNTIME_RECEIVE__?: (message: unknown) => void;
   }
 }
 
@@ -105,7 +105,7 @@ async function render(message: MermaidRuntimeRenderMessage): Promise<void> {
       throw new Error("Missing Mermaid staging container");
     }
     const { svg } = await mermaid.render(
-      `zentic-mermaid-${message.revision}`,
+      `zentlink-mermaid-${message.revision}`,
       message.source,
       staging,
     );
@@ -171,7 +171,7 @@ function receiveRender(value: unknown): void {
   }, 0);
 }
 
-window.__ZENTIC_MERMAID_RUNTIME_RECEIVE__ = receiveRender;
+window.__ZENTLINK_MERMAID_RUNTIME_RECEIVE__ = receiveRender;
 window.addEventListener("message", (event) => {
   if (event.source === window.parent) {
     receiveRender(event.data);

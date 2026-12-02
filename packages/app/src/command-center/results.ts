@@ -4,7 +4,7 @@ import {
   type MatchScore,
   scoreTextFields,
   textFieldsMatchClass,
-} from "@getzentic/protocol/search/text-match";
+} from "@getzentlink/protocol/search/text-match";
 import type { CommandCenterContribution } from "./contributions";
 import type { CommandCenterListMetrics } from "./list-metrics";
 

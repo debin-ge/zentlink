@@ -1,7 +1,7 @@
 #!/usr/bin/env npx tsx
 
 /**
- * Regression: `zentic daemon stop` must leave a reachable daemon alone when the
+ * Regression: `zentlink daemon stop` must leave a reachable daemon alone when the
  * selected home points at a dead supervisor owner.
  */
 
@@ -19,9 +19,9 @@ $.verbose = false;
 
 const pollIntervalMs = 100;
 const testEnv = {
-  ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
-  ZENTIC_DICTATION_ENABLED: process.env.ZENTIC_DICTATION_ENABLED ?? "0",
-  ZENTIC_VOICE_MODE_ENABLED: process.env.ZENTIC_VOICE_MODE_ENABLED ?? "0",
+  ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
+  ZENTLINK_DICTATION_ENABLED: process.env.ZENTLINK_DICTATION_ENABLED ?? "0",
+  ZENTLINK_VOICE_MODE_ENABLED: process.env.ZENTLINK_VOICE_MODE_ENABLED ?? "0",
 };
 
 function sleep(ms: number): Promise<void> {
@@ -64,9 +64,9 @@ interface DaemonStatus {
   pid: number | null;
 }
 
-async function readDaemonStatus(zenticHome: string): Promise<DaemonStatus> {
+async function readDaemonStatus(zentlinkHome: string): Promise<DaemonStatus> {
   const result =
-    await $`ZENTIC_HOME=${zenticHome} ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTIC_DICTATION_ENABLED=${testEnv.ZENTIC_DICTATION_ENABLED} ZENTIC_VOICE_MODE_ENABLED=${testEnv.ZENTIC_VOICE_MODE_ENABLED} npx zentic daemon status --home ${zenticHome} --json`.nothrow();
+    await $`ZENTLINK_HOME=${zentlinkHome} ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTLINK_DICTATION_ENABLED=${testEnv.ZENTLINK_DICTATION_ENABLED} ZENTLINK_VOICE_MODE_ENABLED=${testEnv.ZENTLINK_VOICE_MODE_ENABLED} npx zentlink daemon status --home ${zentlinkHome} --json`.nothrow();
   if (result.exitCode !== 0) {
     return { localDaemon: null, connectedDaemon: null, pid: null };
   }
@@ -102,10 +102,10 @@ function findUnusedPid(): number {
 console.log("=== Daemon Stop (stale pid, reachable worker regression) ===\n");
 
 const port = await getAvailablePort();
-const zenticHome = await mkdtemp(join(tmpdir(), "zentic-stop-stale-reachable-"));
+const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-stop-stale-reachable-"));
 const cliRoot = join(import.meta.dirname, "..");
 const host = `127.0.0.1:${port}`;
-const pidPath = join(zenticHome, "zentic.pid");
+const pidPath = join(zentlinkHome, "zentlink.pid");
 const stalePid = findUnusedPid();
 
 let workerProcess: ChildProcess | null = null;
@@ -136,9 +136,9 @@ try {
       env: {
         ...process.env,
         ...testEnv,
-        ZENTIC_HOME: zenticHome,
-        ZENTIC_LISTEN: host,
-        ZENTIC_RELAY_ENABLED: "false",
+        ZENTLINK_HOME: zentlinkHome,
+        ZENTLINK_LISTEN: host,
+        ZENTLINK_RELAY_ENABLED: "false",
         CI: "true",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -159,14 +159,14 @@ try {
     "unowned worker did not become reachable in time",
   );
 
-  const statusBeforeStop = await readDaemonStatus(zenticHome);
+  const statusBeforeStop = await readDaemonStatus(zentlinkHome);
   assert.strictEqual(statusBeforeStop.pid, null, "status should not claim a dead owner is running");
   assert(workerProcess.pid && isProcessRunning(workerProcess.pid), "worker should be running");
   console.log(`✓ fixture has stale pid ${stalePid} and live worker ${workerProcess.pid}\n`);
 
   console.log("Test 2: home-selected stop leaves the unowned reachable worker running");
   const stopResult =
-    await $`ZENTIC_HOME=${zenticHome} ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTIC_DICTATION_ENABLED=${testEnv.ZENTIC_DICTATION_ENABLED} ZENTIC_VOICE_MODE_ENABLED=${testEnv.ZENTIC_VOICE_MODE_ENABLED} npx zentic daemon stop --home ${zenticHome} --json`.nothrow();
+    await $`ZENTLINK_HOME=${zentlinkHome} ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTLINK_DICTATION_ENABLED=${testEnv.ZENTLINK_DICTATION_ENABLED} ZENTLINK_VOICE_MODE_ENABLED=${testEnv.ZENTLINK_VOICE_MODE_ENABLED} npx zentlink daemon stop --home ${zentlinkHome} --json`.nothrow();
   assert.strictEqual(stopResult.exitCode, 0, `stop should succeed: ${stopResult.stderr}`);
   const stopJson = JSON.parse(stopResult.stdout) as {
     action?: unknown;
@@ -193,8 +193,8 @@ try {
     });
   }
 
-  await $`ZENTIC_HOME=${zenticHome} ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTIC_DICTATION_ENABLED=${testEnv.ZENTIC_DICTATION_ENABLED} ZENTIC_VOICE_MODE_ENABLED=${testEnv.ZENTIC_VOICE_MODE_ENABLED} npx zentic daemon stop --home ${zenticHome} --force`.nothrow();
-  await rm(zenticHome, { recursive: true, force: true });
+  await $`ZENTLINK_HOME=${zentlinkHome} ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTLINK_DICTATION_ENABLED=${testEnv.ZENTLINK_DICTATION_ENABLED} ZENTLINK_VOICE_MODE_ENABLED=${testEnv.ZENTLINK_VOICE_MODE_ENABLED} npx zentlink daemon stop --home ${zentlinkHome} --force`.nothrow();
+  await rm(zentlinkHome, { recursive: true, force: true });
 }
 
 console.log("=== Stale reachable stop regression test passed ===");

@@ -1,9 +1,9 @@
-import type { AgentProviderDefinition } from "@getzentic/protocol/provider-manifest";
+import type { AgentProviderDefinition } from "@getzentlink/protocol/provider-manifest";
 import type {
   AgentModelDefinition,
   AgentProvider,
   ProviderSnapshotEntry,
-} from "@getzentic/protocol/agent-types";
+} from "@getzentlink/protocol/agent-types";
 import {
   mergeProviderPreferences,
   type FormPreferences,

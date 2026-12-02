@@ -1,5 +1,5 @@
-import { defineRpc } from "@getzentic/plugin";
-import type { PluginServerContext } from "@getzentic/plugin/server";
+import { defineRpc } from "@getzentlink/plugin";
+import type { PluginServerContext } from "@getzentlink/plugin/server";
 import { z } from "zod";
 
 const state = defineRpc({

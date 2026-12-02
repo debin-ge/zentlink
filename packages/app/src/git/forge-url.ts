@@ -15,8 +15,8 @@ import {
   forgeWebHost,
   isForgeCloudHost,
   parseGitRemoteLocation,
-} from "@getzentic/protocol/git-remote";
-import type { ForgeWeb } from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/git-remote";
+import type { ForgeWeb } from "@getzentlink/protocol/messages";
 import type { ForgeReferenceSigil } from "@/git/client-forge-module";
 import { getClientForgeLogicModule } from "@/git/forges";
 

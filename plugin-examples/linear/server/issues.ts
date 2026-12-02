@@ -1,4 +1,4 @@
-import type { PluginAttachmentSearchPayload, RpcInput } from "@getzentic/plugin";
+import type { PluginAttachmentSearchPayload, RpcInput } from "@getzentlink/plugin";
 import { searchIssuesRpc } from "../shared/issues";
 import { createLinearIssueSearch } from "./linear";
 

@@ -1,5 +1,5 @@
-import type { CreateZenticWorktreeInput } from "@getzentic/client/internal/daemon-client";
-import type { ForgeSearchItem } from "@getzentic/protocol/messages";
+import type { CreateZentlinkWorktreeInput } from "@getzentlink/client/internal/daemon-client";
+import type { ForgeSearchItem } from "@getzentlink/protocol/messages";
 import type { ComboboxOptionModel } from "@/components/ui/combobox-options";
 import { getForgePresentation } from "@/git/forge";
 
@@ -27,7 +27,7 @@ export type PickerItem =
     };
 
 export type PickerCheckoutRequest = Pick<
-  CreateZenticWorktreeInput,
+  CreateZentlinkWorktreeInput,
   "action" | "refName" | "checkoutSource" | "githubPrNumber"
 >;
 

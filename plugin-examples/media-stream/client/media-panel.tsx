@@ -1,5 +1,9 @@
-import { useRpc, useSubscription, type PluginWorkspacePanelProps } from "@getzentic/plugin/client";
-import type { RpcOutput } from "@getzentic/plugin";
+import {
+  useRpc,
+  useSubscription,
+  type PluginWorkspacePanelProps,
+} from "@getzentlink/plugin/client";
+import type { RpcOutput } from "@getzentlink/plugin";
 import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";

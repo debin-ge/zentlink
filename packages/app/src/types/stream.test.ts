@@ -16,10 +16,10 @@ import {
   upsertUserMessage,
   upsertUserMessageAcrossStream,
 } from "./stream";
-import type { AgentProvider, ToolCallDetail } from "@getzentic/protocol/agent-types";
-import type { AgentStreamEventPayload } from "@getzentic/protocol/messages";
-import { buildToolCallDisplayModel } from "@getzentic/protocol/tool-call-display";
-import { timelineItemIdentity } from "@getzentic/protocol/timeline-identity";
+import type { AgentProvider, ToolCallDetail } from "@getzentlink/protocol/agent-types";
+import type { AgentStreamEventPayload } from "@getzentlink/protocol/messages";
+import { buildToolCallDisplayModel } from "@getzentlink/protocol/tool-call-display";
+import { timelineItemIdentity } from "@getzentlink/protocol/timeline-identity";
 
 type CanonicalToolStatus = "running" | "completed" | "failed" | "canceled";
 

@@ -1,4 +1,4 @@
-import type { PluginAgentCommandContext, PluginClientContext } from "@getzentic/plugin/client";
+import type { PluginAgentCommandContext, PluginClientContext } from "@getzentlink/plugin/client";
 import { createButtonExamples, type ButtonMode } from "./client/examples";
 
 export default function contribute(client: PluginClientContext) {

@@ -12,7 +12,7 @@ import {
   keymap,
   lineNumbers,
 } from "@codemirror/view";
-import { createCodeMirrorHighlightStyle, type HighlightStyle } from "@getzentic/highlight";
+import { createCodeMirrorHighlightStyle, type HighlightStyle } from "@getzentlink/highlight";
 
 export interface EditorVisualTheme {
   colorScheme: "light" | "dark";

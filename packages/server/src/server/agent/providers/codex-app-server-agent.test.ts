@@ -210,7 +210,7 @@ async function startPublicSteeringSession(
     commandName: string;
     args?: string;
   } | null>,
-): Promise<{ session: AgentSession; zenticTurnId: string }> {
+): Promise<{ session: AgentSession; zentlinkTurnId: string }> {
   const session = new CodexAppServerAgentSession(
     createConfig({ cwd: "/workspace/project" }),
     null,
@@ -223,7 +223,7 @@ async function startPublicSteeringSession(
   appServer.startsTurn({ threadId: "thread-1", turnId: "native-A" });
   await new Promise<void>((resolve) => setImmediate(resolve));
   await new Promise((resolve) => setTimeout(resolve, 0));
-  return { session, zenticTurnId: started.turnId };
+  return { session, zentlinkTurnId: started.turnId };
 }
 
 function deferred<T>() {
@@ -348,13 +348,13 @@ describe("Codex active-turn steering admission", () => {
     const appServer = createFakeCodexAppServer({
       "turn/steer": () => ({ turn: { id: "native-A" } }),
     });
-    const { session, zenticTurnId } = await startPublicSteeringSession(appServer);
+    const { session, zentlinkTurnId } = await startPublicSteeringSession(appServer);
     castInternals<{ emitSyntheticPlanApprovalRequest: (planText: string) => void }>(
       session,
     ).emitSyntheticPlanApprovalRequest("Ship the thing");
 
     await expect(
-      session.steerActiveTurn!("background notification", { expectedTurnId: zenticTurnId }),
+      session.steerActiveTurn!("background notification", { expectedTurnId: zentlinkTurnId }),
     ).resolves.toEqual({ status: "accepted" });
     expect(session.getPendingPermissions()).toHaveLength(1);
 
@@ -368,7 +368,7 @@ describe("Codex active-turn steering admission", () => {
     const appServer = createFakeCodexAppServer({
       "turn/steer": () => ({ turn: { id: "native-A" } }),
     });
-    const { session, zenticTurnId } = await startPublicSteeringSession(appServer);
+    const { session, zentlinkTurnId } = await startPublicSteeringSession(appServer);
     const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));
 
@@ -425,7 +425,7 @@ describe("Codex active-turn steering admission", () => {
 
     await expect(
       session.steerActiveTurn!("review this instead", {
-        expectedTurnId: zenticTurnId,
+        expectedTurnId: zentlinkTurnId,
         clearPendingPermissions: true,
       }),
     ).resolves.toEqual({ status: "accepted" });
@@ -461,7 +461,7 @@ describe("Codex active-turn steering admission", () => {
     const commandResolution = deferred<{ commandName: string } | null>();
     const resolverEntered = deferred<void>();
     const appServer = createFakeCodexAppServer();
-    const { session, zenticTurnId } = await startPublicSteeringSession(
+    const { session, zentlinkTurnId } = await startPublicSteeringSession(
       appServer,
       async (prompt) => {
         if (prompt !== "/held") return null;
@@ -471,7 +471,7 @@ describe("Codex active-turn steering admission", () => {
     );
 
     const steer = session.steerActiveTurn!("/held", {
-      expectedTurnId: zenticTurnId,
+      expectedTurnId: zentlinkTurnId,
       clientMessageId: "steer-A",
     });
     await resolverEntered.promise;
@@ -485,7 +485,7 @@ describe("Codex active-turn steering admission", () => {
     commandResolution.resolve(null);
 
     await expect(steer).resolves.toEqual({ status: "unavailable" });
-    expect(startedB.turnId).not.toBe(zenticTurnId);
+    expect(startedB.turnId).not.toBe(zentlinkTurnId);
     expect(appServer.requests().filter((request) => request.method === "turn/steer")).toEqual([]);
     await session.close();
     appServer.assertNoErrors();
@@ -520,9 +520,9 @@ describe("Codex active-turn steering admission", () => {
     const appServer = createFakeCodexAppServer({
       "turn/steer": () => ({ __jsonRpcError: { code, message, ...(data ? { data } : {}) } }),
     });
-    const { session, zenticTurnId } = await startPublicSteeringSession(appServer);
+    const { session, zentlinkTurnId } = await startPublicSteeringSession(appServer);
     const steer = session.steerActiveTurn!("follow up", {
-      expectedTurnId: zenticTurnId,
+      expectedTurnId: zentlinkTurnId,
       clientMessageId: "steer-frame",
     });
     if (expected === "unavailable") {
@@ -540,10 +540,10 @@ describe("Codex active-turn steering admission", () => {
         __jsonRpcError: { code: -32000, message: "connection lost" },
       }),
     });
-    const { session, zenticTurnId } = await startPublicSteeringSession(appServer);
+    const { session, zentlinkTurnId } = await startPublicSteeringSession(appServer);
     await expect(
       session.steerActiveTurn!("follow up", {
-        expectedTurnId: zenticTurnId,
+        expectedTurnId: zentlinkTurnId,
         clientMessageId: "steer-transport",
       }),
     ).rejects.toThrow("connection lost");
@@ -554,9 +554,9 @@ describe("Codex active-turn steering admission", () => {
     const appServer = createFakeCodexAppServer({
       "turn/steer": () => new Promise<void>(() => undefined),
     });
-    const { session, zenticTurnId } = await startPublicSteeringSession(appServer);
+    const { session, zentlinkTurnId } = await startPublicSteeringSession(appServer);
     const steer = session.steerActiveTurn!("follow up", {
-      expectedTurnId: zenticTurnId,
+      expectedTurnId: zentlinkTurnId,
       clientMessageId: "steer-disconnect",
     });
     await appServer.waitForRequest("turn/steer");
@@ -750,7 +750,7 @@ function createReopenableCodexAgent(threads: Record<string, unknown[]>) {
         .requests()
         .map((request) => request.method)
         .filter((method) => typeof method === "string" && method.startsWith("thread/")),
-    // Cold-loads the agent, closes its runtime, and reopens it while Zentic keeps its timeline.
+    // Cold-loads the agent, closes its runtime, and reopens it while Zentlink keeps its timeline.
     async loadCloseAndReopen(): Promise<AgentTimelineItem[]> {
       await open();
       const projected = manager.getTimeline(agentId);
@@ -827,7 +827,7 @@ async function runCustomCodexProviderTurn(
     `
 const fs = require("node:fs");
 
-const capturePath = process.env.ZENTIC_FAKE_CODEX_CAPTURE;
+const capturePath = process.env.ZENTLINK_FAKE_CODEX_CAPTURE;
 let buffer = "";
 
 fs.appendFileSync(capturePath, JSON.stringify({
@@ -876,7 +876,7 @@ process.stdin.on("data", (chunk) => {
         env: {
           OPENAI_API_KEY: "sk-custom",
           OPENAI_BASE_URL: baseUrl,
-          ZENTIC_FAKE_CODEX_CAPTURE: capturedRequestsPath,
+          ZENTLINK_FAKE_CODEX_CAPTURE: capturedRequestsPath,
         },
       },
     },
@@ -930,7 +930,7 @@ async function withCustomCodexProviderHome<T>(
     `
 const fs = require("node:fs");
 
-const capturePath = process.env.ZENTIC_FAKE_CODEX_CAPTURE;
+const capturePath = process.env.ZENTLINK_FAKE_CODEX_CAPTURE;
 let buffer = "";
 
 fs.appendFileSync(capturePath, JSON.stringify({ kind: "env", CODEX_HOME: process.env.CODEX_HOME }) + "\\n");
@@ -968,7 +968,7 @@ process.stdin.on("data", (chunk) => {
         command: [process.execPath, fakeAppServerPath],
         env: {
           CODEX_HOME: providerCodexHome,
-          ZENTIC_FAKE_CODEX_CAPTURE: capturedRequestsPath,
+          ZENTLINK_FAKE_CODEX_CAPTURE: capturedRequestsPath,
         },
       },
     },
@@ -2151,7 +2151,7 @@ describe("Codex app-server provider", () => {
     await session.close();
   });
 
-  test("initializes Codex app-server without making Zentic the request originator", async () => {
+  test("initializes Codex app-server without making Zentlink the request originator", async () => {
     let initializeParams: unknown;
     const appServer = createFakeCodexAppServer({
       initialize: (params) => {
@@ -2231,7 +2231,7 @@ describe("Codex app-server provider", () => {
     appServer.assertNoErrors();
   });
 
-  test("unarchives Codex when an active Zentic agent resumes an archived thread", async () => {
+  test("unarchives Codex when an active Zentlink agent resumes an archived thread", async () => {
     const threadRequests: string[] = [];
     let resumeAttempts = 0;
     const appServer = createFakeCodexAppServer({
@@ -2286,7 +2286,7 @@ describe("Codex app-server provider", () => {
     appServer.assertNoErrors();
   });
 
-  test("reopening an agent whose timeline Zentic still holds does not read Codex history", async () => {
+  test("reopening an agent whose timeline Zentlink still holds does not read Codex history", async () => {
     const codex = createReopenableCodexAgent({
       "saved-thread": [
         { id: "turn-1", items: [codexUserItem("user-1", "Hello"), codexAgentItem("Hi there.")] },
@@ -2611,7 +2611,7 @@ describe("Codex app-server provider", () => {
 
   test("rewinds a legacy conversation with a bounded fork on Codex without thread/rollback", async () => {
     const appServer = createFakeCodexAppServer({
-      initialize: () => ({ userAgent: "zentic/0.159.0 (Ubuntu 26.4.0; x86_64) (zentic; 0)" }),
+      initialize: () => ({ userAgent: "zentlink/0.159.0 (Ubuntu 26.4.0; x86_64) (zentlink; 0)" }),
       "thread/read": () => ({
         thread: { id: "thread-1", historyMode: "legacy", turns: [] },
       }),
@@ -2676,7 +2676,7 @@ describe("Codex app-server provider", () => {
   test("keeps a background terminal controllable on its original thread after rewind", async () => {
     let live = true;
     const appServer = createFakeCodexAppServer({
-      initialize: () => ({ userAgent: "zentic/0.159.0 (Ubuntu 26.4.0; x86_64) (zentic; 0)" }),
+      initialize: () => ({ userAgent: "zentlink/0.159.0 (Ubuntu 26.4.0; x86_64) (zentlink; 0)" }),
       "thread/read": () => ({ thread: { id: "thread-1", historyMode: "legacy", turns: [] } }),
       "thread/backgroundTerminals/list": (params) => {
         const threadId = (params as { threadId: string }).threadId;
@@ -2835,7 +2835,10 @@ describe("Codex app-server provider", () => {
         createConfig({
           cwd: "/workspace/project",
           mcpServers: {
-            zentic: { type: "http", url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1" },
+            zentlink: {
+              type: "http",
+              url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+            },
           },
         }),
         null,
@@ -2873,7 +2876,7 @@ describe("Codex app-server provider", () => {
         expect.objectContaining({
           ...customCodexConfig,
           mcp_servers: {
-            zentic: expect.objectContaining({
+            zentlink: expect.objectContaining({
               url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
             }),
           },
@@ -2934,9 +2937,9 @@ describe("Codex app-server provider", () => {
       OPENAI_BASE_URL: "https://custom-relay.example.com",
     });
     expect(capturedThreadStartConfig(capturedRequests)).toEqual({
-      model_provider: "zentic:codex-iisb",
+      model_provider: "zentlink:codex-iisb",
       model_providers: {
-        "zentic:codex-iisb": {
+        "zentlink:codex-iisb": {
           name: "Custom Codex",
           base_url: "https://custom-relay.example.com/v1",
           env_key: "OPENAI_API_KEY",
@@ -2954,9 +2957,9 @@ describe("Codex app-server provider", () => {
     );
 
     expect(capturedThreadStartConfig(capturedRequests)).toEqual({
-      model_provider: "zentic:codex-custom",
+      model_provider: "zentlink:codex-custom",
       model_providers: {
-        "zentic:codex-custom": expect.objectContaining({
+        "zentlink:codex-custom": expect.objectContaining({
           base_url: "https://custom-relay.example.com/v1",
         }),
       },
@@ -2971,9 +2974,9 @@ describe("Codex app-server provider", () => {
     );
 
     expect(capturedThreadStartConfig(capturedRequests)).toEqual({
-      model_provider: "zentic:codex",
+      model_provider: "zentlink:codex",
       model_providers: {
-        "zentic:codex": {
+        "zentlink:codex": {
           name: "Codex",
           base_url: "https://relay.example.com/v1",
           env_key: "OPENAI_API_KEY",
@@ -2990,9 +2993,9 @@ describe("Codex app-server provider", () => {
     const capturedRequests = await runCustomCodexProviderTurn("ollama", "https://ollama.com");
 
     expect(capturedThreadStartConfig(capturedRequests)).toEqual({
-      model_provider: "zentic:ollama",
+      model_provider: "zentlink:ollama",
       model_providers: {
-        "zentic:ollama": expect.objectContaining({
+        "zentlink:ollama": expect.objectContaining({
           base_url: "https://ollama.com/v1",
         }),
       },
@@ -3426,9 +3429,9 @@ describe("Codex app-server provider", () => {
               cwd: "/tmp/codex-question-test",
               skills: [
                 {
-                  name: "zentic-implement",
-                  description: "Execute an existing Zentic plan.",
-                  path: "/tmp/skills/zentic-implement/SKILL.md",
+                  name: "zentlink-implement",
+                  description: "Execute an existing Zentlink plan.",
+                  path: "/tmp/skills/zentlink-implement/SKILL.md",
                 },
               ],
               errors: [],
@@ -3448,7 +3451,7 @@ describe("Codex app-server provider", () => {
     session.activeForegroundTurnId = null;
     session.client = createStub<CodexClientLike>({ request });
 
-    await session.startTurn("/zentic-implement in a worktree, remember to use Claude for the UI");
+    await session.startTurn("/zentlink-implement in a worktree, remember to use Claude for the UI");
 
     const turnStartCall = request.mock.calls.find(([method]) => method === "turn/start");
     expect(turnStartCall?.[1]).toEqual(
@@ -3456,12 +3459,12 @@ describe("Codex app-server provider", () => {
         input: [
           {
             type: "skill",
-            name: "zentic-implement",
-            path: "/tmp/skills/zentic-implement/SKILL.md",
+            name: "zentlink-implement",
+            path: "/tmp/skills/zentlink-implement/SKILL.md",
           },
           {
             type: "text",
-            text: "$zentic-implement in a worktree, remember to use Claude for the UI",
+            text: "$zentlink-implement in a worktree, remember to use Claude for the UI",
             text_elements: [],
           },
         ],
@@ -3528,20 +3531,20 @@ describe("Codex app-server provider", () => {
   test("deduplicates Codex skill slash commands returned from multiple skill roots", async () => {
     const commands = await listCommandsFromFakeCodex([
       {
-        name: "zentic",
+        name: "zentlink",
         description: "Shared orchestration skill.",
-        path: "/Users/test/.agents/skills/zentic/SKILL.md",
+        path: "/Users/test/.agents/skills/zentlink/SKILL.md",
       },
       {
-        name: "zentic",
+        name: "zentlink",
         description: "Shared orchestration skill.",
-        path: "/Users/test/.codex/skills/zentic/SKILL.md",
+        path: "/Users/test/.codex/skills/zentlink/SKILL.md",
       },
     ]);
 
-    expect(commands.filter((command) => command.name === "zentic")).toEqual([
+    expect(commands.filter((command) => command.name === "zentlink")).toEqual([
       {
-        name: "zentic",
+        name: "zentlink",
         description: "Shared orchestration skill.",
         argumentHint: "",
         kind: "skill",
@@ -3622,7 +3625,7 @@ describe("Codex app-server provider", () => {
           mimeType: "application/github-pr",
           number: 123,
           title: "Fix race in worktree setup",
-          url: "https://github.com/debin-ge/zentic/pull/123",
+          url: "https://github.com/debin-ge/zentlink/pull/123",
           body: "Review body",
           baseRefName: "main",
           headRefName: "fix/worktree-race",
@@ -3664,7 +3667,7 @@ describe("Codex app-server provider", () => {
           mimeType: "application/github-issue",
           number: 456,
           title: "Attachment spacing",
-          url: "https://github.com/debin-ge/zentic/issues/456",
+          url: "https://github.com/debin-ge/zentlink/issues/456",
         },
       ],
       logger,
@@ -3688,7 +3691,7 @@ describe("Codex app-server provider", () => {
           mimeType: "application/github-issue",
           number: 456,
           title: "Attachment spacing",
-          url: "https://github.com/debin-ge/zentic/issues/456",
+          url: "https://github.com/debin-ge/zentlink/issues/456",
         },
       ],
       logger,
@@ -3873,22 +3876,22 @@ describe("Codex app-server provider", () => {
   test("builds app-server env from launch-context env overrides", () => {
     const launchContext: AgentLaunchContext = {
       env: {
-        ZENTIC_AGENT_ID: "00000000-0000-4000-8000-000000000301",
-        ZENTIC_TEST_FLAG: "codex-launch-value",
+        ZENTLINK_AGENT_ID: "00000000-0000-4000-8000-000000000301",
+        ZENTLINK_TEST_FLAG: "codex-launch-value",
       },
     };
     const env = buildCodexAppServerEnv(
       {
         env: {
-          ZENTIC_AGENT_ID: "runtime-value",
-          ZENTIC_TEST_FLAG: "runtime-test-value",
+          ZENTLINK_AGENT_ID: "runtime-value",
+          ZENTLINK_TEST_FLAG: "runtime-test-value",
         },
       },
       launchContext.env,
     );
 
-    expect(env.ZENTIC_AGENT_ID).toBe(launchContext.env?.ZENTIC_AGENT_ID);
-    expect(env.ZENTIC_TEST_FLAG).toBe(launchContext.env?.ZENTIC_TEST_FLAG);
+    expect(env.ZENTLINK_AGENT_ID).toBe(launchContext.env?.ZENTLINK_AGENT_ID);
+    expect(env.ZENTLINK_TEST_FLAG).toBe(launchContext.env?.ZENTLINK_TEST_FLAG);
   });
 
   test("projects request_user_input into a question permission and running timeline tool call", () => {
@@ -4263,7 +4266,7 @@ describe("Codex app-server provider", () => {
         id: "child-mcp-image",
         type: "mcpToolCall",
         status: "completed",
-        server: "zentic",
+        server: "zentlink",
         tool: "browser_screenshot",
         arguments: {},
         result: {
@@ -7256,7 +7259,7 @@ describe("Codex app-server provider", () => {
       item: {
         id: "image-view-1",
         type: "imageView",
-        path: "/tmp/zentic image.png",
+        path: "/tmp/zentlink image.png",
       },
     });
 
@@ -7267,7 +7270,7 @@ describe("Codex app-server provider", () => {
         turnId: "test-turn",
         item: {
           type: "assistant_message",
-          text: "\n\n![Image](file:///tmp/zentic%20image.png)\n\n",
+          text: "\n\n![Image](file:///tmp/zentlink%20image.png)\n\n",
         },
       },
     ]);
@@ -7334,7 +7337,7 @@ describe("Codex app-server provider", () => {
     expect(event.item.text).not.toContain("data:image");
     expect(event.item.text).not.toContain(ONE_BY_ONE_PNG_BASE64);
     const source = markdownImageSource(event.item.text);
-    expect(source).toMatch(/zentic-attachments(?:-[^\\/]+)?[\\/].+\.png$/);
+    expect(source).toMatch(/zentlink-attachments(?:-[^\\/]+)?[\\/].+\.png$/);
     expect(existsSync(source)).toBe(true);
     rmSync(source, { force: true });
   });
@@ -7378,7 +7381,7 @@ describe("Codex app-server provider", () => {
               id: "mcp-browser-screenshot",
               type: "mcpToolCall",
               status: "completed",
-              server: "zentic",
+              server: "zentlink",
               tool: "browser_screenshot",
               arguments: { browserId: "11111111-1111-4111-8111-111111111111" },
               result: {
@@ -7412,7 +7415,7 @@ describe("Codex app-server provider", () => {
           item: {
             type: "tool_call",
             callId: "mcp-browser-screenshot",
-            name: "zentic.browser_screenshot",
+            name: "zentlink.browser_screenshot",
             status: "completed",
             error: null,
             detail: {
@@ -7450,7 +7453,7 @@ describe("Codex app-server provider", () => {
       }
       expect(JSON.stringify(events)).not.toContain(ONE_BY_ONE_PNG_BASE64);
       const source = markdownImageSource(imageEvent.item.text);
-      expect(source).toMatch(/zentic-attachments(?:-[^\\/]+)?[\\/].+\.png$/);
+      expect(source).toMatch(/zentlink-attachments(?:-[^\\/]+)?[\\/].+\.png$/);
       expect(existsSync(source)).toBe(true);
       rmSync(source, { force: true });
       appServer.assertNoErrors();
@@ -8210,13 +8213,13 @@ describe("Codex importable sessions", () => {
     {
       id: "new-custom-thread",
       cwd: "/workspace/project-a",
-      modelProvider: "zentic:my-codex",
+      modelProvider: "zentlink:my-codex",
       updatedAt: 3,
     },
     {
       id: "other-custom-thread",
       cwd: "/workspace/project-a",
-      modelProvider: "zentic-my-codex",
+      modelProvider: "zentlink-my-codex",
       updatedAt: 4,
     },
   ];
@@ -8250,7 +8253,7 @@ describe("Codex importable sessions", () => {
           {
             id: "custom-thread",
             cwd: "/workspace/project-a",
-            modelProvider: `zentic:${providerId}`,
+            modelProvider: `zentlink:${providerId}`,
           },
         ]),
       });

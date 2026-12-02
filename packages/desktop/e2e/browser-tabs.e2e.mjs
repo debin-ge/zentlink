@@ -91,7 +91,7 @@ function writeJson(filePath, value) {
   fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-function seedZenticHome(zenticHome, listen, workspaceRoot) {
+function seedZentlinkHome(zentlinkHome, listen, workspaceRoot) {
   const timestamp = "2026-01-01T00:00:00.000Z";
   const projects = workspaceIds.map((workspaceId, index) => {
     const cwd = path.join(workspaceRoot, `workspace-${index + 1}`);
@@ -122,7 +122,7 @@ function seedZenticHome(zenticHome, listen, workspaceRoot) {
     pinnedAt: null,
   }));
 
-  writeJson(path.join(zenticHome, "config.json"), {
+  writeJson(path.join(zentlinkHome, "config.json"), {
     version: 1,
     daemon: {
       listen,
@@ -132,8 +132,8 @@ function seedZenticHome(zenticHome, listen, workspaceRoot) {
       cors: { allowedOrigins: ["*"] },
     },
   });
-  writeJson(path.join(zenticHome, "projects", "projects.json"), projects);
-  writeJson(path.join(zenticHome, "projects", "workspaces.json"), workspaces);
+  writeJson(path.join(zentlinkHome, "projects", "projects.json"), projects);
+  writeJson(path.join(zentlinkHome, "projects", "workspaces.json"), workspaces);
 }
 
 function spawnLogged(name, command, args, options, logDir) {
@@ -185,8 +185,8 @@ async function waitForDesktopStatus(page) {
   while (Date.now() < deadline) {
     try {
       const status = await page.evaluate(async () => {
-        if (typeof window.zenticDesktop?.invoke !== "function") return null;
-        return await window.zenticDesktop.invoke("desktop_daemon_status");
+        if (typeof window.zentlinkDesktop?.invoke !== "function") return null;
+        return await window.zentlinkDesktop.invoke("desktop_daemon_status");
       });
       if (typeof status?.serverId === "string") return status;
     } catch (error) {
@@ -343,7 +343,7 @@ async function waitForGuestSelector(client, browserId) {
   while (Date.now() < deadline) {
     const evaluated = await callBrowserTool(client, "browser_evaluate", {
       browserId,
-      function: "() => Boolean(globalThis.__zenticSelector)",
+      function: "() => Boolean(globalThis.__zentlinkSelector)",
     });
     if (JSON.parse(evaluated.resultJson) === true) {
       return true;
@@ -439,7 +439,7 @@ async function createCallerAgent(daemonPort, workspaceId = workspaceIds[0]) {
 
 async function readGuest(page, browserId) {
   return await page.evaluate((id) => {
-    const webview = document.querySelector(`[data-zentic-browser-id="${id}"]`);
+    const webview = document.querySelector(`[data-zentlink-browser-id="${id}"]`);
     if (!(webview instanceof HTMLElement) || typeof webview.getWebContentsId !== "function") {
       return null;
     }
@@ -454,12 +454,12 @@ async function readGuest(page, browserId) {
 
 async function readPresentation(page, browserId) {
   return await page.evaluate((id) => {
-    const surface = document.querySelector(`[data-zentic-browser-surface="${id}"]`);
+    const surface = document.querySelector(`[data-zentlink-browser-surface="${id}"]`);
     const clip = document.querySelector(`[data-testid="browser-webview-clip-${id}"]`);
     if (!(surface instanceof HTMLElement) || !(clip instanceof HTMLElement)) return null;
     const surfaceRect = surface.getBoundingClientRect();
     const clipRect = clip.getBoundingClientRect();
-    const webview = surface.querySelector(`[data-zentic-browser-id="${id}"]`);
+    const webview = surface.querySelector(`[data-zentlink-browser-id="${id}"]`);
     if (!(webview instanceof HTMLElement)) return null;
     const webviewRect = webview.getBoundingClientRect();
     const outsidePoint = {
@@ -510,7 +510,7 @@ async function clickGuestElement(page, client, browserId, selector) {
   });
   const elementRect = JSON.parse(evaluated.resultJson);
   assert(elementRect, `Guest element ${selector} was unavailable`);
-  await page.locator(`[data-zentic-browser-id="${browserId}"]`).click({
+  await page.locator(`[data-zentlink-browser-id="${browserId}"]`).click({
     position: {
       x: elementRect.x + elementRect.width / 2,
       y: elementRect.y + elementRect.height / 2,
@@ -800,7 +800,7 @@ async function runRegression({
   await originalDeck.getByTestId(`workspace-tab-browser_${browserId}`).click();
   await page.waitForFunction(
     (id) => {
-      const webview = document.querySelector(`[data-zentic-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-zentlink-browser-id="${id}"]`);
       const surface = webview?.parentElement;
       return (
         surface?.getAttribute("aria-hidden") === "false" && surface.style.pointerEvents === "auto"
@@ -824,7 +824,7 @@ async function runRegression({
     "Physical browser click did not focus the guest input",
   );
   const focusedGuest = await page.evaluate(
-    (id) => window.zenticDesktop?.browser?.focus?.(id),
+    (id) => window.zentlinkDesktop?.browser?.focus?.(id),
     browserId,
   );
   assert(focusedGuest === true, "Electron did not focus the registered browser guest");
@@ -869,7 +869,7 @@ async function runRegression({
   );
   await page.waitForFunction(
     ({ id, width, height }) => {
-      const webview = document.querySelector(`[data-zentic-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-zentlink-browser-id="${id}"]`);
       return (
         webview instanceof HTMLElement &&
         Math.round(webview.getBoundingClientRect().width) === width &&
@@ -913,9 +913,9 @@ async function runRegression({
   await originalDeck.getByTestId(`workspace-tab-agent_${callerAgentId}`).click();
   await page.waitForFunction(
     ({ id, webContentsId }) => {
-      const webview = document.querySelector(`[data-zentic-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-zentlink-browser-id="${id}"]`);
       return (
-        webview?.parentElement?.getAttribute("data-zentic-browser-surface") === id &&
+        webview?.parentElement?.getAttribute("data-zentlink-browser-surface") === id &&
         webview.parentElement.style.width === "1px" &&
         webview.parentElement.style.pointerEvents === "none" &&
         webview.getWebContentsId() === webContentsId
@@ -939,19 +939,19 @@ async function runRegression({
   await callBrowserTool(client, "browser_evaluate", {
     browserId,
     function: `() => {
-      globalThis.__zenticFocusContinuity = ${JSON.stringify(focusContinuitySentinel)};
-      globalThis.__zenticViewportTransitions = [{ width: innerWidth, height: innerHeight }];
+      globalThis.__zentlinkFocusContinuity = ${JSON.stringify(focusContinuitySentinel)};
+      globalThis.__zentlinkViewportTransitions = [{ width: innerWidth, height: innerHeight }];
       addEventListener('resize', () => {
-        globalThis.__zenticViewportTransitions.push({ width: innerWidth, height: innerHeight });
+        globalThis.__zentlinkViewportTransitions.push({ width: innerWidth, height: innerHeight });
       });
-      return globalThis.__zenticFocusContinuity;
+      return globalThis.__zentlinkFocusContinuity;
     }`,
   });
   await page.evaluate((id) => {
-    const webview = document.querySelector(`[data-zentic-browser-id="${id}"]`);
+    const webview = document.querySelector(`[data-zentlink-browser-id="${id}"]`);
     if (!webview) throw new Error(`Browser webview ${id} was unavailable`);
     const events = [];
-    globalThis.__zenticBrowserReactivationEvents = events;
+    globalThis.__zentlinkBrowserReactivationEvents = events;
     for (const name of [
       "did-start-loading",
       "did-navigate-in-page",
@@ -971,9 +971,9 @@ async function runRegression({
   await originalDeck.getByTestId(`workspace-tab-browser_${browserId}`).click();
   await page.waitForFunction(
     ({ id, webContentsId }) => {
-      const webview = document.querySelector(`[data-zentic-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-zentlink-browser-id="${id}"]`);
       return (
-        webview?.parentElement?.getAttribute("data-zentic-browser-surface") === id &&
+        webview?.parentElement?.getAttribute("data-zentlink-browser-surface") === id &&
         webview.parentElement.style.pointerEvents === "auto" &&
         webview.getWebContentsId() === webContentsId
       );
@@ -983,7 +983,7 @@ async function runRegression({
   );
   await page.waitForTimeout(1_500);
   const reactivationEvents = await page.evaluate(
-    () => globalThis.__zenticBrowserReactivationEvents ?? [],
+    () => globalThis.__zentlinkBrowserReactivationEvents ?? [],
   );
   const unexpectedReactivationCommits = reactivationEvents.filter(
     (event) => event.name === "did-navigate-in-page" || event.name === "load-commit",
@@ -994,7 +994,7 @@ async function runRegression({
   );
   const viewportTransitionsResult = await callBrowserTool(client, "browser_evaluate", {
     browserId,
-    function: "() => globalThis.__zenticViewportTransitions ?? []",
+    function: "() => globalThis.__zentlinkViewportTransitions ?? []",
   });
   const viewportTransitions = JSON.parse(viewportTransitionsResult.resultJson);
   const collapsedViewport = viewportTransitions.find(
@@ -1006,7 +1006,7 @@ async function runRegression({
   );
   const continuityResult = await callBrowserTool(client, "browser_evaluate", {
     browserId,
-    function: "() => globalThis.__zenticFocusContinuity ?? null",
+    function: "() => globalThis.__zentlinkFocusContinuity ?? null",
   });
   const continuityValue = JSON.parse(continuityResult.resultJson);
   if (continuityValue !== focusContinuitySentinel) {
@@ -1024,9 +1024,9 @@ async function runRegression({
 
   await page.waitForFunction(
     ({ id, previousWebContentsId }) => {
-      const webview = document.querySelector(`[data-zentic-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-zentlink-browser-id="${id}"]`);
       return (
-        webview?.parentElement?.getAttribute("data-zentic-browser-surface") === id &&
+        webview?.parentElement?.getAttribute("data-zentlink-browser-surface") === id &&
         webview.parentElement.style.width === "1px" &&
         typeof webview.getWebContentsId === "function" &&
         webview.getWebContentsId() === previousWebContentsId
@@ -1072,9 +1072,9 @@ async function runRegression({
   await originalDeck.getByTestId(`workspace-tab-browser_${browserId}`).click();
   await page.waitForFunction(
     ({ id, webContentsId }) => {
-      const webview = document.querySelector(`[data-zentic-browser-id="${id}"]`);
+      const webview = document.querySelector(`[data-zentlink-browser-id="${id}"]`);
       return (
-        webview?.parentElement?.getAttribute("data-zentic-browser-surface") === id &&
+        webview?.parentElement?.getAttribute("data-zentlink-browser-surface") === id &&
         webview.parentElement.style.pointerEvents === "auto" &&
         webview.getWebContentsId() === webContentsId
       );
@@ -1091,9 +1091,9 @@ async function runRegression({
 
   const annotateButton = originalDeck.getByRole("button", { name: "Annotate element" });
   await page.evaluate((id) => {
-    const webview = document.querySelector(`[data-zentic-browser-id="${id}"]`);
+    const webview = document.querySelector(`[data-zentlink-browser-id="${id}"]`);
     if (!(webview instanceof HTMLElement)) throw new Error(`Browser webview ${id} was unavailable`);
-    globalThis.__zenticOriginalIsLoadingDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis.__zentlinkOriginalIsLoadingDescriptor = Object.getOwnPropertyDescriptor(
       webview,
       "isLoading",
     );
@@ -1110,7 +1110,7 @@ async function runRegression({
   );
   const selectorDuringLoad = await callBrowserTool(client, "browser_evaluate", {
     browserId,
-    function: "() => Boolean(globalThis.__zenticSelector)",
+    function: "() => Boolean(globalThis.__zentlinkSelector)",
   });
   assert(
     JSON.parse(selectorDuringLoad.resultJson) === false,
@@ -1121,12 +1121,12 @@ async function runRegression({
     "Element selector loading failure was not visible",
   );
   await page.evaluate((id) => {
-    const webview = document.querySelector(`[data-zentic-browser-id="${id}"]`);
+    const webview = document.querySelector(`[data-zentlink-browser-id="${id}"]`);
     if (!(webview instanceof HTMLElement)) throw new Error(`Browser webview ${id} was unavailable`);
-    const descriptor = globalThis.__zenticOriginalIsLoadingDescriptor;
+    const descriptor = globalThis.__zentlinkOriginalIsLoadingDescriptor;
     if (descriptor) Object.defineProperty(webview, "isLoading", descriptor);
     else delete webview.isLoading;
-    delete globalThis.__zenticOriginalIsLoadingDescriptor;
+    delete globalThis.__zentlinkOriginalIsLoadingDescriptor;
   }, browserId);
 
   const readyStateResult = await callBrowserTool(client, "browser_evaluate", {
@@ -1141,7 +1141,7 @@ async function runRegression({
   // Reproduce the report's mismatch: the guest is complete, but the pane's
   // last loading signal says it is not ready.
   await page.evaluate((id) => {
-    const webview = document.querySelector(`[data-zentic-browser-id="${id}"]`);
+    const webview = document.querySelector(`[data-zentlink-browser-id="${id}"]`);
     if (!(webview instanceof HTMLElement)) {
       throw new Error(`Browser webview ${id} was unavailable`);
     }
@@ -1166,7 +1166,7 @@ async function runRegression({
   await delay(20_500);
   const selectorAfterPriorTimeout = await callBrowserTool(client, "browser_evaluate", {
     browserId,
-    function: "() => Boolean(globalThis.__zenticSelector)",
+    function: "() => Boolean(globalThis.__zentlinkSelector)",
   });
   if (JSON.parse(selectorAfterPriorTimeout.resultJson) !== true) {
     failures.push("a previous selector timeout does not destroy the current selector session");
@@ -1230,14 +1230,14 @@ async function runRegression({
 
 async function main() {
   const artifactDir =
-    process.env.ZENTIC_DESKTOP_BROWSER_E2E_ARTIFACT_DIR ??
-    fs.mkdtempSync(path.join(os.tmpdir(), "zentic-desktop-browser-e2e-artifacts-"));
-  const runtimeDir = fs.mkdtempSync(path.join(os.tmpdir(), "zentic-desktop-browser-e2e-"));
+    process.env.ZENTLINK_DESKTOP_BROWSER_E2E_ARTIFACT_DIR ??
+    fs.mkdtempSync(path.join(os.tmpdir(), "zentlink-desktop-browser-e2e-artifacts-"));
+  const runtimeDir = fs.mkdtempSync(path.join(os.tmpdir(), "zentlink-desktop-browser-e2e-"));
   fs.mkdirSync(artifactDir, { recursive: true });
-  const zenticHome = path.join(runtimeDir, "zentic-home");
+  const zentlinkHome = path.join(runtimeDir, "zentlink-home");
   const userData = path.join(runtimeDir, "electron-user-data");
   const workspaceRoot = path.join(runtimeDir, "workspaces");
-  fs.mkdirSync(zenticHome, { recursive: true });
+  fs.mkdirSync(zentlinkHome, { recursive: true });
 
   const [daemonPort, expoPort, cdpPort, inspectorPort, remotePort] = await Promise.all([
     reservePort(),
@@ -1247,11 +1247,15 @@ async function main() {
     reservePort(),
   ]);
   const listen = `127.0.0.1:${daemonPort}`;
-  seedZenticHome(zenticHome, listen, workspaceRoot);
+  seedZentlinkHome(zentlinkHome, listen, workspaceRoot);
   const target = await startTargetPage();
-  seedPluginLinks(zenticHome, workspaceIds[0], target.url, workspaceIds[1]);
+  seedPluginLinks(zentlinkHome, workspaceIds[0], target.url, workspaceIds[1]);
   const remoteHome = path.join(runtimeDir, "remote-home");
-  seedZenticHome(remoteHome, `127.0.0.1:${remotePort}`, path.join(runtimeDir, "remote-workspaces"));
+  seedZentlinkHome(
+    remoteHome,
+    `127.0.0.1:${remotePort}`,
+    path.join(runtimeDir, "remote-workspaces"),
+  );
   const children = [];
   let browser = null;
   let client = null;
@@ -1264,20 +1268,20 @@ async function main() {
     fs.writeFileSync(externalOpenLog, "");
     fs.writeFileSync(
       path.join(openerDirectory, "xdg-open"),
-      '#!/bin/sh\nprintf "%s\\n" "$1" >> "$ZENTIC_TEST_EXTERNAL_OPEN_LOG"\n',
+      '#!/bin/sh\nprintf "%s\\n" "$1" >> "$ZENTLINK_TEST_EXTERNAL_OPEN_LOG"\n',
       { mode: 0o755 },
     );
     const commonEnv = {
       ...process.env,
       PATH: `${openerDirectory}${path.delimiter}${process.env.PATH}`,
-      ZENTIC_TEST_EXTERNAL_OPEN_LOG: externalOpenLog,
-      ZENTIC_HOME: zenticHome,
-      ZENTIC_LISTEN: listen,
-      ZENTIC_DAEMON_ENDPOINT: `localhost:${daemonPort}`,
-      ZENTIC_CORS_ORIGINS: "*",
-      ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-      ZENTIC_DICTATION_ENABLED: "0",
-      ZENTIC_VOICE_MODE_ENABLED: "0",
+      ZENTLINK_TEST_EXTERNAL_OPEN_LOG: externalOpenLog,
+      ZENTLINK_HOME: zentlinkHome,
+      ZENTLINK_LISTEN: listen,
+      ZENTLINK_DAEMON_ENDPOINT: `localhost:${daemonPort}`,
+      ZENTLINK_CORS_ORIGINS: "*",
+      ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+      ZENTLINK_DICTATION_ENABLED: "0",
+      ZENTLINK_VOICE_MODE_ENABLED: "0",
       FORCE_COLOR: "0",
       NO_COLOR: "1",
     };
@@ -1285,7 +1289,7 @@ async function main() {
       "daemon",
       process.execPath,
       ["--import", "tsx", path.join(rootDir, "packages/server/scripts/dev-runner.ts")],
-      { cwd: rootDir, env: { ...commonEnv, ZENTIC_NODE_ENV: "development" } },
+      { cwd: rootDir, env: { ...commonEnv, ZENTLINK_NODE_ENV: "development" } },
       artifactDir,
     );
     children.push(daemon.child);
@@ -1299,10 +1303,10 @@ async function main() {
         cwd: rootDir,
         env: {
           ...commonEnv,
-          ZENTIC_HOME: remoteHome,
-          ZENTIC_LISTEN: `127.0.0.1:${remotePort}`,
-          ZENTIC_SERVER_ID: "plugin-links-remote",
-          ZENTIC_NODE_ENV: "development",
+          ZENTLINK_HOME: remoteHome,
+          ZENTLINK_LISTEN: `127.0.0.1:${remotePort}`,
+          ZENTLINK_SERVER_ID: "plugin-links-remote",
+          ZENTLINK_NODE_ENV: "development",
         },
       },
       artifactDir,
@@ -1332,9 +1336,9 @@ async function main() {
           EXPO_UNSTABLE_HEADLESS: "1",
           EXPO_PORT: String(expoPort),
           EXPO_DEV_URL: `http://localhost:${expoPort}`,
-          ZENTIC_ELECTRON_REMOTE_DEBUGGING_PORT: String(cdpPort),
-          ZENTIC_ELECTRON_USER_DATA_DIR: userData,
-          ZENTIC_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort}`,
+          ZENTLINK_ELECTRON_REMOTE_DEBUGGING_PORT: String(cdpPort),
+          ZENTLINK_ELECTRON_USER_DATA_DIR: userData,
+          ZENTLINK_ELECTRON_FLAGS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort}`,
         },
       },
       artifactDir,
@@ -1358,7 +1362,7 @@ async function main() {
         artifactDir,
         externalOpenLog: process.platform === "linux" ? externalOpenLog : null,
       });
-    if (process.env.ZENTIC_DESKTOP_PLUGIN_LINKS_ONLY === "1") {
+    if (process.env.ZENTLINK_DESKTOP_PLUGIN_LINKS_ONLY === "1") {
       const pluginLinks = await checkPluginLinks();
       writeJson(path.join(artifactDir, "result.json"), { pluginLinks });
       console.log("Plugin external links and workspace browser passed.");
@@ -1367,13 +1371,13 @@ async function main() {
     const settingsScroll = await runSettingsScrollRegression(page, (size) =>
       resizeDesktopWindow(inspectorPort, size),
     );
-    if (process.env.ZENTIC_DESKTOP_SETTINGS_SCROLL_ONLY === "1") {
+    if (process.env.ZENTLINK_DESKTOP_SETTINGS_SCROLL_ONLY === "1") {
       writeJson(path.join(artifactDir, "result.json"), { settingsScroll });
       console.log("Desktop Settings scroll regression passed.");
       return;
     }
     const settingsMemory = await runSettingsMemoryRegression(page);
-    if (process.env.ZENTIC_DESKTOP_SETTINGS_MEMORY_ONLY === "1") {
+    if (process.env.ZENTLINK_DESKTOP_SETTINGS_MEMORY_ONLY === "1") {
       writeJson(path.join(artifactDir, "result.json"), { settingsMemory });
       console.log(
         `Desktop Settings memory regression passed: ${settingsMemory.detachedAfterWarmRound} detached panes after warm and stress rotations.`,

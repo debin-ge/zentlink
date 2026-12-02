@@ -2,7 +2,7 @@ import {
   encodeDiffFrame,
   DiffOpcode,
   type DiffBody,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 
 export async function* packBodies(
   files: AsyncIterable<DiffBody> | Iterable<DiffBody>,

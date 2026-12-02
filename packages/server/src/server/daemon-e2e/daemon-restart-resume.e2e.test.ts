@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
-import type { PersistenceHandle } from "@getzentic/protocol/messages";
+import type { PersistenceHandle } from "@getzentlink/protocol/messages";
 
 function tmpCwd(): string {
   return mkdtempSync(path.join(tmpdir(), "daemon-restart-resume-"));
@@ -98,7 +98,7 @@ async function restartFixture(
   });
   const ready = await Promise.race([
     once(child, "message").then(
-      ([message]) => message as { port: number; zenticHome: string; cwd: string },
+      ([message]) => message as { port: number; zentlinkHome: string; cwd: string },
     ),
     once(child, "exit").then(([code]) => {
       throw new Error(`Fixture exited ${code}: ${output}`);
@@ -168,15 +168,16 @@ test.each([false, true])(
         .poll(
           async () =>
             (
-              await new AgentStorage(path.join(first.zenticHome, "agents"), createTestLogger()).get(
-                childId,
-              )
+              await new AgentStorage(
+                path.join(first.zentlinkHome, "agents"),
+                createTestLogger(),
+              ).get(childId)
             )?.lastStatus,
         )
         .toBe("running");
       expect(
         JSON.parse(
-          await readFile(path.join(first.zenticHome, "finish-subscriptions.json"), "utf8"),
+          await readFile(path.join(first.zentlinkHome, "finish-subscriptions.json"), "utf8"),
         ),
       ).toHaveLength(1);
       await mcp.close();
@@ -212,7 +213,7 @@ test.each([false, true])(
         .poll(
           async () =>
             JSON.parse(
-              await readFile(path.join(second.zenticHome, "finish-subscriptions.json"), "utf8"),
+              await readFile(path.join(second.zentlinkHome, "finish-subscriptions.json"), "utf8"),
             ),
           { timeout: 5000 },
         )
@@ -229,7 +230,7 @@ test.each([false, true])(
       expect(await readPrompts(root)).toHaveLength(1);
       expect(
         JSON.parse(
-          await readFile(path.join(third.zenticHome, "finish-subscriptions.json"), "utf8"),
+          await readFile(path.join(third.zentlinkHome, "finish-subscriptions.json"), "utf8"),
         ),
       ).toEqual([]);
     } catch (error) {
@@ -274,14 +275,15 @@ test.each([undefined, false, true])(
         .poll(
           async () =>
             (
-              await new AgentStorage(path.join(first.zenticHome, "agents"), createTestLogger()).get(
-                working.id,
-              )
+              await new AgentStorage(
+                path.join(first.zentlinkHome, "agents"),
+                createTestLogger(),
+              ).get(working.id)
             )?.lastStatus,
         )
         .toBe("running");
       const original = await new AgentStorage(
-        path.join(first.zenticHome, "agents"),
+        path.join(first.zentlinkHome, "agents"),
         createTestLogger(),
       ).get(working.id);
       await client.close();
@@ -291,7 +293,10 @@ test.each([undefined, false, true])(
       processes.push(second.child);
       client = new DaemonClient({ url: `ws://127.0.0.1:${second.port}/ws`, appVersion: "0.13.0" });
       await client.connect();
-      const storage = new AgentStorage(path.join(second.zenticHome, "agents"), createTestLogger());
+      const storage = new AgentStorage(
+        path.join(second.zentlinkHome, "agents"),
+        createTestLogger(),
+      );
       // Resume runs in the background; it is done once the saved intent is consumed.
       await expect.poll(async () => (await storage.get(working.id))?.resumeOnStartup).toBe(false);
       const resumePrompts = async () =>
@@ -332,7 +337,7 @@ test("a provider that is slow to reopen does not hold daemon startup", async () 
       .poll(
         async () =>
           (
-            await new AgentStorage(path.join(first.zenticHome, "agents"), createTestLogger()).get(
+            await new AgentStorage(path.join(first.zentlinkHome, "agents"), createTestLogger()).get(
               working.id,
             )
           )?.lastStatus,

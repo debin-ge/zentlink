@@ -158,8 +158,8 @@ describe("resolveWorktreeCreationIntent", () => {
       baseRefName: "main",
       headRefName: "daemon-shutdown-diagnostics",
       headOwnerLogin: "debin-ge",
-      headRepositorySshUrl: "git@github.com:debin-ge/zentic.git",
-      headRepositoryUrl: "https://github.com/debin-ge/zentic",
+      headRepositorySshUrl: "git@github.com:debin-ge/zentlink.git",
+      headRepositoryUrl: "https://github.com/debin-ge/zentlink",
       isCrossRepository: false,
     });
 
@@ -206,8 +206,8 @@ describe("resolveWorktreeCreationIntent", () => {
       baseRefName: "main",
       headRefName: "main",
       headOwnerLogin: "therainisme",
-      headRepositorySshUrl: "git@github.com:therainisme/zentic.git",
-      headRepositoryUrl: "https://github.com/therainisme/zentic",
+      headRepositorySshUrl: "git@github.com:therainisme/zentlink.git",
+      headRepositoryUrl: "https://github.com/therainisme/zentlink",
       isCrossRepository: true,
     });
 
@@ -221,9 +221,9 @@ describe("resolveWorktreeCreationIntent", () => {
       baseRefName: "main",
       checkoutRefs: [{ remoteName: "origin", remoteRef: "refs/pull/526/head" }],
       headRepositoryOwner: "therainisme",
-      headRepository: "therainisme/zentic",
+      headRepository: "therainisme/zentlink",
       localBranchName: "therainisme/main",
-      pushRemoteUrl: "git@github.com:therainisme/zentic.git",
+      pushRemoteUrl: "git@github.com:therainisme/zentlink.git",
     });
     expect(deps.headRefLookups).toEqual([]);
   });

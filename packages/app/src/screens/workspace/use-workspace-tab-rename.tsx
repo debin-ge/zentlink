@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { type QueryClient } from "@tanstack/react-query";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { ListTerminalsResponse } from "@getzentic/protocol/messages";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { ListTerminalsResponse } from "@getzentlink/protocol/messages";
 import { useTranslation } from "react-i18next";
 import { AdaptiveRenameModal } from "@/components/rename-modal";
 import { useSessionStore } from "@/stores/session-store";

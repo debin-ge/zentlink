@@ -12,7 +12,7 @@ import {
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export function seedZenticHome(source, target) {
+export function seedZentlinkHome(source, target) {
   if (!existsSync(source)) {
     console.log(`  Seed:    skipped (${source} missing)`);
     return;
@@ -23,7 +23,7 @@ export function seedZenticHome(source, target) {
     return;
   }
 
-  if (process.env.ZENTIC_DEV_RESET_HOME !== "1" && hasEntries(target)) {
+  if (process.env.ZENTLINK_DEV_RESET_HOME !== "1" && hasEntries(target)) {
     console.log(`  Seed:    skipped (${target} already has data)`);
     return;
   }
@@ -33,7 +33,7 @@ export function seedZenticHome(source, target) {
     ? JSON.parse(readFileSync(configPath, "utf8").replace(/^\uFEFF/, ""))
     : { version: 1 };
 
-  if (process.env.ZENTIC_DEV_RESET_HOME === "1") {
+  if (process.env.ZENTLINK_DEV_RESET_HOME === "1") {
     rmSync(target, { recursive: true, force: true });
   }
 
@@ -80,5 +80,5 @@ function isDirectory(path) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
-  seedZenticHome(process.argv[2], process.argv[3]);
+  seedZentlinkHome(process.argv[2], process.argv[3]);
 }

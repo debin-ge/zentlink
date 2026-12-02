@@ -1,5 +1,5 @@
-import type { ZenticAgentBackgroundWorkItem } from "@getzentic/client";
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
+import type { ZentlinkAgentBackgroundWorkItem } from "@getzentlink/client";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { createBackgroundWorkModel } from "./model";
 
@@ -7,8 +7,8 @@ interface BackgroundWorkClient {
   getLastServerInfoMessage(): {
     features?: { agentBackgroundWork?: boolean; agentBackgroundWorkStop?: boolean } | null;
   } | null;
-  stopAgentBackgroundWork(agentId: string, item: ZenticAgentBackgroundWorkItem): Promise<void>;
-  listAgentBackgroundWork(agentId: string): Promise<ZenticAgentBackgroundWorkItem[]>;
+  stopAgentBackgroundWork(agentId: string, item: ZentlinkAgentBackgroundWorkItem): Promise<void>;
+  listAgentBackgroundWork(agentId: string): Promise<ZentlinkAgentBackgroundWorkItem[]>;
   observeAgentBackgroundWork(): {
     subscribe(observer: {
       snapshot(): void;
@@ -38,7 +38,7 @@ export function createHostBackgroundWorkModel(
   host: BackgroundWorkHost = hostFor(serverId),
 ) {
   let client: BackgroundWorkClient | null = null;
-  const controls = (items: ZenticAgentBackgroundWorkItem[]) => {
+  const controls = (items: ZentlinkAgentBackgroundWorkItem[]) => {
     // COMPAT(agentBackgroundWorkStop): added after v0.15.0, remove after 2027-05-03.
     if (client?.getLastServerInfoMessage()?.features?.agentBackgroundWorkStop === true)
       return items;

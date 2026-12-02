@@ -1,12 +1,12 @@
-import { maxSecuredPlaintextByteLength } from "@getzentic/relay";
-import { MAX_RELAY_WEBSOCKET_MESSAGE_BYTES } from "@getzentic/protocol/websocket-message-limit";
+import { maxSecuredPlaintextByteLength } from "@getzentlink/relay";
+import { MAX_RELAY_WEBSOCKET_MESSAGE_BYTES } from "@getzentlink/protocol/websocket-message-limit";
 import {
   openClientSecureChannel,
   PROTECTED_HANDSHAKE_FAILED_CLOSE_CODE,
   type SecureChannel,
   type SecurityMode,
   type Transport as RelayTransport,
-} from "@getzentic/relay/e2ee";
+} from "@getzentlink/relay/e2ee";
 import type {
   DaemonTransport,
   DaemonTransportFactory,

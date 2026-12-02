@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="packages/website/public/logo.svg" width="64" height="64" alt="Zentic logo">
+  <img src="packages/website/public/logo.svg" width="64" height="64" alt="Zentlink logo">
 </p>
 
-<h1 align="center">Zentic</h1>
+<h1 align="center">Zentlink</h1>
 
 <p align="center">
   <a href="README.md">English</a> ·
@@ -12,19 +12,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/debin-ge/zentic/releases">
-    <img src="https://img.shields.io/github/v/release/debin-ge/zentic?style=flat&logo=github" alt="GitHub release">
+  <a href="https://github.com/debin-ge/zentlink/releases">
+    <img src="https://img.shields.io/github/v/release/debin-ge/zentlink?style=flat&logo=github" alt="GitHub release">
   </a>
 </p>
 
 <p align="center">Claude Code、Codex、Copilot、OpenCode、Pi のエージェントを、ひとつのインターフェースで。</p>
 
 <p align="center">
-  <img src="https://zentic.sh/hero-mockup.png" alt="Zentic アプリのスクリーンショット" width="100%">
+  <img src="https://zentic.sh/hero-mockup.png" alt="Zentlink アプリのスクリーンショット" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://zentic.sh/mobile-mockup.png" alt="Zentic モバイルアプリ" width="100%">
+  <img src="https://zentic.sh/mobile-mockup.png" alt="Zentlink モバイルアプリ" width="100%">
 </p>
 
 ---
@@ -35,11 +35,11 @@
 - **マルチプロバイダー:** Claude Code、Codex、Copilot、OpenCode、Pi を同一のインターフェースで利用。タスクに合ったモデルを選べます。
 - **音声コントロール:** 音声モードでタスクを口述したり問題を話し合ったりできます。ハンズフリーが必要なときに便利です。
 - **クロスデバイス:** iOS、Android、デスクトップ、Web、CLI に対応。机で作業を始め、スマートフォンで確認し、ターミナルから自動化できます。
-- **プライバシー優先:** Zentic にはテレメトリー・トラッキング・強制ログインは一切ありません。
+- **プライバシー優先:** Zentlink にはテレメトリー・トラッキング・強制ログインは一切ありません。
 
 ## はじめかた
 
-Zentic はコーディングエージェントを管理するローカルサーバー（デーモン）を起動します。デスクトップアプリ・モバイルアプリ・Web アプリ・CLI などのクライアントがこのデーモンに接続します。
+Zentlink はコーディングエージェントを管理するローカルサーバー（デーモン）を起動します。デスクトップアプリ・モバイルアプリ・Web アプリ・CLI などのクライアントがこのデーモンに接続します。
 
 ### 前提条件
 
@@ -53,17 +53,17 @@ Zentic はコーディングエージェントを管理するローカルサー�
 
 ### デスクトップアプリ（推奨）
 
-[zentic.sh/download](https://zentic.sh/download) または [GitHub のリリースページ](https://github.com/debin-ge/zentic/releases)からダウンロードしてください。アプリを開くとデーモンが自動的に起動します。追加のインストールは不要です。
+[zentic.sh/download](https://zentic.sh/download) または [GitHub のリリースページ](https://github.com/debin-ge/zentlink/releases)からダウンロードしてください。アプリを開くとデーモンが自動的に起動します。追加のインストールは不要です。
 
 スマートフォンから接続するには、Settings 画面に表示される QR コードをスキャンしてください。
 
 ### CLI / ヘッドレス
 
-CLI をインストールして Zentic を起動します。
+CLI をインストールして Zentlink を起動します。
 
 ```bash
-npm install -g @getzentic/cli
-zentic
+npm install -g @getzentlink/cli
+zentlink
 ```
 
 ターミナルに QR コードが表示されます。どのクライアントからでも接続できます。サーバーやリモートマシンでの利用に適しています。
@@ -78,40 +78,40 @@ zentic
 アプリでできることはすべてターミナルからも実行できます。
 
 ```bash
-zentic run --provider claude/opus-4.6 "implement user authentication"
-zentic run --provider codex/gpt-5.4 --worktree feature-x "implement feature X"
+zentlink run --provider claude/opus-4.6 "implement user authentication"
+zentlink run --provider codex/gpt-5.4 --worktree feature-x "implement feature X"
 
-zentic ls                           # 実行中のエージェントを一覧表示
-zentic attach abc123                # ライブ出力をストリーミング
-zentic send abc123 "also add tests" # 追加タスクを送信
+zentlink ls                           # 実行中のエージェントを一覧表示
+zentlink attach abc123                # ライブ出力をストリーミング
+zentlink send abc123 "also add tests" # 追加タスクを送信
 
 # リモートデーモンで実行
-zentic --host workstation.local:6767 run "run the full test suite"
+zentlink --host workstation.local:6767 run "run the full test suite"
 ```
 
 詳細は[完全な CLI リファレンス](https://zentic.sh/docs/cli)を参照してください。
 
 ## スキル
 
-スキルはエージェントに Zentic を使って他のエージェントをオーケストレーションする方法を教えます。
+スキルはエージェントに Zentlink を使って他のエージェントをオーケストレーションする方法を教えます。
 
 ```bash
-npx skills add debin-ge/zentic
+npx skills add debin-ge/zentlink
 ```
 
 どのエージェントとの会話でも使用できます。
 
-- `/zentic-handoff` — エージェント間で作業を引き継ぎます。私はこれを使って Claude で計画し、Codex に実装を引き継いでいます。
-- `/zentic-advisor` — 単一のエージェントをアドバイザーとして起動し、作業を委任せずにセカンドオピニオンを得ます。
-- `/zentic-committee` — 対照的な2つのエージェントで委員会を構成し、一歩引いた視点で根本原因を分析して計画を作成します。
+- `/zentlink-handoff` — エージェント間で作業を引き継ぎます。私はこれを使って Claude で計画し、Codex に実装を引き継いでいます。
+- `/zentlink-advisor` — 単一のエージェントをアドバイザーとして起動し、作業を委任せずにセカンドオピニオンを得ます。
+- `/zentlink-committee` — 対照的な2つのエージェントで委員会を構成し、一歩引いた視点で根本原因を分析して計画を作成します。
 
 ## 開発
 
 モノレポのパッケージ構成：
 
-- `packages/server`: Zentic デーモン（エージェントプロセスのオーケストレーション、WebSocket API、MCP サーバー）
+- `packages/server`: Zentlink デーモン（エージェントプロセスのオーケストレーション、WebSocket API、MCP サーバー）
 - `packages/app`: Expo クライアント（iOS、Android、Web）
-- `packages/cli`: デーモンおよびエージェントワークフロー向け `zentic` CLI
+- `packages/cli`: デーモンおよびエージェントワークフロー向け `zentlink` CLI
 - `packages/desktop`: Electron デスクトップアプリ
 - `packages/relay`: リモート接続用リレーパッケージ
 - `packages/website`: マーケティングサイトとドキュメント（`zentic.sh`）
@@ -137,8 +137,8 @@ npm run typecheck
 
 ## 関連プロジェクト
 
-- [debin-ge/zentic-relay](https://github.com/debin-ge/zentic-relay) — Elixir 製の公式分散リレー
-- [zentic-vscode](https://marketplace.visualstudio.com/items?itemName=hinnes.zentic-vscode) — VS Code 拡張機能
+- [debin-ge/zentlink-relay](https://github.com/debin-ge/zentlink-relay) — Elixir 製の公式分散リレー
+- [zentlink-vscode](https://marketplace.visualstudio.com/items?itemName=hinnes.zentlink-vscode) — VS Code 拡張機能
 
 ## ライセンス
 

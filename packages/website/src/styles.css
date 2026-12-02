@@ -539,7 +539,7 @@
   margin-bottom: 2rem;
 }
 
-/* Blog post prose styles — adapted from moboudra.com */
+/* Blog post prose styles */
 .blog-prose {
   color: rgba(250, 250, 250, 0.82);
   line-height: 1.8;
@@ -662,7 +662,7 @@
   --color-secondary-foreground: #fafafa;
 
   /* Mockup palette. Every value below is copied from the app's default dark
-     theme — `zenticDarkColors` in packages/app/src/styles/theme.ts. Do not
+     theme — `zentlinkDarkColors` in packages/app/src/styles/theme.ts. Do not
      eyeball these from a screenshot; re-read theme.ts and copy. */
 
   /* Surfaces */
@@ -722,7 +722,7 @@
   --color-mock-diff-remove-fg: #ef4444;
 
   /* The one darkHighlightColors role the --color-syn-* block below is missing.
-     @getzentic/highlight src/colors.ts, `class`. */
+     @getzentlink/highlight src/colors.ts, `class`. */
   --color-mock-syn-class: #ffa657;
 
   /* Terminal ANSI — darkTerminalAnsi, theme.ts:358-373 */

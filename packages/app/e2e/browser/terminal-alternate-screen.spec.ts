@@ -39,12 +39,12 @@ async function readTerminalLayoutMetrics(page: Page): Promise<TerminalLayoutMetr
     const xtermScreenRect = xtermScreen?.getBoundingClientRect() ?? null;
     const term = (
       window as Window & {
-        __zenticTerminal?: {
+        __zentlinkTerminal?: {
           rows?: number;
           cols?: number;
         };
       }
-    ).__zenticTerminal;
+    ).__zentlinkTerminal;
 
     return {
       visibleSurfaceCount: visibleSurfaces.length,

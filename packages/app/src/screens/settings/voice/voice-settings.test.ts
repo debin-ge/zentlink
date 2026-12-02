@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LocalSpeechModel } from "@getzentic/protocol/speech/rpc-schemas";
+import type { LocalSpeechModel } from "@getzentlink/protocol/speech/rpc-schemas";
 import {
   buildOpenAiModelOptions,
   getSpeechSite,

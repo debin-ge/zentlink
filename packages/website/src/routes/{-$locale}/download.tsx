@@ -49,7 +49,7 @@ export const Route = createFileRoute("/{-$locale}/download")({
 const ALL_RELEASES_COMPONENTS = {
   github: (
     <a
-      href="https://github.com/debin-ge/zentic/releases"
+      href="https://github.com/debin-ge/zentlink/releases"
       target="_blank"
       rel="noopener noreferrer"
       className="underline hover:text-foreground transition-colors"
@@ -119,7 +119,7 @@ function Download() {
 
           {!onBeta && (
             <PlatformRow icon={TerminalIcon} label="Homebrew">
-              <CodeBlock size="sm">brew install --cask zentic</CodeBlock>
+              <CodeBlock size="sm">brew install --cask zentlink</CodeBlock>
             </PlatformRow>
           )}
 
@@ -207,16 +207,16 @@ function Download() {
           <PlatformRow icon={TerminalIcon} label="npm">
             <CodeBlock size="sm">
               {onBeta
-                ? "npm install -g @getzentic/cli@beta && zentic"
-                : "npm install -g @getzentic/cli && zentic"}
+                ? "npm install -g @getzentlink/cli@beta && zentlink"
+                : "npm install -g @getzentlink/cli && zentlink"}
             </CodeBlock>
           </PlatformRow>
 
           <PlatformRow icon={TerminalIcon} label="Nix">
             <CodeBlock size="sm">
               {onBeta
-                ? `nix run github:debin-ge/zentic/v${version}`
-                : "nix run github:debin-ge/zentic"}
+                ? `nix run github:debin-ge/zentlink/v${version}`
+                : "nix run github:debin-ge/zentlink"}
             </CodeBlock>
           </PlatformRow>
         </div>

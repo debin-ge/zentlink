@@ -1,5 +1,5 @@
-import type { ProviderOptions } from "@getzentic/protocol/agent-types";
-import type { HubExecutionAgentValidationIssue } from "@getzentic/protocol/messages";
+import type { ProviderOptions } from "@getzentlink/protocol/agent-types";
+import type { HubExecutionAgentValidationIssue } from "@getzentlink/protocol/messages";
 
 import type { ProviderSnapshotEntry } from "./agent-sdk-types.js";
 import { filterSelectableAgentModels } from "./agent-sdk-types.js";

@@ -1,4 +1,4 @@
-import { defineRpc } from "@getzentic/plugin";
+import { defineRpc } from "@getzentlink/plugin";
 import { z } from "zod";
 
 export const IssueSchema = z.object({

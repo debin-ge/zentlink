@@ -1,5 +1,5 @@
 import type { DraftAgentControlsProps } from "@/composer/agent-controls";
-import type { AgentMode } from "@getzentic/protocol/agent-types";
+import type { AgentMode } from "@getzentlink/protocol/agent-types";
 
 export function resolveNextAgentModeId({
   modeOptions,

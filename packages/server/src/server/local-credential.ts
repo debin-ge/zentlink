@@ -5,7 +5,7 @@ import { join } from "node:path";
 import {
   normalizeLoopbackToLocalhost,
   parseConnectionUri,
-} from "@getzentic/protocol/daemon-endpoints";
+} from "@getzentlink/protocol/daemon-endpoints";
 
 const FILE_NAME = "local-credential";
 
@@ -67,7 +67,7 @@ function normalizeTarget(target: string): string | null {
 
 export function readLocalCredentialForTarget(home: string, target: string): string | null {
   try {
-    const lock = JSON.parse(readFileSync(join(home, "zentic.pid"), "utf8")) as {
+    const lock = JSON.parse(readFileSync(join(home, "zentlink.pid"), "utf8")) as {
       listen?: unknown;
     };
     if (typeof lock.listen !== "string") return null;

@@ -55,19 +55,19 @@ export async function startPackagedWebDaemon(input: {
   relayEndpoint: string;
 }): Promise<PackagedWebDaemon> {
   const port = await availablePort();
-  const home = await mkdtemp(path.join(tmpdir(), "zentic-relay-deployment-e2e-"));
+  const home = await mkdtemp(path.join(tmpdir(), "zentlink-relay-deployment-e2e-"));
   const serverId = `relay-deployment-${Date.now().toString(36)}`;
-  const zentic = path.resolve(__dirname, "../../../../../node_modules/.bin/zentic");
+  const zentlink = path.resolve(__dirname, "../../../../../node_modules/.bin/zentlink");
   const env: NodeJS.ProcessEnv = {
     ...Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTIC_")),
+      Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTLINK_")),
     ),
     HOME: home,
     USERPROFILE: home,
     CI: "true",
     NODE_ENV: "development",
-    ZENTIC_NODE_ENV: "development",
-    ZENTIC_SERVER_ID: serverId,
+    ZENTLINK_NODE_ENV: "development",
+    ZENTLINK_SERVER_ID: serverId,
   };
 
   try {
@@ -91,7 +91,7 @@ export async function startPackagedWebDaemon(input: {
         },
       }),
     );
-    await execFileAsync(zentic, ["daemon", "start", "--home", home], { env });
+    await execFileAsync(zentlink, ["daemon", "start", "--home", home], { env });
     const origin = `http://127.0.0.1:${port}`;
     await waitForWebUi(origin, home);
 
@@ -102,7 +102,7 @@ export async function startPackagedWebDaemon(input: {
       serverId,
       pairingOfferUrl: async () => {
         const { stdout } = await execFileAsync(
-          zentic,
+          zentlink,
           ["daemon", "pair", "--home", home, "--relay", "--json"],
           { env },
         );
@@ -113,14 +113,16 @@ export async function startPackagedWebDaemon(input: {
         return result.url;
       },
       close: async () => {
-        await execFileAsync(zentic, ["daemon", "stop", "--home", home], { env }).catch(
+        await execFileAsync(zentlink, ["daemon", "stop", "--home", home], { env }).catch(
           () => undefined,
         );
         await rm(home, { recursive: true, force: true });
       },
     };
   } catch (error) {
-    await execFileAsync(zentic, ["daemon", "stop", "--home", home], { env }).catch(() => undefined);
+    await execFileAsync(zentlink, ["daemon", "stop", "--home", home], { env }).catch(
+      () => undefined,
+    );
     await rm(home, { recursive: true, force: true });
     throw error;
   }

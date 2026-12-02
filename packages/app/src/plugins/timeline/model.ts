@@ -2,8 +2,8 @@ import type {
   PluginTimelineData,
   PluginTimelineItem,
   PluginTimelineTransformResult,
-} from "@getzentic/plugin";
-import type { AgentTimelineItem } from "@getzentic/protocol/agent-types";
+} from "@getzentlink/plugin";
+import type { AgentTimelineItem } from "@getzentlink/protocol/agent-types";
 import type { InstalledPlugin } from "../types";
 
 export interface InstalledPluginTimelineItem extends PluginTimelineItem {

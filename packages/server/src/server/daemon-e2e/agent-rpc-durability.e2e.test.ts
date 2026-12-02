@@ -4,7 +4,10 @@ import path from "node:path";
 import { expect, test } from "vitest";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 
 const CREATED_AT = "2026-06-29T11:12:42.000Z";
 const HEALTHY_UPDATED_AT = "2026-06-29T11:40:00.000Z";
@@ -16,18 +19,18 @@ interface StaleAgentFixture {
   orphanWorkspaceId: string;
   healthyAgentId: string;
   orphanAgentId: string;
-  zenticHomeRoot: string;
+  zentlinkHomeRoot: string;
   cleanupPaths: string[];
 }
 
 test("agent fetch RPCs tolerate an agent whose workspace project record is gone", async () => {
   const fixture = seedStaleAgentFixture();
-  let daemon: TestZenticDaemon | null = null;
+  let daemon: TestZentlinkDaemon | null = null;
   let client: DaemonClient | null = null;
 
   try {
-    daemon = await createTestZenticDaemon({
-      zenticHomeRoot: fixture.zenticHomeRoot,
+    daemon = await createTestZentlinkDaemon({
+      zentlinkHomeRoot: fixture.zentlinkHomeRoot,
       cleanup: false,
     });
     client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -79,10 +82,10 @@ test("agent fetch RPCs tolerate an agent whose workspace project record is gone"
 
 test("history search filters before pagination and keeps newest matches first", async () => {
   const fixture = seedStaleAgentFixture();
-  let daemon: TestZenticDaemon | null = null;
+  let daemon: TestZentlinkDaemon | null = null;
   let client: DaemonClient | null = null;
   try {
-    const agentsDir = path.join(fixture.zenticHomeRoot, ".zentic", "agents");
+    const agentsDir = path.join(fixture.zentlinkHomeRoot, ".zentlink", "agents");
     const template = JSON.parse(
       readFileSync(path.join(agentsDir, `${fixture.healthyAgentId}.json`), "utf8"),
     );
@@ -99,8 +102,8 @@ test("history search filters before pagination and keeps newest matches first", 
         lastActivityAt: updatedAt,
       });
     }
-    daemon = await createTestZenticDaemon({
-      zenticHomeRoot: fixture.zenticHomeRoot,
+    daemon = await createTestZentlinkDaemon({
+      zentlinkHomeRoot: fixture.zentlinkHomeRoot,
       cleanup: false,
     });
     client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -124,15 +127,15 @@ test("history search filters before pagination and keeps newest matches first", 
 });
 
 function seedStaleAgentFixture(): StaleAgentFixture {
-  const healthyCwd = mkdtempSync(path.join(os.tmpdir(), "zentic-healthy-agent-"));
-  const orphanCwd = mkdtempSync(path.join(os.tmpdir(), "zentic-orphan-agent-"));
-  const zenticHomeRoot = mkdtempSync(path.join(os.tmpdir(), "zentic-orphan-agent-home-"));
-  const zenticHome = path.join(zenticHomeRoot, ".zentic");
-  const projectsDir = path.join(zenticHome, "projects");
-  const agentsDir = path.join(zenticHome, "agents");
+  const healthyCwd = mkdtempSync(path.join(os.tmpdir(), "zentlink-healthy-agent-"));
+  const orphanCwd = mkdtempSync(path.join(os.tmpdir(), "zentlink-orphan-agent-"));
+  const zentlinkHomeRoot = mkdtempSync(path.join(os.tmpdir(), "zentlink-orphan-agent-home-"));
+  const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+  const projectsDir = path.join(zentlinkHome, "projects");
+  const agentsDir = path.join(zentlinkHome, "agents");
   const healthyProjectId = "proj-healthy-agent-rpc";
   const healthyWorkspaceId = "ws-healthy-agent-rpc";
-  const orphanWorkspaceId = "c:\\Users\\zentic\\stale-project";
+  const orphanWorkspaceId = "c:\\Users\\zentlink\\stale-project";
   const orphanProjectId = "proj-removed-agent-rpc";
   const healthyAgentId = "agent-healthy-rpc";
   const orphanAgentId = "agent-orphan-rpc";
@@ -219,8 +222,8 @@ function seedStaleAgentFixture(): StaleAgentFixture {
     orphanWorkspaceId,
     healthyAgentId,
     orphanAgentId,
-    zenticHomeRoot,
-    cleanupPaths: [healthyCwd, orphanCwd, zenticHomeRoot],
+    zentlinkHomeRoot,
+    cleanupPaths: [healthyCwd, orphanCwd, zentlinkHomeRoot],
   };
 }
 

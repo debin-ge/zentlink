@@ -14,8 +14,8 @@ function bootedAt(): number {
   return Date.now() - uptime() * 1000;
 }
 
-async function writeLock(zenticHome: string, lock: PidLockInfo): Promise<void> {
-  await writeFile(join(zenticHome, "zentic.pid"), JSON.stringify(lock));
+async function writeLock(zentlinkHome: string, lock: PidLockInfo): Promise<void> {
+  await writeFile(join(zentlinkHome, "zentlink.pid"), JSON.stringify(lock));
 }
 
 function lockFor(pid: number, startedAt: Date): PidLockInfo {
@@ -31,44 +31,44 @@ function lockFor(pid: number, startedAt: Date): PidLockInfo {
 }
 
 describe("daemon instance identity across a reboot", () => {
-  let zenticHome: string;
+  let zentlinkHome: string;
   let bystander: ChildProcess | undefined;
 
   beforeEach(async () => {
-    zenticHome = await mkdtemp(join(tmpdir(), "zentic-daemon-instance-"));
+    zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-daemon-instance-"));
   });
 
   afterEach(async () => {
     bystander?.kill("SIGKILL");
     bystander = undefined;
-    await rm(zenticHome, { recursive: true, force: true });
+    await rm(zentlinkHome, { recursive: true, force: true });
   });
 
   test("a lock stamped before this boot has no running owner", async () => {
-    await writeLock(zenticHome, lockFor(process.pid, new Date(bootedAt() - 60 * 60_000)));
+    await writeLock(zentlinkHome, lockFor(process.pid, new Date(bootedAt() - 60 * 60_000)));
 
-    expect(await readDaemonInstance(zenticHome)).toBeNull();
-    expect(await isLocked(zenticHome)).toMatchObject({ locked: false });
+    expect(await readDaemonInstance(zentlinkHome)).toBeNull();
+    expect(await isLocked(zentlinkHome)).toMatchObject({ locked: false });
   });
 
   test("a supervisor started during this boot still holds the lock", async () => {
-    await writeLock(zenticHome, lockFor(process.pid, new Date()));
+    await writeLock(zentlinkHome, lockFor(process.pid, new Date()));
 
-    expect(await readDaemonInstance(zenticHome)).toMatchObject({ pid: process.pid });
-    expect(await isLocked(zenticHome)).toMatchObject({ locked: true });
+    expect(await readDaemonInstance(zentlinkHome)).toMatchObject({ pid: process.pid });
+    expect(await isLocked(zentlinkHome)).toMatchObject({ locked: true });
   });
 
   test("a new supervisor takes over a lock stamped before this boot", async () => {
-    await writeLock(zenticHome, lockFor(process.pid, new Date(bootedAt() - 60 * 60_000)));
+    await writeLock(zentlinkHome, lockFor(process.pid, new Date(bootedAt() - 60 * 60_000)));
 
-    await acquirePidLock(zenticHome, null, { ownerPid: process.pid + 10_000 });
+    await acquirePidLock(zentlinkHome, null, { ownerPid: process.pid + 10_000 });
 
-    expect(await getPidLockInfo(zenticHome)).toMatchObject({ pid: process.pid + 10_000 });
+    expect(await getPidLockInfo(zentlinkHome)).toMatchObject({ pid: process.pid + 10_000 });
   });
 
   test("stopping a lock stamped before this boot leaves the process holding that pid alone", async () => {
     // Records delivery rather than dying of it, so a signal cannot be missed by arriving late.
-    const signalMarker = join(zenticHome, "bystander-signalled");
+    const signalMarker = join(zentlinkHome, "bystander-signalled");
     bystander = spawn(
       process.execPath,
       [
@@ -85,13 +85,13 @@ describe("daemon instance identity across a reboot", () => {
       exited = true;
     });
 
-    await writeLock(zenticHome, lockFor(bystanderPid, new Date(bootedAt() - 60 * 60_000)));
+    await writeLock(zentlinkHome, lockFor(bystanderPid, new Date(bootedAt() - 60 * 60_000)));
 
-    expect(await stopDaemonInstance(zenticHome)).toMatchObject({ action: "not_running" });
+    expect(await stopDaemonInstance(zentlinkHome)).toMatchObject({ action: "not_running" });
 
     expect(existsSync(signalMarker)).toBe(false);
     expect(exited).toBe(false);
-    await expect(readFile(join(zenticHome, "zentic.pid"), "utf-8")).rejects.toThrow(/ENOENT/);
+    await expect(readFile(join(zentlinkHome, "zentlink.pid"), "utf-8")).rejects.toThrow(/ENOENT/);
   });
 });
 
@@ -99,37 +99,37 @@ describe("daemon instance identity across a reboot", () => {
 // runs ahead of its uptime once it resumes. A sleep longer than the time between boot and
 // the supervisor's start puts the wall-clock boot instant after the lock's startedAt.
 describe.runIf(process.platform === "linux")("daemon instance identity on Linux", () => {
-  let zenticHome: string;
+  let zentlinkHome: string;
 
   beforeEach(async () => {
-    zenticHome = await mkdtemp(join(tmpdir(), "zentic-daemon-instance-linux-"));
+    zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-daemon-instance-linux-"));
   });
 
   afterEach(async () => {
     vi.useRealTimers();
-    await rm(zenticHome, { recursive: true, force: true });
+    await rm(zentlinkHome, { recursive: true, force: true });
   });
 
   test("a supervisor still holds the lock after its paused VM resumes", async () => {
-    await acquirePidLock(zenticHome, null, { ownerPid: process.pid });
+    await acquirePidLock(zentlinkHome, null, { ownerPid: process.pid });
 
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(Date.now() + uptime() * 1000 + 12 * 60 * 60_000);
 
-    expect(await readDaemonInstance(zenticHome)).toMatchObject({ pid: process.pid });
-    expect(await isLocked(zenticHome)).toMatchObject({ locked: true });
+    expect(await readDaemonInstance(zentlinkHome)).toMatchObject({ pid: process.pid });
+    expect(await isLocked(zentlinkHome)).toMatchObject({ locked: true });
     await expect(
-      acquirePidLock(zenticHome, null, { ownerPid: process.pid + 10_000 }),
-    ).rejects.toThrow("Another Zentic daemon is already running");
+      acquirePidLock(zentlinkHome, null, { ownerPid: process.pid + 10_000 }),
+    ).rejects.toThrow("Another Zentlink daemon is already running");
   });
 
   test("a lock written during another boot has no running owner", async () => {
-    await writeLock(zenticHome, {
+    await writeLock(zentlinkHome, {
       ...lockFor(process.pid, new Date()),
       bootId: "00000000-0000-0000-0000-000000000000",
     });
 
-    expect(await readDaemonInstance(zenticHome)).toBeNull();
-    expect(await isLocked(zenticHome)).toMatchObject({ locked: false });
+    expect(await readDaemonInstance(zentlinkHome)).toBeNull();
+    expect(await isLocked(zentlinkHome)).toMatchObject({ locked: false });
   });
 });

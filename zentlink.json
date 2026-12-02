@@ -1,0 +1,32 @@
+{
+  "worktree": {
+    "setup": [
+      "npm ci",
+      "node ./scripts/seed-ios-native-cache.mjs",
+      "node ./scripts/seed-worktree-dev-state.mjs",
+      "npm run build:server",
+      "npm run build --workspace=@getzentlink/expo-two-way-audio"
+    ]
+  },
+  "scripts": {
+    "daemon": {
+      "type": "service",
+      "command": "ZENTLINK_DEV_MANAGED_HOME=1 ZENTLINK_DEV_ROOT=\"${ZENTLINK_WORKTREE_PATH:-$PWD}\" ZENTLINK_HOME=\"${ZENTLINK_WORKTREE_PATH:-$PWD}/.dev/zentlink-home\" ZENTLINK_SKIP_DEV_SERVER_BUILD=1 ZENTLINK_LISTEN=0.0.0.0:${ZENTLINK_PORT:-6768} ./scripts/dev-daemon.sh"
+    },
+    "app": {
+      "type": "service",
+      "command": "ZENTLINK_DEV_MANAGED_HOME=1 ZENTLINK_DEV_ROOT=\"${ZENTLINK_WORKTREE_PATH:-$PWD}\" ZENTLINK_HOME=\"${ZENTLINK_WORKTREE_PATH:-$PWD}/.dev/zentlink-home\" ZENTLINK_LISTEN=0.0.0.0:${ZENTLINK_SERVICE_DAEMON_PORT:-6768} ZENTLINK_DEV_DAEMON_ENDPOINT=localhost:${ZENTLINK_SERVICE_DAEMON_PORT:-6768} EXPO_PORT=${ZENTLINK_PORT:-} ./scripts/dev-app.sh"
+    },
+    "desktop": {
+      "type": "service",
+      "command": "ZENTLINK_DEV_MANAGED_HOME=1 ZENTLINK_DEV_ROOT=\"${ZENTLINK_WORKTREE_PATH:-$PWD}\" ZENTLINK_HOME=\"${ZENTLINK_WORKTREE_PATH:-$PWD}/.dev/zentlink-home\" ZENTLINK_LISTEN=0.0.0.0:${ZENTLINK_SERVICE_DAEMON_PORT:-6768} ZENTLINK_DEV_DAEMON_ENDPOINT=localhost:${ZENTLINK_SERVICE_DAEMON_PORT:-6768} EXPO_PORT=${ZENTLINK_PORT:-} exec ./packages/desktop/scripts/dev.sh"
+    },
+    "ios-simulator": {
+      "type": "service",
+      "command": "ZENTLINK_DEV_MANAGED_HOME=1 ZENTLINK_DEV_ROOT=\"$PWD\" ZENTLINK_HOME=\"$PWD/.dev/zentlink-home\" ZENTLINK_LISTEN=0.0.0.0:${ZENTLINK_SERVICE_DAEMON_PORT} ZENTLINK_DEV_DAEMON_ENDPOINT=localhost:${ZENTLINK_SERVICE_DAEMON_PORT} ./scripts/zentlink-ios-simulator-service.sh"
+    },
+    "typecheck": {
+      "command": "npm run typecheck"
+    }
+  }
+}

@@ -4,7 +4,7 @@ import {
   encodeDiffFrame,
   DiffOpcode,
   type DiffFrame,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 import type { DiffState } from "./index.js";
 function socket() {
   let message: (data: unknown, binary?: boolean) => void = () => {};

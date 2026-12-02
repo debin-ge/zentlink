@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "zentic-diagnostic-path-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "zentlink-diagnostic-path-"));
   tempDirs.push(dir);
   return dir;
 }

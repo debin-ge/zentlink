@@ -1,5 +1,5 @@
-export const EXTERNAL_SERVER_URL_ENV = "ZENTIC_OPENCODE_SERVER_URL";
-export const EXTERNAL_SERVER_PASSWORD_ENV = "ZENTIC_OPENCODE_SERVER_PASSWORD";
+export const EXTERNAL_SERVER_URL_ENV = "ZENTLINK_OPENCODE_SERVER_URL";
+export const EXTERNAL_SERVER_PASSWORD_ENV = "ZENTLINK_OPENCODE_SERVER_PASSWORD";
 
 export interface ExternalOpenCodeServer {
   url: string;
@@ -8,7 +8,7 @@ export interface ExternalOpenCodeServer {
 
 /**
  * Reads the optional connection to a user-managed OpenCode v2 server from
- * provider environment. When absent, Zentic keeps spawning its own server.
+ * provider environment. When absent, Zentlink keeps spawning its own server.
  */
 export function resolveExternalOpenCodeServer(
   env: Record<string, string | undefined> | undefined,

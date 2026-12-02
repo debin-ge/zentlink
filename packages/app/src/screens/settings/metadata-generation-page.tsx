@@ -1,9 +1,9 @@
-import { brandDocsUrl } from "@getzentic/protocol/brand-domains";
+import { brandDocsUrl } from "@getzentlink/protocol/brand-domains";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { AgentProvider } from "@getzentic/protocol/agent-types";
+import type { AgentProvider } from "@getzentlink/protocol/agent-types";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { SegmentedControl } from "@/components/ui/segmented-control";

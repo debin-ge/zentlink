@@ -74,7 +74,7 @@ const test = base.extend<
   { npmRegistry: Awaited<ReturnType<typeof startNpmRegistry>> }
 >({
   pluginEnvironment: async ({ e2eWorker: _e2eWorker }, provide) => {
-    const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugins-e2e-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugins-e2e-"));
     const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
     const previous = await client.getDaemonConfig();
     try {
@@ -174,7 +174,7 @@ import { Text } from "react-native";
 export default function contribute(plugin) {
   function Surface() {
     ${renderError ? `throw new Error(${JSON.stringify(renderError)});` : ""}
-    const cleanups = Number(globalThis.sessionStorage?.getItem("zentic-plugin-cleanups") || "0");
+    const cleanups = Number(globalThis.sessionStorage?.getItem("zentlink-plugin-cleanups") || "0");
     return <Text>${title} cleanup {cleanups}</Text>;
   }
   plugin.addSurface("main", Surface);
@@ -189,8 +189,8 @@ export default function contribute(plugin) {
   return () => {
     const storage = globalThis.sessionStorage;
     if (storage) {
-      const cleanups = Number(storage.getItem("zentic-plugin-cleanups") || "0");
-      storage.setItem("zentic-plugin-cleanups", String(cleanups + 1));
+      const cleanups = Number(storage.getItem("zentlink-plugin-cleanups") || "0");
+      storage.setItem("zentlink-plugin-cleanups", String(cleanups + 1));
     }
   };
 }`;
@@ -304,7 +304,7 @@ async function createGitPluginRepository(root: string): Promise<string> {
   const repository = path.join(root, "repository");
   await mkdir(repository);
   await writeFile(
-    path.join(repository, "zentic-plugin.json"),
+    path.join(repository, "zentlink-plugin.json"),
     JSON.stringify({
       id: "git-e2e-plugin",
       description: "Adds review tools from a Git repository",
@@ -313,11 +313,11 @@ async function createGitPluginRepository(root: string): Promise<string> {
   );
   await writeFile(path.join(repository, "index.client.tsx"), pluginSource("Git plugin"));
   execFileSync("git", ["init", "-b", "main"], { cwd: repository, stdio: "ignore" });
-  execFileSync("git", ["config", "user.name", "Zentic Tests"], {
+  execFileSync("git", ["config", "user.name", "Zentlink Tests"], {
     cwd: repository,
     stdio: "ignore",
   });
-  execFileSync("git", ["config", "user.email", "zentic@example.test"], {
+  execFileSync("git", ["config", "user.email", "zentlink@example.test"], {
     cwd: repository,
     stdio: "ignore",
   });
@@ -334,7 +334,7 @@ async function createDirectoryPlugin(
 ): Promise<string> {
   const directory = await mkdtemp(path.join(root, "plugin-row-"));
   await writeFile(
-    path.join(directory, "zentic-plugin.json"),
+    path.join(directory, "zentlink-plugin.json"),
     JSON.stringify({ id, description, requirements: pluginRequirements }),
   );
   await writeFile(
@@ -369,7 +369,7 @@ async function createGatedBuildRepository(
   const repository = path.join(root, "gated-repository");
   await mkdir(repository);
   await writeFile(
-    path.join(repository, "zentic-plugin.json"),
+    path.join(repository, "zentlink-plugin.json"),
     JSON.stringify({
       id: "gated-build-plugin",
       description: "Holds the plugin lifecycle queue while its build waits",
@@ -379,11 +379,11 @@ async function createGatedBuildRepository(
   );
   await writeFile(path.join(repository, "index.client.tsx"), pluginSource("Gated build plugin"));
   execFileSync("git", ["init", "-b", "main"], { cwd: repository, stdio: "ignore" });
-  execFileSync("git", ["config", "user.name", "Zentic Tests"], {
+  execFileSync("git", ["config", "user.name", "Zentlink Tests"], {
     cwd: repository,
     stdio: "ignore",
   });
-  execFileSync("git", ["config", "user.email", "zentic@example.test"], {
+  execFileSync("git", ["config", "user.email", "zentlink@example.test"], {
     cwd: repository,
     stdio: "ignore",
   });
@@ -485,7 +485,7 @@ async function installLocalPluginWithStatusExamples(
   );
   const { client } = pluginEnvironment;
   await writeFile(
-    path.join(directory, "zentic-plugin.json"),
+    path.join(directory, "zentlink-plugin.json"),
     JSON.stringify({
       id: "e2e-plugin",
       description: "Exercises the complete local plugin lifecycle",
@@ -756,14 +756,14 @@ async function retryNpmInstallAndInspectRow(page: Page, width: number, testInfo:
   await openSourceInstall(page);
   await submitSourceInstall(page, "npm:missing-plugin");
   await expectSourceInstallFailed(page, "npm:missing-plugin", "404");
-  await submitSourceInstall(page, "npm:@zentic-fixture/review@^2.0.0");
+  await submitSourceInstall(page, "npm:@zentlink-fixture/review@^2.0.0");
   await expectSourceInstalled(page, "npm-review");
   await expectPluginOn(page, "npm-review");
   await expectSourceHierarchy(
     page,
     "npm-review",
     "Installed from the npm fixture registry",
-    "npm:@zentic-fixture/review · 2.0.0",
+    "npm:@zentlink-fixture/review · 2.0.0",
   );
   await page.screenshot({
     path: testInfo.outputPath(`npm-plugin-${width}.png`),

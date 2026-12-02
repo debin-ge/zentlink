@@ -1,6 +1,6 @@
 import type { Logger } from "pino";
 
-import type { ZenticSpeechConfig } from "../../../bootstrap.js";
+import type { ZentlinkSpeechConfig } from "../../../bootstrap.js";
 import type { SpeechToTextProvider, TextToSpeechProvider } from "../../speech-provider.js";
 import type { RequestedSpeechProviders } from "../../speech-types.js";
 import type { TurnDetectionProvider } from "../../turn-detection-provider.js";
@@ -46,7 +46,7 @@ export interface InitializedLocalSpeech {
 }
 
 function resolveConfiguredLocalModels(
-  speechConfig: ZenticSpeechConfig | null,
+  speechConfig: ZentlinkSpeechConfig | null,
 ): ResolvedLocalModels {
   return {
     dictationLocalSttModel: LocalSttModelIdSchema.parse(
@@ -62,7 +62,7 @@ function resolveConfiguredLocalModels(
 }
 
 export function getLocalSpeechAvailability(
-  speechConfig: ZenticSpeechConfig | null,
+  speechConfig: ZentlinkSpeechConfig | null,
 ): LocalSpeechAvailability {
   const localConfig = speechConfig?.local ?? null;
   return {
@@ -138,7 +138,7 @@ function initializeLocalVoiceTts(params: {
 
 export async function initializeLocalSpeechServices(params: {
   providers: RequestedSpeechProviders;
-  speechConfig: ZenticSpeechConfig | null;
+  speechConfig: ZentlinkSpeechConfig | null;
   logger: Logger;
 }): Promise<InitializedLocalSpeech> {
   const { providers, logger, speechConfig } = params;

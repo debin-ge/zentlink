@@ -1,5 +1,5 @@
-import { runAcpProvider } from "@getzentic/plugin/server/acp";
-import type { ProviderRegistration } from "@getzentic/plugin/server/provider";
+import { runAcpProvider } from "@getzentlink/plugin/server/acp";
+import type { ProviderRegistration } from "@getzentlink/plugin/server/provider";
 import { runPhaseTransformer } from "./run-phase.js";
 
 export function createHopliteProvider(): ProviderRegistration {

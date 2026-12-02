@@ -5,12 +5,12 @@ import { basename, extname, join } from "node:path";
 import {
   FileTransferOpcode,
   type FileTransferFrame,
-} from "@getzentic/protocol/binary-frames/index";
-import { getErrorMessage } from "@getzentic/protocol/error-utils";
+} from "@getzentlink/protocol/binary-frames/index";
+import { getErrorMessage } from "@getzentlink/protocol/error-utils";
 import type { FileUploadRequest, FileUploadResponse } from "../messages.js";
 
 interface FileUploadStoreOptions {
-  zenticHome: string;
+  zentlinkHome: string;
   staleUploadTimeoutMs?: number;
 }
 
@@ -34,13 +34,13 @@ interface PendingUpload {
 export class FileUploadStore {
   private static readonly defaultStaleUploadTimeoutMs = 10 * 60 * 1000;
 
-  private readonly zenticHome: string;
+  private readonly zentlinkHome: string;
   private readonly staleUploadTimeoutMs: number;
   private readonly defaultSource = {};
   private readonly pending = new Map<object, Map<string, PendingUpload>>();
 
   constructor(options: FileUploadStoreOptions) {
-    this.zenticHome = options.zenticHome;
+    this.zentlinkHome = options.zentlinkHome;
     this.staleUploadTimeoutMs =
       options.staleUploadTimeoutMs ?? FileUploadStore.defaultStaleUploadTimeoutMs;
   }
@@ -54,7 +54,7 @@ export class FileUploadStore {
     if (existingUpload) void this.cancel(existingUpload).catch(() => {});
     const fileName = sanitizeFileName(request.fileName);
     const id = `upload_${randomUUID()}`;
-    const uploadDir = join(this.zenticHome, "uploads", id);
+    const uploadDir = join(this.zentlinkHome, "uploads", id);
     const upload: PendingUpload = {
       requestId: request.requestId,
       id,
@@ -126,7 +126,7 @@ export class FileUploadStore {
   }
 
   private async startWriting(upload: PendingUpload): Promise<void> {
-    await mkdir(join(this.zenticHome, "uploads", upload.id), { recursive: true });
+    await mkdir(join(this.zentlinkHome, "uploads", upload.id), { recursive: true });
     await writeFile(upload.path, new Uint8Array());
     upload.started = true;
   }
@@ -199,7 +199,7 @@ export class FileUploadStore {
   }
 
   private async removeUploadDirectory(upload: PendingUpload): Promise<void> {
-    await rm(join(this.zenticHome, "uploads", upload.id), { recursive: true, force: true });
+    await rm(join(this.zentlinkHome, "uploads", upload.id), { recursive: true, force: true });
   }
 }
 

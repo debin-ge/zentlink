@@ -378,8 +378,8 @@ export class SessionTurns {
           }
         : {}),
       metadata: {
-        ...(options?.clientMessageId ? { zenticClientMessageId: options.clientMessageId } : {}),
-        ...(output ? { zenticOutputSchema: output.schema } : {}),
+        ...(options?.clientMessageId ? { zentlinkClientMessageId: options.clientMessageId } : {}),
+        ...(output ? { zentlinkOutputSchema: output.schema } : {}),
       },
     });
   }
@@ -443,7 +443,7 @@ export class SessionTurns {
       ...this.promptInput(prompt),
       delivery: "steer",
       metadata: options.clientMessageId
-        ? { zenticClientMessageId: options.clientMessageId }
+        ? { zentlinkClientMessageId: options.clientMessageId }
         : undefined,
     });
     if (options.clearPendingPermissions) await this.options.clearPermissions();

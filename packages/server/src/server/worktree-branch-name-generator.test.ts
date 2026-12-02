@@ -11,12 +11,12 @@ import {
 import {
   attemptFirstAgentBranchAutoName,
   type AttemptFirstAgentBranchAutoNameResult,
-} from "./zentic-worktree-service.js";
+} from "./zentlink-worktree-service.js";
 import { createNoopWorkspaceGitService } from "./test-utils/workspace-git-service-stub.js";
 import { generateBranchNameFromFirstAgentContext } from "./worktree-branch-name-generator.js";
 import {
-  writeZenticWorktreeFirstAgentBranchAutoNameMetadata,
-  writeZenticWorktreeMetadata,
+  writeZentlinkWorktreeFirstAgentBranchAutoNameMetadata,
+  writeZentlinkWorktreeMetadata,
 } from "../utils/worktree-metadata.js";
 
 const cleanupPaths: string[] = [];
@@ -277,9 +277,9 @@ describe("generateBranchNameFromFirstAgentContext", () => {
   });
 
   test.each([
-    ["zentic.json missing", undefined],
-    ["zentic.json exists but invalid JSON", "{ nope"],
-    ["zentic.json valid but missing metadataGeneration", {}],
+    ["zentlink.json missing", undefined],
+    ["zentlink.json exists but invalid JSON", "{ nope"],
+    ["zentlink.json valid but missing metadataGeneration", {}],
     [
       "metadataGeneration exists but missing branchName",
       { metadataGeneration: { commitMessage: { instructions: "Use Conventional Commits." } } },
@@ -340,11 +340,11 @@ describe("generateBranchNameFromFirstAgentContext", () => {
   });
 
   test("keeps the branch slug validator fallback when instructions are present", async () => {
-    const repoRoot = createTempDir("zentic-branch-config-");
-    const worktreeRoot = createTempDir("zentic-branch-worktree-");
+    const repoRoot = createTempDir("zentlink-branch-config-");
+    const worktreeRoot = createTempDir("zentlink-branch-worktree-");
     mkdirSync(path.join(worktreeRoot, ".git"));
-    await writeZenticWorktreeMetadata(worktreeRoot, { baseRefName: "main" });
-    await writeZenticWorktreeFirstAgentBranchAutoNameMetadata(worktreeRoot, {
+    await writeZentlinkWorktreeMetadata(worktreeRoot, { baseRefName: "main" });
+    await writeZentlinkWorktreeFirstAgentBranchAutoNameMetadata(worktreeRoot, {
       placeholderBranchName: "dazzling-yak",
     });
     writeConfig(repoRoot, {
@@ -387,9 +387,9 @@ describe("generateBranchNameFromFirstAgentContext", () => {
 });
 
 async function generateBranchPromptWithConfig(config: unknown): Promise<{ prompt: string }> {
-  const repoRoot = createTempDir("zentic-branch-config-");
+  const repoRoot = createTempDir("zentlink-branch-config-");
   if (typeof config === "string") {
-    writeFileSync(path.join(repoRoot, "zentic.json"), config);
+    writeFileSync(path.join(repoRoot, "zentlink.json"), config);
   } else if (config !== undefined) {
     writeConfig(repoRoot, config);
   }
@@ -422,5 +422,5 @@ function createTempDir(prefix: string): string {
 }
 
 function writeConfig(repoRoot: string, config: unknown): void {
-  writeFileSync(path.join(repoRoot, "zentic.json"), `${JSON.stringify(config)}\n`);
+  writeFileSync(path.join(repoRoot, "zentlink.json"), `${JSON.stringify(config)}\n`);
 }

@@ -6,7 +6,7 @@ interface OwnedResourceResult {
 interface ProjectClient {
   addProject?: (...args: unknown[]) => Promise<OwnedResourceResult>;
   close(): Promise<void>;
-  createZenticWorktree?: (...args: unknown[]) => Promise<OwnedResourceResult>;
+  createZentlinkWorktree?: (...args: unknown[]) => Promise<OwnedResourceResult>;
   createWorkspace?: (...args: unknown[]) => Promise<OwnedResourceResult>;
   removeProject(projectId: string): Promise<unknown>;
 }
@@ -36,9 +36,9 @@ export function withProjectOwnership<Client extends object>(client: Client): Cli
         const createWorkspace = target.createWorkspace.bind(target);
         return async (...args: unknown[]) => trackProject(await createWorkspace(...args));
       }
-      if (property === "createZenticWorktree" && target.createZenticWorktree) {
-        const createZenticWorktree = target.createZenticWorktree.bind(target);
-        return async (...args: unknown[]) => trackProject(await createZenticWorktree(...args));
+      if (property === "createZentlinkWorktree" && target.createZentlinkWorktree) {
+        const createZentlinkWorktree = target.createZentlinkWorktree.bind(target);
+        return async (...args: unknown[]) => trackProject(await createZentlinkWorktree(...args));
       }
       if (property === "removeProject") {
         return async (projectId: string) => {

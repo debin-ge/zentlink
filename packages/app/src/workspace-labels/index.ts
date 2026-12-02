@@ -1,8 +1,8 @@
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 import {
   workspaceLabelKey,
   type WorkspaceLabelDefinition,
-} from "@getzentic/protocol/workspace-labels";
+} from "@getzentlink/protocol/workspace-labels";
 import { useMemo } from "react";
 import { create } from "zustand";
 import { HostWorkspaceLabelReplica } from "./internal/host-replica";

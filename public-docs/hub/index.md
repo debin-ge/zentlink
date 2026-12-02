@@ -8,7 +8,7 @@ category: Hub
 
 # Hub
 
-A daemon runs agents on one machine, for you. Zentic Hub is the layer above your daemons. You register your daemons with it, and it gives them capabilities they do not have on their own.
+A daemon runs agents on one machine, for you. Zentlink Hub is the layer above your daemons. You register your daemons with it, and it gives them capabilities they do not have on their own.
 
 ```text
              Hub
@@ -28,10 +28,10 @@ Your daemons keep running agents where they always did. Hub decides when to ask 
 
 ## What lives in your repository
 
-`zentic hub init` creates one self-contained starter trigger:
+`zentlink hub init` creates one self-contained starter trigger:
 
 ```text
-.zentic/
+.zentlink/
 └── triggers/
     └── slack-help.yml
 ```

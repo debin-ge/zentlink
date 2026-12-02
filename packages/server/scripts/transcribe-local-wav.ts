@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { STTManager } from "../src/server/agent/stt-manager.js";
 import { createRootLogger } from "../src/server/logger.js";
-import { resolveZenticHome } from "../src/server/zentic-home.js";
+import { resolveZentlinkHome } from "../src/server/zentlink-home.js";
 import {
   DEFAULT_LOCAL_STT_MODEL,
   DEFAULT_LOCAL_TTS_MODEL,
@@ -29,7 +29,7 @@ function usage(): string {
     "  npm run speech:transcribe:local -- ./sample.wav --out ./tmp/sample.transcript.txt",
     "",
     "Env fallbacks:",
-    "  ZENTIC_LOCAL_MODELS_DIR",
+    "  ZENTLINK_LOCAL_MODELS_DIR",
   ].join("\n");
 }
 
@@ -43,9 +43,9 @@ function parseArgs(argv: string[]): CliOptions {
     throw new Error(`Missing <wavPath>\n\n${usage()}`);
   }
 
-  const zenticHome = resolveZenticHome();
+  const zentlinkHome = resolveZentlinkHome();
   const defaultModelsDir =
-    process.env.ZENTIC_LOCAL_MODELS_DIR ?? path.join(zenticHome, "models", "local-speech");
+    process.env.ZENTLINK_LOCAL_MODELS_DIR ?? path.join(zentlinkHome, "models", "local-speech");
 
   const positional: string[] = [];
   let outPath: string | undefined;

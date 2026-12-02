@@ -7,18 +7,18 @@ import {
   type PluginProcessMessage,
   type PluginProcessRequest,
 } from "./plugin-process-protocol.js";
-import type { UsageSourceRegistration } from "@getzentic/plugin/server/usage";
+import type { UsageSourceRegistration } from "@getzentlink/plugin/server/usage";
 import type {
   SettingsDefinition,
   PluginRpcContract,
   PluginSubscriptionContract,
-} from "@getzentic/plugin";
+} from "@getzentlink/plugin";
 import type {
   PluginHandlerContext,
   PluginServerContext,
   PluginServerContribution,
-} from "@getzentic/plugin/server";
-import { assertPluginWireValue } from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/plugin/server";
+import { assertPluginWireValue } from "@getzentlink/protocol/binary-frames/index";
 import {
   PluginSubscriptionHandlers,
   type PluginSubscriptionHandler,
@@ -30,9 +30,9 @@ import {
   type ProviderConnection,
   type ProviderRegistration,
   ProviderStatusSchema,
-} from "@getzentic/plugin/server/provider";
-import { createZenticApi, type ZenticApi } from "@getzentic/client";
-import { DaemonClient } from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/plugin/server/provider";
+import { createZentlinkApi, type ZentlinkApi } from "@getzentlink/client";
+import { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 import { createPluginDaemonTransportFactory } from "./daemon-transport.js";
 import { createPluginClientId } from "./plugin-session-identity.js";
 
@@ -90,7 +90,7 @@ export function createPluginWorker(options: {
   const pendingProviderConnections = new Map<string, { tombstoned: boolean }>();
   let cleanup: (() => void | Promise<void>) | null = null;
   let daemonClient: DaemonClient | null = null;
-  let zentic: ZenticApi | null = null;
+  let zentlink: ZentlinkApi | null = null;
   let stopping = false;
   function send(message: PluginProcessMessage): void {
     channel.send(message);
@@ -315,7 +315,7 @@ export function createPluginWorker(options: {
       reconnect: { enabled: true },
       transportFactory,
     });
-    zentic = createZenticApi(daemonClient);
+    zentlink = createZentlinkApi(daemonClient);
     await daemonClient.connect();
     settingsStore = message.settingsDirectory
       ? new PluginSettingsStore(message.settingsDirectory, (settingsId) =>
@@ -361,7 +361,7 @@ export function createPluginWorker(options: {
   async function shutdown(): Promise<void> {
     if (stopping) return;
     stopping = true;
-    const releaseApi = zentic
+    const releaseApi = zentlink
       ?.dispose()
       .catch((error) => console.error("Plugin API cleanup failed", error));
     hooks.close();
@@ -378,9 +378,9 @@ export function createPluginWorker(options: {
     await Promise.all([...providerConnections.keys()].map(closeProviderConnection));
     await releaseApi;
     await daemonClient?.close().catch(() => undefined);
-    await sendAndWait({ type: "zentic_close" });
+    await sendAndWait({ type: "zentlink_close" });
     daemonClient = null;
-    zentic = null;
+    zentlink = null;
     channel.disconnect();
   }
 
@@ -442,12 +442,12 @@ export function createPluginWorker(options: {
       return true;
     }
     if (message.type === "tool.call") {
-      if (!zentic) {
+      if (!zentlink) {
         send({ type: "error", requestId: message.requestId, error: "Plugin API unavailable" });
         return true;
       }
       void agentTools
-        .call(message.requestId, message.agent, message.name, message.input, zentic)
+        .call(message.requestId, message.agent, message.name, message.input, zentlink)
         .then((output) =>
           send({
             type: "result",
@@ -467,7 +467,7 @@ export function createPluginWorker(options: {
     message: Extract<PluginProcessRequest, { type: "subscribe" | "unsubscribe" }>,
   ): void {
     if (message.type === "unsubscribe") subscriptions.release(message.subscriptionId);
-    else if (zentic) subscriptions.start(message, zentic);
+    else if (zentlink) subscriptions.start(message, zentlink);
     else send({ type: "error", requestId: message.requestId, error: "Plugin API unavailable" });
   }
 
@@ -497,7 +497,7 @@ export function createPluginWorker(options: {
     if (message.type === "initialize") {
       void initialize(message).catch(async (error) => {
         send({ type: "fatal", error: describeError(error) });
-        await zentic
+        await zentlink
           ?.dispose()
           .catch((failure) => console.error("Plugin API cleanup failed", failure));
         await daemonClient?.close().catch(() => undefined);
@@ -569,7 +569,7 @@ export function createPluginWorker(options: {
       void closeProviderConnection(message.connectionId);
       return;
     }
-    if (message.type === "zentic_frame" || message.type === "zentic_close") return;
+    if (message.type === "zentlink_frame" || message.type === "zentlink_close") return;
     if (isHookMessage(message)) {
       handleHookMessage(message);
       return;
@@ -591,8 +591,8 @@ export function createPluginWorker(options: {
     void registered.contract.input
       .parseAsync(message.input)
       .then((input) => {
-        if (!zentic) throw new Error("Plugin Zentic API is unavailable");
-        return registered.handler(input, withPaseoAlias({ zentic }));
+        if (!zentlink) throw new Error("Plugin Zentlink API is unavailable");
+        return registered.handler(input, withPaseoAlias({ zentlink }));
       })
       .then((output: unknown) => {
         assertPluginWireValue(output, "output");
@@ -614,15 +614,15 @@ export function createPluginWorker(options: {
       return;
     }
     if (message.type === "hook") {
-      if (!zentic) {
+      if (!zentlink) {
         send({
           type: "error",
           requestId: message.requestId,
-          error: "Plugin Zentic API is unavailable",
+          error: "Plugin Zentlink API is unavailable",
         });
         return;
       }
-      void hooks.invoke(message.requestId, message.name, message.input, zentic).then(
+      void hooks.invoke(message.requestId, message.name, message.input, zentlink).then(
         (output) => {
           return send({ type: "result", requestId: message.requestId, output });
         },

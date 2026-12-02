@@ -1,6 +1,6 @@
 import appPackage from "../../package.json";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 import { pluginRegistry as registry } from "./registry";
 
 const audio = { play: async () => 0 };
@@ -10,7 +10,7 @@ vi.mock("./navigation", () => ({
 }));
 vi.mock("./client-runtime", () => ({
   createPluginClientRuntime: () => ({
-    zentic: { dispose: async () => {} },
+    zentlink: { dispose: async () => {} },
     rpc: async () => undefined,
     openSurface: () => undefined,
     openPanel: () => undefined,
@@ -31,7 +31,7 @@ const pluginRegistry = {
   ) {
     return registry.installCatalog(
       serverId,
-      catalog.map((entry) => ({ ...entry, requirements: { zentic: `>=${appPackage.version}` } })),
+      catalog.map((entry) => ({ ...entry, requirements: { zentlink: `>=${appPackage.version}` } })),
       { client: daemonClient, ...options, audio },
     );
   },

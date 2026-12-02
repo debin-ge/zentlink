@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import { parentAddressLabels } from "@getzentic/protocol/agent-labels";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import { parentAddressLabels } from "@getzentlink/protocol/agent-labels";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildWorkspaceTabSnapshot,

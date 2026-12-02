@@ -10,7 +10,7 @@ import {
 } from "./desktop-settings";
 
 async function createTempUserDataDir(): Promise<string> {
-  return await mkdtemp(path.join(os.tmpdir(), "zentic-desktop-settings-"));
+  return await mkdtemp(path.join(os.tmpdir(), "zentlink-desktop-settings-"));
 }
 
 function settingsFilePath(userDataPath: string): string {

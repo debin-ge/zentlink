@@ -14,7 +14,7 @@ import type { InlinePathTarget } from "./parse";
 import type { AssistantFileLinkContext, GetDirectorySuggestions } from "./resolver";
 
 export interface AssistantFileLinkDaemonClient {
-  readFile?: import("@getzentic/client/internal/daemon-client").DaemonClient["readFile"];
+  readFile?: import("@getzentlink/client/internal/daemon-client").DaemonClient["readFile"];
   getDirectorySuggestions: GetDirectorySuggestions;
 }
 

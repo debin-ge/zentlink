@@ -1,4 +1,4 @@
-import type { AgentTimelineItem } from "@getzentic/protocol/agent-types";
+import type { AgentTimelineItem } from "@getzentlink/protocol/agent-types";
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, readlink, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -6,11 +6,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pino from "pino";
 import { expect, test } from "vitest";
-import type { PluginHookRequests, PluginHookEvents } from "@getzentic/plugin/server";
+import type { PluginHookRequests, PluginHookEvents } from "@getzentlink/plugin/server";
 import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
 import { CodexAppServerAgentClient } from "../agent/providers/codex-app-server-agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../test-utils/zentlink-daemon.js";
 
 type RecordedHook =
   | {
@@ -82,7 +82,7 @@ test.skipIf(process.platform !== "linux")(
   "all lifecycle hooks and the example actions work with a real Claude agent on an isolated daemon",
   async () => {
     await mkdir(evidenceDirectory, { recursive: true });
-    const fixture = await mkdtemp(path.join(tmpdir(), "zentic-real-hooks-"));
+    const fixture = await mkdtemp(path.join(tmpdir(), "zentlink-real-hooks-"));
     const project = path.join(fixture, "project");
     await mkdir(path.join(project, ".claude"), { recursive: true });
     await writeFile(
@@ -110,7 +110,7 @@ test.skipIf(process.platform !== "linux")(
       sync: true,
     });
     const logger = pino({ level: "info" }, destination);
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       daemonVersion: "0.14.0-beta.1",
       logger,
       agentClients: {
@@ -125,7 +125,7 @@ test.skipIf(process.platform !== "linux")(
     });
     const proof: Record<string, unknown> = {
       port: daemon.port,
-      zenticHome: daemon.zenticHome,
+      zentlinkHome: daemon.zentlinkHome,
       startedAt: new Date().toISOString(),
     };
     try {
@@ -199,7 +199,7 @@ test.skipIf(process.platform !== "linux")(
       proof.canaryPreserved = true;
 
       const envCommand =
-        'printf \'%s|%s\' "$ZENTIC_HOOK_CREATE_EXAMPLE" "$ZENTIC_HOOK_OPEN_EXAMPLE"';
+        'printf \'%s|%s\' "$ZENTLINK_HOOK_CREATE_EXAMPLE" "$ZENTLINK_HOOK_OPEN_EXAMPLE"';
       await client.sendMessage(
         agent.id,
         `Call Bash with exactly this command: ${envCommand}. Reply with its exact output only.`,

@@ -1,4 +1,4 @@
-appId: sh.zentic.debug
+appId: sh.zentlink.debug
 ---
 - launchApp
 - extendedWaitUntil:

@@ -5,8 +5,8 @@ import {
   exportPublicKey,
   generateKeyPair,
   openClientSecureChannel,
-} from "@getzentic/relay/e2ee";
-import type { Transport } from "@getzentic/relay/e2ee";
+} from "@getzentlink/relay/e2ee";
+import type { Transport } from "@getzentlink/relay/e2ee";
 import { admitSecuredRelaySocket, type SecuredRelaySocket } from "./secure-relay-ingress.js";
 
 type Listener = (...args: unknown[]) => void;

@@ -1,4 +1,4 @@
-import type { PluginClientContext } from "@getzentic/plugin/client";
+import type { PluginClientContext } from "@getzentlink/plugin/client";
 import { PiTaskList } from "./client/pi-tasks";
 import { piTaskListSchema } from "./shared/pi-tasks";
 import { transformPiTodoToolCall } from "./client/transform-pi-tasks";

@@ -1,7 +1,7 @@
 #!/usr/bin/env npx tsx
 
 import assert from "node:assert";
-import { runLocalZentic } from "./helpers/local-cli.ts";
+import { runLocalZentlink } from "./helpers/local-cli.ts";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,13 +14,13 @@ if (process.platform !== "win32") {
 
 console.log("=== Windows Daemon Status Process Lookup ===\n");
 
-const zenticHome = await mkdtemp(join(tmpdir(), "zentic-windows-status-home-"));
+const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-windows-status-home-"));
 const port = await getAvailablePort();
 const env = {
-  ZENTIC_HOME: zenticHome,
-  ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
-  ZENTIC_DICTATION_ENABLED: "0",
-  ZENTIC_VOICE_MODE_ENABLED: "0",
+  ZENTLINK_HOME: zentlinkHome,
+  ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: "0",
+  ZENTLINK_DICTATION_ENABLED: "0",
+  ZENTLINK_VOICE_MODE_ENABLED: "0",
 };
 
 try {
@@ -30,18 +30,18 @@ try {
     ["features.dictation.enabled", "false"],
     ["features.voiceMode.enabled", "false"],
   ]) {
-    const saved = await runLocalZentic(["daemon", "config", "set", field!, value!], env);
+    const saved = await runLocalZentlink(["daemon", "config", "set", field!, value!], env);
     assert.equal(saved.exitCode, 0, saved.stderr);
   }
-  const start = await runLocalZentic(["daemon", "start"], env);
+  const start = await runLocalZentlink(["daemon", "start"], env);
   assert.strictEqual(
     start.exitCode,
     0,
     `daemon restart should succeed:\nstdout:\n${start.stdout}\nstderr:\n${start.stderr}`,
   );
 
-  const statusResult = await runLocalZentic(
-    ["daemon", "status", "--home", zenticHome, "--json"],
+  const statusResult = await runLocalZentlink(
+    ["daemon", "status", "--home", zentlinkHome, "--json"],
     env,
   );
   assert.strictEqual(
@@ -68,8 +68,8 @@ try {
   );
   console.log("✓ daemon status resolves daemonNode on Windows\n");
 } finally {
-  await runLocalZentic(["daemon", "stop", "--home", zenticHome, "--force"], env);
-  await rm(zenticHome, { recursive: true, force: true });
+  await runLocalZentlink(["daemon", "stop", "--home", zentlinkHome, "--force"], env);
+  await rm(zentlinkHome, { recursive: true, force: true });
 }
 
 console.log("=== Windows daemon status process lookup passed ===");

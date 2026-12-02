@@ -1,14 +1,14 @@
-import type { ToolCallDetail } from "@getzentic/protocol/agent-types";
-import { getZenticToolTargetAgentId } from "@getzentic/protocol/zentic-tool-presentation/index";
+import type { ToolCallDetail } from "@getzentlink/protocol/agent-types";
+import { getZentlinkToolTargetAgentId } from "@getzentlink/protocol/zentlink-tool-presentation/index";
 import { useSessionStore } from "@/stores/session-store";
 
-/** Title of the agent a Zentic tool call acts on, when this host knows it. */
+/** Title of the agent a Zentlink tool call acts on, when this host knows it. */
 export function useTargetAgentTitle(input: {
   serverId: string | undefined;
   toolName: string;
   detail: ToolCallDetail | undefined;
 }): string | undefined {
-  const agentId = getZenticToolTargetAgentId(input.toolName, input.detail);
+  const agentId = getZentlinkToolTargetAgentId(input.toolName, input.detail);
   const { serverId } = input;
   return useSessionStore((state) => {
     if (!serverId || !agentId) return undefined;

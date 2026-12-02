@@ -9,58 +9,58 @@ describe("buildScriptHostname", () => {
   it("builds default branch hostnames with script and project labels", () => {
     expect(
       buildScriptHostname({
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: null,
         scriptName: "web",
       }),
-    ).toBe("web--zentic.localhost");
+    ).toBe("web--zentlink.localhost");
   });
 
   it("omits the branch label for main and master", () => {
     expect(
       buildScriptHostname({
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "main",
         scriptName: "web",
       }),
-    ).toBe("web--zentic.localhost");
+    ).toBe("web--zentlink.localhost");
     expect(
       buildScriptHostname({
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "master",
         scriptName: "web",
       }),
-    ).toBe("web--zentic.localhost");
+    ).toBe("web--zentlink.localhost");
   });
 
   it("builds non-default branch hostnames with script, branch, and project labels", () => {
     expect(
       buildScriptHostname({
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "feature-auth",
         scriptName: "web",
       }),
-    ).toBe("web--feature-auth--zentic.localhost");
+    ).toBe("web--feature-auth--zentlink.localhost");
   });
 
   it("slugifies script, default branch project, and non-default branch labels", () => {
     expect(
       buildScriptHostname({
-        projectSlug: "Zentic App",
+        projectSlug: "Zentlink App",
         branchName: "Feature/Auth Flow",
         scriptName: "Web/API @ Dev",
       }),
-    ).toBe("web-api-dev--feature-auth-flow--zentic-app.localhost");
+    ).toBe("web-api-dev--feature-auth-flow--zentlink-app.localhost");
   });
 
   it("accepts already slugified labels because slugify is idempotent", () => {
     expect(
       buildScriptHostname({
-        projectSlug: "zentic-app",
+        projectSlug: "zentlink-app",
         branchName: "feature-auth-flow",
         scriptName: "web-api-dev",
       }),
-    ).toBe("web-api-dev--feature-auth-flow--zentic-app.localhost");
+    ).toBe("web-api-dev--feature-auth-flow--zentlink-app.localhost");
   });
 
   it("uses untitled as the hostname-label fallback when labels collapse to empty", () => {
@@ -79,22 +79,22 @@ describe("buildPublicScriptHostname", () => {
     expect(
       buildPublicScriptHostname({
         publicBaseUrl: "https://services.example.com",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "feature-auth",
         scriptName: "web",
       }),
-    ).toBe("web--feature-auth--zentic.services.example.com");
+    ).toBe("web--feature-auth--zentlink.services.example.com");
   });
 
   it("omits default branch names from the public service label", () => {
     expect(
       buildPublicScriptHostname({
         publicBaseUrl: "https://services.example.com",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "main",
         scriptName: "web",
       }),
-    ).toBe("web--zentic.services.example.com");
+    ).toBe("web--zentlink.services.example.com");
   });
 
   it("caps the public service label to the DNS label length limit", () => {
@@ -117,10 +117,10 @@ describe("buildPublicScriptProxyUrl", () => {
     expect(
       buildPublicScriptProxyUrl({
         publicBaseUrl: "https://services.example.com:8443/base-is-ignored",
-        projectSlug: "zentic",
+        projectSlug: "zentlink",
         branchName: "feature-auth",
         scriptName: "web",
       }),
-    ).toBe("https://web--feature-auth--zentic.services.example.com:8443");
+    ).toBe("https://web--feature-auth--zentlink.services.example.com:8443");
   });
 });

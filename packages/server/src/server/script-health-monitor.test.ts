@@ -18,7 +18,7 @@ interface TcpServerHandle {
 
 function createWorkspaceRepo(options?: {
   branchName?: string;
-  zenticConfig?: Record<string, unknown>;
+  zentlinkConfig?: Record<string, unknown>;
 }): { tempDir: string; repoDir: string; cleanup: () => void } {
   const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "script-health-monitor-")));
   const repoDir = path.join(tempDir, "repo");
@@ -33,8 +33,11 @@ function createWorkspaceRepo(options?: {
   });
   execFileSync("git", ["config", "user.name", "Test"], { cwd: repoDir, stdio: "pipe" });
   writeFileSync(path.join(repoDir, "README.md"), "hello\n");
-  if (options?.zenticConfig) {
-    writeFileSync(path.join(repoDir, "zentic.json"), JSON.stringify(options.zenticConfig, null, 2));
+  if (options?.zentlinkConfig) {
+    writeFileSync(
+      path.join(repoDir, "zentlink.json"),
+      JSON.stringify(options.zentlinkConfig, null, 2),
+    );
   }
   execFileSync("git", ["add", "."], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "initial"], {
@@ -461,7 +464,7 @@ describe("ScriptHealthMonitor", () => {
     servers.add(service.server);
 
     const workspace = createWorkspaceRepo({
-      zenticConfig: {
+      zentlinkConfig: {
         scripts: {
           typecheck: { command: "npm run typecheck" },
           api: { type: "service", command: "npm run api", port: service.port },

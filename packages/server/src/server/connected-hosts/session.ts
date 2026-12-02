@@ -1,9 +1,12 @@
-import { encodeHostRouteFrame, type HostRouteFrame } from "@getzentic/protocol/binary-frames/index";
+import {
+  encodeHostRouteFrame,
+  type HostRouteFrame,
+} from "@getzentlink/protocol/binary-frames/index";
 import type {
   SessionInboundMessage,
   SessionOutboundMessage,
   DaemonPermission,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import { ConnectedHosts, HostError, type HostActor } from "./index.js";
 import type { SessionDelivery } from "../session/owned-subscriptions/index.js";
 

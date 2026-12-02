@@ -9,9 +9,9 @@ import type { Logger } from "pino";
 import { writeFileAtomic } from "../../../atomic-file.js";
 import {
   addModelVisibleStructuredContent,
-  serializeZenticToolInputParameters,
-} from "../../tools/zentic-tool-serialization.js";
-import { ZenticToolInputError, type ZenticToolCatalog } from "../../tools/types.js";
+  serializeZentlinkToolInputParameters,
+} from "../../tools/zentlink-tool-serialization.js";
+import { ZentlinkToolInputError, type ZentlinkToolCatalog } from "../../tools/types.js";
 
 const INTERNAL_PREFIX = "/_internal/opencode";
 const MAX_REQUEST_BYTES = 1024 * 1024;
@@ -28,14 +28,14 @@ class OpenCodeBridgeClientError extends Error {
 }
 
 interface OpenCodeBridgeOptions {
-  zenticHome: string;
+  zentlinkHome: string;
   logger: Logger;
   port?: number;
 }
 
 interface OpenCodeSessionBinding {
   env: Record<string, string>;
-  tools?: ZenticToolCatalog;
+  tools?: ZentlinkToolCatalog;
 }
 
 interface BindOpenCodeSessionInput extends OpenCodeSessionBinding {
@@ -53,7 +53,7 @@ interface OpenCodeConfig {
 }
 
 export class OpenCodeBridge {
-  private readonly zenticHome: string;
+  private readonly zentlinkHome: string;
   private readonly logger: Logger;
   private readonly port: number;
   private readonly token = randomBytes(32).toString("hex");
@@ -62,10 +62,10 @@ export class OpenCodeBridge {
   private baseUrl: string | null = null;
   private pluginUrl: string | null = null;
   private v2PluginUrl: string | null = null;
-  private manifestCatalog: Pick<ZenticToolCatalog, "tools"> | null = null;
+  private manifestCatalog: Pick<ZentlinkToolCatalog, "tools"> | null = null;
 
   constructor(options: OpenCodeBridgeOptions) {
-    this.zenticHome = options.zenticHome;
+    this.zentlinkHome = options.zentlinkHome;
     this.logger = options.logger.child({ module: "agent", component: "opencode-bridge" });
     this.port = options.port ?? 0;
   }
@@ -92,13 +92,13 @@ export class OpenCodeBridge {
     this.baseUrl = `http://127.0.0.1:${address.port}`;
   }
 
-  setManifestCatalog(catalog: Pick<ZenticToolCatalog, "tools"> | null): void {
+  setManifestCatalog(catalog: Pick<ZentlinkToolCatalog, "tools"> | null): void {
     this.manifestCatalog = catalog;
   }
 
   bindSession(input: BindOpenCodeSessionInput): () => void {
     if (this.sessions.has(input.sessionId))
-      throw new Error(`OpenCode session ${input.sessionId} is already bound to a Zentic agent`);
+      throw new Error(`OpenCode session ${input.sessionId} is already bound to a Zentlink agent`);
     const binding: OpenCodeSessionBinding = {
       env: { ...input.env },
       ...(input.tools ? { tools: input.tools } : {}),
@@ -121,7 +121,7 @@ export class OpenCodeBridge {
     const plugins = config.plugin ?? [];
     const withoutBridge = plugins.filter((entry) => {
       const specifier = Array.isArray(entry) ? entry[0] : entry;
-      return !specifier.includes("/zentic-") || !specifier.endsWith(".mjs");
+      return !specifier.includes("/zentlink-") || !specifier.endsWith(".mjs");
     });
     return {
       ...env,
@@ -150,10 +150,15 @@ export class OpenCodeBridge {
   }
 
   private async materializePlugin(version: 1 | 2 = 1): Promise<string> {
-    if (version === 2) return materializeOpenCodeV2Plugin(this.zenticHome);
+    if (version === 2) return materializeOpenCodeV2Plugin(this.zentlinkHome);
     const artifact = await loadOpenCodeBridgePluginArtifact(import.meta.url);
     const digest = createHash("sha256").update(artifact).digest("hex");
-    const destination = path.join(this.zenticHome, "runtime", "opencode", `zentic-${digest}.mjs`);
+    const destination = path.join(
+      this.zentlinkHome,
+      "runtime",
+      "opencode",
+      `zentlink-${digest}.mjs`,
+    );
     await writeFileAtomic(destination, artifact);
     return pathToFileURL(destination).href;
   }
@@ -178,7 +183,7 @@ export class OpenCodeBridge {
       if (request.method === "GET" && contextMatch) {
         const binding = this.sessions.get(decodeURIComponent(contextMatch[1]));
         if (!binding) {
-          sendJson(response, 404, { error: "OpenCode session is not bound to a Zentic agent" });
+          sendJson(response, 404, { error: "OpenCode session is not bound to a Zentlink agent" });
           return;
         }
         sendJson(response, 200, {
@@ -213,7 +218,7 @@ export class OpenCodeBridge {
             error: error.message,
             ...(error.details === undefined ? {} : { details: error.details }),
           });
-        } else if (error instanceof ZenticToolInputError) {
+        } else if (error instanceof ZentlinkToolInputError) {
           sendJson(
             response,
             error.status,
@@ -231,11 +236,14 @@ export class OpenCodeBridge {
   }
 
   private serializeManifest(sessionId: string | null): Array<Record<string, unknown>> {
-    let catalog: Pick<ZenticToolCatalog, "tools"> | null | undefined = this.manifestCatalog;
+    let catalog: Pick<ZentlinkToolCatalog, "tools"> | null | undefined = this.manifestCatalog;
     if (sessionId !== null) {
       const binding = this.sessions.get(sessionId);
       if (!binding) {
-        throw new OpenCodeBridgeClientError(404, "OpenCode session is not bound to a Zentic agent");
+        throw new OpenCodeBridgeClientError(
+          404,
+          "OpenCode session is not bound to a Zentlink agent",
+        );
       }
       catalog = binding.tools;
     }
@@ -244,7 +252,7 @@ export class OpenCodeBridge {
       const definition: Record<string, unknown> = {
         name: tool.name,
         description: tool.description,
-        inputSchema: serializeZenticToolInputParameters(tool),
+        inputSchema: serializeZentlinkToolInputParameters(tool),
       };
       if (tool.title) definition.title = tool.title;
       return definition;
@@ -259,15 +267,15 @@ export class OpenCodeBridge {
   }): Promise<void> {
     const binding = this.sessions.get(input.sessionId);
     if (!binding) {
-      sendJson(input.response, 404, { error: "OpenCode session is not bound to a Zentic agent" });
+      sendJson(input.response, 404, { error: "OpenCode session is not bound to a Zentlink agent" });
       return;
     }
     if (!binding.tools) {
-      sendJson(input.response, 403, { error: "Zentic tools are disabled for this session" });
+      sendJson(input.response, 403, { error: "Zentlink tools are disabled for this session" });
       return;
     }
     if (!binding.tools.getTool(input.toolName)) {
-      throw new OpenCodeBridgeClientError(404, `Zentic tool not found: ${input.toolName}`);
+      throw new OpenCodeBridgeClientError(404, `Zentlink tool not found: ${input.toolName}`);
     }
     const body = await readJsonBody(input.request);
     const controller = new AbortController();
@@ -291,18 +299,18 @@ export class OpenCodeBridge {
   }
 }
 
-export async function materializeOpenCodeV2Plugin(zenticHome: string): Promise<string> {
+export async function materializeOpenCodeV2Plugin(zentlinkHome: string): Promise<string> {
   const artifact = await loadOpenCodeBridgePluginArtifact(import.meta.url, undefined, 2);
   const digest = createHash("sha256").update(artifact).digest("hex");
   // V2 ignores configured file paths; it loads a package directory's server entry point.
-  const directory = path.join(zenticHome, "runtime", "opencode", `zentic-v2-${digest}`);
+  const directory = path.join(zentlinkHome, "runtime", "opencode", `zentlink-v2-${digest}`);
   await writeFileAtomic(path.join(directory, "server.js"), artifact);
   const state = await readFile(new URL("./v2/state.mjs", import.meta.url));
   await writeFileAtomic(path.join(directory, "state.mjs"), state);
   await writeFileAtomic(
     path.join(directory, "package.json"),
     JSON.stringify({
-      name: "zentic-opencode-bridge",
+      name: "zentlink-opencode-bridge",
       private: true,
       type: "module",
       exports: { "./server": "./server.js" },

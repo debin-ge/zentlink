@@ -1,7 +1,7 @@
 import type { AgentAddress } from "./addresses.js";
-export const PARENT_SERVER_ID_LABEL = "zentic.parent-server-id";
-export const PARENT_AGENT_ID_LABEL = "zentic.parent-agent-id";
-const OPEN_AGENT_TAB_LABEL_PREFIX = "zentic.open-agent-tab.";
+export const PARENT_SERVER_ID_LABEL = "zentlink.parent-server-id";
+export const PARENT_AGENT_ID_LABEL = "zentlink.parent-agent-id";
+const OPEN_AGENT_TAB_LABEL_PREFIX = "zentlink.open-agent-tab.";
 
 export function getOpenAgentTabLabel(clientId: string): string {
   return `${OPEN_AGENT_TAB_LABEL_PREFIX}${clientId}`;

@@ -5,7 +5,7 @@ import { isAbsolutePath } from "@/utils/path";
 export function createNativeFileAttachmentStore() {
   return createLocalFileAttachmentStore({
     storageType: "native-file",
-    baseDirectoryName: "zentic-native-attachments",
+    baseDirectoryName: "zentlink-native-attachments",
     fileSystem: createExpoAttachmentFileSystem(),
     resolvePreviewUrl: async (attachment) => {
       if (attachment.storageKey.startsWith("file://")) {

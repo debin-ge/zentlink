@@ -1,4 +1,4 @@
-import type { TerminalActivityState } from "@getzentic/protocol/terminal-activity";
+import type { TerminalActivityState } from "@getzentlink/protocol/terminal-activity";
 import type { CaptureTerminalLinesResult } from "./terminal-capture.js";
 import type {
   TerminalActivityListener,
@@ -13,21 +13,21 @@ import type { DaemonTerminalManager } from "./worker-terminal-manager.js";
 // every new terminal, and one draining a previous worker protocol, which keeps serving the
 // terminals it already runs and is let go once its last one exits. With no current worker (two
 // were already running), the first terminal created after one exits starts one. A worker from a
-// newer Zentic
+// newer Zentlink
 // is not driven at all: the service then refuses terminal requests with
 // TerminalWorkerIncompatibleError instead of serving a partial view.
 
 export class TerminalWorkerIncompatibleError extends Error {
   readonly code = "terminal_worker_incompatible";
-  readonly zenticVersion: string;
+  readonly zentlinkVersion: string;
   readonly protocolVersion: unknown;
 
-  constructor(input: { zenticVersion: string; protocolVersion: unknown }) {
+  constructor(input: { zentlinkVersion: string; protocolVersion: unknown }) {
     super(
-      `Terminals are held by a newer Zentic (v${input.zenticVersion}, worker protocol ${String(input.protocolVersion)}). Update Zentic to v${input.zenticVersion} or later to use them, or run \`zentic daemon stop\` to close them.`,
+      `Terminals are held by a newer Zentlink (v${input.zentlinkVersion}, worker protocol ${String(input.protocolVersion)}). Update Zentlink to v${input.zentlinkVersion} or later to use them, or run \`zentlink daemon stop\` to close them.`,
     );
     this.name = "TerminalWorkerIncompatibleError";
-    this.zenticVersion = input.zenticVersion;
+    this.zentlinkVersion = input.zentlinkVersion;
     this.protocolVersion = input.protocolVersion;
   }
 }
@@ -52,7 +52,7 @@ export interface TerminalWorkerPoolMember {
 export interface TerminalWorkerPoolOptions {
   current: TerminalWorkerPoolMember | null;
   draining: TerminalWorkerPoolMember[];
-  /** Set when a worker from a newer Zentic holds this home's terminals. */
+  /** Set when a worker from a newer Zentlink holds this home's terminals. */
   incompatible: TerminalWorkerIncompatibleError | null;
   /**
    * Starts a current worker when there is none. Throws NoTerminalWorkerAvailableError, saying

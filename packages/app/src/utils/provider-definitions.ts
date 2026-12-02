@@ -1,10 +1,10 @@
-import type { ProviderSnapshotEntry } from "@getzentic/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@getzentlink/protocol/agent-types";
 import {
   type AgentModeColorTier,
   type AgentModeIcon,
   type AgentProviderDefinition,
   type AgentProviderModeDefinition,
-} from "@getzentic/protocol/provider-manifest";
+} from "@getzentlink/protocol/provider-manifest";
 
 function buildProviderModes(entry: ProviderSnapshotEntry): AgentProviderModeDefinition[] {
   const entryModes = entry.modes ?? [];

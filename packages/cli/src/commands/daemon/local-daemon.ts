@@ -2,14 +2,14 @@ import { Command, Option } from "commander";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { startDaemonInstance, resolveZenticHome } from "@getzentic/server/daemon-control";
+import { startDaemonInstance, resolveZentlinkHome } from "@getzentlink/server/daemon-control";
 const require = createRequire(import.meta.url);
 function resolveServerRunnerFromDir(currentDir: string): string | null {
   const packageJsonPath = path.join(currentDir, "package.json");
   if (!existsSync(packageJsonPath)) return null;
   try {
     const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf-8")) as { name?: string };
-    if (packageJson.name !== "@getzentic/server") return null;
+    if (packageJson.name !== "@getzentlink/server") return null;
     const distRunner = path.join(currentDir, "dist", "scripts", "supervisor-entrypoint.js");
     if (existsSync(distRunner)) {
       return distRunner;
@@ -21,7 +21,7 @@ function resolveServerRunnerFromDir(currentDir: string): string | null {
 }
 
 function resolveDaemonRunnerEntry(): string {
-  const serverExportPath = require.resolve("@getzentic/server");
+  const serverExportPath = require.resolve("@getzentlink/server");
   let currentDir = path.dirname(serverExportPath);
 
   while (true) {
@@ -37,7 +37,7 @@ function resolveDaemonRunnerEntry(): string {
     currentDir = parentDir;
   }
 
-  throw new Error("Unable to resolve @getzentic/server package root for daemon runner");
+  throw new Error("Unable to resolve @getzentlink/server package root for daemon runner");
 }
 
 export async function launchLocalDaemon(options: {
@@ -52,7 +52,7 @@ export async function launchLocalDaemon(options: {
   try {
     const entry = resolveDaemonRunnerEntry();
     return await startDaemonInstance({
-      home: resolveZenticHome({ ZENTIC_HOME: options.home }),
+      home: resolveZentlinkHome({ ZENTLINK_HOME: options.home }),
       command: process.execPath,
       args: [...(entry.endsWith(".ts") ? ["--import", "tsx"] : []), entry],
       env: process.env,
@@ -103,7 +103,7 @@ export function rejectRemovedLaunchFlags(command: Command): Command {
       if (command.getOptionValueSource(name) !== "cli") continue;
       throw {
         code: "REMOVED_LAUNCH_OPTION",
-        message: `${flag.split(" ")[0]} was removed. ${configPath ? `Use zentic daemon config set ${configPath} <value> --home <path>, then start or restart.` : "Use zentic daemon run --home <path> for foreground deployment."} Deployment environment overrides belong to zentic daemon run.`,
+        message: `${flag.split(" ")[0]} was removed. ${configPath ? `Use zentlink daemon config set ${configPath} <value> --home <path>, then start or restart.` : "Use zentlink daemon run --home <path> for foreground deployment."} Deployment environment overrides belong to zentlink daemon run.`,
       };
     }
   });

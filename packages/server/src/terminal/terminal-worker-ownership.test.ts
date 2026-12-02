@@ -57,8 +57,8 @@ describe("terminal worker ownership", () => {
         pid: process.pid,
         socketPath:
           process.platform === "win32"
-            ? "\\\\.\\pipe\\zentic-absent-ownership-test"
-            : "/tmp/zentic-absent-ownership-test.sock",
+            ? "\\\\.\\pipe\\zentlink-absent-ownership-test"
+            : "/tmp/zentlink-absent-ownership-test.sock",
       }),
     ).toEqual({ status: "gone" });
   });

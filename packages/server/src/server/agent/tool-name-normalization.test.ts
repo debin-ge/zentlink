@@ -1,49 +1,49 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  getZenticToolLeafName,
-  isZenticToolName,
-} from "@getzentic/protocol/tool-name-normalization";
+  getZentlinkToolLeafName,
+  isZentlinkToolName,
+} from "@getzentlink/protocol/tool-name-normalization";
 
-describe("isZenticToolName", () => {
+describe("isZentlinkToolName", () => {
   it("detects Claude Code format", () => {
-    expect(isZenticToolName("mcp__zentic__create_agent")).toBe(true);
-    expect(isZenticToolName("mcp__zentic__list_agents")).toBe(true);
+    expect(isZentlinkToolName("mcp__zentlink__create_agent")).toBe(true);
+    expect(isZentlinkToolName("mcp__zentlink__list_agents")).toBe(true);
   });
 
-  it("detects zentic_voice variant", () => {
-    expect(isZenticToolName("mcp__zentic_voice__create_agent")).toBe(true);
-    expect(isZenticToolName("zentic_voice.create_agent")).toBe(true);
+  it("detects zentlink_voice variant", () => {
+    expect(isZentlinkToolName("mcp__zentlink_voice__create_agent")).toBe(true);
+    expect(isZentlinkToolName("zentlink_voice.create_agent")).toBe(true);
   });
 
   it("excludes speak tools", () => {
-    expect(isZenticToolName("mcp__zentic_voice__speak")).toBe(false);
-    expect(isZenticToolName("mcp__zentic__speak")).toBe(false);
-    expect(isZenticToolName("zentic.speak")).toBe(false);
+    expect(isZentlinkToolName("mcp__zentlink_voice__speak")).toBe(false);
+    expect(isZentlinkToolName("mcp__zentlink__speak")).toBe(false);
+    expect(isZentlinkToolName("zentlink.speak")).toBe(false);
   });
 
   it("detects Codex dot format", () => {
-    expect(isZenticToolName("zentic.create_agent")).toBe(true);
+    expect(isZentlinkToolName("zentlink.create_agent")).toBe(true);
   });
 
-  it("rejects non-zentic tools", () => {
-    expect(isZenticToolName("Bash")).toBe(false);
-    expect(isZenticToolName("Read")).toBe(false);
-    expect(isZenticToolName("mcp__other_server__some_tool")).toBe(false);
+  it("rejects non-zentlink tools", () => {
+    expect(isZentlinkToolName("Bash")).toBe(false);
+    expect(isZentlinkToolName("Read")).toBe(false);
+    expect(isZentlinkToolName("mcp__other_server__some_tool")).toBe(false);
   });
 });
 
-describe("getZenticToolLeafName", () => {
+describe("getZentlinkToolLeafName", () => {
   it("extracts leaf from Claude Code format", () => {
-    expect(getZenticToolLeafName("mcp__zentic__create_agent")).toBe("create_agent");
+    expect(getZentlinkToolLeafName("mcp__zentlink__create_agent")).toBe("create_agent");
   });
 
   it("extracts leaf from Codex format", () => {
-    expect(getZenticToolLeafName("zentic.create_agent")).toBe("create_agent");
-    expect(getZenticToolLeafName("zentic.list_agents")).toBe("list_agents");
+    expect(getZentlinkToolLeafName("zentlink.create_agent")).toBe("create_agent");
+    expect(getZentlinkToolLeafName("zentlink.list_agents")).toBe("list_agents");
   });
 
-  it("returns null for non-zentic tools", () => {
-    expect(getZenticToolLeafName("Bash")).toBeNull();
+  it("returns null for non-zentlink tools", () => {
+    expect(getZentlinkToolLeafName("Bash")).toBeNull();
   });
 });

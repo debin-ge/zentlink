@@ -1,4 +1,4 @@
-import { resolveZenticHome } from "../src/server/zentic-home.js";
+import { resolveZentlinkHome } from "../src/server/zentlink-home.js";
 import { createRootLogger } from "../src/server/logger.js";
 import {
   DEFAULT_LOCAL_STT_MODEL,
@@ -8,8 +8,8 @@ import {
 } from "../src/server/speech/providers/local/models.js";
 
 function parseArgs(argv: string[]): { modelsDir: string; modelIds: LocalSpeechModelId[] } {
-  const home = resolveZenticHome();
-  let modelsDir = process.env.ZENTIC_LOCAL_MODELS_DIR || `${home}/models/local-speech`;
+  const home = resolveZentlinkHome();
+  let modelsDir = process.env.ZENTLINK_LOCAL_MODELS_DIR || `${home}/models/local-speech`;
   const modelIds: LocalSpeechModelId[] = [];
 
   for (let i = 0; i < argv.length; i++) {

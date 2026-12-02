@@ -1,4 +1,4 @@
-import { brandDocsUrl } from "@getzentic/protocol/brand-domains";
+import { brandDocsUrl } from "@getzentlink/protocol/brand-domains";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "expo-router/react-navigation";
@@ -46,7 +46,7 @@ export function IntegrationsSection() {
   );
 }
 
-/** The `zentic` CLI row: on means installed on this computer. */
+/** The `zentlink` CLI row: on means installed on this computer. */
 export function CommandLineRow({
   value,
   onValueChange,

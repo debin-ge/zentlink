@@ -1,4 +1,4 @@
-import type { PluginClientContext } from "@getzentic/plugin/client";
+import type { PluginClientContext } from "@getzentlink/plugin/client";
 import { DiffPanel } from "./client/diff-panel";
 
 export default function contribute(client: PluginClientContext) {

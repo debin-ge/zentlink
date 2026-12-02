@@ -1,7 +1,7 @@
 import { createHistoryStartPagination } from "@/agent-stream/history-start-pagination";
-import { DaemonConnectionError } from "@getzentic/client/internal/daemon-client";
+import { DaemonConnectionError } from "@getzentlink/client/internal/daemon-client";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { ProviderSubagentDescriptorPayload } from "@getzentic/protocol/messages";
+import type { ProviderSubagentDescriptorPayload } from "@getzentlink/protocol/messages";
 import {
   loadOlderProviderSubagentTimeline,
   observeProviderSubagentTimeline,

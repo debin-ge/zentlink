@@ -17,7 +17,7 @@ interface StoredBlobRecord {
   fileName: string | null;
 }
 
-const DB_NAME = "zentic-attachment-bytes";
+const DB_NAME = "zentlink-attachment-bytes";
 const STORE_NAME = "attachments";
 const DB_VERSION = 1;
 

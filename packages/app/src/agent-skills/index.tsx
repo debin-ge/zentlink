@@ -1,11 +1,11 @@
-import { brandDocsUrl } from "@getzentic/protocol/brand-domains";
+import { brandDocsUrl } from "@getzentlink/protocol/brand-domains";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useFocusEffect } from "expo-router/react-navigation";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Settings2 } from "lucide-react-native";
-import type { AgentSkillOperation, AgentSkillsStatus } from "@getzentic/protocol/messages";
+import type { AgentSkillOperation, AgentSkillsStatus } from "@getzentlink/protocol/messages";
 import type { TFunction } from "i18next";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ function formatUpdateMessage(ops: readonly AgentSkillOperation[], t: TFunction):
     .join("\n");
 }
 
-/** Whether the host has Zentic's skills installed in any form, current or not. */
+/** Whether the host has Zentlink's skills installed in any form, current or not. */
 export function areSkillsInstalled(status: AgentSkillsStatus | null): boolean {
   return status !== null && status.state !== "not-installed";
 }

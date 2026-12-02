@@ -38,7 +38,7 @@ export function resolveCliShimPath(input: {
 }): string {
   if (!input.isPackaged) return input.resolveWorkspaceCli();
 
-  const filename = input.platform === "win32" ? "zentic.cmd" : "zentic";
+  const filename = input.platform === "win32" ? "zentlink.cmd" : "zentlink";
   if (input.platform === "darwin") {
     const bundle = input.executablePath.replace(/\/Contents\/MacOS\/.+$/, "");
     return path.join(bundle, "Contents", "Resources", "bin", filename);

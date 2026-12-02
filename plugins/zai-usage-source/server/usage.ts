@@ -5,7 +5,7 @@ import {
   type UsageAccount,
   type UsageReport,
   type UsageDetail,
-} from "@getzentic/plugin/server/usage";
+} from "@getzentlink/plugin/server/usage";
 
 const ApiOptionalStringSchema = z.preprocess(
   (value) => (value == null ? undefined : value),

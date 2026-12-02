@@ -1,4 +1,4 @@
-import { execCommand } from "@getzentic/plugin/server";
+import { execCommand } from "@getzentlink/plugin/server";
 
 interface SignalOptions {
   platform: NodeJS.Platform;

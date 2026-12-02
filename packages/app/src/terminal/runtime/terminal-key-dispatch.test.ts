@@ -1,4 +1,4 @@
-import type { TerminalInputModeState } from "@getzentic/protocol/terminal-input-mode";
+import type { TerminalInputModeState } from "@getzentlink/protocol/terminal-input-mode";
 import { describe, expect, it } from "vitest";
 import {
   createTerminalKeyInput,

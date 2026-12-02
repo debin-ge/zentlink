@@ -20,22 +20,24 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv);
 
-const serverId = args["server-id"] ?? process.env.ZENTIC_SERVER_ID;
+const serverId = args["server-id"] ?? process.env.ZENTLINK_SERVER_ID;
 const daemonPublicKeyB64 =
-  args["daemon-public-key-b64"] ?? process.env.ZENTIC_DAEMON_PUBLIC_KEY_B64;
+  args["daemon-public-key-b64"] ?? process.env.ZENTLINK_DAEMON_PUBLIC_KEY_B64;
 const relayEndpoint =
-  args["relay-endpoint"] ?? process.env.ZENTIC_RELAY_ENDPOINT ?? "relay.zentic.sh:443";
-const baseUrl = args["base-url"] ?? process.env.ZENTIC_APP_URL ?? "https://app.zentic.sh";
-const timeoutMs = Number(args["timeout-ms"] ?? process.env.ZENTIC_PROVE_TIMEOUT_MS ?? 60_000);
-const stabilityMs = Number(args["stability-ms"] ?? process.env.ZENTIC_PROVE_STABILITY_MS ?? 30_000);
+  args["relay-endpoint"] ?? process.env.ZENTLINK_RELAY_ENDPOINT ?? "relay.zentic.sh:443";
+const baseUrl = args["base-url"] ?? process.env.ZENTLINK_APP_URL ?? "https://app.zentic.sh";
+const timeoutMs = Number(args["timeout-ms"] ?? process.env.ZENTLINK_PROVE_TIMEOUT_MS ?? 60_000);
+const stabilityMs = Number(
+  args["stability-ms"] ?? process.env.ZENTLINK_PROVE_STABILITY_MS ?? 30_000,
+);
 
 if (!serverId || typeof serverId !== "string") {
-  console.error("Missing server ID. Provide --server-id or ZENTIC_SERVER_ID.");
+  console.error("Missing server ID. Provide --server-id or ZENTLINK_SERVER_ID.");
   process.exit(2);
 }
 if (!daemonPublicKeyB64 || typeof daemonPublicKeyB64 !== "string") {
   console.error(
-    "Missing daemon public key. Provide --daemon-public-key-b64 or ZENTIC_DAEMON_PUBLIC_KEY_B64.",
+    "Missing daemon public key. Provide --daemon-public-key-b64 or ZENTLINK_DAEMON_PUBLIC_KEY_B64.",
   );
   process.exit(2);
 }
@@ -59,8 +61,8 @@ page.on("pageerror", (e) => console.error(`[browser:pageerror] ${e.message}`));
 
 await page.addInitScript(
   (seed) => {
-    localStorage.setItem("@zentic:daemon-registry", JSON.stringify([seed.daemon]));
-    localStorage.removeItem("@zentic:settings");
+    localStorage.setItem("@zentlink:daemon-registry", JSON.stringify([seed.daemon]));
+    localStorage.removeItem("@zentlink:settings");
   },
   { daemon },
 );

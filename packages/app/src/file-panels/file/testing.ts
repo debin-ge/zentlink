@@ -1,4 +1,4 @@
-import type { FileWriteResult } from "@getzentic/protocol/messages";
+import type { FileWriteResult } from "@getzentlink/protocol/messages";
 import type { FileContents, FileObservation, FileSession, FileTarget } from "./handle";
 
 interface StoredFile {

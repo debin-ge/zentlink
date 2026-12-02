@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { Buffer } from "buffer";
-import type { ProviderSnapshotEntry } from "@getzentic/protocol/agent-types";
-import { compactProviderSnapshot } from "@getzentic/protocol/provider-snapshot-codec";
+import type { ProviderSnapshotEntry } from "@getzentlink/protocol/agent-types";
+import { compactProviderSnapshot } from "@getzentlink/protocol/provider-snapshot-codec";
 import { createProviderSnapshotCache, type ProviderSnapshotCache } from "./provider-snapshot-cache";
 
-const SNAPSHOT_KEY_PREFIX = "@zentic/provider-snapshot/v2:";
-const SNAPSHOT_INDEX_KEY = "@zentic/provider-snapshot-index/v2";
+const SNAPSHOT_KEY_PREFIX = "@zentlink/provider-snapshot/v2:";
+const SNAPSHOT_INDEX_KEY = "@zentlink/provider-snapshot-index/v2";
 function createStorage(maxSnapshotBytes = Number.POSITIVE_INFINITY) {
   const values = new Map<string, string>();
   const stats = { getAllKeysCalls: 0 };
@@ -292,7 +292,7 @@ describe("provider snapshot cache", () => {
   it("discards an invalid cache record", async () => {
     const storage = createStorage();
     const cache = createProviderSnapshotCache(storage);
-    storage.values.set('@zentic/provider-snapshot/v1:["server-1","/repo"]', "not json");
+    storage.values.set('@zentlink/provider-snapshot/v1:["server-1","/repo"]', "not json");
 
     await expect(cache.read("server-1", "/repo")).resolves.toBeNull();
     expect([...storage.values.keys()].some((key) => key.startsWith(SNAPSHOT_KEY_PREFIX))).toBe(
@@ -338,7 +338,7 @@ describe("provider snapshot cache", () => {
 
   it("clears unindexed snapshots once when creating the cache index", async () => {
     const storage = createStorage();
-    storage.values.set('@zentic/provider-snapshot/v1:["server-1","/legacy"]', "legacy");
+    storage.values.set('@zentlink/provider-snapshot/v1:["server-1","/legacy"]', "legacy");
     const cache = createProviderSnapshotCache(storage);
 
     await cache.write({
@@ -349,26 +349,26 @@ describe("provider snapshot cache", () => {
       compactSnapshot: compactProviderSnapshot(snapshotEntries("current")),
     });
 
-    expect(storage.values.has('@zentic/provider-snapshot/v1:["server-1","/legacy"]')).toBe(false);
+    expect(storage.values.has('@zentlink/provider-snapshot/v1:["server-1","/legacy"]')).toBe(false);
     await expect(cache.read("server-1", "/current")).resolves.not.toBeNull();
     expectConsistentSnapshots(storage.values);
   });
 
   it("clears unindexed snapshots on the first read", async () => {
     const storage = createStorage();
-    storage.values.set('@zentic/provider-snapshot/v1:["server-1","/legacy"]', "legacy");
+    storage.values.set('@zentlink/provider-snapshot/v1:["server-1","/legacy"]', "legacy");
     const cache = createProviderSnapshotCache(storage);
 
     await expect(cache.read("server-1", "/legacy")).resolves.toBeNull();
 
-    expect(storage.values.has('@zentic/provider-snapshot/v1:["server-1","/legacy"]')).toBe(false);
+    expect(storage.values.has('@zentlink/provider-snapshot/v1:["server-1","/legacy"]')).toBe(false);
     expectConsistentSnapshots(storage.values);
     expect(storage.stats.getAllKeysCalls).toBe(1);
   });
 
   it("initializes the cache index once when the first read and write race", async () => {
     const storage = createStorage();
-    storage.values.set('@zentic/provider-snapshot/v1:["server-1","/legacy"]', "legacy");
+    storage.values.set('@zentlink/provider-snapshot/v1:["server-1","/legacy"]', "legacy");
     const cache = createProviderSnapshotCache(storage);
 
     await Promise.all([
@@ -535,7 +535,7 @@ describe("provider snapshot cache", () => {
     const storage = createStorage();
     const maxBytes = 1_000;
     const cache = createProviderSnapshotCache(storage, { maxBytes });
-    storage.values.set("@zentic/unrelated", "keep-me");
+    storage.values.set("@zentlink/unrelated", "keep-me");
     await writeSnapshot(cache, {
       cwd: "/oldest",
       label: "oldest",
@@ -567,7 +567,7 @@ describe("provider snapshot cache", () => {
       generatedAt: "2026-08-04T00:00:00.000Z",
     });
 
-    expect(storage.values.get("@zentic/unrelated")).toBe("keep-me");
+    expect(storage.values.get("@zentlink/unrelated")).toBe("keep-me");
     expect(snapshotBytes(storage.values)).toBeLessThanOrEqual(maxBytes);
     expectConsistentSnapshots(storage.values);
     await expect(restarted.read("server-1", "/final")).resolves.not.toBeNull();

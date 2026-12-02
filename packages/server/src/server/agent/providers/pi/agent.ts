@@ -113,12 +113,12 @@ import {
 const PI_PROVIDER = "pi";
 const DEFAULT_PI_THINKING_LEVEL: PiThinkingLevel = "medium";
 const PI_BINARY_COMMAND = process.env.PI_COMMAND ?? process.env.PI_ACP_PI_COMMAND ?? "pi";
-const ZENTIC_PI_TREE_EXTENSION_COMMAND = "zentic_tree";
-const ZENTIC_PI_CAPTURE_EXTENSION_COMMAND = "zentic_capture_entries";
-const ZENTIC_PI_REWIND_ENTRY_TYPE = "zentic_rewind";
-const ZENTIC_PI_ENTRY_CAPTURE_MARKER = "ZENTIC_ENTRY_CAPTURE";
-const ZENTIC_PI_SUBMITTED_USER_ENTRY_MARKER = "ZENTIC_SUBMITTED_USER_ENTRY";
-const ZENTIC_PI_COMMAND_RESULT_MARKER = "ZENTIC_COMMAND_RESULT";
+const ZENTLINK_PI_TREE_EXTENSION_COMMAND = "zentlink_tree";
+const ZENTLINK_PI_CAPTURE_EXTENSION_COMMAND = "zentlink_capture_entries";
+const ZENTLINK_PI_REWIND_ENTRY_TYPE = "zentlink_rewind";
+const ZENTLINK_PI_ENTRY_CAPTURE_MARKER = "ZENTLINK_ENTRY_CAPTURE";
+const ZENTLINK_PI_SUBMITTED_USER_ENTRY_MARKER = "ZENTLINK_SUBMITTED_USER_ENTRY";
+const ZENTLINK_PI_COMMAND_RESULT_MARKER = "ZENTLINK_COMMAND_RESULT";
 const DEFAULT_PI_EXTENSION_RESULT_TIMEOUT_MS = 30_000;
 const DEFAULT_PI_RPC_TIMEOUT_MS = 60_000;
 const QUESTION_RESPONSE_HEADER = "Response";
@@ -283,13 +283,13 @@ interface PiMcpServerConfig {
   headers?: Record<string, string>;
 }
 
-// Pi's built-in MCP extension takes servers from Zentic's extension; pi-mcp-adapter replaces it
+// Pi's built-in MCP extension takes servers from Zentlink's extension; pi-mcp-adapter replaces it
 // and takes them from a --mcp-config file.
 type PiMcpInjection =
   | { kind: "builtin"; servers: Record<string, PiMcpServerConfig> }
   | { kind: "adapter"; configFile: PiTempFile };
 
-interface PiZenticExtensionOptions {
+interface PiZentlinkExtensionOptions {
   systemPrompt?: string;
   mcpServers?: Record<string, PiMcpServerConfig>;
 }
@@ -513,7 +513,7 @@ function buildResumeStartInput(input: {
   sessionFile: string | undefined;
   launchContext: AgentLaunchContext | undefined;
   mcpConfigFile: PiTempFile | null;
-  zenticExtension: PiTempFile | null;
+  zentlinkExtension: PiTempFile | null;
 }): PiStartSessionInput {
   return {
     cwd: input.processCwd,
@@ -521,7 +521,7 @@ function buildResumeStartInput(input: {
     ...(input.sessionFile ? { session: input.sessionFile } : {}),
     thinkingOptionId: normalizePiThinkingOption(input.resumeConfig.thinkingOptionId) ?? undefined,
     mcpConfigPath: input.mcpConfigFile?.path,
-    extensionPaths: input.zenticExtension ? [input.zenticExtension.path] : undefined,
+    extensionPaths: input.zentlinkExtension ? [input.zentlinkExtension.path] : undefined,
   };
 }
 
@@ -622,7 +622,7 @@ function createPiMcpConfigFile(
     mcpServers[name] = toPiMcpAdapterConfig(serverConfig);
   }
 
-  const dir = mkdtempSync(join(tmpdir(), "zentic-pi-mcp-"));
+  const dir = mkdtempSync(join(tmpdir(), "zentlink-pi-mcp-"));
   const filePath = join(dir, "mcp.json");
   const mergedConfig: Record<string, unknown> = { ...globalConfig, mcpServers };
   delete mergedConfig["mcp-servers"];
@@ -653,7 +653,7 @@ async function preparePiResumeSessionFile(input: {
 }
 
 async function createPiSessionCopy(sessionFile: string, cwd: string): Promise<PiTempFile> {
-  const dir = mkdtempSync(join(tmpdir(), "zentic-pi-session-"));
+  const dir = mkdtempSync(join(tmpdir(), "zentlink-pi-session-"));
   const cleanup = () => rmSync(dir, { recursive: true, force: true });
   const filePath = join(dir, basename(sessionFile));
   try {
@@ -665,12 +665,12 @@ async function createPiSessionCopy(sessionFile: string, cwd: string): Promise<Pi
   return { path: filePath, cleanup };
 }
 
-function createPiZenticExtensionFile({
+function createPiZentlinkExtensionFile({
   systemPrompt,
   mcpServers = {},
-}: PiZenticExtensionOptions): PiTempFile {
-  const dir = mkdtempSync(join(tmpdir(), "zentic-pi-extension-"));
-  const filePath = join(dir, "zentic-integration.mjs");
+}: PiZentlinkExtensionOptions): PiTempFile {
+  const dir = mkdtempSync(join(tmpdir(), "zentlink-pi-extension-"));
+  const filePath = join(dir, "zentlink-integration.mjs");
   writeFileSync(
     filePath,
     `
@@ -707,7 +707,7 @@ function createPiZenticExtensionFile({
 
 	function emitEntryCapture(ctx, reason, requestId) {
 	  ctx.ui.notify(
-	    "${ZENTIC_PI_ENTRY_CAPTURE_MARKER} " +
+	    "${ZENTLINK_PI_ENTRY_CAPTURE_MARKER} " +
 	      JSON.stringify({
 	        reason,
 	        requestId,
@@ -720,12 +720,12 @@ function createPiZenticExtensionFile({
 
 	function emitCommandResult(ctx, requestId, result) {
 	  ctx.ui.notify(
-	    "${ZENTIC_PI_COMMAND_RESULT_MARKER} " + JSON.stringify({ requestId, ...result }),
+	    "${ZENTLINK_PI_COMMAND_RESULT_MARKER} " + JSON.stringify({ requestId, ...result }),
 	    result.ok ? "info" : "error",
 	  );
 	}
 
-	export default function zenticIntegration(pi) {
+	export default function zentlinkIntegration(pi) {
 	  for (const [name, config] of Object.entries(${JSON.stringify(mcpServers)})) {
 	    pi.registerMcpServer(name, config);
 	  }
@@ -747,7 +747,7 @@ function createPiZenticExtensionFile({
 	      submittedUserMessages.splice(index, 1);
 	      index -= 1;
 	      ctx.ui.notify(
-	        "${ZENTIC_PI_SUBMITTED_USER_ENTRY_MARKER} " +
+	        "${ZENTLINK_PI_SUBMITTED_USER_ENTRY_MARKER} " +
 	          JSON.stringify({ entry: toCapturedUserEntry(entry) }),
 	        "info",
 	      );
@@ -783,22 +783,22 @@ function createPiZenticExtensionFile({
 	    emitEntryCapture(ctx, "turn_end");
 	  });
 
-	  pi.registerCommand("${ZENTIC_PI_CAPTURE_EXTENSION_COMMAND}", {
-	    description: "Internal Zentic entry capture bridge",
+	  pi.registerCommand("${ZENTLINK_PI_CAPTURE_EXTENSION_COMMAND}", {
+	    description: "Internal Zentlink entry capture bridge",
 	    handler: async (args, ctx) => {
 	      const payload = decodePayload(args.trim());
 	      emitEntryCapture(ctx, "command", payload.requestId);
 	    },
 	  });
 
-	  pi.registerCommand("${ZENTIC_PI_TREE_EXTENSION_COMMAND}", {
-	    description: "Internal Zentic tree navigation bridge",
+	  pi.registerCommand("${ZENTLINK_PI_TREE_EXTENSION_COMMAND}", {
+	    description: "Internal Zentlink tree navigation bridge",
 	    handler: async (args, ctx) => {
 	      const payload = decodePayload(args.trim());
 	      try {
 	        const result = await ctx.navigateTree(payload.targetId, { summarize: false });
 	        // Pi reopens a session at its last entry, so record the rewind on the new branch to keep it.
-	        pi.appendEntry("${ZENTIC_PI_REWIND_ENTRY_TYPE}", { targetId: payload.targetId });
+	        pi.appendEntry("${ZENTLINK_PI_REWIND_ENTRY_TYPE}", { targetId: payload.targetId });
 	        emitEntryCapture(ctx, "tree_navigation");
 	        emitCommandResult(ctx, payload.requestId, { ok: true, result });
 	      } catch (error) {
@@ -1684,7 +1684,7 @@ export class PiRpcAgentSession implements AgentSession {
     const requestId = randomUUID();
     const resultPromise = this.waitForExtensionResult(requestId);
     const payload = Buffer.from(JSON.stringify({ targetId, requestId })).toString("base64url");
-    await this.runtimeSession.prompt(`/${ZENTIC_PI_TREE_EXTENSION_COMMAND} ${payload}`);
+    await this.runtimeSession.prompt(`/${ZENTLINK_PI_TREE_EXTENSION_COMMAND} ${payload}`);
     return await resultPromise;
   }
 
@@ -2035,7 +2035,7 @@ export class PiRpcAgentSession implements AgentSession {
     const requestId = randomUUID();
     const resultPromise = this.waitForExtensionResult(requestId);
     const payload = Buffer.from(JSON.stringify({ requestId, reason })).toString("base64url");
-    await this.runtimeSession.prompt(`/${ZENTIC_PI_CAPTURE_EXTENSION_COMMAND} ${payload}`);
+    await this.runtimeSession.prompt(`/${ZENTLINK_PI_CAPTURE_EXTENSION_COMMAND} ${payload}`);
     await resultPromise;
   }
 
@@ -2083,7 +2083,7 @@ export class PiRpcAgentSession implements AgentSession {
   }
 
   private handleSubmittedUserEntryMarker(message: string): boolean {
-    const payload = parseExtensionMarkerPayload(message, ZENTIC_PI_SUBMITTED_USER_ENTRY_MARKER);
+    const payload = parseExtensionMarkerPayload(message, ZENTLINK_PI_SUBMITTED_USER_ENTRY_MARKER);
     if (!payload) {
       return false;
     }
@@ -2110,7 +2110,7 @@ export class PiRpcAgentSession implements AgentSession {
   }
 
   private handleEntryCaptureMarker(message: string): boolean {
-    const payload = parseExtensionMarkerPayload(message, ZENTIC_PI_ENTRY_CAPTURE_MARKER);
+    const payload = parseExtensionMarkerPayload(message, ZENTLINK_PI_ENTRY_CAPTURE_MARKER);
     if (!payload) {
       return false;
     }
@@ -2122,7 +2122,7 @@ export class PiRpcAgentSession implements AgentSession {
   }
 
   private handleCommandResultMarker(message: string): boolean {
-    const payload = parseExtensionMarkerPayload(message, ZENTIC_PI_COMMAND_RESULT_MARKER);
+    const payload = parseExtensionMarkerPayload(message, ZENTLINK_PI_COMMAND_RESULT_MARKER);
     if (!payload) {
       return false;
     }
@@ -2783,7 +2783,7 @@ export class PiRpcAgentClient implements AgentClient {
     };
     const mcp = await this.prepareMcpInjection(config.cwd, config.mcpServers, mcpEnv, runtime);
     const mcpConfigFile = mcp?.kind === "adapter" ? mcp.configFile : null;
-    const zenticExtension = createPiZenticExtensionFile({
+    const zentlinkExtension = createPiZentlinkExtensionFile({
       systemPrompt: composeSystemPromptParts(config.systemPrompt, config.daemonAppendSystemPrompt),
       mcpServers: mcp?.kind === "builtin" ? mcp.servers : undefined,
     });
@@ -2796,11 +2796,11 @@ export class PiRpcAgentClient implements AgentClient {
         noSession: config.internal === true,
         env: launchContext?.env,
         mcpConfigPath: mcpConfigFile?.path,
-        extensionPaths: zenticExtension ? [zenticExtension.path] : undefined,
+        extensionPaths: zentlinkExtension ? [zentlinkExtension.path] : undefined,
       });
     } catch (error) {
       mcpConfigFile?.cleanup();
-      zenticExtension?.cleanup();
+      zentlinkExtension?.cleanup();
       throw error;
     }
     try {
@@ -2809,7 +2809,7 @@ export class PiRpcAgentClient implements AgentClient {
         config,
         initialState: await runtimeSession.getState(),
         capabilities: capabilitiesForSession(mcp !== null),
-        cleanup: combineCleanup([mcpConfigFile?.cleanup, zenticExtension?.cleanup]),
+        cleanup: combineCleanup([mcpConfigFile?.cleanup, zentlinkExtension?.cleanup]),
         extensionTimeoutMs: providerOptions.extensionTimeoutMs,
         logger: this.logger,
         usagePollScheduler: this.usagePollScheduler,
@@ -2817,7 +2817,7 @@ export class PiRpcAgentClient implements AgentClient {
     } catch (error) {
       await runtimeSession.close().catch(() => undefined);
       mcpConfigFile?.cleanup();
-      zenticExtension?.cleanup();
+      zentlinkExtension?.cleanup();
       throw error;
     }
   }
@@ -2857,14 +2857,14 @@ export class PiRpcAgentClient implements AgentClient {
       runtime,
     );
     const mcpConfigFile = mcp?.kind === "adapter" ? mcp.configFile : null;
-    const zenticExtension = createPiZenticExtensionFile({
+    const zentlinkExtension = createPiZentlinkExtensionFile({
       systemPrompt: composeSystemPromptParts(
         resumeConfig.config.systemPrompt,
         resumeConfig.config.daemonAppendSystemPrompt,
       ),
       mcpServers: mcp?.kind === "builtin" ? mcp.servers : undefined,
     });
-    const tempFiles = mcpConfigFile ? [mcpConfigFile, zenticExtension] : [zenticExtension];
+    const tempFiles = mcpConfigFile ? [mcpConfigFile, zentlinkExtension] : [zentlinkExtension];
     const cleanupTempFiles = () => {
       for (const tempFile of tempFiles) tempFile.cleanup();
     };
@@ -2886,7 +2886,7 @@ export class PiRpcAgentClient implements AgentClient {
           sessionFile: resumed.launchFile,
           launchContext,
           mcpConfigFile,
-          zenticExtension,
+          zentlinkExtension,
         }),
       );
     } catch (error) {

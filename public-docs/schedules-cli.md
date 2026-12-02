@@ -1,6 +1,6 @@
 ---
 title: Schedules from the CLI
-description: Create and manage Zentic schedules with zentic schedule.
+description: Create and manage Zentlink schedules with zentlink schedule.
 nav: CLI
 order: 27
 category: Schedules
@@ -8,7 +8,7 @@ category: Schedules
 
 # Schedules from the CLI
 
-`zentic schedule` creates and manages new-agent [schedules](/docs/schedules) from your terminal, useful for headless boxes and scripts. Every run starts a fresh agent.
+`zentlink schedule` creates and manages new-agent [schedules](/docs/schedules) from your terminal, useful for headless boxes and scripts. Every run starts a fresh agent.
 
 Run workspaces are archived when each run ends by default. The CLI has no **Archive on finish** flag; [change the option in the app](/docs/schedules#keep-run-workspaces) to keep subsequent run workspaces active.
 
@@ -17,7 +17,7 @@ Run workspaces are archived when each run ends by default. The CLI has no **Arch
 Overnight refactor on Codex:
 
 ```bash
-zentic schedule create \
+zentlink schedule create \
   --every 30m \
   --name overnight-refactor \
   --provider codex/gpt-5.5 \
@@ -30,7 +30,7 @@ zentic schedule create \
 Long build babysitter on Claude:
 
 ```bash
-zentic schedule create \
+zentlink schedule create \
   --every 5m \
   --name build-watch \
   --provider claude/opus-4.7 \
@@ -42,7 +42,7 @@ zentic schedule create \
 Daily GitHub triage on GLM through OpenCode:
 
 ```bash
-zentic schedule create \
+zentlink schedule create \
   --cron "0 14 * * 1-5" \
   --timezone UTC \
   --run-now \
@@ -55,7 +55,7 @@ zentic schedule create \
 Morning triage at 9 AM in New York, including daylight saving time changes:
 
 ```bash
-zentic schedule create \
+zentlink schedule create \
   --cron "0 9 * * 1-5" \
   --timezone America/New_York \
   --name morning-triage \
@@ -66,10 +66,10 @@ zentic schedule create \
 
 ## Heartbeats
 
-Inside a running Zentic agent, create a heartbeat for that same conversation:
+Inside a running Zentlink agent, create a heartbeat for that same conversation:
 
 ```bash
-zentic heartbeat create \
+zentlink heartbeat create \
   --cron "*/20 * * * *" \
   --name heartbeat \
   "Check the current task state and continue with the next useful step."
@@ -78,25 +78,25 @@ zentic heartbeat create \
 The heartbeat interface is deliberately small:
 
 ```bash
-zentic heartbeat update <id> --cron "*/10 * * * *"
-zentic heartbeat delete <id>
+zentlink heartbeat update <id> --cron "*/10 * * * *"
+zentlink heartbeat delete <id>
 ```
 
-Updating a heartbeat changes only its cron cadence and optional time zone. Its target and prompt stay fixed. Heartbeat commands require `ZENTIC_AGENT_ID`, which Zentic sets inside agent sessions.
+Updating a heartbeat changes only its cron cadence and optional time zone. Its target and prompt stay fixed. Heartbeat commands require `ZENTLINK_AGENT_ID`, which Zentlink sets inside agent sessions.
 
 Heartbeats require a raw `--cron` expression. The `--every` presets below are available only for new-agent schedules.
 
 ## Manage
 
 ```bash
-zentic schedule ls
-zentic schedule inspect <id>
-zentic schedule logs <id>
-zentic schedule pause <id>
-zentic schedule resume <id>
-zentic schedule run-once <id>
-zentic schedule update <id> --every 10m --max-runs 6
-zentic schedule delete <id>
+zentlink schedule ls
+zentlink schedule inspect <id>
+zentlink schedule logs <id>
+zentlink schedule pause <id>
+zentlink schedule resume <id>
+zentlink schedule run-once <id>
+zentlink schedule update <id> --every 10m --max-runs 6
+zentlink schedule delete <id>
 ```
 
 ## Cadence
@@ -107,4 +107,4 @@ Schedules default to UTC. Pass `--timezone <IANA>` to interpret cron fields in a
 
 Schedules wait for the next matching cron time by default. Pass `--run-now` to start one immediate run on creation.
 
-Start the command with `zentic --host <target> schedule create ...` when targeting a remote daemon. Pass `--cwd`; your local working directory may not exist on the remote machine.
+Start the command with `zentlink --host <target> schedule create ...` when targeting a remote daemon. Pass `--cwd`; your local working directory may not exist on the remote machine.

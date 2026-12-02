@@ -98,7 +98,12 @@ export class V2Harness {
       list: async () => ({
         location: { directory: this.info.location.directory },
         data: [
-          { id: "zentic", source: { type: "builtin" }, features: {}, state: { status: "active" } },
+          {
+            id: "zentlink",
+            source: { type: "builtin" },
+            features: {},
+            state: { status: "active" },
+          },
         ],
       }),
     },

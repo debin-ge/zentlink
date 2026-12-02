@@ -142,14 +142,14 @@ test("encrypted sockets do not double-count bytes already buffered by the transp
 });
 
 test("50 MiB logical text and routed binary cross encrypted relay frames in both directions", async () => {
-  const { ChunkedTransport } = await import("@getzentic/protocol/chunked-transport");
+  const { ChunkedTransport } = await import("@getzentlink/protocol/chunked-transport");
   const { openClientSecureChannel, openDaemonSecureChannel } =
-    await import("@getzentic/relay/e2ee");
+    await import("@getzentlink/relay/e2ee");
   const { generateKeyPair, exportPublicKey, maxSecuredPlaintextByteLength } =
-    await import("@getzentic/relay");
+    await import("@getzentlink/relay");
   const { encodeHostRouteFrame, decodeHostRouteFrame } =
-    await import("@getzentic/protocol/binary-frames/index");
-  type Transport = import("@getzentic/relay/e2ee").Transport;
+    await import("@getzentlink/protocol/binary-frames/index");
+  type Transport = import("@getzentlink/relay/e2ee").Transport;
   const limit = 32 * 1024 * 1024;
   const wireSizes: number[] = [];
   const endpoint = (): Transport => ({

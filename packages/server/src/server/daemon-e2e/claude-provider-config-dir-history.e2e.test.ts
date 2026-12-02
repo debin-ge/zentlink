@@ -5,7 +5,10 @@ import path from "node:path";
 
 import { claudeProjectDirSync } from "../agent/providers/claude/project-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 
 const PROVIDER_ID = "claude-secondary";
 const SESSION_ID = "provider-config-dir-session";
@@ -22,19 +25,19 @@ function timelineText(entries: ReadonlyArray<{ item: { type: string; text?: stri
 
 describe("daemon E2E - Claude history lives in the provider's CLAUDE_CONFIG_DIR", () => {
   let tempRoot: string;
-  let zenticHomeRoot: string;
+  let zentlinkHomeRoot: string;
   let providerConfigDir: string;
   let cwd: string;
   let prevClaudeConfigDir: string | undefined;
-  let daemon: TestZenticDaemon | undefined;
+  let daemon: TestZentlinkDaemon | undefined;
   let client: DaemonClient | undefined;
 
   beforeEach(() => {
     tempRoot = mkdtempSync(path.join(tmpdir(), "claude-provider-config-dir-"));
-    zenticHomeRoot = path.join(tempRoot, "zentic-home");
+    zentlinkHomeRoot = path.join(tempRoot, "zentlink-home");
     providerConfigDir = path.join(tempRoot, "custom-claude-dir");
     cwd = path.join(tempRoot, "repo");
-    mkdirSync(zenticHomeRoot, { recursive: true });
+    mkdirSync(zentlinkHomeRoot, { recursive: true });
     mkdirSync(cwd, { recursive: true });
 
     const projectDir = claudeProjectDirSync(cwd, { configDir: providerConfigDir });
@@ -81,8 +84,8 @@ describe("daemon E2E - Claude history lives in the provider's CLAUDE_CONFIG_DIR"
   }, 60_000);
 
   async function startDaemon(): Promise<DaemonClient> {
-    daemon = await createTestZenticDaemon({
-      zenticHomeRoot,
+    daemon = await createTestZentlinkDaemon({
+      zentlinkHomeRoot,
       cleanup: false,
       providerOverrides: {
         [PROVIDER_ID]: {

@@ -19,7 +19,7 @@ let GIT_WORKTREE: string;
 
 describe("bootstrapWorkspaceRegistries", () => {
   let tmpDir: string;
-  let zenticHome: string;
+  let zentlinkHome: string;
   let agentStorage: AgentStorage;
   let projectRegistry: FileBackedProjectRegistry;
   let workspaceRegistry: FileBackedWorkspaceRegistry;
@@ -32,14 +32,14 @@ describe("bootstrapWorkspaceRegistries", () => {
     ARCHIVED_PROJECT = path.join(tmpDir, "archived-project");
     GIT_PROJECT = path.join(tmpDir, "legacy-git-project");
     GIT_WORKTREE = path.join(tmpDir, "legacy-git-project-feature");
-    zenticHome = path.join(tmpDir, ".zentic");
-    agentStorage = new AgentStorage(path.join(zenticHome, "agents"), logger);
+    zentlinkHome = path.join(tmpDir, ".zentlink");
+    agentStorage = new AgentStorage(path.join(zentlinkHome, "agents"), logger);
     projectRegistry = new FileBackedProjectRegistry(
-      path.join(zenticHome, "projects", "projects.json"),
+      path.join(zentlinkHome, "projects", "projects.json"),
       logger,
     );
     workspaceRegistry = new FileBackedWorkspaceRegistry(
-      path.join(zenticHome, "projects", "workspaces.json"),
+      path.join(zentlinkHome, "projects", "workspaces.json"),
       logger,
     );
     workspaceGitService = createNoopWorkspaceGitService();
@@ -78,7 +78,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      zenticHome,
+      zentlinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -119,7 +119,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      zenticHome,
+      zentlinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -160,7 +160,7 @@ describe("bootstrapWorkspaceRegistries", () => {
 
     await expect(
       bootstrapWorkspaceRegistries({
-        zenticHome,
+        zentlinkHome,
         agentStorage,
         projectRegistry,
         workspaceRegistry,
@@ -225,7 +225,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      zenticHome,
+      zentlinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -298,7 +298,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      zenticHome,
+      zentlinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -319,7 +319,7 @@ describe("bootstrapWorkspaceRegistries", () => {
         currentBranch: cwd === GIT_PROJECT ? "main" : "feature/plain",
         remoteUrl: "git@github.com:acme/legacy-project.git",
         worktreeRoot: cwd,
-        isZenticOwnedWorktree: false,
+        isZentlinkOwnedWorktree: false,
         mainRepoRoot: cwd === GIT_PROJECT ? null : GIT_PROJECT,
       }),
     });
@@ -348,7 +348,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     }
 
     await bootstrapWorkspaceRegistries({
-      zenticHome,
+      zentlinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -440,7 +440,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      zenticHome,
+      zentlinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -495,7 +495,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      zenticHome,
+      zentlinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -513,7 +513,7 @@ describe("bootstrapWorkspaceRegistries", () => {
       archivedAt: null,
     });
     await bootstrapWorkspaceRegistries({
-      zenticHome,
+      zentlinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,
@@ -560,7 +560,7 @@ describe("bootstrapWorkspaceRegistries", () => {
     });
 
     await bootstrapWorkspaceRegistries({
-      zenticHome,
+      zentlinkHome,
       agentStorage,
       projectRegistry,
       workspaceRegistry,

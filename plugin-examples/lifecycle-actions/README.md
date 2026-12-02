@@ -4,7 +4,7 @@ Small callbacks using the existing SDK:
 
 - Send `Try again.` when the latest output contains `out of credits`, except to background agents.
 - Decline a shell request matching `rm -rf`; approve exactly `git status`; leave other requests alone.
-- Inject `ZENTIC_HOOK_CREATE_EXAMPLE=created` on creation and `ZENTIC_HOOK_OPEN_EXAMPLE=opened` on each session opening.
+- Inject `ZENTLINK_HOOK_CREATE_EXAMPLE=created` on creation and `ZENTLINK_HOOK_OPEN_EXAMPLE=opened` on each session opening.
 - Change requested Codex agents to Claude Haiku before creation.
 - Create a worktree when a directory creation request is titled `Isolated lifecycle example`.
 
@@ -12,14 +12,14 @@ This is a demonstration plugin: installing it enables all these behaviors on its
 alongside `lifecycle-logger` on a test daemon with plugins enabled:
 
 ```bash
-zentic plugin install /absolute/path/to/plugin-examples/lifecycle-actions
-zentic plugin install /absolute/path/to/plugin-examples/lifecycle-logger
-zentic plugin logs lifecycle-logger
+zentlink plugin install /absolute/path/to/plugin-examples/lifecycle-actions
+zentlink plugin install /absolute/path/to/plugin-examples/lifecycle-logger
+zentlink plugin logs lifecycle-logger
 ```
 
-Outside the Zentic repository, `server/inspect.ts` needs `@getzentic/protocol` installed for its
+Outside the Zentlink repository, `server/inspect.ts` needs `@getzentlink/protocol` installed for its
 type imports. Add it to your plugin development dependencies at the same version as
-`@getzentic/plugin` before installing this example.
+`@getzentlink/plugin` before installing this example.
 
 Copy the callbacks you need into your own plugin. The follow-up example sends a new message; it does
 not replay attachments or undo previous tool effects. If the provider keeps returning the matching

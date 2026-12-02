@@ -1,4 +1,4 @@
-import type { PluginHostProps } from "@getzentic/plugin/client";
+import type { PluginHostProps } from "@getzentlink/plugin/client";
 import { Platform } from "react-native";
 
 /** The platform plugins see in `layout.platform`. */

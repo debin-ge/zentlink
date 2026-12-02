@@ -1,8 +1,8 @@
-import { parseHostPort } from "@getzentic/protocol/daemon-endpoints";
-import type { WorkspaceScriptPayload } from "@getzentic/protocol/messages";
+import { parseHostPort } from "@getzentlink/protocol/daemon-endpoints";
+import type { WorkspaceScriptPayload } from "@getzentlink/protocol/messages";
 import type { ActiveConnection } from "@/runtime/host-runtime";
 
-export type WorkspaceScriptLinkKind = "public" | "zentic" | "direct";
+export type WorkspaceScriptLinkKind = "public" | "zentlink" | "direct";
 
 export interface WorkspaceScriptLinkTarget {
   kind: WorkspaceScriptLinkKind;
@@ -85,7 +85,7 @@ export function resolveWorkspaceScriptLink(input: {
 
   const targets: WorkspaceScriptLinkTarget[] = [];
   addTarget(targets, "public", publicProxyUrl);
-  addTarget(targets, "zentic", localProxyUrl);
+  addTarget(targets, "zentlink", localProxyUrl);
   addTarget(targets, "direct", buildDirectServiceUrl(activeConnection, script.port));
 
   return { primary: targets[0] ?? null, targets };

@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
 import { QueryClient, CancelledError } from "@tanstack/react-query";
-import type { ProviderSnapshotEntry } from "@getzentic/protocol/agent-types";
-import type { GetProvidersSnapshotResponseMessage } from "@getzentic/protocol/messages";
-import { compactProviderSnapshot } from "@getzentic/protocol/provider-snapshot-codec";
+import type { ProviderSnapshotEntry } from "@getzentlink/protocol/agent-types";
+import type { GetProvidersSnapshotResponseMessage } from "@getzentlink/protocol/messages";
+import { compactProviderSnapshot } from "@getzentlink/protocol/provider-snapshot-codec";
 import { applyProvidersSnapshotUpdate } from "./push-router";
 import { createProviderSnapshotCache } from "./provider-snapshot-cache";
 import { providerSnapshotIcons, replaceProviderSnapshotIcons } from "@/data/provider-icons";

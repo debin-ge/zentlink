@@ -18,7 +18,7 @@ plugin fails the session open and names both sources.
 Install on a daemon with plugins enabled:
 
 ```bash
-zentic plugin install /absolute/path/to/plugin-examples/agent-configuration
+zentlink plugin install /absolute/path/to/plugin-examples/agent-configuration
 ```
 
 Each session-open callback receives only this plugin's MCP servers. The nested spreads preserve

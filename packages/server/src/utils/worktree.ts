@@ -11,34 +11,34 @@ import {
   buildStringCommandShellInvocation,
   createStringCommandShellEnv,
 } from "./string-command-shell.js";
-import { readZenticConfig } from "./zentic-config-file.js";
+import { readZentlinkConfig } from "./zentlink-config-file.js";
 export {
-  ZenticConfigRawSchema,
-  ZenticLifecycleCommandRawSchema,
-  ZenticScriptEntryRawSchema,
-  ZenticWorktreeConfigRawSchema,
-  ZenticConfigSchema,
-  type ZenticConfig,
-  type ZenticConfigRaw,
-} from "@getzentic/protocol/zentic-config-schema";
-import { type ZenticConfig } from "@getzentic/protocol/zentic-config-schema";
+  ZentlinkConfigRawSchema,
+  ZentlinkLifecycleCommandRawSchema,
+  ZentlinkScriptEntryRawSchema,
+  ZentlinkWorktreeConfigRawSchema,
+  ZentlinkConfigSchema,
+  type ZentlinkConfig,
+  type ZentlinkConfigRaw,
+} from "@getzentlink/protocol/zentlink-config-schema";
+import { type ZentlinkConfig } from "@getzentlink/protocol/zentlink-config-schema";
 import {
-  createZenticWorktreeChangeRequestHint,
-  hasZenticWorktreeMetadata,
-  findZenticWorktreeRootForCwd,
+  createZentlinkWorktreeChangeRequestHint,
+  hasZentlinkWorktreeMetadata,
+  findZentlinkWorktreeRootForCwd,
   normalizeBaseRefName,
   isQualifiedRef,
-  type ZenticWorktreeChangeRequestHint,
-  readZenticWorktreeMetadata,
-  readZenticWorktreeRuntimePort,
-  writeZenticWorktreeMetadata,
-  writeZenticWorktreeRuntimeMetadata,
+  type ZentlinkWorktreeChangeRequestHint,
+  readZentlinkWorktreeMetadata,
+  readZentlinkWorktreeRuntimePort,
+  writeZentlinkWorktreeMetadata,
+  writeZentlinkWorktreeRuntimeMetadata,
 } from "./worktree-metadata.js";
 import { runGitCommand } from "./run-git-command.js";
 import { getCurrentBranch, resolveRepositoryDefaultBranch } from "./checkout-git.js";
 import { spawnProcess } from "./spawn.js";
-import { resolveZenticHome } from "../server/zentic-home.js";
-import { createExternalProcessEnv } from "../server/zentic-env.js";
+import { resolveZentlinkHome } from "../server/zentlink-home.js";
+import { createExternalProcessEnv } from "../server/zentlink-env.js";
 import { parseGitRevParsePath, resolveGitRevParsePath } from "./git-rev-parse-path.js";
 import {
   expandTilde,
@@ -48,7 +48,7 @@ import {
 } from "./path.js";
 import { terminateWithTreeKill } from "./tree-kill.js";
 
-export { slugify, validateBranchSlug } from "@getzentic/protocol/branch-slug";
+export { slugify, validateBranchSlug } from "@getzentlink/protocol/branch-slug";
 
 const execFileAsync = promisify(execFile);
 const READ_ONLY_GIT_ENV = {
@@ -66,11 +66,11 @@ export interface CreatedWorktree extends WorktreeConfig {
 
 export interface WorktreeRuntimeEnv {
   [key: string]: string;
-  ZENTIC_SOURCE_CHECKOUT_PATH: string;
-  ZENTIC_ROOT_PATH: string;
-  ZENTIC_WORKTREE_PATH: string;
-  ZENTIC_BRANCH_NAME: string;
-  ZENTIC_WORKTREE_PORT: string;
+  ZENTLINK_SOURCE_CHECKOUT_PATH: string;
+  ZENTLINK_ROOT_PATH: string;
+  ZENTLINK_WORKTREE_PATH: string;
+  ZENTLINK_BRANCH_NAME: string;
+  ZENTLINK_WORKTREE_PORT: string;
 }
 
 export interface WorktreeSetupCommandResult {
@@ -156,26 +156,26 @@ export class WorktreeTeardownError extends Error {
   }
 }
 
-export interface ZenticWorktreeInfo {
+export interface ZentlinkWorktreeInfo {
   path: string;
   createdAt: string;
   branchName?: string;
   head?: string;
 }
 
-export interface ZenticWorktreeOwnership {
+export interface ZentlinkWorktreeOwnership {
   allowed: boolean;
   repoRoot?: string;
   worktreeRoot?: string;
   worktreePath?: string;
 }
 
-export interface ZenticWorktreeOwnershipOptions extends WorktreeRootOptions {
+export interface ZentlinkWorktreeOwnershipOptions extends WorktreeRootOptions {
   knownGitCommonDir?: string | null;
 }
 
 export interface WorktreeRootOptions {
-  zenticHome?: string;
+  zentlinkHome?: string;
   worktreesRoot?: string;
 }
 
@@ -218,7 +218,7 @@ export interface CreateWorktreeOptions {
   cwd: string;
   worktreeSlug: string;
   source: WorktreeSource;
-  zenticHome?: string;
+  zentlinkHome?: string;
   worktreesRoot?: string;
   worktreePath?: string;
 }
@@ -255,35 +255,35 @@ export class InvalidGitBranchNameError extends Error {
   }
 }
 
-export { readZenticConfig, type ReadZenticConfigResult } from "./zentic-config-file.js";
+export { readZentlinkConfig, type ReadZentlinkConfigResult } from "./zentlink-config-file.js";
 
-export function zenticConfigParseError(failure: { configPath: string; error: unknown }): Error {
+export function zentlinkConfigParseError(failure: { configPath: string; error: unknown }): Error {
   const detail = failure.error instanceof Error ? failure.error.message : String(failure.error);
-  return new Error(`Failed to parse zentic.json at ${failure.configPath}: ${detail}`, {
+  return new Error(`Failed to parse zentlink.json at ${failure.configPath}: ${detail}`, {
     cause: failure.error,
   });
 }
 
-async function readZenticConfigOrThrow(repoRoot: string): Promise<ZenticConfig | null> {
-  const result = await readZenticConfig(repoRoot);
+async function readZentlinkConfigOrThrow(repoRoot: string): Promise<ZentlinkConfig | null> {
+  const result = await readZentlinkConfig(repoRoot);
   if (!result.ok) {
-    throw zenticConfigParseError(result);
+    throw zentlinkConfigParseError(result);
   }
   return result.config;
 }
 
 export async function getWorktreeSetupCommands(repoRoot: string): Promise<string[]> {
-  return (await readZenticConfigOrThrow(repoRoot))?.worktree?.setup ?? [];
+  return (await readZentlinkConfigOrThrow(repoRoot))?.worktree?.setup ?? [];
 }
 
 export async function getWorktreeTeardownCommands(repoRoot: string): Promise<string[]> {
-  return (await readZenticConfigOrThrow(repoRoot))?.worktree?.teardown ?? [];
+  return (await readZentlinkConfigOrThrow(repoRoot))?.worktree?.teardown ?? [];
 }
 
 export async function getWorktreeTerminalSpecs(
   repoRoot: string,
 ): Promise<WorktreeTerminalConfig[]> {
-  const terminals = (await readZenticConfigOrThrow(repoRoot))?.worktree?.terminals;
+  const terminals = (await readZentlinkConfigOrThrow(repoRoot))?.worktree?.terminals;
   if (!Array.isArray(terminals) || terminals.length === 0) {
     return [];
   }
@@ -316,7 +316,7 @@ export async function getWorktreeTerminalSpecs(
   return specs;
 }
 
-export function getScriptConfigs(config: ZenticConfig | null): Map<string, ScriptConfig> {
+export function getScriptConfigs(config: ZentlinkConfig | null): Map<string, ScriptConfig> {
   const scripts = config?.scripts;
   if (!scripts || typeof scripts !== "object") {
     return new Map();
@@ -637,7 +637,7 @@ export async function runWorktreeSetupCommands(options: {
   signal?: AbortSignal;
   onEvent?: (event: WorktreeSetupCommandProgressEvent) => void;
 }): Promise<WorktreeSetupCommandResult[]> {
-  // Read zentic.json from the worktree (it will have the same content as the source repo)
+  // Read zentlink.json from the worktree (it will have the same content as the source repo)
   const setupCommands = await getWorktreeSetupCommands(options.worktreePath);
   if (setupCommands.length === 0) {
     return [];
@@ -708,12 +708,12 @@ export async function resolveWorktreeRuntimeEnv(options: {
   const branchName =
     options.branchName ?? (await resolveBranchNameForWorktreePath(options.worktreePath));
 
-  let worktreePort = await readZenticWorktreeRuntimePort(options.worktreePath);
+  let worktreePort = await readZentlinkWorktreeRuntimePort(options.worktreePath);
   if (worktreePort === null) {
     worktreePort = await getAvailablePort();
-    const metadata = await readZenticWorktreeMetadata(options.worktreePath);
+    const metadata = await readZentlinkWorktreeMetadata(options.worktreePath);
     if (metadata) {
-      await writeZenticWorktreeRuntimeMetadata(options.worktreePath, { worktreePort });
+      await writeZentlinkWorktreeRuntimeMetadata(options.worktreePath, { worktreePort });
     }
   } else {
     await assertPortAvailable(worktreePort);
@@ -723,12 +723,12 @@ export async function resolveWorktreeRuntimeEnv(options: {
     // Source checkout path is the original git repo root (shared across worktrees), not the
     // worktree itself. This allows setup scripts to copy local files (e.g. .env) from the
     // source checkout.
-    ZENTIC_SOURCE_CHECKOUT_PATH: repoRootPath,
+    ZENTLINK_SOURCE_CHECKOUT_PATH: repoRootPath,
     // Backward-compatible alias.
-    ZENTIC_ROOT_PATH: repoRootPath,
-    ZENTIC_WORKTREE_PATH: options.worktreePath,
-    ZENTIC_BRANCH_NAME: branchName,
-    ZENTIC_WORKTREE_PORT: String(worktreePort),
+    ZENTLINK_ROOT_PATH: repoRootPath,
+    ZENTLINK_WORKTREE_PATH: options.worktreePath,
+    ZENTLINK_BRANCH_NAME: branchName,
+    ZENTLINK_WORKTREE_PORT: String(worktreePort),
   };
 }
 
@@ -751,19 +751,19 @@ export async function runWorktreeTeardownCommands(options: {
     options.repoRootPath ?? (await inferRepoRootPathFromWorktreePath(options.worktreePath));
   const branchName =
     options.branchName ?? (await resolveBranchNameForWorktreePath(options.worktreePath));
-  const worktreePort = await readZenticWorktreeRuntimePort(options.worktreePath);
+  const worktreePort = await readZentlinkWorktreeRuntimePort(options.worktreePath);
 
   const teardownEnv: NodeJS.ProcessEnv = createStringCommandShellEnv(
     createExternalProcessEnv(process.env, {
       // Source checkout path is the original git repo root (shared across worktrees), not the
       // worktree itself. This allows lifecycle scripts to copy or clean resources using paths
       // from the source checkout.
-      ZENTIC_SOURCE_CHECKOUT_PATH: repoRootPath,
+      ZENTLINK_SOURCE_CHECKOUT_PATH: repoRootPath,
       // Backward-compatible alias.
-      ZENTIC_ROOT_PATH: repoRootPath,
-      ZENTIC_WORKTREE_PATH: options.worktreePath,
-      ZENTIC_BRANCH_NAME: branchName,
-      ...(worktreePort !== null ? { ZENTIC_WORKTREE_PORT: String(worktreePort) } : {}),
+      ZENTLINK_ROOT_PATH: repoRootPath,
+      ZENTLINK_WORKTREE_PATH: options.worktreePath,
+      ZENTLINK_BRANCH_NAME: branchName,
+      ...(worktreePort !== null ? { ZENTLINK_WORKTREE_PORT: String(worktreePort) } : {}),
     }),
   );
 
@@ -786,12 +786,12 @@ export async function runWorktreeTeardownCommands(options: {
   return results;
 }
 
-export async function seedZenticConfigFile(options: {
+export async function seedZentlinkConfigFile(options: {
   sourceCwd: string;
   targetCwd: string;
 }): Promise<void> {
-  const sourceConfigPath = join(options.sourceCwd, "zentic.json");
-  const targetConfigPath = join(options.targetCwd, "zentic.json");
+  const sourceConfigPath = join(options.sourceCwd, "zentlink.json");
+  const targetConfigPath = join(options.targetCwd, "zentlink.json");
   await copyFile(sourceConfigPath, targetConfigPath, fsConstants.COPYFILE_EXCL).catch((error) => {
     const code = (error as NodeJS.ErrnoException).code;
     if (code !== "EEXIST" && code !== "ENOENT") throw error;
@@ -837,26 +837,26 @@ export async function deriveWorktreeProjectHash(cwd: string): Promise<string> {
   }
 }
 
-export function resolveZenticWorktreesBaseRoot(options?: WorktreeRootOptions): string {
+export function resolveZentlinkWorktreesBaseRoot(options?: WorktreeRootOptions): string {
   if (options?.worktreesRoot) {
     const expandedRoot = expandTilde(options.worktreesRoot);
     if (isAbsolute(expandedRoot)) {
       return resolve(expandedRoot);
     }
-    const home = options.zenticHome ? resolve(options.zenticHome) : resolveZenticHome();
+    const home = options.zentlinkHome ? resolve(options.zentlinkHome) : resolveZentlinkHome();
     return resolve(home, expandedRoot);
   }
 
-  const home = options?.zenticHome ? resolve(options.zenticHome) : resolveZenticHome();
+  const home = options?.zentlinkHome ? resolve(options.zentlinkHome) : resolveZentlinkHome();
   return join(home, "worktrees");
 }
 
-export async function getZenticWorktreesRoot(
+export async function getZentlinkWorktreesRoot(
   cwd: string,
-  zenticHome?: string,
+  zentlinkHome?: string,
   worktreesRoot?: string,
 ): Promise<string> {
-  const baseRoot = resolveZenticWorktreesBaseRoot({ zenticHome, worktreesRoot });
+  const baseRoot = resolveZentlinkWorktreesBaseRoot({ zentlinkHome, worktreesRoot });
   const projectHash = await deriveWorktreeProjectHash(cwd);
   return join(baseRoot, projectHash);
 }
@@ -864,10 +864,10 @@ export async function getZenticWorktreesRoot(
 export async function computeWorktreePath(
   cwd: string,
   slug: string,
-  zenticHome?: string,
+  zentlinkHome?: string,
   worktreesRoot?: string,
 ): Promise<string> {
-  const projectWorktreesRoot = await getZenticWorktreesRoot(cwd, zenticHome, worktreesRoot);
+  const projectWorktreesRoot = await getZentlinkWorktreesRoot(cwd, zentlinkHome, worktreesRoot);
   return join(projectWorktreesRoot, slug);
 }
 
@@ -946,10 +946,10 @@ async function resolveRepoRootFromGitCommonDir(commonDir: string): Promise<strin
     : normalizedCommonDir;
 }
 
-export async function isZenticOwnedWorktreeCwd(
+export async function isZentlinkOwnedWorktreeCwd(
   cwd: string,
-  options?: ZenticWorktreeOwnershipOptions,
-): Promise<ZenticWorktreeOwnership> {
+  options?: ZentlinkWorktreeOwnershipOptions,
+): Promise<ZentlinkWorktreeOwnership> {
   const resolvedCwd = await normalizePathForOwnership(cwd);
 
   // repoRoot is best-effort: git may be unreachable from the worktree (e.g. a
@@ -969,7 +969,7 @@ export async function isZenticOwnedWorktreeCwd(
 
   // Worktrees placed at plugin-chosen paths are
   // proven by the marker createWorktree writes unconditionally: a
-  // zentic/worktree.json in the worktree's git admin dir, with the path
+  // zentlink/worktree.json in the worktree's git admin dir, with the path
   // still registered in the repo's `git worktree list`. The marker alone
   // is not proof — it lives in a git admin dir a user can copy into a
   // hand-made directory that git does not know about.
@@ -985,11 +985,11 @@ export async function isZenticOwnedWorktreeCwd(
     }
   }
 
-  const worktreesBaseRoot = resolveZenticWorktreesBaseRoot(options);
+  const worktreesBaseRoot = resolveZentlinkWorktreesBaseRoot(options);
   const relativePath = await getOwnershipRelativePath(worktreesBaseRoot, resolvedCwd);
 
   // Ownership is defined by the path living under <worktrees-root>/<hash>/<slug>[/...].
-  // The <hash>/<slug> prefix is Zentic-private — nothing else writes there — so the
+  // The <hash>/<slug> prefix is Zentlink-private — nothing else writes there — so the
   // path shape alone is sufficient proof of ownership, even when git has already
   // forgotten about the worktree.
   if (relativePath !== null) {
@@ -1017,7 +1017,7 @@ async function resolveMetadataOwnedWorktree(
   repoRoot: string | undefined,
 ): Promise<{ worktreePath: string; worktreeRoot: string } | null> {
   try {
-    const root = await findZenticWorktreeRootForCwd(cwd);
+    const root = await findZentlinkWorktreeRootForCwd(cwd);
     if (!root) return null;
     const candidate = await normalizePathForOwnership(root);
     if (repoRoot !== undefined && candidate === (await normalizePathForOwnership(repoRoot)))
@@ -1037,11 +1037,11 @@ async function resolveMetadataOwnedWorktree(
   }
 }
 
-type ParsedZenticWorktreeInfo = Omit<ZenticWorktreeInfo, "createdAt">;
+type ParsedZentlinkWorktreeInfo = Omit<ZentlinkWorktreeInfo, "createdAt">;
 
-function parseWorktreeList(output: string): ParsedZenticWorktreeInfo[] {
-  const entries: ParsedZenticWorktreeInfo[] = [];
-  let current: ParsedZenticWorktreeInfo | null = null;
+function parseWorktreeList(output: string): ParsedZentlinkWorktreeInfo[] {
+  const entries: ParsedZentlinkWorktreeInfo[] = [];
+  let current: ParsedZentlinkWorktreeInfo | null = null;
 
   for (const line of output.split("\n")) {
     if (line.startsWith("worktree ")) {
@@ -1088,16 +1088,16 @@ async function resolveWorktreeCreatedAtIso(worktreePath: string): Promise<string
   }
 }
 
-export async function listZenticWorktrees({
+export async function listZentlinkWorktrees({
   cwd,
-  zenticHome,
+  zentlinkHome,
   worktreesRoot,
 }: {
   cwd: string;
-  zenticHome?: string;
+  zentlinkHome?: string;
   worktreesRoot?: string;
-}): Promise<ZenticWorktreeInfo[]> {
-  const projectWorktreesRoot = await getZenticWorktreesRoot(cwd, zenticHome, worktreesRoot);
+}): Promise<ZentlinkWorktreeInfo[]> {
+  const projectWorktreesRoot = await getZentlinkWorktreesRoot(cwd, zentlinkHome, worktreesRoot);
   const { stdout } = await runGitCommand(["worktree", "list", "--porcelain"], {
     cwd,
     envOverlay: READ_ONLY_GIT_ENV,
@@ -1105,13 +1105,13 @@ export async function listZenticWorktrees({
 
   const mainCheckoutPath = await resolveRepoRootFromGitCommonDir(await getGitCommonDir(cwd));
   const roots = await ownershipPathVariants(projectWorktreesRoot);
-  const worktrees: ZenticWorktreeInfo[] = [];
+  const worktrees: ZentlinkWorktreeInfo[] = [];
   // Inspect foreign paths sequentially; a large worktree list must not consume the FS pool.
   for (const entry of parseWorktreeList(stdout)) {
     const path = await normalizePathForOwnership(entry.path);
     if (
       !roots.some((root) => getRelativePathInsideRoot(root, path) !== null) &&
-      !(path !== mainCheckoutPath && (await hasZenticWorktreeMetadata(path)))
+      !(path !== mainCheckoutPath && (await hasZentlinkWorktreeMetadata(path)))
     )
       continue;
     worktrees.push({ ...entry, path, createdAt: await resolveWorktreeCreatedAtIso(path) });
@@ -1119,13 +1119,13 @@ export async function listZenticWorktrees({
   return worktrees;
 }
 
-export interface DeleteZenticWorktreeOptions {
+export interface DeleteZentlinkWorktreeOptions {
   cwd: string | null;
   worktreePath?: string;
   teardownCwds?: string[];
   worktreeSlug?: string;
   worktreesRoot?: string;
-  zenticHome?: string;
+  zentlinkHome?: string;
   worktreesBaseRoot?: string;
   // The caller has a workspace registry record backing worktreePath (the
   // record's cwd is this path). Registry membership is an ownership proof
@@ -1149,20 +1149,20 @@ async function assertWorktreeBelongsToRepo(cwd: string, worktreePath: string): P
     return;
   }
   if ((await getOwnershipRelativePath(callerRepoRoot, targetRepoRoot)) !== "") {
-    throw new Error("Refusing to delete non-Zentic worktree");
+    throw new Error("Refusing to delete non-Zentlink worktree");
   }
 }
 
-export async function deleteZenticWorktree({
+export async function deleteZentlinkWorktree({
   cwd,
   worktreePath,
   teardownCwds,
   worktreeSlug,
   worktreesRoot,
-  zenticHome,
+  zentlinkHome,
   worktreesBaseRoot,
   registryProven,
-}: DeleteZenticWorktreeOptions): Promise<void> {
+}: DeleteZentlinkWorktreeOptions): Promise<void> {
   if (!worktreePath && !worktreeSlug) {
     throw new Error("worktreePath or worktreeSlug is required");
   }
@@ -1174,18 +1174,18 @@ export async function deleteZenticWorktree({
   if (worktreesRoot) {
     resolvedWorktreesRoot = worktreesRoot;
   } else if (cwd) {
-    resolvedWorktreesRoot = await getZenticWorktreesRoot(cwd, zenticHome, worktreesBaseRoot);
+    resolvedWorktreesRoot = await getZentlinkWorktreesRoot(cwd, zentlinkHome, worktreesBaseRoot);
   } else {
-    throw new Error("cwd or worktreesRoot is required to delete a Zentic worktree");
+    throw new Error("cwd or worktreesRoot is required to delete a Zentlink worktree");
   }
 
   const requestedPath = worktreePath ?? join(resolvedWorktreesRoot, worktreeSlug!);
-  const ownership = await isZenticOwnedWorktreeCwd(requestedPath, {
-    zenticHome,
+  const ownership = await isZentlinkOwnedWorktreeCwd(requestedPath, {
+    zentlinkHome,
     worktreesRoot: worktreesBaseRoot,
   });
   // Deletion is gated on the ownership proof set (legacy shape, the
-  // zentic/worktree.json marker verified against `git worktree list`, or a
+  // zentlink/worktree.json marker verified against `git worktree list`, or a
   // caller-asserted registry record), not on living under the per-project
   // hashed root: plugin-placed worktrees live anywhere.
   let resolvedWorktree: string;
@@ -1194,7 +1194,7 @@ export async function deleteZenticWorktree({
   } else if (ownership.allowed && ownership.worktreePath) {
     resolvedWorktree = ownership.worktreePath;
   } else {
-    throw new Error("Refusing to delete non-Zentic worktree");
+    throw new Error("Refusing to delete non-Zentlink worktree");
   }
 
   if (cwd) {
@@ -1235,13 +1235,13 @@ export async function deleteZenticWorktree({
   }
 }
 
-export async function rollbackCreatedZenticWorktree(
-  options: DeleteZenticWorktreeOptions,
+export async function rollbackCreatedZentlinkWorktree(
+  options: DeleteZentlinkWorktreeOptions,
   cause: unknown,
 ): Promise<never> {
   let cleanupError: unknown;
   try {
-    await deleteZenticWorktree(options);
+    await deleteZentlinkWorktree(options);
   } catch (error) {
     cleanupError = error;
   }
@@ -1346,10 +1346,10 @@ async function readLocalBranchTip(cwd: string, branchName: string): Promise<stri
 
 /** Resolve the default placement once, before presenting it to creation hooks. */
 export async function resolveDefaultWorktreePath(
-  options: Pick<CreateWorktreeOptions, "cwd" | "zenticHome" | "worktreesRoot" | "worktreeSlug">,
+  options: Pick<CreateWorktreeOptions, "cwd" | "zentlinkHome" | "worktreesRoot" | "worktreeSlug">,
 ): Promise<string> {
   const original = join(
-    await getZenticWorktreesRoot(options.cwd, options.zenticHome, options.worktreesRoot),
+    await getZentlinkWorktreesRoot(options.cwd, options.zentlinkHome, options.worktreesRoot),
     options.worktreeSlug,
   );
   let candidate = original;
@@ -1365,7 +1365,7 @@ export const createWorktree = async ({
   cwd,
   source,
   worktreeSlug,
-  zenticHome,
+  zentlinkHome,
   worktreesRoot,
   worktreePath: explicitWorktreePath,
 }: CreateWorktreeOptions): Promise<CreatedWorktree> => {
@@ -1384,7 +1384,7 @@ export const createWorktree = async ({
   try {
     let worktreePath =
       explicitWorktreePath ??
-      (await resolveDefaultWorktreePath({ cwd, zenticHome, worktreesRoot, worktreeSlug }));
+      (await resolveDefaultWorktreePath({ cwd, zentlinkHome, worktreesRoot, worktreeSlug }));
     await mkdir(dirname(worktreePath), { recursive: true });
 
     // Primitive owner for `git worktree add`; callers route through createWorktreeCore.
@@ -1409,7 +1409,7 @@ export const createWorktree = async ({
       });
     }
 
-    await writeZenticWorktreeMetadata(worktreePath, {
+    await writeZentlinkWorktreeMetadata(worktreePath, {
       baseRefName: sourcePlan.metadataBaseRefName,
       ...(sourcePlan.metadataBaseRef ? { baseRef: sourcePlan.metadataBaseRef } : {}),
       ...(sourcePlan.changeRequestLookupTarget
@@ -1417,7 +1417,7 @@ export const createWorktree = async ({
         : {}),
     });
 
-    await seedZenticConfigFile({ sourceCwd: cwd, targetCwd: worktreePath });
+    await seedZentlinkConfigFile({ sourceCwd: cwd, targetCwd: worktreePath });
 
     return {
       branchName: sourcePlan.branchName,
@@ -1449,7 +1449,7 @@ interface WorktreeSourcePlan {
   // upstream — so comparisons and actions read the ref and the UI reads the name.
   metadataBaseRefName: string;
   metadataBaseRef?: string;
-  changeRequestLookupTarget?: ZenticWorktreeChangeRequestHint;
+  changeRequestLookupTarget?: ZentlinkWorktreeChangeRequestHint;
   addArguments: string[];
   pushRemote?: {
     name: string;
@@ -1484,7 +1484,7 @@ async function resolveRestoredWorktreeSourcePlan(
     branchName: source.branchName,
     metadataBaseRefName: normalizeRequiredBaseBranch(source.baseRef ?? source.branchName),
     ...(exactBase ? { metadataBaseRef: exactBase } : {}),
-    changeRequestLookupTarget: createZenticWorktreeChangeRequestHint({
+    changeRequestLookupTarget: createZentlinkWorktreeChangeRequestHint({
       headRef: source.branchName,
       localBranchName: source.branchName,
     }),
@@ -1526,7 +1526,7 @@ async function resolveBranchOffWorktreeSourcePlan(
     branchName: newBranchName,
     metadataBaseRefName: normalizedBaseBranch,
     metadataBaseRef: resolvedBaseBranch,
-    changeRequestLookupTarget: createZenticWorktreeChangeRequestHint({
+    changeRequestLookupTarget: createZentlinkWorktreeChangeRequestHint({
       headRef: newBranchName,
       localBranchName: newBranchName,
     }),
@@ -1555,7 +1555,7 @@ async function resolveWorktreeSourcePlan({
         return {
           branchName,
           metadataBaseRefName: baseRef,
-          changeRequestLookupTarget: createZenticWorktreeChangeRequestHint({
+          changeRequestLookupTarget: createZentlinkWorktreeChangeRequestHint({
             headRef: branchName,
             localBranchName: branchName,
           }),
@@ -1566,7 +1566,7 @@ async function resolveWorktreeSourcePlan({
       return {
         branchName: source.branchName,
         metadataBaseRefName: baseRef,
-        changeRequestLookupTarget: createZenticWorktreeChangeRequestHint({
+        changeRequestLookupTarget: createZentlinkWorktreeChangeRequestHint({
           headRef: source.branchName,
           localBranchName: source.branchName,
         }),
@@ -1598,7 +1598,7 @@ async function resolveWorktreeSourcePlan({
         : undefined;
       const remotePlan: Pick<WorktreeSourcePlan, "pushRemote" | "trackingRemote"> = {};
       if (source.pushRemoteUrl) {
-        const remoteName = `zentic-pr-${changeRequestNumber}`;
+        const remoteName = `zentlink-pr-${changeRequestNumber}`;
         remotePlan.pushRemote = {
           name: remoteName,
           url: source.pushRemoteUrl,
@@ -1609,7 +1609,7 @@ async function resolveWorktreeSourcePlan({
         const originUrl = await getWorktreeRemotePushUrl(cwd, "origin");
         if (originUrl) {
           remotePlan.pushRemote = {
-            name: `zentic-pr-${changeRequestNumber}`,
+            name: `zentlink-pr-${changeRequestNumber}`,
             url: originUrl,
             headRef: source.headRef,
             track: false,
@@ -1623,7 +1623,7 @@ async function resolveWorktreeSourcePlan({
       return {
         branchName: localBranchName,
         metadataBaseRefName: normalizedBaseRefName,
-        changeRequestLookupTarget: createZenticWorktreeChangeRequestHint({
+        changeRequestLookupTarget: createZentlinkWorktreeChangeRequestHint({
           headRef: source.headRef,
           ...(source.headRepositoryOwner
             ? { headRepositoryOwner: source.headRepositoryOwner }
@@ -1812,10 +1812,10 @@ async function validateGitBranchName(cwd: string, branchName: string): Promise<v
 function normalizeRequiredBaseBranch(baseBranch: string): string {
   const normalizedBaseBranch = normalizeBaseRefName(baseBranch);
   if (!normalizedBaseBranch) {
-    throw new Error("Base branch is required when creating a Zentic worktree");
+    throw new Error("Base branch is required when creating a Zentlink worktree");
   }
   if (normalizedBaseBranch === "HEAD") {
-    throw new Error("Base branch cannot be HEAD when creating a Zentic worktree");
+    throw new Error("Base branch cannot be HEAD when creating a Zentlink worktree");
   }
   return normalizedBaseBranch;
 }

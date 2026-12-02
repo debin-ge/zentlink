@@ -2,7 +2,7 @@ import { requireNativeModule, type EventSubscription } from "expo-modules-core";
 
 type HardwareKeyboardSubmitHandler = () => void;
 
-interface ZenticHardwareKeyboardModule {
+interface ZentlinkHardwareKeyboardModule {
   setHardwareKeyboardSubmitEnabled(enabled: boolean): void;
   addListener(
     eventName: "onHardwareKeyboardSubmit",
@@ -10,7 +10,7 @@ interface ZenticHardwareKeyboardModule {
   ): EventSubscription;
 }
 
-const module = requireNativeModule<ZenticHardwareKeyboardModule>("ZenticHardwareKeyboard");
+const module = requireNativeModule<ZentlinkHardwareKeyboardModule>("ZentlinkHardwareKeyboard");
 
 export function setHardwareKeyboardSubmitEnabled(enabled: boolean) {
   module.setHardwareKeyboardSubmitEnabled(enabled);

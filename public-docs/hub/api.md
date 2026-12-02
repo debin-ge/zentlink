@@ -9,7 +9,7 @@ category: Hub
 # Hub public API
 
 The Hub public API lets automation operate on triggers, projects, and daemons in one
-organization. Set the Hub origin in `ZENTIC_HUB_URL` below, for example
+organization. Set the Hub origin in `ZENTLINK_HUB_URL` below, for example
 `https://hub.example.com`.
 
 ## API reference
@@ -17,16 +17,16 @@ organization. Set the Hub origin in `ZENTIC_HUB_URL` below, for example
 - [Interactive API reference](https://hub.zentic.sh/api/reference)
 - [OpenAPI 3.1 document](https://hub.zentic.sh/api/openapi.json)
 
-These are the canonical reference endpoints for the hosted Zentic Hub. A self-hosted Hub exposes the same `/api/reference` and `/api/openapi.json` paths on its own origin.
+These are the canonical reference endpoints for the hosted Zentlink Hub. A self-hosted Hub exposes the same `/api/reference` and `/api/openapi.json` paths on its own origin.
 
 ## Authentication
 
-Run `zentic hub login [origin]` for interactive CLI access. After browser approval, Zentic stores a durable, revocable organization credential under `ZENTIC_HOME` for that exact origin. Without an explicit origin, the CLI uses `ZENTIC_HUB_URL`, then the active stored login, then `https://hub.zentic.sh`.
+Run `zentlink hub login [origin]` for interactive CLI access. After browser approval, Zentlink stores a durable, revocable organization credential under `ZENTLINK_HOME` for that exact origin. Without an explicit origin, the CLI uses `ZENTLINK_HUB_URL`, then the active stored login, then `https://hub.zentic.sh`.
 
 For automation, create an organization API key from the Hub dashboard under **API keys**. Both credential types are bearer tokens:
 
 ```http
-Authorization: Bearer zentic_pk_...
+Authorization: Bearer zentlink_pk_...
 Content-Type: application/json
 ```
 
@@ -48,7 +48,7 @@ Each key has one or more selectable scopes:
 API keys do not grant dashboard access. They cannot manage connections,
 projects, or organization members.
 
-CLI credentials have the current CLI operation scopes and remain revocable independently of daemon relationships. `zentic hub logout` deletes the active local CLI credential; it does not revoke or disconnect the daemon identity.
+CLI credentials have the current CLI operation scopes and remain revocable independently of daemon relationships. `zentlink hub logout` deletes the active local CLI credential; it does not revoke or disconnect the daemon identity.
 
 API failures use RFC 9457 problem details. Missing, invalid, or revoked credentials return `401` with `application/problem+json`:
 
@@ -57,7 +57,7 @@ API failures use RFC 9457 problem details. Missing, invalid, or revoked credenti
   "type": "https://zentic.sh/problems/unauthorized",
   "title": "Authentication required",
   "status": 401,
-  "detail": "Provide an active Zentic organization credential in the Authorization: Bearer header.",
+  "detail": "Provide an active Zentlink organization credential in the Authorization: Bearer header.",
   "code": "unauthorized",
   "requestId": "5e967c44-fc22-4f6d-8fc5-1bbff33121af"
 }
@@ -67,7 +67,7 @@ A valid key without the scope required by an endpoint returns `403` in the same 
 
 ## Trigger validation and installation
 
-`zentic hub deploy --dry-run` validates each `.zentic/triggers/*.yml` file through `POST /api/v1/triggers/validate`. `zentic hub deploy` validates all files first, then installs each through `POST /api/v1/triggers/install`.
+`zentlink hub deploy --dry-run` validates each `.zentlink/triggers/*.yml` file through `POST /api/v1/triggers/validate`. `zentlink hub deploy` validates all files first, then installs each through `POST /api/v1/triggers/install`.
 
 Both endpoints accept one self-contained document:
 
@@ -95,7 +95,7 @@ Invalid YAML or an unknown organization resource returns `422` with field issues
 
 ## Project list
 
-`GET /api/v1/projects` returns active projects in the bearer credential's organization. `zentic hub projects` renders the projects as a table. With `--json`, it returns `{ "origin": "...", "projects": [...] }` so even an empty result records the resolved Hub.
+`GET /api/v1/projects` returns active projects in the bearer credential's organization. `zentlink hub projects` renders the projects as a table. With `--json`, it returns `{ "origin": "...", "projects": [...] }` so even an empty result records the resolved Hub.
 
 ```json
 {
@@ -122,7 +122,7 @@ On success, Hub returns `200`:
 }
 ```
 
-`zentic hub deploy --project <slug> --dry-run` calls this endpoint with the identical locally resolved payload that a deployment would send.
+`zentlink hub deploy --project <slug> --dry-run` calls this endpoint with the identical locally resolved payload that a deployment would send.
 
 ## Legacy configuration install
 
@@ -139,22 +139,22 @@ Request body:
   "projectSlug": "my-project",
   "files": [
     {
-      "path": ".zentic/hub.yml",
+      "path": ".zentlink/hub.yml",
       "content": "environments:\n  production:\n    kind: daemon\n    daemon: build-server\n    cwd: /workspace\nagents:\n  codex:\n    provider: codex\n"
     },
     {
-      "path": ".zentic/workflows/deploy.yml",
+      "path": ".zentlink/workflows/deploy.yml",
       "content": "name: deploy\non: manual.run\nmax_runtime: 2h\nfilters:\n  from_users: [automation]\nsteps:\n  - id: deploy\n    environment: production\n    max_runtime: 90m\n    idle_timeout: 10m\n    agent: codex\n    prompt:\n      - include: partials/safety.md\n"
     },
     {
-      "path": ".zentic/workflows/partials/safety.md",
+      "path": ".zentlink/workflows/partials/safety.md",
       "content": "Follow the safety checklist."
     }
   ]
 }
 ```
 
-`projectSlug` picks the target project; the bearer credential fixes the organization. `files` contains `.zentic/hub.yml`, every direct workflow `.yml`, and each referenced workflow partial. Hub rejects missing, extra, duplicate, unsafe, or noncanonical paths.
+`projectSlug` picks the target project; the bearer credential fixes the organization. `files` contains `.zentlink/hub.yml`, every direct workflow `.yml`, and each referenced workflow partial. Hub rejects missing, extra, duplicate, unsafe, or noncanonical paths.
 
 Limits:
 
@@ -179,13 +179,13 @@ Common responses are `400` for a missing or malformed body, `404` for an inactiv
 Example:
 
 ```bash
-curl --fail-with-body -sS -X POST "$ZENTIC_HUB_URL/api/v1/configurations/install" \
-  -H "Authorization: Bearer $ZENTIC_HUB_API_KEY" \
+curl --fail-with-body -sS -X POST "$ZENTLINK_HUB_URL/api/v1/configurations/install" \
+  -H "Authorization: Bearer $ZENTLINK_HUB_API_KEY" \
   -H "Content-Type: application/json" \
   --data @configuration-install.json
 ```
 
-`zentic hub deploy -p <project>` selects this legacy endpoint with the discovered local bundle. The command uses an exact-origin stored login when flags and environment credentials are absent. See [Deploy from the CLI](/docs/hub/configuration#deploy-from-the-cli).
+`zentlink hub deploy -p <project>` selects this legacy endpoint with the discovered local bundle. The command uses an exact-origin stored login when flags and environment credentials are absent. See [Deploy from the CLI](/docs/hub/configuration#deploy-from-the-cli).
 
 ## Manual run dispatch
 
@@ -211,7 +211,7 @@ Request body:
 ```
 
 - `expectedVersionId` is optional. When supplied, Hub rejects the dispatch if that revision is no longer active.
-- `input` is the same string a provider message uses: leading `key=value` tokens are parsed as declared inputs, and the remainder becomes `${{ zentic.prompt }}`.
+- `input` is the same string a provider message uses: leading `key=value` tokens are parsed as declared inputs, and the remainder becomes `${{ zentlink.prompt }}`.
 - `deliveryKey` should be unique and stable per dispatch. Hub uses it for durable deduplication, but does not promise exactly-once dispatch or replay of an earlier response.
 
 On success, Hub returns `200`:
@@ -231,8 +231,8 @@ Common responses are `400` for an invalid request, `403` when the actor is not a
 Example:
 
 ```bash
-curl --fail-with-body -sS -X POST "$ZENTIC_HUB_URL/api/v1/manual-runs" \
-  -H "Authorization: Bearer $ZENTIC_HUB_API_KEY" \
+curl --fail-with-body -sS -X POST "$ZENTLINK_HUB_URL/api/v1/manual-runs" \
+  -H "Authorization: Bearer $ZENTLINK_HUB_API_KEY" \
   -H "Content-Type: application/json" \
   --data '{
     "projectSlug": "my-project",
@@ -267,15 +267,15 @@ No request body is required. On success, Hub returns `201`:
 
 The token expires after 10 minutes and is consumed when the daemon enrolls.
 
-`zentic hub connect [origin]` performs this request with `--api-key`, `ZENTIC_HUB_API_KEY`, or the matching stored login, then passes the one-time token to the daemon's enrollment operation. The daemon generates and keeps its own relationship credential.
+`zentlink hub connect [origin]` performs this request with `--api-key`, `ZENTLINK_HUB_API_KEY`, or the matching stored login, then passes the one-time token to the daemon's enrollment operation. The daemon generates and keeps its own relationship credential.
 
 ```bash
 curl --fail-with-body -sS -X POST \
-  "$ZENTIC_HUB_URL/api/v1/daemons/enrollment-tokens" \
-  -H "Authorization: Bearer $ZENTIC_HUB_API_KEY"
+  "$ZENTLINK_HUB_URL/api/v1/daemons/enrollment-tokens" \
+  -H "Authorization: Bearer $ZENTLINK_HUB_API_KEY"
 ```
 
-Direct API consumers can pass the returned token to the daemon enrollment protocol. The Zentic CLI intentionally does not accept raw enrollment tokens; `connect` owns the authenticated single-flow exchange.
+Direct API consumers can pass the returned token to the daemon enrollment protocol. The Zentlink CLI intentionally does not accept raw enrollment tokens; `connect` owns the authenticated single-flow exchange.
 
 An enrollment token cannot be reused. Revoking the API key immediately rejects
 future API requests and expires any unconsumed enrollment tokens that key

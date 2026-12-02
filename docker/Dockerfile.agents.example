@@ -1,11 +1,11 @@
-# Example child image that adds agent CLIs to the official Zentic image.
+# Example child image that adds agent CLIs to the official Zentlink image.
 #
 # Build:
-#   docker build -f docker/Dockerfile.agents.example -t zentic-with-agents .
+#   docker build -f docker/Dockerfile.agents.example -t zentlink-with-agents .
 #
-# Then set `image: zentic-with-agents` in docker/docker-compose.example.yml.
+# Then set `image: zentlink-with-agents` in docker/docker-compose.example.yml.
 
-FROM ghcr.io/debin-ge/zentic:latest
+FROM ghcr.io/debin-ge/zentlink:latest
 
 USER root
 RUN npm install -g \
@@ -14,4 +14,4 @@ RUN npm install -g \
   opencode-ai
 
 # Leave the image user as root. The base entrypoint prepares mounted volumes,
-# then drops the daemon and launched agents to the non-root `zentic` user.
+# then drops the daemon and launched agents to the non-root `zentlink` user.

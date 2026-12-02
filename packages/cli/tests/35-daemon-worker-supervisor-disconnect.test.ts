@@ -17,9 +17,9 @@ $.verbose = false;
 
 const pollIntervalMs = 100;
 const testEnv = {
-  ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
-  ZENTIC_DICTATION_ENABLED: process.env.ZENTIC_DICTATION_ENABLED ?? "0",
-  ZENTIC_VOICE_MODE_ENABLED: process.env.ZENTIC_VOICE_MODE_ENABLED ?? "0",
+  ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
+  ZENTLINK_DICTATION_ENABLED: process.env.ZENTLINK_DICTATION_ENABLED ?? "0",
+  ZENTLINK_VOICE_MODE_ENABLED: process.env.ZENTLINK_VOICE_MODE_ENABLED ?? "0",
 };
 
 function sleep(ms: number): Promise<void> {
@@ -87,9 +87,9 @@ interface DaemonStatus {
   pid: number | null;
 }
 
-async function readDaemonStatus(zenticHome: string): Promise<DaemonStatus> {
+async function readDaemonStatus(zentlinkHome: string): Promise<DaemonStatus> {
   const result =
-    await $`ZENTIC_HOME=${zenticHome} ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTIC_DICTATION_ENABLED=${testEnv.ZENTIC_DICTATION_ENABLED} ZENTIC_VOICE_MODE_ENABLED=${testEnv.ZENTIC_VOICE_MODE_ENABLED} npx zentic daemon status --home ${zenticHome} --json`.nothrow();
+    await $`ZENTLINK_HOME=${zentlinkHome} ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTLINK_DICTATION_ENABLED=${testEnv.ZENTLINK_DICTATION_ENABLED} ZENTLINK_VOICE_MODE_ENABLED=${testEnv.ZENTLINK_VOICE_MODE_ENABLED} npx zentlink daemon status --home ${zentlinkHome} --json`.nothrow();
   if (result.exitCode !== 0) {
     return { localDaemon: null, pid: null };
   }
@@ -111,14 +111,14 @@ async function readDaemonStatus(zenticHome: string): Promise<DaemonStatus> {
 console.log("=== Daemon Worker Supervisor Disconnect Regression ===\n");
 
 const port = await getAvailablePort();
-const zenticHome = await mkdtemp(join(tmpdir(), "zentic-worker-supervisor-disconnect-"));
+const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-worker-supervisor-disconnect-"));
 const cliRoot = join(import.meta.dirname, "..");
 
 let supervisorProcess: ChildProcess | null = null;
 let recentSupervisorLogs = "";
 
 try {
-  console.log("Test 1: start supervised daemon with isolated ZENTIC_HOME");
+  console.log("Test 1: start supervised daemon with isolated ZENTLINK_HOME");
 
   supervisorProcess = spawn(
     process.execPath,
@@ -128,9 +128,9 @@ try {
       env: {
         ...process.env,
         ...testEnv,
-        ZENTIC_HOME: zenticHome,
-        ZENTIC_LISTEN: `127.0.0.1:${port}`,
-        ZENTIC_RELAY_ENABLED: "false",
+        ZENTLINK_HOME: zentlinkHome,
+        ZENTLINK_LISTEN: `127.0.0.1:${port}`,
+        ZENTLINK_RELAY_ENABLED: "false",
         CI: "true",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -146,7 +146,7 @@ try {
 
   await waitFor(
     async () => {
-      const status = await readDaemonStatus(zenticHome);
+      const status = await readDaemonStatus(zentlinkHome);
       return (
         status.localDaemon === "running" && status.pid !== null && isProcessRunning(status.pid)
       );
@@ -155,7 +155,7 @@ try {
     "daemon did not become running in time",
   );
 
-  const statusBeforeKill = await readDaemonStatus(zenticHome);
+  const statusBeforeKill = await readDaemonStatus(zentlinkHome);
   const supervisorPid = statusBeforeKill.pid;
   assert(supervisorPid !== null, "supervisor pid should exist once daemon starts");
   const workerPid = readWorkerPid(supervisorPid);
@@ -181,8 +181,8 @@ try {
     supervisorProcess.kill("SIGKILL");
   }
 
-  await $`ZENTIC_HOME=${zenticHome} ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTIC_DICTATION_ENABLED=${testEnv.ZENTIC_DICTATION_ENABLED} ZENTIC_VOICE_MODE_ENABLED=${testEnv.ZENTIC_VOICE_MODE_ENABLED} npx zentic daemon stop --home ${zenticHome} --force`.nothrow();
-  await rm(zenticHome, { recursive: true, force: true });
+  await $`ZENTLINK_HOME=${zentlinkHome} ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD=${testEnv.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD} ZENTLINK_DICTATION_ENABLED=${testEnv.ZENTLINK_DICTATION_ENABLED} ZENTLINK_VOICE_MODE_ENABLED=${testEnv.ZENTLINK_VOICE_MODE_ENABLED} npx zentlink daemon stop --home ${zentlinkHome} --force`.nothrow();
+  await rm(zentlinkHome, { recursive: true, force: true });
 }
 
 if (recentSupervisorLogs.trim().length === 0) {

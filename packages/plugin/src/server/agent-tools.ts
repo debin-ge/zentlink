@@ -1,10 +1,10 @@
-import type { ZenticApi } from "@getzentic/client";
+import type { ZentlinkApi } from "@getzentlink/client";
 import type { z } from "zod";
 import type { PluginHookAgent } from "./lifecycle.js";
 
 export interface AgentToolContext {
   agent: PluginHookAgent;
-  zentic: ZenticApi;
+  zentlink: ZentlinkApi;
   signal: AbortSignal;
 }
 

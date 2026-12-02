@@ -1,9 +1,9 @@
-import type { PluginListItem } from "@getzentic/protocol/messages";
+import type { PluginListItem } from "@getzentlink/protocol/messages";
 import {
   pluginMediaKind,
   type PluginListingIndex,
   type PluginListing,
-} from "@getzentic/protocol/plugin-registry";
+} from "@getzentlink/protocol/plugin-registry";
 
 export type DirectorySort = "popular" | "recent" | "name";
 export const ALL_CATEGORIES = "all";

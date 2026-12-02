@@ -1,4 +1,4 @@
-import type { PluginWorktreeCreateRequest } from "@getzentic/plugin/server";
+import type { PluginWorktreeCreateRequest } from "@getzentlink/plugin/server";
 import type { PluginLifecycle } from "./plugins/lifecycle/index.js";
 import { createNameId } from "mnemonic-id";
 
@@ -16,7 +16,10 @@ import {
   UnsupportedForgeCheckoutTargetError,
   type WorktreeCreationIntent,
 } from "./resolve-worktree-creation-intent.js";
-import type { ChangeRequestCheckoutSource, FirstAgentContext } from "@getzentic/protocol/messages";
+import type {
+  ChangeRequestCheckoutSource,
+  FirstAgentContext,
+} from "@getzentlink/protocol/messages";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { runGitCommand, runWithGitCommandPriority } from "../utils/run-git-command.js";
 
@@ -29,7 +32,7 @@ export interface CreateWorktreeCoreInput {
   checkoutSource?: ChangeRequestCheckoutSource;
   githubPrNumber?: number;
   firstAgentContext?: FirstAgentContext;
-  zenticHome?: string;
+  zentlinkHome?: string;
   worktreesRoot?: string;
 }
 
@@ -120,7 +123,7 @@ async function createWorktreeCoreWithPriority(
 
   const defaultPath = await resolveDefaultWorktreePath({
     cwd: repoRoot,
-    zenticHome: input.zenticHome,
+    zentlinkHome: input.zentlinkHome,
     worktreesRoot: input.worktreesRoot,
     worktreeSlug: normalizedSlug,
   });
@@ -146,7 +149,7 @@ async function createWorktreeCoreWithPriority(
       worktreeSlug: normalizedSlug,
       worktreePath: transformed.path,
       source: intent,
-      zenticHome: input.zenticHome,
+      zentlinkHome: input.zentlinkHome,
       worktreesRoot: input.worktreesRoot,
     }),
     intent,
@@ -240,7 +243,7 @@ async function resolveDefaultBranch(
 }
 
 export async function resolveWorktreeRepoRoot(
-  input: Pick<CreateWorktreeCoreInput, "cwd" | "zenticHome">,
+  input: Pick<CreateWorktreeCoreInput, "cwd" | "zentlinkHome">,
   workspaceGitService?: Pick<WorkspaceGitService, "resolveRepoRoot">,
 ): Promise<string> {
   if (!workspaceGitService) {

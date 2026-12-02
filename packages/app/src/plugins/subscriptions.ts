@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { PluginSubscribe } from "@getzentic/plugin/client/host";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { PluginSubscribe } from "@getzentlink/plugin/client/host";
 
 /**
  * Plugin subscriptions on the installation's client. The client re-subscribes after a reconnect;

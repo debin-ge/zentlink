@@ -5,9 +5,9 @@ import {
   getScriptConfigs,
   getWorktreeTerminalSpecs,
   isServiceScript,
-  zenticConfigParseError,
+  zentlinkConfigParseError,
   processCarriageReturns,
-  readZenticConfig,
+  readZentlinkConfig,
   runWorktreeSetupCommands,
   type WorktreeConfig,
   type WorktreeSetupCommandResult,
@@ -27,7 +27,7 @@ import {
   requirePlannedWorkspaceServicePort,
   refreshWorkspaceServicePort,
 } from "./workspace-service-port-registry.js";
-import type { ZenticServicePortAllocation } from "@getzentic/protocol/zentic-config-schema";
+import type { ZentlinkServicePortAllocation } from "@getzentlink/protocol/zentlink-config-schema";
 
 const MAX_WORKTREE_SETUP_COMMAND_OUTPUT_BYTES = 64 * 1024;
 const WORKTREE_SETUP_TRUNCATION_MARKER = "\n...<output truncated in the middle>...\n";
@@ -367,7 +367,7 @@ export interface SpawnWorkspaceScriptOptions {
   serviceProxy: ServiceProxySubsystem;
   runtimeStore: WorkspaceScriptRuntimeStore;
   terminalManager: TerminalManager;
-  globalServicePorts?: ZenticServicePortAllocation;
+  globalServicePorts?: ZentlinkServicePortAllocation;
   logger?: Logger;
   onLifecycleChanged?: () => void;
 }
@@ -391,7 +391,7 @@ async function setupServiceScriptRoute(params: {
   serviceProxyPublicBaseUrl: string | null | undefined;
   existingRuntimeEntry: ReturnType<WorkspaceScriptRuntimeStore["get"]>;
   serviceProxy: ServiceProxySubsystem;
-  servicePortAllocation: ZenticServicePortAllocation | undefined;
+  servicePortAllocation: ZentlinkServicePortAllocation | undefined;
 }): Promise<ServiceScriptSetupResult> {
   const {
     scriptConfigs,
@@ -534,14 +534,14 @@ export async function spawnWorkspaceScript(
     logger,
     onLifecycleChanged,
   } = options;
-  const configResult = await readZenticConfig(repoRoot);
+  const configResult = await readZentlinkConfig(repoRoot);
   if (!configResult.ok) {
-    throw zenticConfigParseError(configResult);
+    throw zentlinkConfigParseError(configResult);
   }
   const scriptConfigs = getScriptConfigs(configResult.config);
   const config = scriptConfigs.get(scriptName);
   if (!config) {
-    throw new Error(`Script '${scriptName}' is not configured in zentic.json`);
+    throw new Error(`Script '${scriptName}' is not configured in zentlink.json`);
   }
 
   const serviceScript = isServiceScript(config);

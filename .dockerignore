@@ -4,8 +4,8 @@
 .dev
 .playwright-mcp
 **/.playwright-mcp
-.zentic
-**/.zentic-provider-history
+.zentlink
+**/.zentlink-provider-history
 .plans
 .tasks
 .valknut

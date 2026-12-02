@@ -13,23 +13,23 @@ describe("resolveNewAgentWorkingDir", () => {
   });
 
   it("falls back to repo root when checkout metadata is unavailable", () => {
-    expect(resolveNewAgentWorkingDir("/repo/.zentic/worktrees/feature", null)).toBe("/repo");
+    expect(resolveNewAgentWorkingDir("/repo/.zentlink/worktrees/feature", null)).toBe("/repo");
   });
 
-  it("supports windows-style zentic worktree paths without checkout metadata", () => {
+  it("supports windows-style zentlink worktree paths without checkout metadata", () => {
     expect(
-      resolveNewAgentWorkingDir("C:\\Users\\me\\repo\\.zentic\\worktrees\\feature", null),
+      resolveNewAgentWorkingDir("C:\\Users\\me\\repo\\.zentlink\\worktrees\\feature", null),
     ).toBe("C:\\Users\\me\\repo");
   });
 
-  it("returns the main repo root for zentic-owned worktrees", () => {
+  it("returns the main repo root for zentlink-owned worktrees", () => {
     const checkout = {
-      isZenticOwnedWorktree: true,
-      worktreeRoot: "/repo/.zentic/worktrees/feature",
+      isZentlinkOwnedWorktree: true,
+      worktreeRoot: "/repo/.zentlink/worktrees/feature",
       mainRepoRoot: "/repo/main",
     } as unknown as CheckoutStatusPayload;
 
-    expect(resolveNewAgentWorkingDir("/repo/.zentic/worktrees/feature", checkout)).toBe(
+    expect(resolveNewAgentWorkingDir("/repo/.zentlink/worktrees/feature", checkout)).toBe(
       "/repo/main",
     );
   });

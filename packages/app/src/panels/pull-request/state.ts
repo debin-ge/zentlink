@@ -1,4 +1,4 @@
-import type { CheckoutPrStatusResponse } from "@getzentic/protocol/messages";
+import type { CheckoutPrStatusResponse } from "@getzentlink/protocol/messages";
 
 type PullRequestStatus = CheckoutPrStatusResponse["payload"]["status"];
 

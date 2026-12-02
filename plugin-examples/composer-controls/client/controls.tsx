@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import { useComposer } from "@getzentic/plugin/client";
-import { Action, Select, Toggle } from "@getzentic/plugin/client/ui";
+import { useComposer } from "@getzentlink/plugin/client";
+import { Action, Select, Toggle } from "@getzentlink/plugin/client/ui";
 
 type ContextLength = "short" | "long";
 

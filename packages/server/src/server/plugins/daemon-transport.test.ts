@@ -23,14 +23,14 @@ describe("plugin daemon IPC transport", () => {
     const opened = new Promise<void>((resolve) => transport.onOpen(resolve));
 
     await opened;
-    receive?.({ type: "zentic_frame", data: "first", isBinary: false });
-    receive?.({ type: "zentic_frame", data: new Uint8Array([7, 8]), isBinary: true });
+    receive?.({ type: "zentlink_frame", data: "first", isBinary: false });
+    receive?.({ type: "zentlink_frame", data: new Uint8Array([7, 8]), isBinary: true });
     transport.send("outbound");
 
     expect(frames).toEqual([
       { data: "first", isBinary: false },
       { data: new Uint8Array([7, 8]), isBinary: true },
     ]);
-    expect(sent).toEqual([{ type: "zentic_frame", data: "outbound", isBinary: false }]);
+    expect(sent).toEqual([{ type: "zentlink_frame", data: "outbound", isBinary: false }]);
   });
 });

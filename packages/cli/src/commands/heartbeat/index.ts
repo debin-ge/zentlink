@@ -33,9 +33,9 @@ const heartbeatDeleteSchema: OutputSchema<HeartbeatDeleteRow> = {
 };
 
 function requireCallerAgentId(): string {
-  const agentId = process.env.ZENTIC_AGENT_ID?.trim();
+  const agentId = process.env.ZENTLINK_AGENT_ID?.trim();
   if (!agentId) {
-    throw new Error("Heartbeat commands must run inside a Zentic agent");
+    throw new Error("Heartbeat commands must run inside a Zentlink agent");
   }
   return agentId;
 }

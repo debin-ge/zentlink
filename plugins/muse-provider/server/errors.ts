@@ -1,4 +1,4 @@
-import type { ProviderError, ProviderLaunch } from "@getzentic/plugin/server/provider";
+import type { ProviderError, ProviderLaunch } from "@getzentlink/plugin/server/provider";
 import path from "node:path";
 
 export class MuseError extends Error {

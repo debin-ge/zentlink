@@ -11,7 +11,7 @@ import {
   useFileText,
   type PluginFilePanelProps,
   type PluginFilePanelParams,
-} from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";

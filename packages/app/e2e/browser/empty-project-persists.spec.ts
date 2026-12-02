@@ -107,7 +107,7 @@ test.describe("Project picker search", () => {
     await chooseAddProjectMethod(page, "directory-search");
 
     const input = addProjectFlowInput(page);
-    await input.fill("zentic-loading-state-no-match");
+    await input.fill("zentlink-loading-state-no-match");
 
     await expect(page.getByText("Start typing a path", { exact: true })).toHaveCount(0);
     await expect(page.getByText("Loading...", { exact: true })).toBeVisible();

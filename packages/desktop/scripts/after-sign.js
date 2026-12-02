@@ -2,10 +2,10 @@ const path = require("node:path");
 
 const { smokePackagedDesktopApp } = require("../e2e/packaged-app-smoke.js");
 
-const EXECUTABLE_NAME = "Zentic";
+const EXECUTABLE_NAME = "Zentlink";
 
 exports.default = async function afterSign(context) {
-  if (process.env.ZENTIC_DESKTOP_SMOKE !== "1") {
+  if (process.env.ZENTLINK_DESKTOP_SMOKE !== "1") {
     return;
   }
 

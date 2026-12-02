@@ -65,7 +65,7 @@ describe("serializeAgentStreamEvent", () => {
       provider: "claude",
       item: {
         type: "user_message",
-        text: "<zentic-instructions>\nX\n</zentic-instructions>\n\nHello",
+        text: "<zentlink-instructions>\nX\n</zentlink-instructions>\n\nHello",
         messageId: "m1",
       },
     };
@@ -112,7 +112,7 @@ describe("serializeAgentStreamEvent", () => {
       item: {
         type: "tool_call",
         callId: "call_unknown",
-        name: "zentic_voice.speak",
+        name: "zentlink_voice.speak",
         status: "completed",
         detail: {
           type: "unknown",

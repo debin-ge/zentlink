@@ -315,13 +315,13 @@ function DiscordDemo() {
           <span className="font-mono text-xs text-white/50">#engineering</span>
         </div>
         <div className="space-y-5 p-5">
-          <DemoMessage author="moboudra" time="09:41">
+          <DemoMessage author="alex" time="09:41">
             <p>
               <Trans i18nKey="hub.demo.showIssues" components={DEMO_COMPONENTS} />
             </p>
           </DemoMessage>
 
-          <DemoMessage author="zentic-bot" time="09:41" bot>
+          <DemoMessage author="zentlink-bot" time="09:41" bot>
             <p>{t("hub.demo.issuesOpen")}</p>
             <ul className="space-y-1">
               {DEMO_ISSUES.map((issue) => (
@@ -333,13 +333,13 @@ function DiscordDemo() {
             </ul>
           </DemoMessage>
 
-          <DemoMessage author="moboudra" time="09:43">
+          <DemoMessage author="alex" time="09:43">
             <p>
               <Trans i18nKey="hub.demo.createPr" components={DEMO_COMPONENTS} />
             </p>
           </DemoMessage>
 
-          <DemoMessage author="zentic-bot" time="09:48" bot>
+          <DemoMessage author="zentlink-bot" time="09:48" bot>
             <p>
               <Trans i18nKey="hub.demo.ranOn" components={DEMO_COMPONENTS} />
             </p>
@@ -360,7 +360,9 @@ function DiscordDemo() {
 }
 
 function Mention() {
-  return <span className="rounded bg-indigo-400/15 px-1 py-0.5 text-indigo-200">@zentic-bot</span>;
+  return (
+    <span className="rounded bg-indigo-400/15 px-1 py-0.5 text-indigo-200">@zentlink-bot</span>
+  );
 }
 
 function DemoMessage({
@@ -576,7 +578,7 @@ function FaqSection() {
   const links = React.useMemo(
     () => ({
       code: <code />,
-      github: <a href="https://github.com/debin-ge/zentic-hub" className={LINK_CLASS} />,
+      github: <a href="https://github.com/debin-ge/zentlink-hub" className={LINK_CLASS} />,
       guide: <a href={localize("/docs/hub/self-hosting")} className={LINK_CLASS} />,
       hosted: <a href={HOSTED_HUB_URL} className={LINK_CLASS} />,
     }),

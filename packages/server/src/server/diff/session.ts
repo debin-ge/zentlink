@@ -1,10 +1,10 @@
 import type { Logger } from "pino";
-import { encodeDiffFrame } from "@getzentic/protocol/binary-frames/index";
+import { encodeDiffFrame } from "@getzentlink/protocol/binary-frames/index";
 import type {
   DiffSubscribeRequest,
   SessionOutboundMessage,
   DiffError,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import type { SessionDelivery, OwnedSubscription } from "../session/owned-subscriptions/index.js";
 import { DiffReadError } from "./git.js";
 import type { DiffSubscriptions, DiffSubscription } from "./index.js";

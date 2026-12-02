@@ -3,7 +3,7 @@ import { z } from "zod";
 import { readValidatedJson } from "@/storage/validated-storage";
 import type { OnboardingCompletionStorage } from "./model";
 
-export const ONBOARDING_STORAGE_KEY = "@zentic:onboarding";
+export const ONBOARDING_STORAGE_KEY = "@zentlink:onboarding";
 
 const OnboardingRecordSchema = z.object({ completedAt: z.string() });
 

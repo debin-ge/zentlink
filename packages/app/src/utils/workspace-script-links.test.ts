@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { WorkspaceScriptPayload } from "@getzentic/protocol/messages";
+import type { WorkspaceScriptPayload } from "@getzentlink/protocol/messages";
 import type { ActiveConnection } from "@/runtime/host-runtime";
 import { resolveWorkspaceScriptLink } from "./workspace-script-links";
 
 const runningService: WorkspaceScriptPayload = {
   scriptName: "web",
   type: "service",
-  hostname: "web--feature--zentic.localhost",
+  hostname: "web--feature--zentlink.localhost",
   port: 3000,
-  localProxyUrl: "http://web--feature--zentic.localhost:6767",
+  localProxyUrl: "http://web--feature--zentlink.localhost:6767",
   publicProxyUrl: null,
-  proxyUrl: "http://web--feature--zentic.localhost:6767",
+  proxyUrl: "http://web--feature--zentlink.localhost:6767",
   lifecycle: "running",
   health: "healthy",
   exitCode: null,
@@ -25,20 +25,20 @@ function resolveLink(
 }
 
 describe("resolveWorkspaceScriptLink", () => {
-  it("defaults to the memorable Zentic URL locally and keeps direct as a fallback", () => {
+  it("defaults to the memorable Zentlink URL locally and keeps direct as a fallback", () => {
     expect(
       resolveLink({ type: "directTcp", endpoint: "localhost:6767", display: "localhost:6767" }),
     ).toEqual({
       primary: {
-        kind: "zentic",
-        label: "web--feature--zentic.localhost:6767",
-        url: "http://web--feature--zentic.localhost:6767",
+        kind: "zentlink",
+        label: "web--feature--zentlink.localhost:6767",
+        url: "http://web--feature--zentlink.localhost:6767",
       },
       targets: [
         {
-          kind: "zentic",
-          label: "web--feature--zentic.localhost:6767",
-          url: "http://web--feature--zentic.localhost:6767",
+          kind: "zentlink",
+          label: "web--feature--zentlink.localhost:6767",
+          url: "http://web--feature--zentlink.localhost:6767",
         },
         { kind: "direct", label: "localhost:3000", url: "http://localhost:3000" },
       ],
@@ -46,28 +46,28 @@ describe("resolveWorkspaceScriptLink", () => {
   });
 
   it("defaults to an explicitly configured reverse proxy", () => {
-    const publicUrl = "https://web--feature--zentic.services.example.com";
+    const publicUrl = "https://web--feature--zentlink.services.example.com";
     expect(
       resolveLink(
-        { type: "directSocket", endpoint: "/tmp/zentic.sock", display: "socket" },
+        { type: "directSocket", endpoint: "/tmp/zentlink.sock", display: "socket" },
         { ...runningService, publicProxyUrl: publicUrl, proxyUrl: publicUrl },
       ),
     ).toEqual({
       primary: {
         kind: "public",
-        label: "web--feature--zentic.services.example.com",
+        label: "web--feature--zentlink.services.example.com",
         url: publicUrl,
       },
       targets: [
         {
           kind: "public",
-          label: "web--feature--zentic.services.example.com",
+          label: "web--feature--zentlink.services.example.com",
           url: publicUrl,
         },
         {
-          kind: "zentic",
-          label: "web--feature--zentic.localhost:6767",
-          url: "http://web--feature--zentic.localhost:6767",
+          kind: "zentlink",
+          label: "web--feature--zentlink.localhost:6767",
+          url: "http://web--feature--zentlink.localhost:6767",
         },
         { kind: "direct", label: "localhost:3000", url: "http://localhost:3000" },
       ],
@@ -83,15 +83,15 @@ describe("resolveWorkspaceScriptLink", () => {
       }),
     ).toEqual({
       primary: {
-        kind: "zentic",
-        label: "web--feature--zentic.localhost:6767",
-        url: "http://web--feature--zentic.localhost:6767",
+        kind: "zentlink",
+        label: "web--feature--zentlink.localhost:6767",
+        url: "http://web--feature--zentlink.localhost:6767",
       },
       targets: [
         {
-          kind: "zentic",
-          label: "web--feature--zentic.localhost:6767",
-          url: "http://web--feature--zentic.localhost:6767",
+          kind: "zentlink",
+          label: "web--feature--zentlink.localhost:6767",
+          url: "http://web--feature--zentlink.localhost:6767",
         },
         {
           kind: "direct",
@@ -103,18 +103,18 @@ describe("resolveWorkspaceScriptLink", () => {
   });
 
   it("offers the reverse proxy and direct route over a direct network connection", () => {
-    const publicUrl = "https://web--feature--zentic.services.example.com";
+    const publicUrl = "https://web--feature--zentlink.services.example.com";
     expect(
       resolveLink(
         { type: "directTcp", endpoint: "mac-mini.tail123.ts.net:6767", display: "remote" },
         { ...runningService, publicProxyUrl: publicUrl, proxyUrl: publicUrl },
       ).targets,
     ).toEqual([
-      { kind: "public", label: "web--feature--zentic.services.example.com", url: publicUrl },
+      { kind: "public", label: "web--feature--zentlink.services.example.com", url: publicUrl },
       {
-        kind: "zentic",
-        label: "web--feature--zentic.localhost:6767",
-        url: "http://web--feature--zentic.localhost:6767",
+        kind: "zentlink",
+        label: "web--feature--zentlink.localhost:6767",
+        url: "http://web--feature--zentlink.localhost:6767",
       },
       {
         kind: "direct",
@@ -132,39 +132,39 @@ describe("resolveWorkspaceScriptLink", () => {
     };
     expect(resolveLink(relay)).toEqual({
       primary: {
-        kind: "zentic",
-        label: "web--feature--zentic.localhost:6767",
-        url: "http://web--feature--zentic.localhost:6767",
+        kind: "zentlink",
+        label: "web--feature--zentlink.localhost:6767",
+        url: "http://web--feature--zentlink.localhost:6767",
       },
       targets: [
         {
-          kind: "zentic",
-          label: "web--feature--zentic.localhost:6767",
-          url: "http://web--feature--zentic.localhost:6767",
+          kind: "zentlink",
+          label: "web--feature--zentlink.localhost:6767",
+          url: "http://web--feature--zentlink.localhost:6767",
         },
         { kind: "direct", label: "localhost:3000", url: "http://localhost:3000" },
       ],
     });
 
-    const publicUrl = "https://web--feature--zentic.services.example.com";
+    const publicUrl = "https://web--feature--zentlink.services.example.com";
     expect(
       resolveLink(relay, { ...runningService, publicProxyUrl: publicUrl, proxyUrl: publicUrl }),
     ).toEqual({
       primary: {
         kind: "public",
-        label: "web--feature--zentic.services.example.com",
+        label: "web--feature--zentlink.services.example.com",
         url: publicUrl,
       },
       targets: [
         {
           kind: "public",
-          label: "web--feature--zentic.services.example.com",
+          label: "web--feature--zentlink.services.example.com",
           url: publicUrl,
         },
         {
-          kind: "zentic",
-          label: "web--feature--zentic.localhost:6767",
-          url: "http://web--feature--zentic.localhost:6767",
+          kind: "zentlink",
+          label: "web--feature--zentlink.localhost:6767",
+          url: "http://web--feature--zentlink.localhost:6767",
         },
         { kind: "direct", label: "localhost:3000", url: "http://localhost:3000" },
       ],
@@ -174,11 +174,11 @@ describe("resolveWorkspaceScriptLink", () => {
   it("classifies proxyUrl from older daemons", () => {
     const { localProxyUrl: _local, publicProxyUrl: _public, ...legacyLocal } = runningService;
     expect(resolveLink(null, legacyLocal).targets.map((target) => target.kind)).toEqual([
-      "zentic",
+      "zentlink",
       "direct",
     ]);
 
-    const publicUrl = "https://web--feature--zentic.services.example.com";
+    const publicUrl = "https://web--feature--zentlink.services.example.com";
     expect(
       resolveLink(
         { type: "relay", endpoint: "relay.zentic.sh:443", display: "relay" },
@@ -186,7 +186,7 @@ describe("resolveWorkspaceScriptLink", () => {
       ).primary,
     ).toEqual({
       kind: "public",
-      label: "web--feature--zentic.services.example.com",
+      label: "web--feature--zentlink.services.example.com",
       url: publicUrl,
     });
   });

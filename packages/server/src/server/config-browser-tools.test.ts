@@ -7,13 +7,13 @@ import { loadConfig } from "./config.js";
 
 const roots: string[] = [];
 
-async function createZenticHome(config: unknown): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "zentic-config-browser-tools-"));
+async function createZentlinkHome(config: unknown): Promise<string> {
+  const root = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-browser-tools-"));
   roots.push(root);
-  const zenticHome = path.join(root, ".zentic");
-  await mkdir(zenticHome, { recursive: true });
-  await writeFile(path.join(zenticHome, "config.json"), JSON.stringify(config, null, 2));
-  return zenticHome;
+  const zentlinkHome = path.join(root, ".zentlink");
+  await mkdir(zentlinkHome, { recursive: true });
+  await writeFile(path.join(zentlinkHome, "config.json"), JSON.stringify(config, null, 2));
+  return zentlinkHome;
 }
 
 describe("daemon browser tools config", () => {
@@ -22,13 +22,13 @@ describe("daemon browser tools config", () => {
   });
 
   test("defaults browser tools off when config is absent", async () => {
-    const home = await createZenticHome({ version: 1 });
+    const home = await createZentlinkHome({ version: 1 });
 
     expect(loadConfig(home, { env: {} }).browserToolsEnabled).toBe(false);
   });
 
   test("loads browser tools opt-in from persisted daemon config", async () => {
-    const home = await createZenticHome({
+    const home = await createZentlinkHome({
       version: 1,
       daemon: { browserTools: { enabled: true } },
     });

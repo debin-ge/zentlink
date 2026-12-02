@@ -16,9 +16,9 @@ afterEach(() => {
 
 describe("desktop updater diagnostics", () => {
   it("collects the staged version and existing ShipIt evidence", () => {
-    testDirectory = mkdtempSync(path.join(tmpdir(), "zentic-updater-diagnostics-"));
-    const shipItDirectory = path.join(testDirectory, "sh.zentic.desktop.ShipIt");
-    const updateBundlePath = path.join(shipItDirectory, "update.test", "Zentic.app");
+    testDirectory = mkdtempSync(path.join(tmpdir(), "zentlink-updater-diagnostics-"));
+    const shipItDirectory = path.join(testDirectory, "sh.zentlink.desktop.ShipIt");
+    const updateBundlePath = path.join(shipItDirectory, "update.test", "Zentlink.app");
     mkdirSync(shipItDirectory, { recursive: true });
     writeFileSync(
       path.join(shipItDirectory, "ShipItState.plist"),
@@ -54,8 +54,8 @@ describe("desktop updater diagnostics", () => {
   });
 
   it("reports malformed ShipIt state without hiding other evidence", () => {
-    testDirectory = mkdtempSync(path.join(tmpdir(), "zentic-updater-diagnostics-"));
-    const shipItDirectory = path.join(testDirectory, "sh.zentic.desktop.ShipIt");
+    testDirectory = mkdtempSync(path.join(tmpdir(), "zentlink-updater-diagnostics-"));
+    const shipItDirectory = path.join(testDirectory, "sh.zentlink.desktop.ShipIt");
     mkdirSync(shipItDirectory, { recursive: true });
     writeFileSync(path.join(shipItDirectory, "ShipItState.plist"), "not JSON");
     writeFileSync(path.join(shipItDirectory, "ShipIt_stderr.log"), "installer evidence\n");
@@ -73,12 +73,14 @@ describe("desktop updater diagnostics", () => {
   });
 
   it("reports bundle version lookup failures", () => {
-    testDirectory = mkdtempSync(path.join(tmpdir(), "zentic-updater-diagnostics-"));
-    const shipItDirectory = path.join(testDirectory, "sh.zentic.desktop.ShipIt");
+    testDirectory = mkdtempSync(path.join(tmpdir(), "zentlink-updater-diagnostics-"));
+    const shipItDirectory = path.join(testDirectory, "sh.zentlink.desktop.ShipIt");
     mkdirSync(shipItDirectory, { recursive: true });
     writeFileSync(
       path.join(shipItDirectory, "ShipItState.plist"),
-      JSON.stringify({ updateBundleURL: pathToFileURL(path.join(shipItDirectory, "Zentic.app")) }),
+      JSON.stringify({
+        updateBundleURL: pathToFileURL(path.join(shipItDirectory, "Zentlink.app")),
+      }),
     );
 
     const diagnostics = collectDesktopUpdaterDiagnostics({
@@ -95,8 +97,8 @@ describe("desktop updater diagnostics", () => {
   });
 
   it("keeps readable ShipIt evidence when another file cannot be read", () => {
-    testDirectory = mkdtempSync(path.join(tmpdir(), "zentic-updater-diagnostics-"));
-    const shipItDirectory = path.join(testDirectory, "sh.zentic.desktop.ShipIt");
+    testDirectory = mkdtempSync(path.join(tmpdir(), "zentlink-updater-diagnostics-"));
+    const shipItDirectory = path.join(testDirectory, "sh.zentlink.desktop.ShipIt");
     mkdirSync(path.join(shipItDirectory, "ShipIt_stdout.log"), { recursive: true });
     writeFileSync(path.join(shipItDirectory, "ShipIt_stderr.log"), "installer evidence\n");
 

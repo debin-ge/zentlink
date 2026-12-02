@@ -104,15 +104,15 @@ export default function contribute(server) {
   composerMetadata: async ({ page }, provide) => {
     const client = await connectNewWorkspaceDaemonClient();
     const previous = await client.getDaemonConfig();
-    const directory = await mkdtemp(path.join(tmpdir(), "zentic-composer-metadata-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "zentlink-composer-metadata-"));
     try {
       await writeFile(
-        path.join(directory, "zentic-plugin.json"),
+        path.join(directory, "zentlink-plugin.json"),
         JSON.stringify({ id: "composer-metadata", requirements: pluginRequirements }),
       );
       await writeFile(
         path.join(directory, "index.client.tsx"),
-        `import { useComposer } from "@getzentic/plugin/client";
+        `import { useComposer } from "@getzentlink/plugin/client";
 
 function Holder() {
   globalThis.metadataComposer = useComposer();

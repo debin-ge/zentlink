@@ -3,8 +3,8 @@ import { expect, test } from "vitest";
 test("keeps daemon-client APIs out of the server public entry", async () => {
   const serverExports = await import("./exports.js");
 
-  expect(serverExports.createZenticDaemon).toBeTypeOf("function");
-  expect(serverExports.resolveZenticHome).toBeTypeOf("function");
+  expect(serverExports.createZentlinkDaemon).toBeTypeOf("function");
+  expect(serverExports.resolveZentlinkHome).toBeTypeOf("function");
 
   for (const name of [
     "DaemonClient",
@@ -23,8 +23,8 @@ test("keeps daemon-client APIs out of the server public entry", async () => {
 test.each([
   ["desktop daemon management", "../../../desktop/src/daemon/daemon-manager.ts"],
   ["supervisor", "../../scripts/supervisor-entrypoint.ts"],
-  ["daemon control", "@getzentic/server/daemon-control"],
-  ["configuration without the session admission resolver", "@getzentic/server/configuration"],
+  ["daemon control", "@getzentlink/server/daemon-control"],
+  ["configuration without the session admission resolver", "@getzentlink/server/configuration"],
 ])("%s does not load the daemon runtime or wire schemas", async (_name, entry) => {
   const inputs = await runtimeDependencies(entry);
   expect(inputs.filter((file) => /\/(?:bootstrap|messages)\.[jt]s$/.test(file))).toEqual([]);
@@ -60,7 +60,7 @@ async function runtimeDependencies(entry: string): Promise<string[]> {
         name: "external-vendors",
         setup(builder) {
           builder.onResolve({ filter: /^[^./]/ }, ({ path }) => {
-            if (!isAbsolute(path) && !path.startsWith("@getzentic/")) {
+            if (!isAbsolute(path) && !path.startsWith("@getzentlink/")) {
               return { path, external: true };
             }
           });

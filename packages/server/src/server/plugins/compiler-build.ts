@@ -1,7 +1,7 @@
-import { brandDocsUrl } from "@getzentic/protocol/brand-domains";
+import { brandDocsUrl } from "@getzentlink/protocol/brand-domains";
 import { stat } from "node:fs/promises";
 import { readPluginManifest } from "./manifest.js";
-import { assertPluginCompatibility } from "@getzentic/protocol/plugin-requirements";
+import { assertPluginCompatibility } from "@getzentlink/protocol/plugin-requirements";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import path from "node:path";
@@ -116,7 +116,7 @@ function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory:
   const boundaryResolution = {};
   const linkedDependencyRoots = new Set<string>();
   return {
-    name: `zentic-plugin-${target}-runtime-boundary`,
+    name: `zentlink-plugin-${target}-runtime-boundary`,
     setup(buildContext) {
       const checked = new Set<string>();
       const imports = createPluginImportReader(pluginDirectory);
@@ -196,7 +196,7 @@ function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory:
           // runtime imports still go through normal dependency resolution below.
           if (
             typeOnly &&
-            (specifier.startsWith("@getzentic/protocol/") ||
+            (specifier.startsWith("@getzentlink/protocol/") ||
               // COMPAT(paseoPlugins): added in v0.16.0-beta.2, remove after 2027-11-29.
               specifier.startsWith("@getpaseo/protocol/"))
           )
@@ -235,7 +235,7 @@ function createRuntimeBoundaryPlugin(target: PluginBuildTarget, pluginDirectory:
         if (specifierError) return specifierError;
         const lexicalError = lexicalBoundaryError(args.path, resolveDir, pluginDirectory, owner);
         if (lexicalError) return lexicalError;
-        // A Paseo SDK import compiles to a require of the matching Zentic host module.
+        // A Paseo SDK import compiles to a require of the matching Zentlink host module.
         const sdkSpecifier = canonicalPluginSdkSpecifier(args.path);
         if (sdkSpecifier !== args.path) return { path: sdkSpecifier, external: true };
         const resolution = await buildContext.resolve(args.path, {
@@ -291,15 +291,15 @@ function runtimeSpecifierError(
   target: PluginBuildTarget | "shared",
   importer: string,
 ): OnResolveResult | null {
-  // Paseo SDK imports are checked under the Zentic entry point they compile to.
+  // Paseo SDK imports are checked under the Zentlink entry point they compile to.
   const specifier = canonicalPluginSdkSpecifier(imported);
   let kind: string | null = null;
-  if (specifier === "@getzentic/plugin/client/host") kind = "host-private";
+  if (specifier === "@getzentlink/plugin/client/host") kind = "host-private";
   else if (
-    (specifier === "@getzentic/plugin" ||
-      specifier.startsWith("@getzentic/plugin/") ||
-      specifier === "@zentic/plugin" ||
-      specifier.startsWith("@zentic/plugin/")) &&
+    (specifier === "@getzentlink/plugin" ||
+      specifier.startsWith("@getzentlink/plugin/") ||
+      specifier === "@zentlink/plugin" ||
+      specifier.startsWith("@zentlink/plugin/")) &&
     !(PLUGIN_SDK_SPECIFIERS as readonly string[]).includes(specifier)
   )
     kind = "Unknown SDK";
@@ -442,7 +442,7 @@ async function resolveEntryPaths(directory: string): Promise<{
   const legacyEntry = await findEntry(directory, ["index.ts", "index.tsx"]);
   if (legacyEntry) {
     throw new Error(
-      `This plugin was made for an older version of Zentic and cannot run on Zentic v0.8. Ask its author to update it. Plugin authors can follow the migration guide: ${brandDocsUrl("plugins/migration")}`,
+      `This plugin was made for an older version of Zentlink and cannot run on Zentlink v0.8. Ask its author to update it. Plugin authors can follow the migration guide: ${brandDocsUrl("plugins/migration")}`,
     );
   }
   throw new Error(

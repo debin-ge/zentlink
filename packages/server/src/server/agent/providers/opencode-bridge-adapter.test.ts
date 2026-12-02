@@ -20,12 +20,12 @@ describe("OpenCode bridge adapter", () => {
   });
 
   test("shares the server and binds exact managed env per OpenCode session", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-opencode-adapter-"));
-    const bridge = new OpenCodeBridge({ zenticHome, logger: createTestLogger() });
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-opencode-adapter-"));
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger: createTestLogger() });
     await bridge.start();
     cleanups.push(async () => {
       await bridge.close();
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
     });
 
     const runtime = new TestOpenCodeHarness();
@@ -45,24 +45,24 @@ describe("OpenCode bridge adapter", () => {
       { provider: "opencode", cwd: "/workspace/one" },
       {
         agentId: "agent-one",
-        env: { ZENTIC_AGENT_ID: "agent-one", ZENTIC_AGENT_CWD: "/workspace/one" },
+        env: { ZENTLINK_AGENT_ID: "agent-one", ZENTLINK_AGENT_CWD: "/workspace/one" },
       },
     );
     const second = await client.createSession(
       { provider: "opencode", cwd: "/workspace/two" },
       {
         agentId: "agent-two",
-        env: { ZENTIC_AGENT_ID: "agent-two", ZENTIC_AGENT_CWD: "/workspace/two" },
+        env: { ZENTLINK_AGENT_ID: "agent-two", ZENTLINK_AGENT_CWD: "/workspace/two" },
       },
     );
 
-    expect(client.capabilities.supportsNativeZenticTools).toBe(true);
+    expect(client.capabilities.supportsNativeZentlinkTools).toBe(true);
     expect(runtime.acquisitions.map(({ kind }) => kind)).toEqual(["current", "current"]);
     await expect(readBridgeContext(bridge, "ses_first")).resolves.toEqual({
-      env: { ZENTIC_AGENT_ID: "agent-one", ZENTIC_AGENT_CWD: "/workspace/one" },
+      env: { ZENTLINK_AGENT_ID: "agent-one", ZENTLINK_AGENT_CWD: "/workspace/one" },
     });
     await expect(readBridgeContext(bridge, "ses_second")).resolves.toEqual({
-      env: { ZENTIC_AGENT_ID: "agent-two", ZENTIC_AGENT_CWD: "/workspace/two" },
+      env: { ZENTLINK_AGENT_ID: "agent-two", ZENTLINK_AGENT_CWD: "/workspace/two" },
     });
 
     await first.close();
@@ -72,12 +72,12 @@ describe("OpenCode bridge adapter", () => {
   });
 
   test("keeps process-scoped env and directory-scoped MCP on dedicated servers", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-opencode-adapter-"));
-    const bridge = new OpenCodeBridge({ zenticHome, logger: createTestLogger() });
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-opencode-adapter-"));
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger: createTestLogger() });
     await bridge.start();
     cleanups.push(async () => {
       await bridge.close();
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
     });
     const runtime = new TestOpenCodeHarness();
     const envClient = new TestOpenCodeClient();
@@ -94,7 +94,7 @@ describe("OpenCode bridge adapter", () => {
 
     const customEnv = await client.createSession(
       { provider: "opencode", cwd: "/workspace/one" },
-      { env: { ZENTIC_AGENT_ID: "one", CUSTOM_TOKEN: "secret" } },
+      { env: { ZENTLINK_AGENT_ID: "one", CUSTOM_TOKEN: "secret" } },
     );
     const customMcp = await client.createSession(
       {
@@ -102,15 +102,15 @@ describe("OpenCode bridge adapter", () => {
         cwd: "/workspace/two",
         mcpServers: { custom: { transport: "http", url: "http://127.0.0.1:9999/mcp" } },
       },
-      { env: { ZENTIC_AGENT_ID: "two" } },
+      { env: { ZENTLINK_AGENT_ID: "two" } },
     );
 
     expect(runtime.acquisitions.map(({ kind }) => kind)).toEqual(["dedicated", "dedicated"]);
     await expect(readBridgeContext(bridge, "ses_env")).resolves.toEqual({
-      env: { ZENTIC_AGENT_ID: "one", CUSTOM_TOKEN: "secret" },
+      env: { ZENTLINK_AGENT_ID: "one", CUSTOM_TOKEN: "secret" },
     });
     await expect(readBridgeContext(bridge, "ses_mcp")).resolves.toEqual({
-      env: { ZENTIC_AGENT_ID: "two" },
+      env: { ZENTLINK_AGENT_ID: "two" },
     });
     await customEnv.close();
     await customMcp.close();

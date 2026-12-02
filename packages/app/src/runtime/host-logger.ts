@@ -1,4 +1,4 @@
-import type { Logger } from "@getzentic/client/internal/daemon-client";
+import type { Logger } from "@getzentlink/client/internal/daemon-client";
 
 export function createHostLogger(
   readServerId: () => string | undefined,

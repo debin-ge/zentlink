@@ -4,13 +4,13 @@ import {
   TerminalStreamOpcode,
   encodeTerminalResizePayload,
   type TerminalStreamFrame,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 import { SessionDelivery } from "../server/session/owned-subscriptions/index.js";
 import type {
   SessionInboundMessage,
   SessionOutboundMessage,
   TerminalState,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import type pino from "pino";
 
 import { TerminalSessionController } from "./terminal-session-controller.js";

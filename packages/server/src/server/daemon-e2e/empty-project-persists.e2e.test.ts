@@ -6,11 +6,14 @@ import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 import { type PersistedProjectRecord } from "../workspace-registry.js";
 
 const cleanupPaths = new Set<string>();
-const cleanupDaemons = new Set<TestZenticDaemon>();
+const cleanupDaemons = new Set<TestZentlinkDaemon>();
 const cleanupClients = new Set<DaemonClient>();
 
 function restoreEnv(name: string, previous: string | undefined): void {
@@ -33,24 +36,26 @@ afterEach(async () => {
 });
 
 test("project.add creates a project without creating a workspace", async () => {
-  const previousSupervised = process.env.ZENTIC_SUPERVISED;
-  process.env.ZENTIC_SUPERVISED = "0";
+  const previousSupervised = process.env.ZENTLINK_SUPERVISED;
+  process.env.ZENTLINK_SUPERVISED = "0";
   try {
-    const repoRoot = realpathSync(mkdtempSync(path.join(os.tmpdir(), "zentic-add-project-repo-")));
-    const zenticHomeRoot = realpathSync(
-      mkdtempSync(path.join(os.tmpdir(), "zentic-add-project-home-")),
+    const repoRoot = realpathSync(
+      mkdtempSync(path.join(os.tmpdir(), "zentlink-add-project-repo-")),
+    );
+    const zentlinkHomeRoot = realpathSync(
+      mkdtempSync(path.join(os.tmpdir(), "zentlink-add-project-home-")),
     );
     cleanupPaths.add(repoRoot);
-    cleanupPaths.add(zenticHomeRoot);
+    cleanupPaths.add(zentlinkHomeRoot);
 
     execSync("git init -b main", { cwd: repoRoot, stdio: "pipe" });
-    execSync("git config user.email 'test@getzentic.dev'", { cwd: repoRoot, stdio: "pipe" });
-    execSync("git config user.name 'Zentic Test'", { cwd: repoRoot, stdio: "pipe" });
+    execSync("git config user.email 'test@getzentlink.dev'", { cwd: repoRoot, stdio: "pipe" });
+    execSync("git config user.name 'Zentlink Test'", { cwd: repoRoot, stdio: "pipe" });
     writeFileSync(path.join(repoRoot, "README.md"), "# repo\n", "utf8");
     execSync("git add README.md", { cwd: repoRoot, stdio: "pipe" });
     execSync("git -c commit.gpgSign=false commit -m 'initial'", { cwd: repoRoot, stdio: "pipe" });
 
-    const daemon = await createTestZenticDaemon({ zenticHomeRoot, cleanup: false });
+    const daemon = await createTestZentlinkDaemon({ zentlinkHomeRoot, cleanup: false });
     cleanupDaemons.add(daemon);
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     cleanupClients.add(client);
@@ -78,34 +83,34 @@ test("project.add creates a project without creating a workspace", async () => {
       }),
     ]);
   } finally {
-    restoreEnv("ZENTIC_SUPERVISED", previousSupervised);
+    restoreEnv("ZENTLINK_SUPERVISED", previousSupervised);
   }
 }, 30_000);
 
 test("archiving the last workspace leaves the project parent with no workspaces", async () => {
-  const previousSupervised = process.env.ZENTIC_SUPERVISED;
-  process.env.ZENTIC_SUPERVISED = "0";
+  const previousSupervised = process.env.ZENTLINK_SUPERVISED;
+  process.env.ZENTLINK_SUPERVISED = "0";
   try {
     const repoRoot = realpathSync(
-      mkdtempSync(path.join(os.tmpdir(), "zentic-empty-project-repo-")),
+      mkdtempSync(path.join(os.tmpdir(), "zentlink-empty-project-repo-")),
     );
-    const zenticHomeRoot = realpathSync(
-      mkdtempSync(path.join(os.tmpdir(), "zentic-empty-project-home-")),
+    const zentlinkHomeRoot = realpathSync(
+      mkdtempSync(path.join(os.tmpdir(), "zentlink-empty-project-home-")),
     );
     cleanupPaths.add(repoRoot);
-    cleanupPaths.add(zenticHomeRoot);
+    cleanupPaths.add(zentlinkHomeRoot);
 
     execSync("git init -b main", { cwd: repoRoot, stdio: "pipe" });
-    execSync("git config user.email 'test@getzentic.dev'", { cwd: repoRoot, stdio: "pipe" });
-    execSync("git config user.name 'Zentic Test'", { cwd: repoRoot, stdio: "pipe" });
+    execSync("git config user.email 'test@getzentlink.dev'", { cwd: repoRoot, stdio: "pipe" });
+    execSync("git config user.name 'Zentlink Test'", { cwd: repoRoot, stdio: "pipe" });
     writeFileSync(path.join(repoRoot, "README.md"), "# repo\n", "utf8");
     execSync("git add README.md", { cwd: repoRoot, stdio: "pipe" });
     execSync("git -c commit.gpgSign=false commit -m 'initial'", { cwd: repoRoot, stdio: "pipe" });
 
-    const zenticHome = path.join(zenticHomeRoot, ".zentic");
-    const projectsPath = path.join(zenticHome, "projects", "projects.json");
+    const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+    const projectsPath = path.join(zentlinkHome, "projects", "projects.json");
 
-    const daemon = await createTestZenticDaemon({ zenticHomeRoot, cleanup: false });
+    const daemon = await createTestZentlinkDaemon({ zentlinkHomeRoot, cleanup: false });
     cleanupDaemons.add(daemon);
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     cleanupClients.add(client);
@@ -139,6 +144,6 @@ test("archiving the last workspace leaves the project parent with no workspaces"
       persistedProjects.find((project) => project.projectId === projectId)?.archivedAt,
     ).toBeNull();
   } finally {
-    restoreEnv("ZENTIC_SUPERVISED", previousSupervised);
+    restoreEnv("ZENTLINK_SUPERVISED", previousSupervised);
   }
 }, 30_000);

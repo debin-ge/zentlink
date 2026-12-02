@@ -3,7 +3,7 @@
 //   npx tsx assets/store-screenshots/demo/stage.mts
 //
 // Starts an in-process daemon on DEMO_PORT (default 7791) with scripted Claude
-// Code and Codex clients, adds a local clone of this repository as the `zentic`
+// Code and Codex clients, adds a local clone of this repository as the `zentlink`
 // project, cuts real worktrees, applies a real change to the hero worktree, and
 // opens a terminal there. Leave it running while you capture.
 import { execFileSync, execSync } from "node:child_process";
@@ -11,7 +11,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createTestZenticDaemon } from "../../../packages/server/src/server/test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../../../packages/server/src/server/test-utils/zentlink-daemon.js";
 import { DaemonClient } from "../../../packages/server/src/server/test-utils/daemon-client.js";
 import { type AgentScript, ScriptedAgentClient } from "./scripted-agents.mjs";
 
@@ -40,16 +40,16 @@ function run(cwd: string, command: string): string {
 async function prepareRepos(): Promise<void> {
   // A fresh clone each run: worktrees from an earlier run stay registered in it.
   // Worktree setup (npm ci, builds) is dropped so new worktrees open instantly.
-  const zentic = path.join(codeRoot, "zentic");
-  await rm(zentic, { recursive: true, force: true });
+  const zentlink = path.join(codeRoot, "zentlink");
+  await rm(zentlink, { recursive: true, force: true });
   await mkdir(codeRoot, { recursive: true });
-  execFileSync("git", ["clone", "-q", "--local", repoRoot, zentic]);
-  git(zentic, "checkout", "-q", "-B", "main");
-  git(zentic, "remote", "remove", "origin");
-  const config = JSON.parse(await readFile(path.join(zentic, "zentic.json"), "utf8"));
+  execFileSync("git", ["clone", "-q", "--local", repoRoot, zentlink]);
+  git(zentlink, "checkout", "-q", "-B", "main");
+  git(zentlink, "remote", "remove", "origin");
+  const config = JSON.parse(await readFile(path.join(zentlink, "zentlink.json"), "utf8"));
   delete config.worktree;
-  await writeFile(path.join(zentic, "zentic.json"), `${JSON.stringify(config, null, 2)}\n`);
-  git(zentic, "commit", "-qam", "chore: skip worktree setup in demo");
+  await writeFile(path.join(zentlink, "zentlink.json"), `${JSON.stringify(config, null, 2)}\n`);
+  git(zentlink, "commit", "-qam", "chore: skip worktree setup in demo");
   const dotfiles = path.join(codeRoot, "dotfiles");
   if (!existsSync(dotfiles)) {
     await mkdir(dotfiles, { recursive: true });
@@ -67,14 +67,14 @@ async function main(): Promise<void> {
   await rm(home, { recursive: true, force: true });
   await mkdir(home, { recursive: true });
 
-  const daemon = await createTestZenticDaemon({
+  const daemon = await createTestZentlinkDaemon({
     agentClients: {
       claude: new ScriptedAgentClient("claude", claudeScripts),
       codex: new ScriptedAgentClient("codex", codexScripts),
     },
     listen: "127.0.0.1",
     listenPort: port,
-    zenticHomeRoot: home,
+    zentlinkHomeRoot: home,
     mcpEnabled: false,
     cleanup: false,
     pluginsEnabled: true,
@@ -89,16 +89,16 @@ async function main(): Promise<void> {
   await client.connect();
   await client.fetchAgents({ subscribe: {} });
 
-  const zentic = await client.addProject(path.join(codeRoot, "zentic"));
+  const zentlink = await client.addProject(path.join(codeRoot, "zentlink"));
   const dotfiles = await client.addProject(path.join(codeRoot, "dotfiles"));
-  const zenticProjectId = zentic.project!.projectId;
+  const zentlinkProjectId = zentlink.project!.projectId;
 
   async function worktree(title: string, branchName: string) {
     const result = await client.createWorkspace({
       title,
       source: {
         kind: "worktree",
-        projectId: zenticProjectId,
+        projectId: zentlinkProjectId,
         action: "branch-off",
         baseBranch: "main",
         branchName,
@@ -305,7 +305,7 @@ async function main(): Promise<void> {
           name: "Bash",
           detail: {
             type: "shell",
-            command: "npm run test --workspace=@getzentic/app -- i18n",
+            command: "npm run test --workspace=@getzentlink/app -- i18n",
             output: "Test Files  3 passed (3)\n     Tests  41 passed (41)\n",
             exitCode: 0,
           },
@@ -371,8 +371,8 @@ async function main(): Promise<void> {
           name: "Write",
           detail: {
             type: "write",
-            filePath: "plugins/preview-deploys/zentic-plugin.json",
-            content: pluginSource("zentic-plugin.json"),
+            filePath: "plugins/preview-deploys/zentlink-plugin.json",
+            content: pluginSource("zentlink-plugin.json"),
           },
         },
         {
@@ -389,7 +389,7 @@ async function main(): Promise<void> {
           name: "Bash",
           detail: {
             type: "shell",
-            command: "zentic plugin install ./plugins/preview-deploys",
+            command: "zentlink plugin install ./plugins/preview-deploys",
             output: "Installed preview-deploys\n",
             exitCode: 0,
           },
@@ -531,11 +531,11 @@ async function main(): Promise<void> {
     }
   }
 
-  console.log(`READY port=${daemon.port} home=${daemon.zenticHome}`);
+  console.log(`READY port=${daemon.port} home=${daemon.zentlinkHome}`);
   await writeFile(
     path.join(demoRoot, "state.json"),
     JSON.stringify(
-      { port: daemon.port, home: daemon.zenticHome, hero: { workspaceId: jitter.id, cwd } },
+      { port: daemon.port, home: daemon.zentlinkHome, hero: { workspaceId: jitter.id, cwd } },
       null,
       2,
     ),

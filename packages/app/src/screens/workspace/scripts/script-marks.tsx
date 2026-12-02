@@ -44,13 +44,13 @@ export function routeLabelKey(
   kind: WorkspaceScriptLinkKind,
 ):
   | "workspace.scripts.routes.public"
-  | "workspace.scripts.routes.zentic"
+  | "workspace.scripts.routes.zentlink"
   | "workspace.scripts.routes.direct" {
   switch (kind) {
     case "public":
       return "workspace.scripts.routes.public";
-    case "zentic":
-      return "workspace.scripts.routes.zentic";
+    case "zentlink":
+      return "workspace.scripts.routes.zentlink";
     case "direct":
       return "workspace.scripts.routes.direct";
   }

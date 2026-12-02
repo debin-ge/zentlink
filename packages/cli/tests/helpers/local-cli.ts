@@ -3,12 +3,12 @@ import { join } from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 
-const cliHome = mkdtempSync(join(tmpdir(), "zentic-test-cli-os-home-"));
+const cliHome = mkdtempSync(join(tmpdir(), "zentlink-test-cli-os-home-"));
 process.once("exit", () => rmSync(cliHome, { recursive: true, force: true }));
 
 const CLI_ENTRY = join(import.meta.dirname, "..", "..", "dist", "index.js");
 
-export function runLocalZentic(
+export function runLocalZentlink(
   args: string[],
   env: NodeJS.ProcessEnv = {},
   cwd = process.cwd(),
@@ -18,7 +18,7 @@ export function runLocalZentic(
     cwd,
     env: {
       ...Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTIC_")),
+        Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTLINK_")),
       ),
       ...env,
       HOME: cliHome,

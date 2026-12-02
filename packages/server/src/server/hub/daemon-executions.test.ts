@@ -35,7 +35,7 @@ test("sequential replay after reconstruction keeps one durable owned agent", asy
   expect(reconstructed.durableAgentCount).toBe(1);
 });
 
-test("Hub MCP configuration reaches the provider alongside Zentic MCP without entering snapshots", async () => {
+test("Hub MCP configuration reaches the provider alongside Zentlink MCP without entering snapshots", async () => {
   const hub = await HubRelationshipHarness.startWithAgentMcp();
   await hub.beginConnect().result;
   hub.connectLatestSocket();
@@ -65,7 +65,7 @@ test("Hub MCP configuration reaches the provider alongside Zentic MCP without en
     payload: { success: true, agent: { provider: "codex" }, error: null },
   });
   expect(hub.latestProviderCreateConfig()?.mcpServers).toMatchObject({
-    zentic: { type: "http" },
+    zentlink: { type: "http" },
     hub: {
       type: "http",
       url: "https://hub.test/mcp/executions/mcp-execution",
@@ -179,11 +179,11 @@ test("Hub returns path-specific feedback thrown by the provider", async () => {
   });
 });
 
-test("new Hub executions cannot override the daemon-owned Zentic MCP server", async () => {
+test("new Hub executions cannot override the daemon-owned Zentlink MCP server", async () => {
   const hub = await launchRelationship();
   hub.beginOwnedCreate("reserved-mcp-create", "reserved-mcp-execution", {
     mcpServers: {
-      zentic: { type: "http", url: "https://hub.test/replace-zentic" },
+      zentlink: { type: "http", url: "https://hub.test/replace-zentlink" },
     },
   });
 
@@ -203,7 +203,7 @@ test("new Hub executions cannot override the daemon-owned Zentic MCP server", as
   expect(await hub.durableOwnedAgentIds()).toEqual([]);
 });
 
-test("reserved Zentic MCP input does not invalidate replay of an owned execution", async () => {
+test("reserved Zentlink MCP input does not invalidate replay of an owned execution", async () => {
   const hub = await launchRelationship();
   hub.beginOwnedCreate("original-create", "replayed-execution");
   const original = await hub.ownedCreateResult("original-create");
@@ -215,7 +215,7 @@ test("reserved Zentic MCP input does not invalidate replay of an owned execution
 
   hub.beginOwnedCreate("replay-create", "replayed-execution", {
     mcpServers: {
-      zentic: { type: "http", url: "https://hub.test/replace-zentic" },
+      zentlink: { type: "http", url: "https://hub.test/replace-zentlink" },
     },
   });
   const replay = await hub.ownedCreateResult("replay-create");

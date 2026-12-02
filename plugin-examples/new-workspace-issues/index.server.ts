@@ -1,4 +1,4 @@
-import type { PluginServerContext } from "@getzentic/plugin/server";
+import type { PluginServerContext } from "@getzentlink/plugin/server";
 import { searchIssues } from "./server/issues";
 import { searchIssuesRpc } from "./shared/issues";
 

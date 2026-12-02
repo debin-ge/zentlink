@@ -1,4 +1,4 @@
-import type { PluginClientContext } from "@getzentic/plugin/client";
+import type { PluginClientContext } from "@getzentlink/plugin/client";
 import { IssueField } from "./client/issue-field";
 
 export default function contribute(client: PluginClientContext) {

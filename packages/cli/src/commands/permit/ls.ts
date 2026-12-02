@@ -1,6 +1,6 @@
 import type { Command } from "commander";
-import type { AgentPermissionRequest } from "@getzentic/protocol/agent-types";
-import type { AgentSnapshotPayload } from "@getzentic/protocol/messages";
+import type { AgentPermissionRequest } from "@getzentlink/protocol/agent-types";
+import type { AgentSnapshotPayload } from "@getzentlink/protocol/messages";
 import { connectToDaemon } from "../../utils/client.js";
 import type { CommandOptions, ListResult, OutputSchema, CommandError } from "../../output/index.js";
 

@@ -10,10 +10,10 @@ import { StyleSheet } from "react-native-unistyles";
 import type { ITheme } from "@xterm/xterm";
 
 import {
-  ZenticTerminalView,
-  type ZenticTerminalCellMetrics,
-  type ZenticTerminalTheme,
-} from "../../../modules/zentic-terminal";
+  ZentlinkTerminalView,
+  type ZentlinkTerminalCellMetrics,
+  type ZentlinkTerminalTheme,
+} from "../../../modules/zentlink-terminal";
 import {
   createTerminalCellStyleResolver,
   DEFAULT_TERMINAL_THEME,
@@ -72,7 +72,7 @@ export function TerminalGridView({
     [fontFamily],
   );
   const resolver = useMemo(() => createTerminalCellStyleResolver(xtermTheme), [xtermTheme]);
-  const theme = useMemo<ZenticTerminalTheme>(
+  const theme = useMemo<ZentlinkTerminalTheme>(
     () => ({
       background: resolver.backgroundColor,
       cursor: resolver.cursorColor,
@@ -87,7 +87,7 @@ export function TerminalGridView({
   );
 
   const handleCellMetrics = useCallback(
-    (metrics: ZenticTerminalCellMetrics) => {
+    (metrics: ZentlinkTerminalCellMetrics) => {
       const changedMetrics = resolveTerminalGridMetricsMeasurement(
         measuredMetricsRef.current,
         metrics,
@@ -109,7 +109,7 @@ export function TerminalGridView({
 
   return (
     <View onLayout={handleContainerLayout} pointerEvents="none" style={[styles.root, style]}>
-      <ZenticTerminalView
+      <ZentlinkTerminalView
         frame={frame}
         theme={theme}
         fontFamily={resolvedFontFamily}

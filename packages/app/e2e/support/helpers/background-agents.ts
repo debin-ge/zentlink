@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { PARENT_AGENT_ID_LABEL } from "@getzentic/protocol/agent-labels";
+import { PARENT_AGENT_ID_LABEL } from "@getzentlink/protocol/agent-labels";
 import type { SeededWorkspace } from "./seed-client";
 
 /**

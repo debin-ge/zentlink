@@ -15,7 +15,7 @@ import {
   type UsageBalance,
   type UsageScope,
   type UsageWindow,
-} from "@getzentic/plugin/server/usage";
+} from "@getzentlink/plugin/server/usage";
 
 const ApiNumberSchema = z.coerce.number().finite();
 const ApiNullableNumberSchema = z.preprocess(

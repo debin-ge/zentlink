@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type {
   AgentForkContextOptions,
   DaemonClient,
-} from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/client/internal/daemon-client";
 import type { WorkspaceComposerAttachment } from "@/attachments/types";
 import type { AssistantForkTarget } from "@/components/assistant-fork-menu";
 import type { ToastApi } from "@/components/toast-host";

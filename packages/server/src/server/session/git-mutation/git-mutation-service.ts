@@ -1,5 +1,5 @@
 import type pino from "pino";
-import { getErrorMessage } from "@getzentic/protocol/error-utils";
+import { getErrorMessage } from "@getzentlink/protocol/error-utils";
 import {
   checkoutResolvedBranch,
   type CheckoutExistingBranchResult,

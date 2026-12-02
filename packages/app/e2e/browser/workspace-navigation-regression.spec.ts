@@ -207,7 +207,7 @@ test.describe("Workspace navigation regression", () => {
 
     await page.evaluate((data) => {
       globalThis.dispatchEvent(
-        new CustomEvent("zentic:web-notification-click", {
+        new CustomEvent("zentlink:web-notification-click", {
           detail: { data: { ...data, reason: "finished" } },
           cancelable: true,
         }),
@@ -393,7 +393,7 @@ test.describe("Workspace navigation regression", () => {
       await ws.close({ code: 1008, reason: "Blocked cold offline workspace route test." });
     });
 
-    await page.goto(buildHostWorkspaceRoute(serverId, "/tmp/zentic-missing-workspace"));
+    await page.goto(buildHostWorkspaceRoute(serverId, "/tmp/zentlink-missing-workspace"));
 
     await expectHostConnectingOrOffline(page);
     await expectMenuButtonVisible(page);
@@ -532,7 +532,7 @@ test.describe("Workspace navigation regression", () => {
       await page.evaluate(
         ({ agentId, serverId: targetServerId, workspaceId }) => {
           globalThis.dispatchEvent(
-            new CustomEvent("zentic:web-notification-click", {
+            new CustomEvent("zentlink:web-notification-click", {
               detail: {
                 data: {
                   serverId: targetServerId,

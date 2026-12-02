@@ -1,10 +1,10 @@
 import { z } from "zod";
-import type { AgentAttachment } from "@getzentic/protocol/messages";
+import type { AgentAttachment } from "@getzentlink/protocol/messages";
 import {
   PluginAttachmentItemSchema,
   type PluginAttachmentItem,
   type PluginSerializableIcon,
-} from "@getzentic/plugin";
+} from "@getzentlink/plugin";
 import type { UserComposerAttachment } from "@/attachments/types";
 
 export const PluginResourceComposerAttachmentSchema = z.object({

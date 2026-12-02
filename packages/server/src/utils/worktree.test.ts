@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   createWorktree as createWorktreePrimitive,
   deriveWorktreeProjectHash,
-  deleteZenticWorktree,
-  isZenticOwnedWorktreeCwd,
+  deleteZentlinkWorktree,
+  isZentlinkOwnedWorktreeCwd,
   mapWorkspaceCwdToWorktree,
   runWorktreeTeardownCommands,
   slugify,
@@ -33,7 +33,7 @@ interface LegacyCreateWorktreeTestOptions {
   baseBranch: string;
   worktreeSlug: string;
 
-  zenticHome?: string;
+  zentlinkHome?: string;
 }
 
 function createLegacyWorktreeForTest(
@@ -52,7 +52,7 @@ function createLegacyWorktreeForTest(
       branchName: options.branchName,
     },
 
-    zenticHome: options.zenticHome,
+    zentlinkHome: options.zentlinkHome,
   });
 }
 
@@ -71,15 +71,15 @@ async function startSilentRemote(): Promise<{ url: string; close: () => Promise<
   };
 }
 
-describe("zentic worktree manager", () => {
+describe("zentlink worktree manager", () => {
   let tempDir: string;
   let repoDir: string;
-  let zenticHome: string;
+  let zentlinkHome: string;
 
   beforeEach(() => {
     tempDir = realpathSync(mkdtempSync(join(tmpdir(), "worktree-manager-test-")));
     repoDir = join(tempDir, "test-repo");
-    zenticHome = join(tempDir, "zentic-home");
+    zentlinkHome = join(tempDir, "zentlink-home");
 
     mkdirSync(repoDir, { recursive: true });
     execFileSync("git", ["init", "-b", "main"], { cwd: repoDir });
@@ -131,7 +131,7 @@ describe("zentic worktree manager", () => {
 
       const result = await createWorktreePrimitive({
         cwd: repoDir,
-        zenticHome,
+        zentlinkHome,
         worktreeSlug: "fork-review",
 
         source: {
@@ -154,13 +154,13 @@ describe("zentic worktree manager", () => {
     },
   );
 
-  it("treats a worktree as zentic-owned even when its .git admin is missing", async () => {
+  it("treats a worktree as zentlink-owned even when its .git admin is missing", async () => {
     const created = await createLegacyWorktreeForTest({
       branchName: "orphan-admin-branch",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "orphan-admin",
-      zenticHome,
+      zentlinkHome,
     });
 
     // Simulate a previous archive attempt that removed git's admin dir but left
@@ -171,7 +171,7 @@ describe("zentic worktree manager", () => {
     });
     expect(existsSync(created.worktreePath)).toBe(true);
 
-    const ownership = await isZenticOwnedWorktreeCwd(created.worktreePath, { zenticHome });
+    const ownership = await isZentlinkOwnedWorktreeCwd(created.worktreePath, { zentlinkHome });
     expect(ownership).toMatchObject({ allowed: true, worktreePath: created.worktreePath });
     // Windows may report the same root through native 8.3 and JS long spellings.
     const nativeWorktreePath = realpathSync.native(created.worktreePath);
@@ -182,18 +182,18 @@ describe("zentic worktree manager", () => {
       }),
     ).resolves.toEqual([]);
     await expect(
-      isZenticOwnedWorktreeCwd(join(created.worktreePath, "packages", "app"), { zenticHome }),
+      isZentlinkOwnedWorktreeCwd(join(created.worktreePath, "packages", "app"), { zentlinkHome }),
     ).resolves.toMatchObject({
       allowed: true,
       worktreePath: created.worktreePath,
     });
   });
 
-  it("rejects paths that are not under the zentic worktrees root", async () => {
-    const outsidePath = join(tempDir, "outside-zentic-home");
+  it("rejects paths that are not under the zentlink worktrees root", async () => {
+    const outsidePath = join(tempDir, "outside-zentlink-home");
     mkdirSync(outsidePath, { recursive: true });
 
-    const ownership = await isZenticOwnedWorktreeCwd(outsidePath, { zenticHome });
+    const ownership = await isZentlinkOwnedWorktreeCwd(outsidePath, { zentlinkHome });
 
     expect(ownership.allowed).toBe(false);
   });
@@ -204,10 +204,10 @@ describe("zentic worktree manager", () => {
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "placement-root",
-      zenticHome,
+      zentlinkHome,
     });
 
-    const ownership = await isZenticOwnedWorktreeCwd(created.worktreePath, { zenticHome });
+    const ownership = await isZentlinkOwnedWorktreeCwd(created.worktreePath, { zentlinkHome });
 
     expect(ownership.allowed).toBe(true);
     expect(createRealpathAwarePathMatcher(repoDir)(ownership.repoRoot ?? "")).toBe(true);
@@ -266,14 +266,18 @@ describe("zentic worktree manager", () => {
 
   it("rejects the worktrees root itself and the per-repo hash dir", async () => {
     const projectHash = await deriveWorktreeProjectHash(repoDir);
-    const worktreesRoot = join(zenticHome, "worktrees");
+    const worktreesRoot = join(zentlinkHome, "worktrees");
     const projectHashDir = join(worktreesRoot, projectHash);
     mkdirSync(projectHashDir, { recursive: true });
 
-    await expect(isZenticOwnedWorktreeCwd(worktreesRoot, { zenticHome })).resolves.toMatchObject({
+    await expect(
+      isZentlinkOwnedWorktreeCwd(worktreesRoot, { zentlinkHome }),
+    ).resolves.toMatchObject({
       allowed: false,
     });
-    await expect(isZenticOwnedWorktreeCwd(projectHashDir, { zenticHome })).resolves.toMatchObject({
+    await expect(
+      isZentlinkOwnedWorktreeCwd(projectHashDir, { zentlinkHome }),
+    ).resolves.toMatchObject({
       allowed: false,
     });
   });
@@ -284,7 +288,7 @@ describe("zentic worktree manager", () => {
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "orphan-delete",
-      zenticHome,
+      zentlinkHome,
     });
 
     rmSync(join(repoDir, ".git", "worktrees", "orphan-delete"), {
@@ -293,10 +297,10 @@ describe("zentic worktree manager", () => {
     });
     expect(existsSync(created.worktreePath)).toBe(true);
 
-    await deleteZenticWorktree({
+    await deleteZentlinkWorktree({
       cwd: repoDir,
       worktreePath: created.worktreePath,
-      zenticHome,
+      zentlinkHome,
     });
 
     expect(existsSync(created.worktreePath)).toBe(false);
@@ -308,12 +312,12 @@ describe("zentic worktree manager", () => {
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "identity-delete",
-      zenticHome,
+      zentlinkHome,
     });
-    await deleteZenticWorktree({
+    await deleteZentlinkWorktree({
       cwd: realpathSync.native(repoDir),
       worktreePath: created.worktreePath,
-      zenticHome,
+      zentlinkHome,
     });
     expect(existsSync(created.worktreePath)).toBe(false);
   });
@@ -324,19 +328,19 @@ describe("zentic worktree manager", () => {
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "idempotent-delete",
-      zenticHome,
+      zentlinkHome,
     });
 
-    await deleteZenticWorktree({
+    await deleteZentlinkWorktree({
       cwd: repoDir,
       worktreePath: created.worktreePath,
-      zenticHome,
+      zentlinkHome,
     });
     expect(existsSync(created.worktreePath)).toBe(false);
 
     // Second call — nothing left on disk and no admin entry — must not throw.
     await expect(
-      deleteZenticWorktree({ cwd: repoDir, worktreePath: created.worktreePath, zenticHome }),
+      deleteZentlinkWorktree({ cwd: repoDir, worktreePath: created.worktreePath, zentlinkHome }),
     ).resolves.toBeUndefined();
   });
 
@@ -346,20 +350,20 @@ describe("zentic worktree manager", () => {
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "no-cwd",
-      zenticHome,
+      zentlinkHome,
     });
 
-    const ownership = await isZenticOwnedWorktreeCwd(created.worktreePath, { zenticHome });
+    const ownership = await isZentlinkOwnedWorktreeCwd(created.worktreePath, { zentlinkHome });
     expect(ownership.allowed).toBe(true);
     expect(ownership.worktreeRoot).toBeTruthy();
 
     // Simulate the handler path when git has forgotten about the worktree:
     // caller forwards the path-derived worktreesRoot from the ownership check.
-    await deleteZenticWorktree({
+    await deleteZentlinkWorktree({
       cwd: null,
       worktreePath: created.worktreePath,
       worktreesRoot: ownership.worktreeRoot,
-      zenticHome,
+      zentlinkHome,
     });
 
     expect(existsSync(created.worktreePath)).toBe(false);
@@ -400,7 +404,7 @@ describe("zentic worktree manager", () => {
         cwd: repoDir,
         baseBranch: "origin/main",
         worktreeSlug: "from-remote-tip",
-        zenticHome,
+        zentlinkHome,
       });
 
       expect(git(["rev-parse", "HEAD"], created.worktreePath)).toBe(remoteTip);
@@ -415,7 +419,7 @@ describe("zentic worktree manager", () => {
         cwd: repoDir,
         baseBranch: "refs/remotes/team/upstream/main",
         worktreeSlug: "from-upstream-tip",
-        zenticHome,
+        zentlinkHome,
       });
 
       expect(git(["rev-parse", "HEAD"], created.worktreePath)).toBe(remoteTip);
@@ -431,7 +435,7 @@ describe("zentic worktree manager", () => {
         cwd: repoDir,
         baseBranch: "origin/main",
         worktreeSlug: "from-cached-ref",
-        zenticHome,
+        zentlinkHome,
       });
 
       expect(git(["rev-parse", "HEAD"], created.worktreePath)).toBe(cachedTip);
@@ -450,7 +454,7 @@ describe("zentic worktree manager", () => {
           cwd: repoDir,
           baseBranch: "origin/main",
           worktreeSlug: "from-silent-remote",
-          zenticHome,
+          zentlinkHome,
         });
 
         // Clients give up on a create request after 60s, so the fallback has to land well before.

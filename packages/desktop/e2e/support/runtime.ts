@@ -29,28 +29,29 @@ export interface RealDaemonState {
 
 /**
  * Reads live state from the running E2E test daemon: version from the HTTP
- * status endpoint, PID from the zentic.pid lock file, log path from the
- * E2E_ZENTIC_HOME directory. Call this in Node test code (not in the browser).
+ * status endpoint, PID from the zentlink.pid lock file, log path from the
+ * E2E_ZENTLINK_HOME directory. Call this in Node test code (not in the browser).
  */
 export async function loadRealDaemonState(): Promise<RealDaemonState> {
   const port = getE2EDaemonPort();
-  const zenticHome = process.env.E2E_ZENTIC_HOME;
-  if (!zenticHome) throw new Error("E2E_ZENTIC_HOME not set — the worker fixture must run first");
+  const zentlinkHome = process.env.E2E_ZENTLINK_HOME;
+  if (!zentlinkHome)
+    throw new Error("E2E_ZENTLINK_HOME not set — the worker fixture must run first");
 
   const resp = await fetch(`http://127.0.0.1:${port}/api/status`);
   const data: DaemonApiStatus = await resp.json();
 
   let pid: number | null = null;
   try {
-    const raw = readFileSync(`${zenticHome}/zentic.pid`, "utf8");
+    const raw = readFileSync(`${zentlinkHome}/zentlink.pid`, "utf8");
     const pidContent: PidFileContent = JSON.parse(raw);
     pid = pidContent.pid ?? null;
   } catch (err) {
     // PID file may not be present yet on a very fresh daemon start
-    console.warn("[desktop-updates] zentic.pid not found:", err);
+    console.warn("[desktop-updates] zentlink.pid not found:", err);
   }
 
-  return { version: data.version, pid, logPath: `${zenticHome}/daemon.log` };
+  return { version: data.version, pid, logPath: `${zentlinkHome}/daemon.log` };
 }
 
 export interface DesktopRuntimeConfig {
@@ -116,7 +117,7 @@ declare global {
 }
 
 /**
- * Injects window.zenticDesktop before app load so all Electron-gated code
+ * Injects window.zentlinkDesktop before app load so all Electron-gated code
  * activates. The update-check IPC is mocked at the boundary so the real
  * auto-updater never fires. Daemon start/stop commands are stateful: the mock
  * tracks running state and assigns a fresh PID on each start, letting tests
@@ -312,7 +313,7 @@ export async function installDesktopRuntime(
     }
 
     window.__capturedDialogOpenCalls = [];
-    (window as unknown as { zenticDesktop: unknown }).zenticDesktop = desktopBridge;
+    (window as unknown as { zentlinkDesktop: unknown }).zentlinkDesktop = desktopBridge;
   }, config);
 }
 

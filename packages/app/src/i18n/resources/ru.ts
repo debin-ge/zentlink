@@ -820,7 +820,7 @@ export const ru: TranslationResources = {
       },
       routes: {
         public: "Обратный прокси",
-        zentic: "Запоминающийся адрес",
+        zentlink: "Запоминающийся адрес",
         direct: "Прямой адрес",
       },
       states: {
@@ -938,7 +938,7 @@ export const ru: TranslationResources = {
           updateCurrent: "Обновление недоступно: эта ветка уже синхронизирована с {{baseRef}}.",
           mergePrNoGithub: "Слияние PR сейчас недоступно: GitHub не подключён.",
           archiveNotWorktree:
-            "Архивирование недоступно: это рабочее пространство не было создано как worktree Zentic.",
+            "Архивирование недоступно: это рабочее пространство не было создано как worktree Zentlink.",
           mergePrNoForge: "Слияние {{noun}} сейчас недоступно: {{brand}} не подключён.",
           mergePrMissing: "Слияние PR недоступно: PR ещё не создан.",
           mergePrDraft: "Слияние PR недоступно: PR всё ещё является черновиком.",
@@ -1309,7 +1309,7 @@ export const ru: TranslationResources = {
       reportIssue: "Сообщить о проблеме",
       github: "Создать issue на GitHub",
       whatsNew: "Что нового",
-      appName: "Zentic",
+      appName: "Zentlink",
     },
     sections: {
       sessions: "История",
@@ -1461,7 +1461,7 @@ export const ru: TranslationResources = {
       close: "Закрыть окно",
     },
     quitting: {
-      title: "Завершение работы Zentic...",
+      title: "Завершение работы Zentlink...",
       detail: "Остановка локального демона.",
     },
     daemon: {
@@ -1476,20 +1476,20 @@ export const ru: TranslationResources = {
       },
       management: {
         title: "Управление встроенным демоном",
-        hint: "Разрешить Zentic запускать и останавливать встроенный демон",
+        hint: "Разрешить Zentlink запускать и останавливать встроенный демон",
         pauseTitle: "Приостановить встроенный демон",
         pauseMessage:
           "Это немедленно остановит встроенный демон. Запущенные агенты и терминалы, подключенные к встроенному демону, будут остановлены.",
         pauseAndStop: "Приостановить управление и остановить демон",
         registrationFailed:
-          "Встроенный демон запущен, но Zentic не удалось сохранить подключение к localhost. Выключите и снова включите управление демоном или добавьте localhost вручную.",
+          "Встроенный демон запущен, но Zentlink не удалось сохранить подключение к localhost. Выключите и снова включите управление демоном или добавьте localhost вручную.",
         pausedStopFailed:
-          "Встроенное управление демоном было приостановлено, но Zentic не смог остановить демон.",
+          "Встроенное управление демоном было приостановлено, но Zentlink не смог остановить демон.",
         updateFailed: "Не удалось изменить настройки управления встроенным демоном.",
       },
       keepRunning: {
         title: "Продолжать работу демона после выхода",
-        hint: "Демон продолжит работать после выхода из Zentic",
+        hint: "Демон продолжит работать после выхода из Zentlink",
       },
       logs: {
         title: "Файл журнала",
@@ -1504,7 +1504,7 @@ export const ru: TranslationResources = {
       fullStatus: {
         title: "Полный статус",
         modalTitle: "Статус демона",
-        hint: "Выполняет команду `zentic daemon status` и показывает результат",
+        hint: "Выполняет команду `zentlink daemon status` и показывает результат",
         view: "Посмотреть статус",
         copied: "Статус скопирован в буфер обмена.",
         fetchFailed: "Не удалось получить статус демона: {{message}}",
@@ -1560,7 +1560,7 @@ export const ru: TranslationResources = {
     },
     rosetta: {
       title: "Загрузите сборку Apple Silicon",
-      runningIntel: "Вы используете сборку Zentic для Intel через Rosetta на Apple Silicon.",
+      runningIntel: "Вы используете сборку Zentlink для Intel через Rosetta на Apple Silicon.",
       highCpu:
         "Из-за этого процессор сильно загружен. Чтобы устранить проблему, скачайте сборку для Apple Silicon.",
       download: "Скачать",
@@ -1605,7 +1605,7 @@ export const ru: TranslationResources = {
         microphone: "Состояние микрофона ещё не проверялось.",
       },
       testNotification: {
-        title: "Тест уведомлений Zentic",
+        title: "Тест уведомлений Zentlink",
         body: "Если вы это видите, уведомления на рабочем столе работают.",
         notDelivered:
           "Уведомление не доставлено. Проверьте раздел «Уведомления» в системных настройках.",
@@ -1615,15 +1615,15 @@ export const ru: TranslationResources = {
     integrations: {
       cli: {
         statusFailed: "Не удалось проверить состояние установки CLI.",
-        installFailed: "Не удалось установить Zentic CLI.",
-        uninstallFailed: "Не удалось удалить Zentic CLI.",
+        installFailed: "Не удалось установить Zentlink CLI.",
+        uninstallFailed: "Не удалось удалить Zentlink CLI.",
         keptForeign:
-          "Команда zentic, установленная не Zentic, оставлена. Чтобы удалить её, сделайте это вручную.",
+          "Команда zentlink, установленная не Zentlink, оставлена. Чтобы удалить её, сделайте это вручную.",
       },
     },
   },
   rootError: {
-    title: "В Zentic возникла проблема.",
+    title: "В Zentlink возникла проблема.",
     body: "Попробуйте перезагрузить приложение. Если ошибка повторится, приложите приведённые ниже сведения к отчёту.",
     details: "Подробности",
   },
@@ -1727,7 +1727,7 @@ export const ru: TranslationResources = {
   },
   onboarding: {
     setup: {
-      title: "Zentic",
+      title: "Zentlink",
       stepCounter: "Шаг {{current}} из {{total}}",
       skip: "Пропустить настройку",
       continue: "Продолжить",
@@ -1735,13 +1735,13 @@ export const ru: TranslationResources = {
       steps: {
         appearance: {
           label: "Оформление",
-          title: "Добро пожаловать в Zentic",
+          title: "Добро пожаловать в Zentlink",
           description: "Начнём с выбора оформления",
         },
         providers: {
           label: "Провайдеры",
           title: "Ваши агенты",
-          description: "Zentic использует CLI агентов, уже установленные на этом компьютере",
+          description: "Zentlink использует CLI агентов, уже установленные на этом компьютере",
         },
         projects: {
           label: "Проекты",
@@ -1761,7 +1761,7 @@ export const ru: TranslationResources = {
         },
         orchestration: {
           label: "Оркестрация",
-          title: "Дайте агентам доступ к Zentic",
+          title: "Дайте агентам доступ к Zentlink",
           description:
             "Разрешите агентам создавать рабочие пространства и общаться с другими агентами",
         },
@@ -1769,7 +1769,7 @@ export const ru: TranslationResources = {
           label: "Мобильный",
           title: "Агенты всегда под рукой",
           description:
-            "Полнофункциональное нативное мобильное приложение позволяет управлять любым компьютером с Zentic с телефона",
+            "Полнофункциональное нативное мобильное приложение позволяет управлять любым компьютером с Zentlink с телефона",
           appStore: "App Store",
           googlePlay: "Google Play",
           connectTitle: "Выберите способ подключения",
@@ -1781,7 +1781,7 @@ export const ru: TranslationResources = {
         },
       },
     },
-    title: "Добро пожаловать в Zentic",
+    title: "Добро пожаловать в Zentlink",
     subtitle: "Подключите компьютер, чтобы начать",
     actions: {
       settings: "Настройки",
@@ -1889,7 +1889,7 @@ export const ru: TranslationResources = {
     },
     direct: {
       title: "Прямое подключение",
-      helper: "Введите адрес сервера Zentic.",
+      helper: "Введите адрес сервера Zentlink.",
       fields: {
         host: "Хост",
         port: "Порт",
@@ -1932,7 +1932,7 @@ export const ru: TranslationResources = {
     },
     remoteSsh: {
       title: "Удалённый SSH",
-      helper: "Подключитесь к демону Zentic на удалённом хосте.",
+      helper: "Подключитесь к демону Zentlink на удалённом хосте.",
       fields: {
         target: "Хост SSH",
         password: "Пароль демона",
@@ -1996,7 +1996,7 @@ export const ru: TranslationResources = {
       enableDescription:
         "Ретранслятор позволяет этому устройству подключаться откуда угодно. Трафик сопряжения защищён сквозным шифрованием.",
       relayDocs: "Как работает ретранслятор",
-      relayDocsAccessibility: "Узнать, как работает ретранслятор Zentic",
+      relayDocsAccessibility: "Узнать, как работает ретранслятор Zentlink",
       enableRelay: "Включить ретранслятор",
       enablingRelay: "Включение ретранслятора...",
       notNow: "Не сейчас",
@@ -2004,9 +2004,9 @@ export const ru: TranslationResources = {
         "Без ретранслятора подключайтесь напрямую через TCP, Tailscale или другую VPN. QR-код создаваться не будет.",
       tailscaleDocs: "Настроить Tailscale",
       tailscaleDocsAccessibility: "Узнать, как подключиться через Tailscale",
-      updateRequired: "Обновите хост, чтобы включить ретранслятор из Zentic Desktop.",
+      updateRequired: "Обновите хост, чтобы включить ретранслятор из Zentlink Desktop.",
       unavailable: "Данные для сопряжения недоступны.",
-      hint: "Отсканируйте этот QR-код с помощью Zentic на телефоне или скопируйте ссылку ниже.",
+      hint: "Отсканируйте этот QR-код с помощью Zentlink на телефоне или скопируйте ссылку ниже.",
       securityWarning:
         "Обращайтесь с этой ссылкой для сопряжения как с паролем. Любой, у кого она есть, может получить доступ к этому демону.",
       qrUnavailable: "QR-код недоступен.",
@@ -2041,7 +2041,7 @@ export const ru: TranslationResources = {
   serviceUrl: {
     title: "Открыть URL сервиса",
     message: "Открыть {{url}}?",
-    inZentic: "В Zentic",
+    inZentlink: "В Zentlink",
     externalBrowser: "Внешний браузер",
     dontAskAgain: "Больше не спрашивать",
   },
@@ -2094,7 +2094,7 @@ export const ru: TranslationResources = {
         alwaysUseFilename: "Всегда использовать для {{filename}}",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Zentic",
+          owner: "Zentlink",
           markdown: "Markdown",
           html: "HTML",
           image: "Изображение",
@@ -2191,9 +2191,9 @@ export const ru: TranslationResources = {
       one: "использован {{count}} другой инструмент",
       other: "использованы другие инструменты ({{count}})",
     },
-    zenticCalls: {
-      one: "выполнен {{count}} вызов Zentic",
-      other: "выполнены вызовы Zentic ({{count}})",
+    zentlinkCalls: {
+      one: "выполнен {{count}} вызов Zentlink",
+      other: "выполнены вызовы Zentlink ({{count}})",
     },
     and: "и",
   },
@@ -2374,7 +2374,7 @@ export const ru: TranslationResources = {
       send: "Отправить",
       sending: "Отправка...",
       sentTitle: "Тестовое уведомление отправлено",
-      sentDescription: "Zentic передал уведомление операционной системе.",
+      sentDescription: "Zentlink передал уведомление операционной системе.",
       sendFailedTitle: "Не удалось отправить тестовое уведомление",
     },
     hostSections: {
@@ -2394,15 +2394,15 @@ export const ru: TranslationResources = {
     metadataGeneration: {
       title: "Генерация метаданных",
       description:
-        "Выберите модель, которую Zentic будет использовать для названий рабочих пространств и веток, сообщений коммитов и черновиков PR",
+        "Выберите модель, которую Zentlink будет использовать для названий рабочих пространств и веток, сообщений коммитов и черновиков PR",
       selection: "Выбор модели",
       automatic: "Автоматически",
       preferred: "Вручную",
-      automaticHint: "Zentic выбирает быструю доступную модель",
-      preferredHint: "Выберите модель, которую использует Zentic",
+      automaticHint: "Zentlink выбирает быструю доступную модель",
+      preferredHint: "Выберите модель, которую использует Zentlink",
       model: "Модель",
       modelHint:
-        "Используется только эта модель. Если она не сработает, Zentic не будет пробовать другую модель",
+        "Используется только эта модель. Если она не сработает, Zentlink не будет пробовать другую модель",
       docs: "Документация",
       saveError: "Не удалось обновить настройки генерации метаданных",
     },
@@ -2481,7 +2481,7 @@ export const ru: TranslationResources = {
       browserData: {
         title: "Данные браузера",
         siteData: "Файлы cookie и данные сайтов",
-        description: "Вкладки браузера в Zentic используют общие данные входа и данные сайтов.",
+        description: "Вкладки браузера в Zentlink используют общие данные входа и данные сайтов.",
         clear: "Очистить данные браузера",
         clearing: "Очистка...",
         confirmTitle: "Очистить данные браузера?",
@@ -2524,7 +2524,7 @@ export const ru: TranslationResources = {
       serviceUrls: {
         options: {
           ask: "Спрашивать",
-          inApp: "В Zentic",
+          inApp: "В Zentlink",
           external: "Внешний браузер",
         },
       },
@@ -2599,7 +2599,7 @@ export const ru: TranslationResources = {
       releaseChannel: {
         label: "Канал выпуска",
         description:
-          "Переключитесь на бета-канал, чтобы раньше получать обновления и помогать развивать Zentic.",
+          "Переключитесь на бета-канал, чтобы раньше получать обновления и помогать развивать Zentlink.",
         stable: "Стабильный",
         beta: "Бета",
       },
@@ -2607,7 +2607,7 @@ export const ru: TranslationResources = {
         label: "Обновления приложения",
         readyToInstall: "Версия {{version}} готова к установке",
         installTitle: "Установить обновление настольного приложения",
-        installMessage: "Это обновит Zentic на этом компьютере.",
+        installMessage: "Это обновит Zentlink на этом компьютере.",
         installConfirm: "Установить обновление",
         update: "Обновить",
         updateTo: "Обновить до {{version}}",
@@ -2780,7 +2780,7 @@ export const ru: TranslationResources = {
       commandLine: {
         title: "Командная строка",
         description: "Управляйте агентами и автоматизируйте их работу из терминала",
-        accessibilityLabel: "Установить Zentic CLI",
+        accessibilityLabel: "Установить Zentlink CLI",
       },
     },
     permissions: {
@@ -2859,16 +2859,16 @@ export const ru: TranslationResources = {
       skills: {
         sectionTitle: "Навыки оркестрации",
         title: "Навыки оркестрации",
-        description: "Научите агентов пользоваться инструментами Zentic",
+        description: "Научите агентов пользоваться инструментами Zentlink",
         docs: "Навыки",
         openDocs: "Открыть документацию по навыкам",
         unavailable: "Подключитесь к этому хосту, чтобы управлять навыками оркестрации",
         unsupported: "Обновите этот хост, чтобы управлять навыками оркестрации",
         updateAvailable: "Доступно обновление",
-        updateTitle: "Обновить навыки Zentic?",
-        uninstallTitle: "Удалить навыки Zentic?",
+        updateTitle: "Обновить навыки Zentlink?",
+        uninstallTitle: "Удалить навыки Zentlink?",
         uninstallMessage:
-          "Удаляет все навыки оркестрации Zentic из ~/.agents, ~/.claude и ~/.codex на этом хосте.",
+          "Удаляет все навыки оркестрации Zentlink из ~/.agents, ~/.claude и ~/.codex на этом хосте.",
         choose: "Выбрать навыки",
         chooseAll: "Все навыки",
         chooseAllHint: "Устанавливать все встроенные навыки, включая добавленные позже.",
@@ -2901,10 +2901,10 @@ export const ru: TranslationResources = {
         title: "Оркестрация",
         unavailable: "Подключитесь к этому хосту, чтобы управлять оркестрацией.",
         enableTools: {
-          title: "Включить инструменты Zentic",
+          title: "Включить инструменты Zentlink",
           hint: "Агенты смогут управлять worktree, агентами и расписаниями.",
-          accessibilityLabel: "Добавить инструменты Zentic",
-          updateFailed: "Не удалось обновить инструменты Zentic.",
+          accessibilityLabel: "Добавить инструменты Zentlink",
+          updateFailed: "Не удалось обновить инструменты Zentlink.",
         },
         systemPrompt: {
           title: "Системный промпт",
@@ -3022,10 +3022,10 @@ export const ru: TranslationResources = {
             "Этот хост не подключён. Дождитесь его появления в сети перед перезапуском.",
           offlineTitle: "Хост не в сети",
           offlineMessage:
-            "Этот хост не в сети. Zentic переподключится автоматически. Дождитесь подключения перед перезапуском.",
+            "Этот хост не в сети. Zentlink переподключится автоматически. Дождитесь подключения перед перезапуском.",
           requestFailedTitle: "Ошибка",
           requestFailedMessage:
-            "Не удалось отправить запрос на перезапуск. Zentic переподключается автоматически. Повторите попытку, когда хост появится в сети.",
+            "Не удалось отправить запрос на перезапуск. Zentlink переподключается автоматически. Повторите попытку, когда хост появится в сети.",
           closeTerminals: "Перезапустить и закрыть терминалы",
           closeTerminalsHint: "Перезапускает демон и закрывает все терминалы на этом хосте.",
           closeTerminalsConfirmMessage:
@@ -3034,7 +3034,7 @@ export const ru: TranslationResources = {
         },
         update: {
           desktopManagedHint:
-            "Этот демон управляется Zentic Desktop. Обновите Zentic Desktop на хосте.",
+            "Этот демон управляется Zentlink Desktop. Обновите Zentlink Desktop на хосте.",
           title: "Обновить демон",
           hint: "Обновить демон до последней версии и перезапустить его",
           confirm: "Обновить",
@@ -3219,13 +3219,13 @@ export const ru: TranslationResources = {
           },
           openaiBaseUrl: {
             label: "Базовый URL",
-            hint: "Эндпоинт, совместимый с OpenAI Responses API. Zentic направляет Codex на него.",
+            hint: "Эндпоинт, совместимый с OpenAI Responses API. Zentlink направляет Codex на него.",
           },
           openaiApiKey: { label: "API-ключ" },
           opencodeConfigDir: { label: "Каталог конфигурации" },
           opencodeConfigContent: {
             label: "Встроенная конфигурация (JSON)",
-            hint: "Объединяется с конфигурацией, которую Zentic добавляет для моста.",
+            hint: "Объединяется с конфигурацией, которую Zentlink добавляет для моста.",
           },
           opencodeServerUrl: {
             label: "URL сервера",
@@ -3250,7 +3250,7 @@ export const ru: TranslationResources = {
           xdgStateHome: { label: "XDG_STATE_HOME" },
           sessionDir: {
             label: "Каталог сеансов для импорта",
-            hint: "Где лежат сеансы, запущенные вне Zentic. Используется только при импорте сеанса.",
+            hint: "Где лежат сеансы, запущенные вне Zentlink. Используется только при импорте сеанса.",
           },
           rpcTimeoutMs: {
             label: "Тайм-аут RPC (мс)",
@@ -3277,13 +3277,13 @@ export const ru: TranslationResources = {
         savedToast: "Проект обновлён",
       },
       readFailures: {
-        invalidTitle: "Не удалось разобрать zentic.json",
+        invalidTitle: "Не удалось разобрать zentlink.json",
         invalidDescription: "Исправьте файл на диске, затем загрузите его заново.",
         missingTitle: "У этого хоста нет этого проекта",
         missingSingleHost: "У выбранного хоста нет записей об этом проекте.",
-        transportTitle: "Не удалось загрузить zentic.json.",
+        transportTitle: "Не удалось загрузить zentlink.json.",
         transportFallback: "Хост не ответил.",
-        failedTitle: "Не удалось загрузить zentic.json.",
+        failedTitle: "Не удалось загрузить zentlink.json.",
         failedDescription: "Загрузите данные заново, чтобы повторить попытку.",
       },
       worktree: {
@@ -3294,7 +3294,7 @@ export const ru: TranslationResources = {
           "Дополнительную информацию и переменные среды, доступные для этих команд, см. в документации.",
         setup: "Настройка",
         setupAccessibility: "Команды настройки worktree",
-        uncommittedTitle: "Закоммитьте изменения в zentic.json",
+        uncommittedTitle: "Закоммитьте изменения в zentlink.json",
         uncommittedDescription:
           "Новые worktree используют скрипт настройки из выбранной базовой ветки.",
         teardown: "Удаление",
@@ -3319,7 +3319,8 @@ export const ru: TranslationResources = {
         newScript: "Новый скрипт",
         editScript: "Изменить {{name}}",
         runAsService: "Запускать как сервис",
-        serviceHint: "Zentic управляет процессом и назначает порт через переменную $ZENTIC_PORT.",
+        serviceHint:
+          "Zentlink управляет процессом и назначает порт через переменную $ZENTLINK_PORT.",
         actions: {
           add: "Добавить скрипт",
           edit: "Редактировать",
@@ -3328,7 +3329,7 @@ export const ru: TranslationResources = {
       },
       metadata: {
         title: "Генерация метаданных",
-        info: "Инструкции для этого проекта, добавляемые в промпты ИИ, с помощью которых Zentic генерирует метаданные. Используйте их, чтобы соблюдать принятые в команде правила именования веток, оформления коммитов и формата PR.",
+        info: "Инструкции для этого проекта, добавляемые в промпты ИИ, с помощью которых Zentlink генерирует метаданные. Используйте их, чтобы соблюдать принятые в команде правила именования веток, оформления коммитов и формата PR.",
         branchName: "Названия веток",
         branchNamePlaceholder:
           "Добавляйте к веткам префиксы feat/ или fix/, а к личным веткам — mb/",
@@ -3340,9 +3341,10 @@ export const ru: TranslationResources = {
       },
       writeFailures: {
         staleTitle: "Конфигурация изменена на диске",
-        staleDescription: "Перед сохранением загрузите с диска последнюю версию zentic.json.",
-        failedTitle: "Не удалось сохранить zentic.json.",
-        failedDescription: "Повторите попытку или загрузите с диска последнюю версию zentic.json.",
+        staleDescription: "Перед сохранением загрузите с диска последнюю версию zentlink.json.",
+        failedTitle: "Не удалось сохранить zentlink.json.",
+        failedDescription:
+          "Повторите попытку или загрузите с диска последнюю версию zentlink.json.",
       },
       actions: {
         reload: "Загрузить заново",

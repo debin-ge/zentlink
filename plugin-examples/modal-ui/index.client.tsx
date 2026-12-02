@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import type { PluginClientContext, PluginSidebarItemProps } from "@getzentic/plugin/client";
-import { SidebarRow } from "@getzentic/plugin/client/ui";
+import type { PluginClientContext, PluginSidebarItemProps } from "@getzentlink/plugin/client";
+import { SidebarRow } from "@getzentlink/plugin/client/ui";
 import { ModalExamples } from "./client/examples";
 
 function ModalExamplesItem({ currentScreen, openScreen }: PluginSidebarItemProps) {

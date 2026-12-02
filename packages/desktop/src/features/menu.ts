@@ -1,5 +1,5 @@
 import { app, Menu, BrowserWindow, ipcMain } from "electron";
-import { getActiveZenticBrowserWebContentsForHostWindow } from "./browser-webviews/index.js";
+import { getActiveZentlinkBrowserWebContentsForHostWindow } from "./browser-webviews/index.js";
 
 interface ShowContextMenuInput {
   kind?: "terminal";
@@ -148,7 +148,8 @@ function buildApplicationMenuTemplate(
           click: withBrowserWindow((win) => {
             reloadActiveBrowserOrWindow({
               win,
-              getActiveBrowserContentsForHostWindow: getActiveZenticBrowserWebContentsForHostWindow,
+              getActiveBrowserContentsForHostWindow:
+                getActiveZentlinkBrowserWebContentsForHostWindow,
             });
           }),
         },
@@ -158,7 +159,8 @@ function buildApplicationMenuTemplate(
           click: withBrowserWindow((win) => {
             reloadActiveBrowserOrWindow({
               win,
-              getActiveBrowserContentsForHostWindow: getActiveZenticBrowserWebContentsForHostWindow,
+              getActiveBrowserContentsForHostWindow:
+                getActiveZentlinkBrowserWebContentsForHostWindow,
               ignoreCache: true,
             });
           }),
@@ -196,7 +198,7 @@ export function setupApplicationMenu(options: ApplicationMenuOptions): void {
   applicationMenuOptions = options;
   rebuildApplicationMenu();
 
-  ipcMain.handle("zentic:menu:showContextMenu", (event, input?: ShowContextMenuInput) => {
+  ipcMain.handle("zentlink:menu:showContextMenu", (event, input?: ShowContextMenuInput) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) {
       return;
@@ -230,7 +232,7 @@ export function setupApplicationMenu(options: ApplicationMenuOptions): void {
 
   // Disable the zoom accelerators while capturing a shortcut so combos like
   // Cmd+- / Cmd+= reach the renderer instead of zooming the window.
-  ipcMain.handle("zentic:menu:set-capturing-shortcut", (_event, capturing?: boolean) => {
+  ipcMain.handle("zentlink:menu:set-capturing-shortcut", (_event, capturing?: boolean) => {
     capturingShortcut = capturing === true;
     rebuildApplicationMenu();
   });

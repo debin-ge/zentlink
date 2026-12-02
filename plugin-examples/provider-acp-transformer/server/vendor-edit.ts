@@ -1,4 +1,4 @@
-import type { AcpTransformer } from "@getzentic/plugin/server/acp";
+import type { AcpTransformer } from "@getzentlink/plugin/server/acp";
 import { z } from "zod";
 
 const vendorEditInputSchema = z.object({

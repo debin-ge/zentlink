@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="packages/website/public/logo.svg" width="64" height="64" alt="Zentic logo">
+  <img src="packages/website/public/logo.svg" width="64" height="64" alt="Zentlink logo">
 </p>
 
-<h1 align="center">Zentic</h1>
+<h1 align="center">Zentlink</h1>
 
 <p align="center">
   <a href="README.md">English</a> ·
@@ -12,19 +12,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/debin-ge/zentic/releases">
-    <img src="https://img.shields.io/github/v/release/debin-ge/zentic?style=flat&logo=github" alt="GitHub release">
+  <a href="https://github.com/debin-ge/zentlink/releases">
+    <img src="https://img.shields.io/github/v/release/debin-ge/zentlink?style=flat&logo=github" alt="GitHub release">
   </a>
 </p>
 
 <p align="center">Claude Code、Codex、Copilot、OpenCode 和 Pi agents 的统一界面。</p>
 
 <p align="center">
-  <img src="https://zentic.sh/hero-mockup.png" alt="Zentic app screenshot" width="100%">
+  <img src="https://zentic.sh/hero-mockup.png" alt="Zentlink app screenshot" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://zentic.sh/mobile-mockup.png" alt="Zentic mobile app" width="100%">
+  <img src="https://zentic.sh/mobile-mockup.png" alt="Zentlink mobile app" width="100%">
 </p>
 
 ---
@@ -35,11 +35,11 @@
 - **多提供商：** 通过同一个界面使用 Claude Code、Codex、Copilot、OpenCode 和 Pi。为每个任务选择合适的模型。
 - **语音控制：** 在语音模式下口述任务或讨论问题。需要免手操作时很方便。
 - **跨设备：** 支持 iOS、Android、桌面端、Web 和 CLI。在桌前开始工作，用手机查看进度，也可以从终端脚本化操作。
-- **隐私优先：** Zentic 没有遥测、追踪，也不会强制登录。
+- **隐私优先：** Zentlink 没有遥测、追踪，也不会强制登录。
 
 ## 快速开始
 
-Zentic 会运行一个名为 daemon 的本地服务，用来管理你的 coding agents。桌面 app、移动 app、Web app 和 CLI 等客户端都会连接到它。
+Zentlink 会运行一个名为 daemon 的本地服务，用来管理你的 coding agents。桌面 app、移动 app、Web app 和 CLI 等客户端都会连接到它。
 
 ### 前置条件
 
@@ -53,17 +53,17 @@ Zentic 会运行一个名为 daemon 的本地服务，用来管理你的 coding 
 
 ### 桌面 app（推荐）
 
-从 [zentic.sh/download](https://zentic.sh/zh-CN/download) 或 [GitHub releases 页面](https://github.com/debin-ge/zentic/releases)下载。打开 app 后 daemon 会自动启动，不需要再安装其他东西。
+从 [zentic.sh/download](https://zentic.sh/zh-CN/download) 或 [GitHub releases 页面](https://github.com/debin-ge/zentlink/releases)下载。打开 app 后 daemon 会自动启动，不需要再安装其他东西。
 
 如果要从手机连接，在 Settings 中扫描显示的二维码。
 
 ### CLI / 无头模式
 
-安装 CLI 并启动 Zentic：
+安装 CLI 并启动 Zentlink：
 
 ```bash
-npm install -g @getzentic/cli
-zentic
+npm install -g @getzentlink/cli
+zentlink
 ```
 
 终端中会显示一个二维码。你可以从任意客户端连接。这个方式适合服务器和远程机器。
@@ -78,40 +78,40 @@ zentic
 你能在 app 中完成的事情，也都可以在终端中完成。
 
 ```bash
-zentic run --provider claude/opus-4.6 "implement user authentication"
-zentic run --provider codex/gpt-5.4 --worktree feature-x "implement feature X"
+zentlink run --provider claude/opus-4.6 "implement user authentication"
+zentlink run --provider codex/gpt-5.4 --worktree feature-x "implement feature X"
 
-zentic ls                           # 列出正在运行的 agents
-zentic attach abc123                # 实时流式查看输出
-zentic send abc123 "also add tests" # 发送后续任务
+zentlink ls                           # 列出正在运行的 agents
+zentlink attach abc123                # 实时流式查看输出
+zentlink send abc123 "also add tests" # 发送后续任务
 
 # 在远程 daemon 上运行
-zentic --host workstation.local:6767 run "run the full test suite"
+zentlink --host workstation.local:6767 run "run the full test suite"
 ```
 
 更多内容见[完整 CLI 参考](https://zentic.sh/zh-CN/docs/cli)。
 
 ## Skills
 
-Skills 会教你的 agent 使用 Zentic 来编排其他 agents。
+Skills 会教你的 agent 使用 Zentlink 来编排其他 agents。
 
 ```bash
-npx skills add debin-ge/zentic
+npx skills add debin-ge/zentlink
 ```
 
 然后在任意 agent 对话中使用：
 
-- `/zentic-handoff` — 在 agents 之间交接工作。我会用它先和 Claude 规划，再交给 Codex 实现。
-- `/zentic-advisor` — 启动单个 agent 作为 advisor，提供第二意见，但不把工作委托出去。
-- `/zentic-committee` — 组建两个风格互补的 agents，让它们后退一步做根因分析并产出计划。
+- `/zentlink-handoff` — 在 agents 之间交接工作。我会用它先和 Claude 规划，再交给 Codex 实现。
+- `/zentlink-advisor` — 启动单个 agent 作为 advisor，提供第二意见，但不把工作委托出去。
+- `/zentlink-committee` — 组建两个风格互补的 agents，让它们后退一步做根因分析并产出计划。
 
 ## 开发
 
 Monorepo 包结构速览：
 
-- `packages/server`：Zentic daemon（agent 进程编排、WebSocket API、MCP server）
+- `packages/server`：Zentlink daemon（agent 进程编排、WebSocket API、MCP server）
 - `packages/app`：Expo 客户端（iOS、Android、Web）
-- `packages/cli`：用于 daemon 和 agent 工作流的 `zentic` CLI
+- `packages/cli`：用于 daemon 和 agent 工作流的 `zentlink` CLI
 - `packages/desktop`：Electron 桌面 app
 - `packages/relay`：用于远程连接的 relay 包
 - `packages/website`：营销站点和文档（`zentic.sh`）
@@ -137,18 +137,18 @@ npm run typecheck
 
 ## 相关项目
 
-- [debin-ge/zentic-relay](https://github.com/debin-ge/zentic-relay) — 官方分布式 relay，使用 Elixir 编写
-- [zentic-vscode](https://marketplace.visualstudio.com/items?itemName=hinnes.zentic-vscode) — VS Code 扩展
+- [debin-ge/zentlink-relay](https://github.com/debin-ge/zentlink-relay) — 官方分布式 relay，使用 Elixir 编写
+- [zentlink-vscode](https://marketplace.visualstudio.com/items?itemName=hinnes.zentlink-vscode) — VS Code 扩展
 
 ### 自托管 relay TLS
 
 自托管 relay 默认使用 `ws://`，除非显式启用 TLS。对于 nginx 后面、监听 443 的 relay，可以这样启动 daemon：
 
 ```bash
-ZENTIC_RELAY_ENDPOINT=127.0.0.1:8080 \
-ZENTIC_RELAY_PUBLIC_ENDPOINT=relay.example.com:443 \
-ZENTIC_RELAY_USE_TLS=true \
-zentic daemon start
+ZENTLINK_RELAY_ENDPOINT=127.0.0.1:8080 \
+ZENTLINK_RELAY_PUBLIC_ENDPOINT=relay.example.com:443 \
+ZENTLINK_RELAY_USE_TLS=true \
+zentlink daemon start
 ```
 
 等价配置：

@@ -17,8 +17,8 @@ function createWorkspaceDescriptor(input: Partial<WorkspaceDescriptor> = {}): Wo
     createdAt: null,
     lastUserMessageAt: null,
     id: "/repo/main",
-    projectId: "remote:github.com/debin-ge/zentic",
-    projectDisplayName: "debin-ge/zentic",
+    projectId: "remote:github.com/debin-ge/zentlink",
+    projectDisplayName: "debin-ge/zentlink",
     projectRootPath: "/repo/main",
     workspaceDirectory: "/repo/main",
     projectKind: "git",
@@ -44,7 +44,7 @@ describe("workspace source of truth consumption", () => {
     });
 
     expect(header.title).toBe("feat/workspace-sot");
-    expect(header.subtitle).toBe("debin-ge/zentic");
+    expect(header.subtitle).toBe("debin-ge/zentlink");
     expect(sidebarWorkspace.name).toBe(header.title);
     expect(sidebarWorkspace.statusBucket).toBe("running");
   });
@@ -106,7 +106,7 @@ describe("workspace source of truth consumption", () => {
     ).toEqual({
       kind: "ready",
       title: "feat/workspace-sot",
-      subtitle: "debin-ge/zentic",
+      subtitle: "debin-ge/zentlink",
       isSubtitleDistinct: true,
       isGitCheckout: false,
       currentBranchName: null,
@@ -146,7 +146,7 @@ describe("workspace source of truth consumption", () => {
     ).toEqual({
       kind: "ready",
       title: "feat/workspace-sot",
-      subtitle: "debin-ge/zentic",
+      subtitle: "debin-ge/zentlink",
       isSubtitleDistinct: true,
       isGitCheckout: true,
       currentBranchName: "feat/workspace-sot",
@@ -186,7 +186,7 @@ describe("workspace source of truth consumption", () => {
     ).toEqual({
       kind: "ready",
       title: "feat/workspace-sot",
-      subtitle: "debin-ge/zentic",
+      subtitle: "debin-ge/zentlink",
       isSubtitleDistinct: true,
       isGitCheckout: false,
       currentBranchName: null,

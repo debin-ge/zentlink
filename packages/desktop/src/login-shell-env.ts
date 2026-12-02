@@ -10,7 +10,7 @@ import { basename } from "node:path";
 import defaultLog from "electron-log/main";
 
 const DEFAULT_RESOLVE_TIMEOUT_MS = 30_000;
-const TIMEOUT_ENV_KEY = "ZENTIC_SHELL_ENV_TIMEOUT_MS";
+const TIMEOUT_ENV_KEY = "ZENTLINK_SHELL_ENV_TIMEOUT_MS";
 const STDERR_LOG_LIMIT = 2000;
 
 type LoginShellEnvLogger = Pick<typeof defaultLog, "info" | "warn">;
@@ -406,9 +406,9 @@ function resolveShellEnv({ deps, timeoutMs }: ResolveShellEnvInput): ResolvedShe
   const { command, attempts } = shellEnvCommand({ shell, mark });
 
   const shellEnv = { ...deps.env };
-  delete shellEnv.ZENTIC_NODE_ENV;
-  delete shellEnv.ZENTIC_DESKTOP_MANAGED;
-  delete shellEnv.ZENTIC_SUPERVISED;
+  delete shellEnv.ZENTLINK_NODE_ENV;
+  delete shellEnv.ZENTLINK_DESKTOP_MANAGED;
+  delete shellEnv.ZENTLINK_SUPERVISED;
 
   deps.logger.info("[login-shell-env] start", {
     shell,

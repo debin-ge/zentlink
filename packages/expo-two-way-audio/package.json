@@ -1,5 +1,5 @@
 {
-  "name": "@getzentic/expo-two-way-audio",
+  "name": "@getzentlink/expo-two-way-audio",
   "version": "0.16.0-beta.2",
   "description": "Native module for two way audio streaming",
   "keywords": [
@@ -8,13 +8,13 @@
     "expo-two-way-audio",
     "react-native"
   ],
-  "homepage": "https://github.com/boudra/expo-two-way-audio",
+  "homepage": "https://github.com/debin-ge/zentlink/tree/main/packages/expo-two-way-audio",
   "bugs": {
     "url": "https://github.com/speechmatics/expo-two-way-audio/issues"
   },
   "license": "MIT",
   "author": "Speechmatics <devrel@speechmatics.com> (https://github.com/speechmatics)",
-  "repository": "https://github.com/boudra/expo-two-way-audio",
+  "repository": "https://github.com/debin-ge/zentlink",
   "main": "build/index.js",
   "types": "build/index.d.ts",
   "scripts": {

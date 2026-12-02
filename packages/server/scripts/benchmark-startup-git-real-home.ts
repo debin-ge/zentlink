@@ -14,7 +14,7 @@ import { performance } from "node:perf_hooks";
 
 import { startGitCommandMetrics, stopGitCommandMetrics } from "../src/utils/run-git-command.js";
 import { DaemonClient } from "../src/server/test-utils/daemon-client.js";
-import { createTestZenticDaemon } from "../src/server/test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../src/server/test-utils/zentlink-daemon.js";
 
 type Scenario = "snapshotOnly" | "legacyPrFanout";
 
@@ -40,9 +40,10 @@ interface BenchmarkResult {
 }
 
 function parseArgs(): { sourceHome: string; frozenHomeRoot: string | null; scenario: Scenario } {
-  let sourceHome = process.env.ZENTIC_BENCHMARK_SOURCE_HOME ?? path.join(os.homedir(), ".zentic");
-  let frozenHomeRoot = process.env.ZENTIC_BENCHMARK_FROZEN_HOME_ROOT ?? null;
-  let scenario = (process.env.ZENTIC_BENCHMARK_SCENARIO ?? "snapshotOnly") as Scenario;
+  let sourceHome =
+    process.env.ZENTLINK_BENCHMARK_SOURCE_HOME ?? path.join(os.homedir(), ".zentlink");
+  let frozenHomeRoot = process.env.ZENTLINK_BENCHMARK_FROZEN_HOME_ROOT ?? null;
+  let scenario = (process.env.ZENTLINK_BENCHMARK_SCENARIO ?? "snapshotOnly") as Scenario;
 
   for (const arg of process.argv.slice(2)) {
     const [key, value] = arg.split("=", 2);
@@ -77,11 +78,12 @@ function copyJsonTree(sourceDir: string, targetDir: string): void {
 }
 
 async function freezeHome(sourceHome: string, requestedRoot: string | null): Promise<string> {
-  const frozenHomeRoot = requestedRoot ?? mkdtempSync(path.join(os.tmpdir(), "zentic-real-home-"));
-  if (process.env.ZENTIC_BENCHMARK_REUSE_FROZEN_HOME === "1") {
+  const frozenHomeRoot =
+    requestedRoot ?? mkdtempSync(path.join(os.tmpdir(), "zentlink-real-home-"));
+  if (process.env.ZENTLINK_BENCHMARK_REUSE_FROZEN_HOME === "1") {
     return frozenHomeRoot;
   }
-  const frozenHome = path.join(frozenHomeRoot, ".zentic");
+  const frozenHome = path.join(frozenHomeRoot, ".zentlink");
   rmSync(frozenHome, { recursive: true, force: true });
   mkdirSync(frozenHome, { recursive: true });
 
@@ -128,7 +130,10 @@ async function main(): Promise<void> {
   const cpuBefore = process.cpuUsage();
   const memoryBefore = process.memoryUsage();
   const startedAt = performance.now();
-  const daemon = await createTestZenticDaemon({ zenticHomeRoot: frozenHomeRoot, cleanup: false });
+  const daemon = await createTestZentlinkDaemon({
+    zentlinkHomeRoot: frozenHomeRoot,
+    cleanup: false,
+  });
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     appVersion: "0.1.90",

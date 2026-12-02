@@ -5,7 +5,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { ComposerTrackPill, ComposerTrackRow } from "@/composer/tracks";
 import { LiveElapsed } from "@/components/message";
 import { Button } from "@/components/ui/button";
-import type { ZenticAgentBackgroundWorkItem } from "@getzentic/client";
+import type { ZentlinkAgentBackgroundWorkItem } from "@getzentlink/client";
 import { createHostBackgroundWorkModel } from "./host";
 import { backgroundWorkText } from "./presentation";
 export { createHostBackgroundWorkModel } from "./host";
@@ -88,7 +88,7 @@ function BackgroundWorkRow({
   ready,
   stopStatus,
 }: {
-  item: ZenticAgentBackgroundWorkItem;
+  item: ZentlinkAgentBackgroundWorkItem;
   model: ReturnType<typeof createHostBackgroundWorkModel>;
   live: boolean;
   ready: boolean;

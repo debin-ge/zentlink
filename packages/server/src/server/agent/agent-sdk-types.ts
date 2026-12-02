@@ -7,10 +7,10 @@ import type {
   JsonValue,
   ProviderOptions,
   ToolPolicy,
-} from "@getzentic/protocol/agent-types";
-import type { AgentMessage } from "@getzentic/protocol/agent-message";
-import type { AgentAttachment } from "@getzentic/protocol/messages";
-import type { ZenticToolCatalog } from "./tools/types.js";
+} from "@getzentlink/protocol/agent-types";
+import type { AgentMessage } from "@getzentlink/protocol/agent-message";
+import type { AgentAttachment } from "@getzentlink/protocol/messages";
+import type { ZentlinkToolCatalog } from "./tools/types.js";
 
 export type {
   AgentOptionControl,
@@ -173,7 +173,7 @@ export interface AgentCapabilityFlags {
   supportsSessionListing?: boolean;
   supportsDynamicModes: boolean;
   supportsMcpServers: boolean;
-  supportsNativeZenticTools?: boolean;
+  supportsNativeZentlinkTools?: boolean;
   supportsReasoningStream: boolean;
   supportsToolInvocations: boolean;
   supportsRewindConversation?: boolean;
@@ -642,10 +642,10 @@ export interface AgentLaunchContext {
   agentId?: string;
   env?: Record<string, string>;
   /**
-   * Runtime-only internal Zentic tools. This must never be persisted into
+   * Runtime-only internal Zentlink tools. This must never be persisted into
    * AgentSessionConfig; providers may adapt it to their native tool surface.
    */
-  zenticTools?: ZenticToolCatalog;
+  zentlinkTools?: ZentlinkToolCatalog;
 }
 
 export interface AgentCreateSessionOptions {
@@ -869,12 +869,12 @@ export interface AgentClient {
   getDiagnostic?(): Promise<{ diagnostic: string }>;
   /**
    * Archive a durable native session (best-effort). Runtime release belongs to AgentSession.close().
-   * Called when Zentic archives an agent so the provider's own UI reflects the same state.
+   * Called when Zentlink archives an agent so the provider's own UI reflects the same state.
    */
   archiveNativeSession?(handle: AgentPersistenceHandle): Promise<void>;
   /**
    * Unarchive a durable native session in the provider.
-   * Called before Zentic clears its archived flag so provider resume can succeed.
+   * Called before Zentlink clears its archived flag so provider resume can succeed.
    */
   unarchiveNativeSession?(handle: AgentPersistenceHandle): Promise<void>;
   /**

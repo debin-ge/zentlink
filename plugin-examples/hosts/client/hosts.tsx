@@ -1,20 +1,20 @@
 import {
-  getZenticClient,
+  getZentlinkClient,
   useHosts,
-  useZentic,
+  useZentlink,
   type PluginSurfaceProps,
-} from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 export function Hosts({ theme }: PluginSurfaceProps) {
   const hosts = useHosts();
-  const selected = useZentic();
+  const selected = useZentlink();
   const [result, setResult] = useState("");
   const list = useCallback(
     async (serverId?: string) => {
       try {
-        const client = serverId ? getZenticClient(serverId) : selected;
+        const client = serverId ? getZentlinkClient(serverId) : selected;
         const { entries } = await client.agents.list();
         setResult(`${serverId ?? "Selected host"}: ${entries.length} agents`);
       } catch (error) {

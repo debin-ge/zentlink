@@ -1,4 +1,4 @@
-import type { ProviderUsageTone, UsageReportEntry } from "@getzentic/protocol/messages";
+import type { ProviderUsageTone, UsageReportEntry } from "@getzentlink/protocol/messages";
 
 export type { UsageReportEntry };
 export type UsageReport = UsageReportEntry["report"];

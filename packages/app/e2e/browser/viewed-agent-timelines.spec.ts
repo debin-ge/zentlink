@@ -170,7 +170,7 @@ async function observeToastReplacement(page: Page) {
 async function countChatCommits(page: Page, agentId: string) {
   return page.evaluate(
     (id) =>
-      (globalThis.__ZENTIC_RENDER_PROFILE__ ?? []).filter(
+      (globalThis.__ZENTLINK_RENDER_PROFILE__ ?? []).filter(
         (sample) => sample.id === `AgentStreamSection:${id}`,
       ).length,
     agentId,

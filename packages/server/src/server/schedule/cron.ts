@@ -1,8 +1,8 @@
 import {
   parseCronExpression,
   validateCronExpression,
-} from "@getzentic/protocol/schedule/cron-expression";
-import type { ScheduleCadence } from "@getzentic/protocol/schedule/types";
+} from "@getzentlink/protocol/schedule/cron-expression";
+import type { ScheduleCadence } from "@getzentlink/protocol/schedule/types";
 
 interface CronDateParts {
   minute: number;

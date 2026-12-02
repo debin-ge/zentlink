@@ -1,6 +1,6 @@
-import type { PluginTerminalSnapshot } from "@getzentic/plugin";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { TerminalsChanged } from "@getzentic/protocol/messages";
+import type { PluginTerminalSnapshot } from "@getzentlink/plugin";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { TerminalsChanged } from "@getzentlink/protocol/messages";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { entityRefs } from "./refs";
 import type { PluginTerminalsSource } from "./source";

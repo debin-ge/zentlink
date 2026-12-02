@@ -674,10 +674,10 @@ describe("OpenCode v2 session lifecycle", () => {
           runtime: harness.runtime,
           settings: {
             env: {
-              ZENTIC_ENV_TEST: "configured",
-              ZENTIC_AGENT_ID: "configured",
+              ZENTLINK_ENV_TEST: "configured",
+              ZENTLINK_AGENT_ID: "configured",
               ELECTRON_RUN_AS_NODE: "1",
-              ZENTIC_SUPERVISED: "1",
+              ZENTLINK_SUPERVISED: "1",
               CLAUDECODE: "1",
             },
           },
@@ -685,19 +685,19 @@ describe("OpenCode v2 session lifecycle", () => {
     );
     const config = { provider: "opencode" as const, cwd: "/tmp/project" };
     const launches = ["first", "second"].map((id) => ({
-      env: { ZENTIC_AGENT_ID: id, ZENTIC_AGENT_CWD: config.cwd },
+      env: { ZENTLINK_AGENT_ID: id, ZENTLINK_AGENT_CWD: config.cwd },
     }));
     const assertEnvironment = (index: number) => {
       const env = environments.get([first, second][index].info.id);
       expect(env?.PATH).toBe(process.env.PATH);
-      expect(env).toMatchObject({ ...launches[index].env, ZENTIC_ENV_TEST: "configured" });
+      expect(env).toMatchObject({ ...launches[index].env, ZENTLINK_ENV_TEST: "configured" });
       expect(env?.USER).toBe(process.env.USER);
       for (const key of [
         "ELECTRON_RUN_AS_NODE",
-        "ZENTIC_SUPERVISED",
+        "ZENTLINK_SUPERVISED",
         "CLAUDECODE",
         "ESBUILD_BINARY_PATH",
-        "ZENTIC_NODE_ENV",
+        "ZENTLINK_NODE_ENV",
       ]) {
         expect(env).not.toHaveProperty(key);
       }
@@ -824,13 +824,13 @@ describe("OpenCode v2 session lifecycle", () => {
           {
             type: "tool",
             id: "output",
-            name: "zentic_structured_output",
+            name: "zentlink_structured_output",
             time: { created: 2 },
             state: {
               status: "completed",
               input: { value: { answer: 42 } },
               content: [{ type: "text", text: "accepted" }],
-              metadata: { zenticStructuredOutput: { answer: 42 } },
+              metadata: { zentlinkStructuredOutput: { answer: 42 } },
             },
           },
         ],
@@ -1035,7 +1035,7 @@ describe("OpenCode v2 session lifecycle", () => {
           expect.objectContaining({
             type: "turn_failed",
             error:
-              "OpenCode rejected the provider credentials (401 Invalid API key). Check the API key for this model provider (opencode auth login, or the provider env in Zentic's runtime settings).",
+              "OpenCode rejected the provider credentials (401 Invalid API key). Check the API key for this model provider (opencode auth login, or the provider env in Zentlink's runtime settings).",
           }),
         ]);
       await expect.poll(() => interrupts).toBe(1);
@@ -1291,14 +1291,14 @@ describe("OpenCode v2 session lifecycle", () => {
     const client = new OpenCodeV2AgentClient({ logger: createTestLogger(), runtime });
     const session = await client.createSession(
       { provider: "opencode", cwd: "/tmp/project" },
-      { agentId: "agent", env: { ZENTIC_AGENT_ID: "agent", ZENTIC_AGENT_CWD: "/tmp/project" } },
+      { agentId: "agent", env: { ZENTLINK_AGENT_ID: "agent", ZENTLINK_AGENT_CWD: "/tmp/project" } },
     );
     try {
       expect(acquires).toEqual([{}]);
       expect(harness.environments).toMatchObject([
         {
           sessionID: "session",
-          variables: { ZENTIC_AGENT_ID: "agent", ZENTIC_AGENT_CWD: "/tmp/project" },
+          variables: { ZENTLINK_AGENT_ID: "agent", ZENTLINK_AGENT_CWD: "/tmp/project" },
         },
       ]);
     } finally {
@@ -1323,7 +1323,7 @@ describe("OpenCode v2 session lifecycle", () => {
         cwd: "/tmp/project",
         mcpServers: { custom: { type: "stdio", command: "custom", args: [] } },
       },
-      { agentId: "agent", env: { ZENTIC_AGENT_ID: "agent", ZENTIC_AGENT_CWD: "/tmp/project" } },
+      { agentId: "agent", env: { ZENTLINK_AGENT_ID: "agent", ZENTLINK_AGENT_CWD: "/tmp/project" } },
     );
     try {
       expect(acquires).toHaveLength(1);

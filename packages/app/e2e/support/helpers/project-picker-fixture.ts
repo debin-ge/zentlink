@@ -16,9 +16,9 @@ interface ProjectPickerFixtureResource {
 }
 
 export async function createProjectPickerFixture(): Promise<ProjectPickerFixtureResource> {
-  const root = await mkdtemp(path.join(homedir(), "zentic-e2e-project-picker-"));
+  const root = await mkdtemp(path.join(homedir(), "zentlink-e2e-project-picker-"));
   const nonce = randomUUID().replaceAll("-", "").slice(0, 8);
-  const projectPath = path.join(root, "client", "team", `zentic-desktop-fuzzy-target-${nonce}`);
+  const projectPath = path.join(root, "client", "team", `zentlink-desktop-fuzzy-target-${nonce}`);
   await mkdir(projectPath, { recursive: true });
 
   return {

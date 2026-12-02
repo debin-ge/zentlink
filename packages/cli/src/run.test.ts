@@ -59,9 +59,9 @@ describe("runCli", () => {
       createCliParseArgv({
         argv: [],
         cwd: process.cwd(),
-        nodeArgv: ["node", "zentic"],
+        nodeArgv: ["node", "zentlink"],
       }),
-    ).toEqual(["node", "zentic", "onboard"]);
+    ).toEqual(["node", "zentlink", "onboard"]);
   });
 
   it("routes explicit root relay flags to onboard", () => {
@@ -69,16 +69,16 @@ describe("runCli", () => {
       createCliParseArgv({
         argv: ["--relay"],
         cwd: process.cwd(),
-        nodeArgv: ["node", "zentic"],
+        nodeArgv: ["node", "zentlink"],
       }),
-    ).toEqual(["node", "zentic", "onboard", "--relay"]);
+    ).toEqual(["node", "zentlink", "onboard", "--relay"]);
     expect(
       createCliParseArgv({
         argv: ["--no-relay"],
         cwd: process.cwd(),
-        nodeArgv: ["node", "zentic"],
+        nodeArgv: ["node", "zentlink"],
       }),
-    ).toEqual(["node", "zentic", "onboard", "--no-relay"]);
+    ).toEqual(["node", "zentlink", "onboard", "--no-relay"]);
   });
 
   it("preserves known CLI command argv", () => {
@@ -86,9 +86,9 @@ describe("runCli", () => {
       createCliParseArgv({
         argv: ["daemon", "set-password"],
         cwd: process.cwd(),
-        nodeArgv: ["node", "zentic"],
+        nodeArgv: ["node", "zentlink"],
       }),
-    ).toEqual(["node", "zentic", "daemon", "set-password"]);
+    ).toEqual(["node", "zentlink", "daemon", "set-password"]);
   });
 
   it("preserves the hooks command argv", () => {
@@ -96,13 +96,13 @@ describe("runCli", () => {
       createCliParseArgv({
         argv: ["hooks", "claude", "UserPromptSubmit"],
         cwd: process.cwd(),
-        nodeArgv: ["node", "zentic"],
+        nodeArgv: ["node", "zentlink"],
       }),
-    ).toEqual(["node", "zentic", "hooks", "claude", "UserPromptSubmit"]);
+    ).toEqual(["node", "zentlink", "hooks", "claude", "UserPromptSubmit"]);
   });
 
   it("finishes the command quietly when stdout is closed before it writes its output", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "zentic-cli-closed-stdout-"));
+    const home = mkdtempSync(path.join(tmpdir(), "zentlink-cli-closed-stdout-"));
 
     try {
       const result = await runCliWithClosedStdout(["daemon", "status", "--json", "--home", home]);
@@ -115,7 +115,7 @@ describe("runCli", () => {
   }, 30_000);
 
   it("classifies existing unknown directories as open-project invocations", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "zentic-cli-run-"));
+    const root = mkdtempSync(path.join(tmpdir(), "zentlink-cli-run-"));
     const project = path.join(root, "repository");
     mkdirSync(project);
 
@@ -124,7 +124,7 @@ describe("runCli", () => {
         createCliParseArgv({
           argv: ["repository"],
           cwd: root,
-          nodeArgv: ["node", "zentic"],
+          nodeArgv: ["node", "zentlink"],
         }),
       ).toEqual({
         kind: "open-project",

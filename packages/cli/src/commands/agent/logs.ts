@@ -6,9 +6,9 @@ import {
   fetchProjectedTimelineItems,
   LIVE_HISTORY_FETCH_TIMEOUT_MS,
 } from "../../utils/timeline.js";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { AgentTimelineItem } from "@getzentic/protocol/agent-types";
-import { curateAgentActivity } from "@getzentic/server/agent-activity";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { AgentTimelineItem } from "@getzentlink/protocol/agent-types";
+import { curateAgentActivity } from "@getzentlink/server/agent-activity";
 
 export function addLogsOptions(cmd: Command): Command {
   return cmd
@@ -296,7 +296,7 @@ export async function runLogsCommand(
 ): Promise<AgentLogsResult> {
   if (!id) {
     console.error("Error: Agent ID required");
-    console.error("Usage: zentic agent logs <id>");
+    console.error("Usage: zentlink agent logs <id>");
     process.exit(1);
   }
 
@@ -307,7 +307,7 @@ export async function runLogsCommand(
     const fetchResult = await client.fetchAgent({ agentId: id });
     if (!fetchResult) {
       console.error(`Error: No agent found matching: ${id}`);
-      console.error("Use `zentic ls` to list available agents");
+      console.error("Use `zentlink ls` to list available agents");
       await client.close();
       process.exit(1);
     }

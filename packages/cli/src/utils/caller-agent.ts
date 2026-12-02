@@ -1,16 +1,16 @@
-import { DaemonConnectionError } from "@getzentic/client/internal/daemon-client";
+import { DaemonConnectionError } from "@getzentlink/client/internal/daemon-client";
 
 interface CallerLookupClient {
   fetchAgent(options: { agentId: string }): Promise<{ agent: { id: string } } | null>;
 }
 
-// ZENTIC_AGENT_ID belongs to the daemon that launched this shell. Commands
+// ZENTLINK_AGENT_ID belongs to the daemon that launched this shell. Commands
 // targeting another daemon (--host or --home) have no caller on that daemon.
 export async function resolveCallerAgentId(
   client: CallerLookupClient,
-  env: { ZENTIC_AGENT_ID?: string } = process.env,
+  env: { ZENTLINK_AGENT_ID?: string } = process.env,
 ): Promise<string | undefined> {
-  const agentId = env.ZENTIC_AGENT_ID?.trim();
+  const agentId = env.ZENTLINK_AGENT_ID?.trim();
   if (!agentId) return undefined;
   const caller = await client.fetchAgent({ agentId }).catch((error: unknown) => {
     // A missing agent is a daemon answer; a lost or timed-out connection is not.

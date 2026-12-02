@@ -152,7 +152,7 @@ describe("resolveWorkspaceRouteState", () => {
     ).toEqual({
       kind: "recoveryUnavailable",
       hostName: "Laptop",
-      message: "Update Zentic to recover this workspace.",
+      message: "Update Zentlink to recover this workspace.",
     });
   });
 

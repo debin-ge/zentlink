@@ -13,9 +13,9 @@ const entries = [
     value: {
       stable: {
         version: "0.15.0",
-        linuxAppImageAsset: "Zentic-x86_64.AppImage",
-        windowsX64Asset: "Zentic-Setup-0.15.0-x64.exe",
-        windowsArm64Asset: "Zentic-Setup-0.15.0-arm64.exe",
+        linuxAppImageAsset: "Zentlink-x86_64.AppImage",
+        windowsX64Asset: "Zentlink-Setup-0.15.0-x64.exe",
+        windowsArm64Asset: "Zentlink-Setup-0.15.0-arm64.exe",
       },
       beta: null,
     },

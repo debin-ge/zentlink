@@ -1,4 +1,4 @@
-import { createZenticClient, type ZenticClient } from "@getzentic/client";
+import { createZentlinkClient, type ZentlinkClient } from "@getzentlink/client";
 
 interface Issue {
   id: string;
@@ -7,7 +7,7 @@ interface Issue {
   repositoryPath: string;
 }
 
-export async function startIssue(client: ZenticClient, issue: Issue) {
+export async function startIssue(client: ZentlinkClient, issue: Issue) {
   const workspace = await client.workspaces.open(issue.repositoryPath);
   const agent = await workspace.agents.create({
     config: {
@@ -30,6 +30,6 @@ export async function startIssue(client: ZenticClient, issue: Issue) {
   return { workspaceId: workspace.id, agentId: agent.id };
 }
 
-export function createClient(url: string): ZenticClient {
-  return createZenticClient({ url });
+export function createClient(url: string): ZentlinkClient {
+  return createZentlinkClient({ url });
 }

@@ -3,9 +3,9 @@ import { buildSeededHost } from "./daemon-registry";
 import { startIsolatedHostDaemon } from "./isolated-host-daemon";
 import { seedWorkspace, type SeededWorkspace } from "./seed-client";
 
-const REGISTRY_KEY = "@zentic:daemon-registry";
-const SEED_NONCE_KEY = "@zentic:e2e-seed-nonce";
-const EXTRA_HOSTS_KEY = "@zentic:e2e-extra-hosts";
+const REGISTRY_KEY = "@zentlink:daemon-registry";
+const SEED_NONCE_KEY = "@zentlink:e2e-seed-nonce";
+const EXTRA_HOSTS_KEY = "@zentlink:e2e-extra-hosts";
 export const SECONDARY_MODEL_ID = "one-minute-stream";
 export const SECONDARY_MODEL_LABEL = "One minute stream";
 

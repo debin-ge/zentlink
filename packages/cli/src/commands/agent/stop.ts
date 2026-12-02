@@ -46,7 +46,7 @@ export async function runStopCommand(
     const error: CommandError = {
       code: "MISSING_ARGUMENT",
       message: "Agent ID required unless --all or --cwd is specified",
-      details: "Usage: zentic agent stop <id> | --all | --cwd <path>",
+      details: "Usage: zentlink agent stop <id> | --all | --cwd <path>",
     };
     throw error;
   }
@@ -74,7 +74,7 @@ export async function runStopCommand(
         const error: CommandError = {
           code: "AGENT_NOT_FOUND",
           message: `No agent found matching: ${id}`,
-          details: "Use `zentic ls` to list available agents",
+          details: "Use `zentlink ls` to list available agents",
         };
         throw error;
       }

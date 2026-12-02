@@ -1,4 +1,4 @@
-import type { ZenticAgentBackgroundWorkItem as AgentBackgroundWorkItem } from "@getzentic/client";
+import type { ZentlinkAgentBackgroundWorkItem as AgentBackgroundWorkItem } from "@getzentlink/client";
 
 interface Port {
   list(): Promise<AgentBackgroundWorkItem[]>;

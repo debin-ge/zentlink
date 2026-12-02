@@ -24,8 +24,8 @@ import {
 } from "@/composer/editing-session";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { SheetHostScope } from "@/components/ui/isolated-bottom-sheet-modal";
-import type { JsonValue } from "@getzentic/protocol/agent-types";
-import { getOpenAgentTabLabel } from "@getzentic/protocol/agent-labels";
+import type { JsonValue } from "@getzentlink/protocol/agent-types";
+import { getOpenAgentTabLabel } from "@getzentlink/protocol/agent-labels";
 import {
   memo,
   useCallback,
@@ -221,7 +221,7 @@ import { supportsDesktopPaneSplits, useIsCompactFormFactor } from "@/constants/l
 import { getIsElectron, isNative, isWeb } from "@/constants/platform";
 import { buildHostRootRoute, buildSettingsHostRoute } from "@/utils/host-routes";
 import { useWorkspaceTerminals } from "@/screens/workspace/terminals/use-workspace-terminals";
-import type { TerminalProfile } from "@getzentic/protocol/messages";
+import type { TerminalProfile } from "@getzentlink/protocol/messages";
 import {
   WorkspaceHeaderMenuDesktop,
   WorkspaceHeaderMenuMobile,
@@ -441,9 +441,9 @@ export const WorkspaceScreen = memo(function WorkspaceScreen({
   ensurePanelsRegistered();
   const navigationFocused = useIsFocused();
   useEffect(() => {
-    traceInstant("zentic.workspace.mount", { serverId, workspaceId });
+    traceInstant("zentlink.workspace.mount", { serverId, workspaceId });
     return () => {
-      traceInstant("zentic.workspace.unmount", { serverId, workspaceId });
+      traceInstant("zentlink.workspace.unmount", { serverId, workspaceId });
     };
   }, [serverId, workspaceId]);
   return (

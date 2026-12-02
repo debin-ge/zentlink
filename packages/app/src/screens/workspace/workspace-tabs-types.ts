@@ -5,5 +5,5 @@ export interface WorkspaceTabDescriptor {
   tabId: string;
   kind: WorkspaceTabTarget["kind"];
   target: WorkspaceTabTarget;
-  state?: import("@getzentic/protocol/agent-types").JsonValue;
+  state?: import("@getzentlink/protocol/agent-types").JsonValue;
 }

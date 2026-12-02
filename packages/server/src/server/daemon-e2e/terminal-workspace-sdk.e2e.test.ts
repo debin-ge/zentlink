@@ -3,21 +3,24 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { createZenticClient, type ZenticClient } from "@getzentic/client";
+import { createZentlinkClient, type ZentlinkClient } from "@getzentlink/client";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 
-let daemon: TestZenticDaemon;
+let daemon: TestZentlinkDaemon;
 let client: DaemonClient;
 let cwd: string;
-let sdk: ZenticClient;
+let sdk: ZentlinkClient;
 
 beforeEach(async () => {
   cwd = await mkdtemp(path.join(tmpdir(), "terminal-workspace-sdk-"));
-  daemon = await createTestZenticDaemon();
+  daemon = await createTestZentlinkDaemon();
   client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   await client.connect();
-  sdk = createZenticClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
+  sdk = createZentlinkClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   await sdk.connect();
 });
 
@@ -109,21 +112,21 @@ test("terminal creation rejects unknown and archived owners, including explicit 
   expect((await client.fetchWorkspaces()).entries).toEqual([]);
 });
 
-test("plugin handlers operate terminals through their host-owned Zentic API", async () => {
+test("plugin handlers operate terminals through their host-owned Zentlink API", async () => {
   const workspaceId = await createWorkspace("Plugin workspace");
   const pluginDirectory = path.join(cwd, "plugin");
   await mkdir(pluginDirectory);
   await writeFile(
-    path.join(pluginDirectory, "zentic-plugin.json"),
+    path.join(pluginDirectory, "zentlink-plugin.json"),
     JSON.stringify({
       id: "terminal-sdk",
-      requirements: { zentic: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { zentlink: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
     path.join(pluginDirectory, "index.server.ts"),
     `
-import { defineRpc } from "@getzentic/plugin";
+import { defineRpc } from "@getzentlink/plugin";
 import { z } from "zod";
 const operate = defineRpc({ name: "operate", input: z.object({ workspaceId: z.string(), command: z.string() }), output: z.object({ workspaceIds: z.array(z.string()), lines: z.array(z.string()), remaining: z.number() }) });
 async function waitForTerminalOutput(terminal, text) {
@@ -136,8 +139,8 @@ async function waitForTerminalOutput(terminal, text) {
   throw new Error("Timed out waiting for plugin terminal output: " + text);
 }
 export default function contribute(server) {
-  server.handle(operate, async ({ workspaceId, command }, { zentic }) => {
-    const workspace = zentic.workspaces.ref(workspaceId);
+  server.handle(operate, async ({ workspaceId, command }, { zentlink }) => {
+    const workspace = zentlink.workspaces.ref(workspaceId);
     const terminal = await workspace.terminals.create({ command, args: ["-e", "process.stdin.setRawMode(true); process.stdin.resume(); console.log('PLUGIN READY'); let hex = ''; process.stdin.on('data', data => { hex += data.toString('hex'); console.log('PLUGIN:' + hex); });"] });
     try {
       await waitForTerminalOutput(terminal, "PLUGIN READY");
@@ -146,7 +149,7 @@ export default function contribute(server) {
       terminal.sendKeys(["Enter"]);
       const lines = await waitForTerminalOutput(terminal, "PLUGIN:456e7465720d");
       const listed = await workspace.terminals.list();
-      await zentic.terminals.ref(terminal.id).kill();
+      await zentlink.terminals.ref(terminal.id).kill();
       return { workspaceIds: listed.entries.map(entry => entry.workspaceId), lines, remaining: (await workspace.terminals.list()).entries.length };
     } finally {
       await terminal.kill();
@@ -195,7 +198,7 @@ test("listing by workspace ID keeps terminals in a shared directory separate", a
 
 test("script status started and stopped by one client reaches every subscribed client", async () => {
   await writeFile(
-    path.join(cwd, "zentic.json"),
+    path.join(cwd, "zentlink.json"),
     JSON.stringify({
       scripts: { sleeper: { type: "script", command: 'node -e "setInterval(() => {}, 60000)"' } },
     }),
@@ -253,9 +256,9 @@ test.runIf(process.platform !== "win32")(
       sdk.terminals.create({
         workspaceId,
         name: "Missing command",
-        command: "zentic-test-absent-terminal-command",
+        command: "zentlink-test-absent-terminal-command",
       }),
-    ).rejects.toThrow("zentic-test-absent-terminal-command: command not found");
+    ).rejects.toThrow("zentlink-test-absent-terminal-command: command not found");
     expect((await sdk.terminals.list({ workspaceId })).entries).toEqual([]);
     const control = await sdk.terminals.create({
       workspaceId,
@@ -342,7 +345,7 @@ test("host-wide terminal observation tracks every workspace, metadata and releas
 
 test("terminal collection reports workspace script ownership after runtime registration", async () => {
   await writeFile(
-    path.join(cwd, "zentic.json"),
+    path.join(cwd, "zentlink.json"),
     JSON.stringify({
       scripts: {
         sleeper: {

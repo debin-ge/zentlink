@@ -1,4 +1,4 @@
-import type { ProjectSuggestion } from "@getzentic/protocol/messages";
+import type { ProjectSuggestion } from "@getzentlink/protocol/messages";
 
 export type { ProjectSuggestion };
 

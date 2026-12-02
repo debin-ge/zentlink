@@ -37,7 +37,7 @@ function run(command, args, options) {
 
 async function exportBrowserWebApp() {
   console.log("Exporting browser web app...");
-  await run("npm", ["run", "build:web", "--workspace=@getzentic/app"], {
+  await run("npm", ["run", "build:web", "--workspace=@getzentlink/app"], {
     cwd: REPO_ROOT,
   });
 }

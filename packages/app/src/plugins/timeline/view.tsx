@@ -1,6 +1,6 @@
-import { PluginClientStateProvider } from "@getzentic/plugin/client/host";
-import type { PluginTimelineItemProps } from "@getzentic/plugin/client";
-import type { PluginTheme } from "@getzentic/plugin";
+import { PluginClientStateProvider } from "@getzentlink/plugin/client/host";
+import type { PluginTimelineItemProps } from "@getzentlink/plugin/client";
+import type { PluginTheme } from "@getzentlink/plugin";
 import React, { type ComponentType, useMemo } from "react";
 import { Text } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

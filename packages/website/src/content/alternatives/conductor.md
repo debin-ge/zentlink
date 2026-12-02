@@ -1,73 +1,73 @@
 ---
 title: Open Source Conductor Alternative With Linux, Windows, and Mobile
-description: Zentic is an open source Conductor alternative with Linux, Windows, native mobile apps, a self-hosted daemon, and an extensible client.
+description: Zentlink is an open source Conductor alternative with Linux, Windows, native mobile apps, a self-hosted daemon, and an extensible client.
 nav: Conductor
 order: 50
 ---
 
-# Zentic vs Conductor
+# Zentlink vs Conductor
 
 Conductor is a proprietary macOS app for running Claude Code, Codex, Cursor, and OpenCode in parallel Git worktrees and managed cloud workspaces.
 
-Zentic is an open source agentic development environment. Run parallel agents in separate worktrees, edit files, review diffs and pull requests, and test your app with terminals and a built-in desktop browser. Available on desktop, mobile, web, and CLI under Apache-2.0.
+Zentlink is an open source agentic development environment. Run parallel agents in separate worktrees, edit files, review diffs and pull requests, and test your app with terminals and a built-in desktop browser. Available on desktop, mobile, web, and CLI under Apache-2.0.
 
-![Zentic desktop and mobile app](/hero-mockup.png)
+![Zentlink desktop and mobile app](/hero-mockup.png)
 
 ## The main difference
 
 Conductor provides free local workspaces on macOS. Its managed cloud workspaces, API, collaboration features, and forthcoming mobile app are included in the $50 per month Pro plan.
 
-Conductor raised a $22 million Series A and is proprietary. Zentic is independent, Apache 2.0 licensed, available on macOS, Linux, Windows, iOS, and Android, and can connect to machines you control.
+Conductor raised a $22 million Series A and is proprietary. Zentlink is independent, Apache 2.0 licensed, available on macOS, Linux, Windows, iOS, and Android, and can connect to machines you control.
 
 ## Architecture
 
-The Zentic daemon runs as its own process. Desktop, web, mobile, and CLI all connect to it over a websocket. Run the daemon on your laptop, on a VM, in Docker, or across a fleet, and connect to any of them from any client.
+The Zentlink daemon runs as its own process. Desktop, web, mobile, and CLI all connect to it over a websocket. Run the daemon on your laptop, on a VM, in Docker, or across a fleet, and connect to any of them from any client.
 
 Conductor runs local workspaces through its macOS app and cloud workspaces in managed Vercel sandboxes. It does not currently support connecting its clients to a cloud machine you operate.
 
 ## Providers
 
-Zentic runs Claude Code, Codex, OpenCode, Pi, Antigravity, and Muse Code natively, plus 30+ more agents through the in-app catalog including GitHub Copilot, Cursor, Gemini CLI, and Amp. Zentic speaks the [Agent Client Protocol](https://agentclientprotocol.com), so any ACP agent works. Custom providers run any CLI agent. See [all supported providers](/agents).
+Zentlink runs Claude Code, Codex, OpenCode, Pi, Antigravity, and Muse Code natively, plus 30+ more agents through the in-app catalog including GitHub Copilot, Cursor, Gemini CLI, and Amp. Zentlink speaks the [Agent Client Protocol](https://agentclientprotocol.com), so any ACP agent works. Custom providers run any CLI agent. See [all supported providers](/agents).
 
 Conductor supports Claude Code, Codex, Cursor, and OpenCode.
 
-Both tools use your provider credentials. Zentic launches the provider installed on your machine. Conductor bundles managed Claude Code and Codex binaries and provides managed integrations for Cursor and OpenCode.
+Both tools use your provider credentials. Zentlink launches the provider installed on your machine. Conductor bundles managed Claude Code and Codex binaries and provides managed integrations for Cursor and OpenCode.
 
 ## Application plugins
 
-[Zentic plugins](/docs/plugins) extend Zentic itself. They can add server behavior and native client components such as workspace panels, sidebar items, composer attachments, themes, and Command Center items across desktop, browser, iOS, and Android.
+[Zentlink plugins](/docs/plugins) extend Zentlink itself. They can add server behavior and native client components such as workspace panels, sidebar items, composer attachments, themes, and Command Center items across desktop, browser, iOS, and Android.
 
 Conductor does not document an application extension API for adding both server behavior and native client components.
 
 ## Panes
 
-Zentic's app has split panes and tabs (⌘D for vertical, ⌘⇧D for horizontal). Panes include a terminal alongside your agents, a diff viewer, and a browser for testing running services.
+Zentlink's app has split panes and tabs (⌘D for vertical, ⌘⇧D for horizontal). Panes include a terminal alongside your agents, a diff viewer, and a browser for testing running services.
 
 ## GitHub
 
-Zentic's app handles commit, push, opening PRs, watching checks and reviews, and merging.
+Zentlink's app handles commit, push, opening PRs, watching checks and reviews, and merging.
 
 ## CLI
 
-Zentic has a CLI that mirrors the app:
+Zentlink has a CLI that mirrors the app:
 
 ```bash
-zentic run --provider codex "implement OAuth"
-zentic run --host devbox:6767 "run the test suite"
-zentic ls
-zentic send <agent-id> "add tests"
-zentic schedule create --cron "0 9 * * 1" "audit the codebase"
+zentlink run --provider codex "implement OAuth"
+zentlink run --host devbox:6767 "run the test suite"
+zentlink ls
+zentlink send <agent-id> "add tests"
+zentlink schedule create --cron "0 9 * * 1" "audit the codebase"
 ```
 
-`zentic run --host` connects to a remote daemon. `zentic schedule` runs an agent on a cron.
+`zentlink run --host` connects to a remote daemon. `zentlink schedule` runs an agent on a cron.
 
-Conductor lists its API as a Pro feature but does not document a user-facing CLI comparable to Zentic's.
+Conductor lists its API as a Pro feature but does not document a user-facing CLI comparable to Zentlink's.
 
 ## Worktrees and services
 
 Both tools isolate parallel agents in git worktrees.
 
-Zentic also gives each worktree its own dev server URL. Two agents running their dev servers at the same time get `web--fix-auth--my-app.localhost` and `web--add-search--my-app.localhost` instead of port collisions.
+Zentlink also gives each worktree its own dev server URL. Two agents running their dev servers at the same time get `web--fix-auth--my-app.localhost` and `web--add-search--my-app.localhost` instead of port collisions.
 
 ## Mobile
 
@@ -75,11 +75,11 @@ The mobile app is the full app, native on iOS and Android, with full feature par
 
 ## Voice
 
-Zentic supports local speech-to-text and text-to-speech. Conductor does not currently document a voice interface.
+Zentlink supports local speech-to-text and text-to-speech. Conductor does not currently document a voice interface.
 
 ## Comparison
 
-|                              | Zentic                                                                                             | Conductor                               |
+|                              | Zentlink                                                                                           | Conductor                               |
 | ---------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | License                      | Open source (Apache-2.0)                                                                           | Closed source                           |
 | Account required             | No                                                                                                 | Yes                                     |
@@ -106,4 +106,4 @@ Zentic supports local speech-to-text and text-to-speech. Conductor does not curr
 | Voice                        | Yes (local dictation, realtime voice)                                                              | -                                       |
 | Telemetry                    | None                                                                                               | -                                       |
 
-See also: [Zentic vs Superset](/alternatives/superset), [Zentic vs OpenChamber](/alternatives/openchamber), [Zentic vs Happy Coder](/alternatives/happy-coder).
+See also: [Zentlink vs Superset](/alternatives/superset), [Zentlink vs OpenChamber](/alternatives/openchamber), [Zentlink vs Happy Coder](/alternatives/happy-coder).

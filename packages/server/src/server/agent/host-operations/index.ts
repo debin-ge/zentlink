@@ -1,6 +1,6 @@
 import type { AgentStreamEvent } from "../agent-sdk-types.js";
-import { parentAddressLabels } from "@getzentic/protocol/agent-labels";
-import type { ActiveTurnBehavior, AgentSnapshotPayload } from "@getzentic/protocol/messages";
+import { parentAddressLabels } from "@getzentlink/protocol/agent-labels";
+import type { ActiveTurnBehavior, AgentSnapshotPayload } from "@getzentlink/protocol/messages";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
@@ -8,9 +8,9 @@ import {
   DaemonConnectionError,
   type FetchWorkspacesEntry,
   type WaitForFinishResult,
-} from "@getzentic/client/internal/daemon-client";
-import type { DaemonTransportFactory } from "@getzentic/client/internal/daemon-client-transport-types";
-import type { HostDirectory } from "@getzentic/protocol/hosts";
+} from "@getzentlink/client/internal/daemon-client";
+import type { DaemonTransportFactory } from "@getzentlink/client/internal/daemon-client-transport-types";
+import type { HostDirectory } from "@getzentlink/protocol/hosts";
 import { OWNER_PERMISSIONS } from "../../authorization/index.js";
 import type { ConnectedHosts } from "../../connected-hosts/index.js";
 import { resolveRequiredProviderModel } from "../mcp-shared.js";
@@ -22,7 +22,7 @@ import {
   type BackgroundCaller,
 } from "../create-agent/intent.js";
 import { expandUserPath } from "../../path-utils.js";
-import type { ZenticToolExecutionContext, ZenticToolResult } from "../tools/types.js";
+import type { ZentlinkToolExecutionContext, ZentlinkToolResult } from "../tools/types.js";
 
 export class HostOperationRejectedError extends Error {
   readonly code: unknown;
@@ -38,8 +38,8 @@ function isAmbiguousPromptFailure(error: unknown): boolean {
 }
 export type HostOperation = (
   input: Record<string, unknown>,
-  context: ZenticToolExecutionContext,
-) => Promise<ZenticToolResult>;
+  context: ZentlinkToolExecutionContext,
+) => Promise<ZentlinkToolResult>;
 export interface HostOperations {
   createAgent: HostOperation;
   createWorkspace: HostOperation;
@@ -193,7 +193,7 @@ const remoteCreate = z
       .optional(),
   })
   .strict();
-const result = (structuredContent: unknown): ZenticToolResult => ({
+const result = (structuredContent: unknown): ZentlinkToolResult => ({
   content: [],
   structuredContent,
 });

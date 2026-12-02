@@ -13,12 +13,12 @@
   buildVersion,
   # Reuse the daemon's prebuilt npm-deps FOD. Same lockfile, same content —
   # without this, the desktop drv produces a separately-named store path
-  # (`zentic-desktop-<v>-npm-deps`) and refetches the entire registry. Override
-  # the upstream hash via `zentic.override { npmDepsHash = "..."; }`.
-  zentic,
+  # (`zentlink-desktop-<v>-npm-deps`) and refetches the entire registry. Override
+  # the upstream hash via `zentlink.override { npmDepsHash = "..."; }`.
+  zentlink,
 }:
 buildNpmPackage {
-  pname = "zentic-desktop";
+  pname = "zentlink-desktop";
   version = (builtins.fromJSON (builtins.readFile ../package.json)).version;
 
   src = lib.cleanSourceWith {
@@ -52,13 +52,13 @@ buildNpmPackage {
       && !(lib.hasSuffix ".e2e.test.ts" baseName)
       && baseName != "node_modules"
       && baseName != ".git"
-      && baseName != ".zentic"
+      && baseName != ".zentlink"
       && baseName != ".DS_Store"
       && baseName != "release";
   };
 
   nodejs = nodejs_22;
-  inherit (zentic) npmDeps;
+  inherit (zentlink) npmDeps;
 
   # Prevent onnxruntime-node's install script from running during automatic
   # npm rebuild. We manually rebuild only node-pty in buildPhase.
@@ -104,13 +104,13 @@ buildNpmPackage {
     npm run build:server
 
     # App workspace deps not covered by build:server
-    npm run build --workspace=@getzentic/expo-two-way-audio
+    npm run build --workspace=@getzentlink/expo-two-way-audio
 
     # Expo web export for the Electron renderer
-    ( cd packages/app && ZENTIC_WEB_PLATFORM=electron npx expo export --platform web )
+    ( cd packages/app && ZENTLINK_WEB_PLATFORM=electron npx expo export --platform web )
 
     # Desktop main process
-    npm run build:main --workspace=@getzentic/desktop
+    npm run build:main --workspace=@getzentlink/desktop
 
     ${lib.optionalString stdenv.hostPlatform.isDarwin ''
       # Let electron-builder create the native bundle layout (including helper
@@ -149,77 +149,77 @@ buildNpmPackage {
     mkdir -p $out/bin
 
     ${lib.optionalString stdenv.hostPlatform.isLinux ''
-      mkdir -p $out/share/zentic-desktop
+      mkdir -p $out/share/zentlink-desktop
 
       # Materialize only the desktop and daemon runtime graphs. Copying the
       # complete monorepo used to ship every build-time dependency (including
       # Electron, Expo tooling, and cross-platform builder binaries), making the
       # desktop output larger than 2 GiB.
-      ZENTIC_TRACE_DESKTOP=1 node scripts/trace-daemon.mjs > desktop-files.txt
+      ZENTLINK_TRACE_DESKTOP=1 node scripts/trace-daemon.mjs > desktop-files.txt
 
       while IFS= read -r path; do
         [ -z "$path" ] && continue
-        mkdir -p "$out/share/zentic-desktop/$(dirname "$path")"
-        cp -a "$path" "$out/share/zentic-desktop/$path"
+        mkdir -p "$out/share/zentlink-desktop/$(dirname "$path")"
+        cp -a "$path" "$out/share/zentlink-desktop/$path"
       done < desktop-files.txt
 
       # Shell hooks invoke the retained CLI bin directly, without a system Node.
-      patchShebangs --build "$out/share/zentic-desktop"
+      patchShebangs --build "$out/share/zentlink-desktop"
 
       # Keep the same unpackaged monorepo layout expected by main.js.
-      cp package.json $out/share/zentic-desktop/
-      mkdir -p $out/share/zentic-desktop/packages/app
-      cp -a packages/app/dist $out/share/zentic-desktop/packages/app/
+      cp package.json $out/share/zentlink-desktop/
+      mkdir -p $out/share/zentlink-desktop/packages/app
+      cp -a packages/app/dist $out/share/zentlink-desktop/packages/app/
 
       for runtime_path in \
         packages/desktop/dist/main.js \
         packages/desktop/dist/preload.js \
         packages/desktop/dist/features/browser-keyboard/guest-preload.js \
         packages/desktop/package.json; do
-        if [ ! -e "$out/share/zentic-desktop/$runtime_path" ]; then
+        if [ ! -e "$out/share/zentlink-desktop/$runtime_path" ]; then
           echo "desktop runtime trace omitted $runtime_path" >&2
           exit 1
         fi
       done
 
-      if [ -e $out/share/zentic-desktop/node_modules/electron ]; then
+      if [ -e $out/share/zentlink-desktop/node_modules/electron ]; then
         echo "desktop runtime trace included npm Electron" >&2
         exit 1
       fi
 
       # Hicolor icon for desktop environments
       install -Dm644 packages/desktop/assets/icon.png \
-        $out/share/icons/hicolor/512x512/apps/zentic-desktop.png
+        $out/share/icons/hicolor/512x512/apps/zentlink-desktop.png
 
       # Electron derives Wayland's toplevel app_id from the package name in the
-      # app root it launches. Point it at a one-file app named "zentic-desktop"
+      # app root it launches. Point it at a one-file app named "zentlink-desktop"
       # so shells can match the window to the desktop entry and hicolor icon.
-      mkdir -p $out/share/zentic-desktop/electron-app
-      printf '%s\n' "{ \"name\": \"zentic-desktop\", \"version\": \"$version\", \"main\": \"index.js\" }" \
-        > $out/share/zentic-desktop/electron-app/package.json
+      mkdir -p $out/share/zentlink-desktop/electron-app
+      printf '%s\n' "{ \"name\": \"zentlink-desktop\", \"version\": \"$version\", \"main\": \"index.js\" }" \
+        > $out/share/zentlink-desktop/electron-app/package.json
       printf '%s\n' 'require("../packages/desktop/dist/main.js");' \
-        > $out/share/zentic-desktop/electron-app/index.js
+        > $out/share/zentlink-desktop/electron-app/index.js
 
       # Chromium's setuid sandbox cannot live in the immutable Nix store.
-      makeWrapper ${electron}/bin/electron $out/bin/zentic-desktop \
-        --add-flags "$out/share/zentic-desktop/electron-app" \
+      makeWrapper ${electron}/bin/electron $out/bin/zentlink-desktop \
+        --add-flags "$out/share/zentlink-desktop/electron-app" \
         --add-flags "--no-sandbox" \
-        --add-flags "--class=zentic-desktop" \
-        --set EXPO_DEV_URL "zentic://app/" \
-        --set CHROME_DESKTOP "zentic-desktop.desktop"
+        --add-flags "--class=zentlink-desktop" \
+        --set EXPO_DEV_URL "zentlink://app/" \
+        --set CHROME_DESKTOP "zentlink-desktop.desktop"
 
       copyDesktopItems
     ''}
 
     ${lib.optionalString stdenv.hostPlatform.isDarwin ''
-      app="$(find packages/desktop/release -maxdepth 3 -type d -name Zentic.app -print -quit)"
+      app="$(find packages/desktop/release -maxdepth 3 -type d -name Zentlink.app -print -quit)"
       if [ -z "$app" ]; then
-        echo "electron-builder did not produce Zentic.app" >&2
+        echo "electron-builder did not produce Zentlink.app" >&2
         exit 1
       fi
       mkdir -p "$out/Applications"
-      cp -R "$app" "$out/Applications/Zentic.app"
-      ln -s ../Applications/Zentic.app/Contents/MacOS/Zentic "$out/bin/zentic-desktop"
+      cp -R "$app" "$out/Applications/Zentlink.app"
+      ln -s ../Applications/Zentlink.app/Contents/MacOS/Zentlink "$out/bin/zentlink-desktop"
     ''}
 
     runHook postInstall
@@ -227,38 +227,38 @@ buildNpmPackage {
 
   desktopItems = lib.optionals stdenv.hostPlatform.isLinux [
     (makeDesktopItem {
-      name = "zentic-desktop";
-      desktopName = "Zentic";
+      name = "zentlink-desktop";
+      desktopName = "Zentlink";
       genericName = "AI Coding Agents";
       comment = "Self-hosted daemon for AI coding agents";
-      exec = "zentic-desktop";
-      icon = "zentic-desktop";
+      exec = "zentlink-desktop";
+      icon = "zentlink-desktop";
       categories = ["Development"];
-      startupWMClass = "zentic-desktop";
+      startupWMClass = "zentlink-desktop";
     })
     # Hidden alias entry. Which of the two names Electron ends up publishing as
     # the Wayland app_id depends on the Electron version: 41 uses the app-root
-    # package.json `name` ("zentic-desktop"), 38 uses the runtime app name that
-    # main.ts sets ("Zentic"). Ship a NoDisplay entry for the second spelling so
+    # package.json `name` ("zentlink-desktop"), 38 uses the runtime app name that
+    # main.ts sets ("Zentlink"). Ship a NoDisplay entry for the second spelling so
     # the icon resolves either way without a duplicate launcher item.
     (makeDesktopItem {
-      name = "Zentic";
-      desktopName = "Zentic";
+      name = "Zentlink";
+      desktopName = "Zentlink";
       genericName = "AI Coding Agents";
       comment = "Self-hosted daemon for AI coding agents";
-      exec = "zentic-desktop";
-      icon = "zentic-desktop";
+      exec = "zentlink-desktop";
+      icon = "zentlink-desktop";
       categories = [ "Development" ];
-      startupWMClass = "Zentic";
+      startupWMClass = "Zentlink";
       noDisplay = true;
     })
   ];
 
   meta = {
-    description = "Zentic desktop app (Electron wrapper)";
-    homepage = "https://github.com/debin-ge/zentic";
+    description = "Zentlink desktop app (Electron wrapper)";
+    homepage = "https://github.com/debin-ge/zentlink";
     license = lib.licenses.asl20;
-    mainProgram = "zentic-desktop";
+    mainProgram = "zentlink-desktop";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };
 }

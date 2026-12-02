@@ -1,9 +1,9 @@
-import type { PluginText } from "@getzentic/plugin/client";
+import type { PluginText } from "@getzentlink/plugin/client";
 import type {
   PluginButton as SDKPluginButton,
   PluginButtonBehavior as SDKPluginButtonBehavior,
   PluginButtonIcon,
-} from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
 
 type PluginButton = SDKPluginButton<PluginText>;
 type PluginButtonBehavior = SDKPluginButtonBehavior<PluginText>;

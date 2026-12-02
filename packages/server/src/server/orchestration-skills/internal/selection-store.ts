@@ -1,4 +1,4 @@
-import type { AgentSkillSelection } from "@getzentic/protocol/messages";
+import type { AgentSkillSelection } from "@getzentlink/protocol/messages";
 
 import type { DaemonConfigStore } from "../../daemon-config-store.js";
 

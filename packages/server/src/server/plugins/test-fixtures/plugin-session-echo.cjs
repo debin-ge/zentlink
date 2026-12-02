@@ -1,4 +1,4 @@
 process.on("message", (message) => {
-  if (message?.type !== "zentic_frame") return;
+  if (message?.type !== "zentlink_frame") return;
   process.send?.(message);
 });

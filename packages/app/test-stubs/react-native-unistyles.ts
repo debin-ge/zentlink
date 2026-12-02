@@ -1,5 +1,5 @@
 import { createElement, type ElementType } from "react";
-import { lightHighlightColors } from "@getzentic/highlight";
+import { lightHighlightColors } from "@getzentlink/highlight";
 import { lightTheme } from "../src/styles/theme";
 
 const pinnedTheme = {

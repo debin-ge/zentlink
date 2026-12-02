@@ -2,8 +2,8 @@ import type {
   AgentMode,
   AgentModelDefinition,
   ProviderSnapshotEntry,
-} from "@getzentic/protocol/agent-types";
-import type { ScheduleSummary } from "@getzentic/protocol/schedule/types";
+} from "@getzentlink/protocol/agent-types";
+import type { ScheduleSummary } from "@getzentlink/protocol/schedule/types";
 import type { FormPreferences } from "@/create-agent-preferences/preferences";
 import { describe, expect, it } from "vitest";
 import { buildProjectOptionId, type ScheduleProjectTarget } from "./schedule-project-targets";

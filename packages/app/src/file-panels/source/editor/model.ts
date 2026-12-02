@@ -3,7 +3,7 @@ import {
   PluginFileDeletedError,
   type PluginFile,
   type PluginFileEvent,
-} from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
 
 export type FileEditorStatus =
   | "loading"

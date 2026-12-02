@@ -1,5 +1,5 @@
-import type { PluginServerContext } from "@getzentic/plugin/server";
-import { runAcpProvider, type AcpStreamMessage } from "@getzentic/plugin/server/acp";
+import type { PluginServerContext } from "@getzentlink/plugin/server";
+import { runAcpProvider, type AcpStreamMessage } from "@getzentlink/plugin/server/acp";
 
 function connect() {
   let controller: ReadableStreamDefaultController<AcpStreamMessage>;
@@ -18,7 +18,7 @@ function connect() {
         if (message.method === "session/prompt") {
           for (const text of [
             "- **Current tem",
-            "perature**: 25°C. Read [Zentic ",
+            "perature**: 25°C. Read [Zentlink ",
             "docs](https://example.com/docs).",
           ]) {
             controller.enqueue({

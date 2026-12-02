@@ -1,4 +1,4 @@
-import type { CheckoutPrStatusResponse, ForgeAuthState } from "@getzentic/protocol/messages";
+import type { CheckoutPrStatusResponse, ForgeAuthState } from "@getzentlink/protocol/messages";
 import { parseForgeAuthState } from "@/git/forge";
 
 type WireCheckoutPrStatusPayload = CheckoutPrStatusResponse["payload"];

@@ -10,13 +10,13 @@ describe("project command-center protocol", () => {
     expect(
       SessionInboundMessageSchema.parse({
         type: "workspace.github.search_repositories.request",
-        query: "zentic",
+        query: "zentlink",
         limit: 12,
         requestId: "req-search",
       }),
     ).toEqual({
       type: "workspace.github.search_repositories.request",
-      query: "zentic",
+      query: "zentlink",
       limit: 12,
       requestId: "req-search",
     });
@@ -29,13 +29,13 @@ describe("project command-center protocol", () => {
           requestId: "req-search",
           repositories: [
             {
-              id: "R_zentic",
-              name: "zentic",
-              nameWithOwner: "debin-ge/zentic",
+              id: "R_zentlink",
+              name: "zentlink",
+              nameWithOwner: "debin-ge/zentlink",
               description: "Development environment in your pocket",
               visibility: "public",
               updatedAt: "2026-07-15T10:00:00Z",
-              cloneUrl: "git@github.com:debin-ge/zentic.git",
+              cloneUrl: "git@github.com:debin-ge/zentlink.git",
             },
           ],
           available: true,
@@ -47,13 +47,13 @@ describe("project command-center protocol", () => {
       requestId: "req-search",
       repositories: [
         {
-          id: "R_zentic",
-          name: "zentic",
-          nameWithOwner: "debin-ge/zentic",
+          id: "R_zentlink",
+          name: "zentlink",
+          nameWithOwner: "debin-ge/zentlink",
           description: "Development environment in your pocket",
           visibility: "public",
           updatedAt: "2026-07-15T10:00:00Z",
-          cloneUrl: "git@github.com:debin-ge/zentic.git",
+          cloneUrl: "git@github.com:debin-ge/zentlink.git",
         },
       ],
       available: true,
@@ -142,19 +142,19 @@ describe("project command-center protocol", () => {
           repositories: [
             {
               id: "repo",
-              name: " zentic ",
-              nameWithOwner: " debin-ge/zentic ",
+              name: " zentlink ",
+              nameWithOwner: " debin-ge/zentlink ",
               description: null,
               visibility: "public",
               updatedAt: "2026-07-15T10:00:00Z",
-              cloneUrl: " https://github.com/debin-ge/zentic ",
+              cloneUrl: " https://github.com/debin-ge/zentlink ",
             },
           ],
           available: true,
           error: null,
         },
       }).payload.repositories[0]?.name,
-    ).toBe(" zentic ");
+    ).toBe(" zentlink ");
   });
 
   it("keeps project command feature flags optional for older server_info payloads", () => {

@@ -1,4 +1,4 @@
-import { brandWebsiteUrl } from "@getzentic/protocol/brand-domains";
+import { brandWebsiteUrl } from "@getzentlink/protocol/brand-domains";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SidebarCalloutDescriptionText } from "@/components/sidebar-callout";

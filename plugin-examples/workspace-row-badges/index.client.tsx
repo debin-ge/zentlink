@@ -1,9 +1,9 @@
-import { useWorkspace } from "@getzentic/plugin/client";
+import { useWorkspace } from "@getzentlink/plugin/client";
 import type {
   PluginClientContext,
   PluginWorkspaceRowBadgeItemProps,
-} from "@getzentic/plugin/client";
-import { WorkspaceRowBadge } from "@getzentic/plugin/client/ui";
+} from "@getzentlink/plugin/client";
+import { WorkspaceRowBadge } from "@getzentlink/plugin/client/ui";
 
 function WorkspaceAttention({ workspaceId }: PluginWorkspaceRowBadgeItemProps) {
   const status = useWorkspace(workspaceId, (workspace) => workspace.status);
@@ -17,7 +17,7 @@ function WorkspaceAttention({ workspaceId }: PluginWorkspaceRowBadgeItemProps) {
 }
 
 export default function contribute(client: PluginClientContext) {
-  // Apps older than this API do not have the method, and requirements.zentic cannot exclude them.
+  // Apps older than this API do not have the method, and requirements.zentlink cannot exclude them.
   if (!client.addWorkspaceRowBadgeItem) return () => {};
   client.addWorkspaceRowBadgeItem({
     id: "attention",

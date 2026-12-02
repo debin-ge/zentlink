@@ -52,7 +52,7 @@ const RESTRICTED_THINKING_MODEL: PiModel = {
 };
 
 // Resume starts a new session when the native session file is gone, so resumes use a real one.
-const NATIVE_PI_SESSION_DIR = mkdtempSync(path.join(tmpdir(), "zentic-pi-native-session-"));
+const NATIVE_PI_SESSION_DIR = mkdtempSync(path.join(tmpdir(), "zentlink-pi-native-session-"));
 const NATIVE_PI_SESSION = path.join(NATIVE_PI_SESSION_DIR, "native-pi-session.jsonl");
 writeFileSync(NATIVE_PI_SESSION, "");
 afterAll(() => rmSync(NATIVE_PI_SESSION_DIR, { recursive: true, force: true }));
@@ -91,7 +91,7 @@ function rewindCapabilities(capabilities: PiRpcAgentSession["capabilities"]) {
 function createConfig(overrides: Partial<AgentSessionConfig> = {}): AgentSessionConfig {
   return {
     provider: "pi",
-    cwd: "/tmp/zentic-pi-rpc-test",
+    cwd: "/tmp/zentlink-pi-rpc-test",
     ...overrides,
   };
 }
@@ -129,7 +129,7 @@ function readUtf8File(pathname: string): string {
   }
 }
 
-type ZenticExtensionListener = (event: unknown, context?: unknown) => unknown;
+type ZentlinkExtensionListener = (event: unknown, context?: unknown) => unknown;
 
 interface PiSessionEntry {
   type: "message";
@@ -152,19 +152,19 @@ function piAssistantEntry(id: string, parentId: string): PiSessionEntry {
 }
 
 function parseEntryCapture(notification: string): unknown {
-  const prefix = "ZENTIC_ENTRY_CAPTURE ";
+  const prefix = "ZENTLINK_ENTRY_CAPTURE ";
   expect(notification.startsWith(prefix)).toBe(true);
   return JSON.parse(notification.slice(prefix.length));
 }
 
-async function loadZenticExtensionListeners(
+async function loadZentlinkExtensionListeners(
   extensionPath: string,
   registerMcpServer: (name: string, config: unknown) => void = () => undefined,
-): Promise<Map<string, ZenticExtensionListener>> {
-  const listeners = new Map<string, ZenticExtensionListener>();
+): Promise<Map<string, ZentlinkExtensionListener>> {
+  const listeners = new Map<string, ZentlinkExtensionListener>();
   const extension = (await import(pathToFileURL(extensionPath).href)) as {
     default: (piApi: {
-      on: (event: string, listener: ZenticExtensionListener) => void;
+      on: (event: string, listener: ZentlinkExtensionListener) => void;
       events: { on: () => void };
       registerCommand: () => void;
       registerMcpServer: (name: string, config: unknown) => void;
@@ -181,17 +181,17 @@ async function loadZenticExtensionListeners(
 
 async function readRegisteredMcpServers(extensionPath: string): Promise<Record<string, unknown>> {
   const servers: Record<string, unknown> = {};
-  await loadZenticExtensionListeners(extensionPath, (name, config) => {
+  await loadZentlinkExtensionListeners(extensionPath, (name, config) => {
     servers[name] = config;
   });
   return servers;
 }
 
-async function applyZenticExtensionSystemPrompt(
+async function applyZentlinkExtensionSystemPrompt(
   extensionPath: string,
   systemPrompt: string,
 ): Promise<string | undefined> {
-  const listeners = await loadZenticExtensionListeners(extensionPath);
+  const listeners = await loadZentlinkExtensionListeners(extensionPath);
   const result = await listeners.get("before_agent_start")?.({ systemPrompt });
   return (result as { systemPrompt?: string } | undefined)?.systemPrompt;
 }
@@ -1570,7 +1570,7 @@ describe("PiRpcAgentSession", () => {
     const next = await session.startTurn("again");
     await flushTurnScheduling();
     expect(fakeSession.prompts.map((prompt) => prompt.message)).toEqual(["hello", "again"]);
-    // The aborted run's settlement reaches Zentic after the next turn started.
+    // The aborted run's settlement reaches Zentlink after the next turn started.
     fakeSession.finishAgentRun({
       message: {
         role: "assistant",
@@ -1946,7 +1946,7 @@ describe("PiRpcAgentSession", () => {
     const session = await client.createSession(createConfig());
     const extensionPath = pi.recordedLaunches[0]?.extensionPaths[0];
     expect(extensionPath).toBeDefined();
-    const listeners = await loadZenticExtensionListeners(extensionPath!);
+    const listeners = await loadZentlinkExtensionListeners(extensionPath!);
     const submittedMessage = { role: "user", content: "new prompt" };
     const entries: Array<{
       type: string;
@@ -1980,7 +1980,7 @@ describe("PiRpcAgentSession", () => {
     );
 
     expect(notifications).toEqual([
-      'ZENTIC_SUBMITTED_USER_ENTRY {"entry":{"id":"entry-new","parentId":"entry-old-assistant","text":"new prompt"}}',
+      'ZENTLINK_SUBMITTED_USER_ENTRY {"entry":{"id":"entry-new","parentId":"entry-old-assistant","text":"new prompt"}}',
     ]);
 
     await session.close();
@@ -1990,7 +1990,7 @@ describe("PiRpcAgentSession", () => {
     const pi = new FakePi();
     const session = await createClient(pi).createSession(createConfig());
     onTestFinished(() => session.close());
-    const listeners = await loadZenticExtensionListeners(
+    const listeners = await loadZentlinkExtensionListeners(
       pi.recordedLaunches[0]!.extensionPaths[0]!,
     );
     // "abandoned" was rewound; "two" was sent from the same parent afterwards.
@@ -2037,7 +2037,7 @@ describe("PiRpcAgentSession", () => {
 
     const actualLaunch = pi.recordedLaunches[0]!;
     expect(actualLaunch).toMatchObject({
-      cwd: "/tmp/zentic-pi-rpc-test",
+      cwd: "/tmp/zentlink-pi-rpc-test",
     });
     expect(actualLaunch.extensionPaths).toHaveLength(1);
     expect(actualLaunch.argv).toEqual([
@@ -2049,7 +2049,7 @@ describe("PiRpcAgentSession", () => {
     ]);
 
     await expect(
-      applyZenticExtensionSystemPrompt(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
+      applyZentlinkExtensionSystemPrompt(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
     ).resolves.toBe("Pi project prompt\n\nAgent prompt\n\nDaemon prompt");
 
     await session.close();
@@ -2095,7 +2095,7 @@ describe("PiRpcAgentSession", () => {
       actualLaunch.extensionPaths[0],
     ]);
     await expect(
-      applyZenticExtensionSystemPrompt(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
+      applyZentlinkExtensionSystemPrompt(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
     ).resolves.toBe("Pi project prompt\n\nAgent prompt\n\nDaemon prompt");
   });
 
@@ -2156,7 +2156,7 @@ describe("PiRpcAgentSession", () => {
 
     expect(fakeSession.setModelRequests).toEqual([{ provider: "kimi-coding", modelId: "kimi-k3" }]);
     expect(session.describePersistence()?.metadata).toEqual({
-      cwd: "/tmp/zentic-pi-rpc-test",
+      cwd: "/tmp/zentlink-pi-rpc-test",
       model: "kimi-coding/kimi-k3",
       thinkingOptionId: "high",
     });
@@ -2264,7 +2264,7 @@ describe("PiRpcAgentSession", () => {
       imagePath = prompt.message.match(/\[Image available at: (.+)\]/)?.[1];
       expect(imagePath).toBeTypeOf("string");
       expect(imagePath).toMatch(
-        /zentic-attachments(?:-[^\\/]+)?[\\/](?:[^\\/]+[\\/])?[0-9a-f]{64}\.png$/,
+        /zentlink-attachments(?:-[^\\/]+)?[\\/](?:[^\\/]+[\\/])?[0-9a-f]{64}\.png$/,
       );
       expect(existsSync(imagePath!)).toBe(true);
     } finally {
@@ -2865,7 +2865,7 @@ describe("PiRpcAgentSession steering", () => {
 
 describe("PiRpcAgentClient", () => {
   test("lists JSONL persisted sessions from configured provider params", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "zentic-pi-sessions-"));
+    const root = mkdtempSync(path.join(tmpdir(), "zentlink-pi-sessions-"));
     const cwd = path.join(root, "workspace");
     const otherCwd = path.join(root, "other");
     const sessionsDir = path.join(root, "sessions");
@@ -2927,7 +2927,7 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("lists JSONL persisted sessions from Pi's configured agent directory", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "zentic-pi-default-sessions-"));
+    const root = mkdtempSync(path.join(tmpdir(), "zentlink-pi-default-sessions-"));
     const cwd = path.join(root, "workspace");
     const agentDir = path.join(root, ".pi", "agent");
     const sessionsDir = path.join(agentDir, "sessions");
@@ -2976,7 +2976,7 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("imports JSONL sessions with the recorded model and thinking level", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "zentic-pi-import-config-"));
+    const root = mkdtempSync(path.join(tmpdir(), "zentlink-pi-import-config-"));
     const cwd = path.join(root, "workspace");
     const sessionsDir = path.join(root, "sessions");
     mkdirSync(cwd, { recursive: true });
@@ -3229,7 +3229,7 @@ describe("PiRpcAgentClient", () => {
     expect(pi.recordedLaunches).toHaveLength(0);
   });
 
-  test("maps extension, prompt, and skill commands to Zentic slash commands", async () => {
+  test("maps extension, prompt, and skill commands to Zentlink slash commands", async () => {
     const { pi, session } = await createSession();
     pi.latestSession().commands = [
       { name: "review", description: "Review changes", source: "extension" },
@@ -3555,7 +3555,7 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("injects MCP servers without replacing the Pi global MCP config", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "zentic-pi-agent-"));
+    const agentDir = mkdtempSync(path.join(tmpdir(), "zentlink-pi-agent-"));
     onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
     writeFileSync(
       path.join(agentDir, "mcp.json"),
@@ -3583,7 +3583,7 @@ describe("PiRpcAgentClient", () => {
     const session = await client.createSession(
       createConfig({
         mcpServers: {
-          zentic: {
+          zentlink: {
             type: "http",
             url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
           },
@@ -3600,7 +3600,7 @@ describe("PiRpcAgentClient", () => {
 
     expect(pi.recordedLaunches).toHaveLength(2);
     expect(pi.recordedLaunches[0]).toMatchObject({
-      cwd: "/tmp/zentic-pi-rpc-test",
+      cwd: "/tmp/zentlink-pi-rpc-test",
       argv: ["pi", "--mode", "rpc"],
     });
     const actualLaunch = pi.recordedLaunches[1]!;
@@ -3628,7 +3628,7 @@ describe("PiRpcAgentClient", () => {
           url: "https://example.com/mcp/brave",
           directTools: ["brave_llm_context"],
         },
-        zentic: {
+        zentlink: {
           url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
           auth: false,
           oauth: false,
@@ -3646,7 +3646,7 @@ describe("PiRpcAgentClient", () => {
   });
 
   test("reports the path of a malformed Pi global MCP config", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "zentic-pi-agent-"));
+    const agentDir = mkdtempSync(path.join(tmpdir(), "zentlink-pi-agent-"));
     onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
     const configPath = path.join(agentDir, "mcp.json");
     writeFileSync(configPath, "{ invalid");
@@ -3658,7 +3658,7 @@ describe("PiRpcAgentClient", () => {
       client.createSession(
         createConfig({
           mcpServers: {
-            zentic: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" },
+            zentlink: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" },
           },
         }),
         { env: { PI_CODING_AGENT_DIR: agentDir } },
@@ -3678,7 +3678,7 @@ describe("PiRpcAgentClient", () => {
     const session = await createClient(pi).createSession(
       createConfig({
         mcpServers: {
-          zentic: {
+          zentlink: {
             type: "http",
             url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
             headers: { Authorization: "Bearer token" },
@@ -3693,7 +3693,7 @@ describe("PiRpcAgentClient", () => {
     expect(actualLaunch.argv).not.toContain("--mcp-config");
     const extensionPath = actualLaunch.extensionPaths[0]!;
     expect(await readRegisteredMcpServers(extensionPath)).toEqual({
-      zentic: {
+      zentlink: {
         url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
         headers: { Authorization: "Bearer token" },
       },
@@ -3717,7 +3717,7 @@ describe("PiRpcAgentClient", () => {
     pi.queueCommands([{ name: "mcp", source: "extension", sourceInfo: { path: "builtin:mcp" } }]);
     const session = await client.resumeSession(persistence, {
       mcpServers: {
-        zentic: { type: "http", url: "http://127.0.0.1:7777/mcp/agents?callerAgentId=agent-2" },
+        zentlink: { type: "http", url: "http://127.0.0.1:7777/mcp/agents?callerAgentId=agent-2" },
       },
     });
     onTestFinished(() => session.close());
@@ -3727,12 +3727,12 @@ describe("PiRpcAgentClient", () => {
     expect(actualLaunch.session).toBe(persistence.nativeHandle);
     expect(actualLaunch.argv).not.toContain("--mcp-config");
     expect(await readRegisteredMcpServers(actualLaunch.extensionPaths[0]!)).toEqual({
-      zentic: { url: "http://127.0.0.1:7777/mcp/agents?callerAgentId=agent-2" },
+      zentlink: { url: "http://127.0.0.1:7777/mcp/agents?callerAgentId=agent-2" },
     });
   });
 
   test("uses pi-mcp-adapter when it replaces Pi's built-in MCP", async () => {
-    const agentDir = mkdtempSync(path.join(tmpdir(), "zentic-pi-agent-"));
+    const agentDir = mkdtempSync(path.join(tmpdir(), "zentlink-pi-agent-"));
     onTestFinished(() => rmSync(agentDir, { recursive: true, force: true }));
     const pi = new FakePi();
     pi.queueCommands([
@@ -3741,7 +3741,7 @@ describe("PiRpcAgentClient", () => {
     ]);
     const session = await createClient(pi).createSession(
       createConfig({
-        mcpServers: { zentic: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" } },
+        mcpServers: { zentlink: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" } },
       }),
       { env: { PI_CODING_AGENT_DIR: agentDir } },
     );
@@ -3773,7 +3773,7 @@ describe("PiRpcAgentClient", () => {
     const session = await client.createSession(
       createConfig({
         mcpServers: {
-          zentic: {
+          zentlink: {
             type: "http",
             url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
           },
@@ -3802,8 +3802,8 @@ describe("PiRpcAgentClient history resume", () => {
     source: "extension",
     sourceInfo: { path: "builtin:mcp" },
   } as const;
-  const ZENTIC_MCP_SERVERS = {
-    zentic: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" },
+  const ZENTLINK_MCP_SERVERS = {
+    zentlink: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" },
   } as const;
 
   interface ArchivedPiSession {
@@ -3820,7 +3820,7 @@ describe("PiRpcAgentClient history resume", () => {
   }
 
   function createDeletedFolder(): string {
-    const folder = mkdtempSync(path.join(tmpdir(), "zentic-pi-deleted-cwd-"));
+    const folder = mkdtempSync(path.join(tmpdir(), "zentlink-pi-deleted-cwd-"));
     rmSync(folder, { recursive: true, force: true });
     return folder;
   }
@@ -3833,13 +3833,13 @@ describe("PiRpcAgentClient history resume", () => {
   }
 
   function createExistingFolder(): string {
-    const folder = mkdtempSync(path.join(tmpdir(), "zentic-pi-existing-cwd-"));
+    const folder = mkdtempSync(path.join(tmpdir(), "zentlink-pi-existing-cwd-"));
     onTestFinished(() => rmSync(folder, { recursive: true, force: true }));
     return folder;
   }
 
   function writeArchivedSession(cwd: string, metadata: { model?: string } = {}): ArchivedPiSession {
-    const dir = mkdtempSync(path.join(tmpdir(), "zentic-pi-archived-session-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "zentlink-pi-archived-session-"));
     onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     const sessionFile = path.join(dir, "2026-01-01_pi-session-1.jsonl");
     const header = {
@@ -3902,7 +3902,7 @@ describe("PiRpcAgentClient history resume", () => {
     command: [string, ...string[]];
     readLaunches: () => Array<{ cwd: string; session: string | null }>;
   } {
-    const dir = mkdtempSync(path.join(tmpdir(), "zentic-pi-process-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "zentlink-pi-process-"));
     onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
     const scriptPath = path.join(dir, "fake-pi.cjs");
     const launchesPath = path.join(dir, "launches.jsonl");
@@ -4054,7 +4054,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
     pi.queueCommands([BUILTIN_MCP_COMMAND]);
 
     const session = await resumeArchived(createClient(pi), archived, "history", {
-      mcpServers: ZENTIC_MCP_SERVERS,
+      mcpServers: ZENTLINK_MCP_SERVERS,
     });
     onTestFinished(() => session.close());
 
@@ -4095,7 +4095,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
     });
 
     const session = await resumeArchived(client, archived, "history", {
-      mcpServers: ZENTIC_MCP_SERVERS,
+      mcpServers: ZENTLINK_MCP_SERVERS,
     });
     onTestFinished(() => session.close());
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AgentProvider } from "@getzentic/protocol/agent-types";
+import type { AgentProvider } from "@getzentlink/protocol/agent-types";
 
 const optionsSchema = z.record(z.string(), z.json());
 

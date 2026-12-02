@@ -8,7 +8,7 @@ import {
 } from "./messages.js";
 
 describe("plugin protocol compatibility", () => {
-  it.each([undefined, { zentic: ">=0.8.0" }])(
+  it.each([undefined, { zentlink: ">=0.8.0" }])(
     "parses plugin catalogs with requirements %j",
     (requirements) => {
       const message = {

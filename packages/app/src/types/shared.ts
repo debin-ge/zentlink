@@ -1,4 +1,4 @@
-import type { AgentPermissionRequest } from "@getzentic/protocol/agent-types";
+import type { AgentPermissionRequest } from "@getzentlink/protocol/agent-types";
 
 /**
  * Pending permission structure

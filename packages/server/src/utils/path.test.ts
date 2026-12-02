@@ -13,7 +13,7 @@ import {
 describe("path equivalence", () => {
   test.each([
     ["C:/Users/Administrator/GhostFactory", "C:\\Users\\Administrator\\GhostFactory"],
-    ["d:\\Projects\\zentic", "D:\\Projects\\zentic"],
+    ["d:\\Projects\\zentlink", "D:\\Projects\\zentlink"],
     ["C:\\Users\\Administrator\\GhostFactory\\", "C:\\Users\\Administrator\\GhostFactory"],
     [String.raw`\\?\C:\Users\Administrator\GhostFactory`, "C:\\Users\\Administrator\\GhostFactory"],
     [String.raw`\\?\UNC\server\share\GhostFactory`, String.raw`\\server\share\GhostFactory`],
@@ -29,17 +29,20 @@ describe("path equivalence", () => {
   });
 
   test("checks POSIX root containment without prefix false positives", () => {
-    expect(isPathInsideRoot("/opt/zentic", "/opt/zentic/node_modules/@getzentic/server")).toBe(
-      true,
-    );
-    expect(isPathInsideRoot("/opt/zentic", "/opt/zentic-other")).toBe(false);
+    expect(
+      isPathInsideRoot("/opt/zentlink", "/opt/zentlink/node_modules/@getzentlink/server"),
+    ).toBe(true);
+    expect(isPathInsideRoot("/opt/zentlink", "/opt/zentlink-other")).toBe(false);
   });
 
   test("checks Windows root containment case-insensitively", () => {
     expect(
-      isPathInsideRoot("C:\\Zentic\\node_modules", "c:/zentic/node_modules/@getzentic/server"),
+      isPathInsideRoot(
+        "C:\\Zentlink\\node_modules",
+        "c:/zentlink/node_modules/@getzentlink/server",
+      ),
     ).toBe(true);
-    expect(isPathInsideRoot("C:\\Zentic\\node_modules", "C:\\Zentic\\node_modules-other")).toBe(
+    expect(isPathInsideRoot("C:\\Zentlink\\node_modules", "C:\\Zentlink\\node_modules-other")).toBe(
       false,
     );
   });
@@ -83,7 +86,7 @@ describe("path equivalence", () => {
   test.skipIf(process.platform === "win32")(
     "derives the contained suffix from a realpath-equivalent root",
     () => {
-      const tempDir = mkdtempSync(join(tmpdir(), "zentic-path-"));
+      const tempDir = mkdtempSync(join(tmpdir(), "zentlink-path-"));
       try {
         const realRoot = join(tempDir, "real-root");
         const nestedPath = join(realRoot, "packages", "app");

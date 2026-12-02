@@ -1,7 +1,7 @@
-import type { ZenticTerminal } from "@getzentic/client";
+import type { ZentlinkTerminal } from "@getzentlink/client";
 import type { OutputSchema } from "../../output/index.js";
 
-export type TerminalRow = ZenticTerminal;
+export type TerminalRow = ZentlinkTerminal;
 
 export interface TerminalKillRow {
   terminalId: string;

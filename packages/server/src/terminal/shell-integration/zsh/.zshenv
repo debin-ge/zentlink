@@ -1,7 +1,7 @@
-typeset -g ZENTIC_SHELL_INTEGRATION_DIR="${${(%):-%N}:A:h}"
+typeset -g ZENTLINK_SHELL_INTEGRATION_DIR="${${(%):-%N}:A:h}"
 
-if [[ -n "${ZENTIC_ZSH_ZDOTDIR-}" ]]; then
-  export ZDOTDIR="${ZENTIC_ZSH_ZDOTDIR}"
+if [[ -n "${ZENTLINK_ZSH_ZDOTDIR-}" ]]; then
+  export ZDOTDIR="${ZENTLINK_ZSH_ZDOTDIR}"
 else
   unset ZDOTDIR
 fi
@@ -14,4 +14,4 @@ elif [[ -f "${HOME}/.zshenv" ]]; then
   source "${HOME}/.zshenv"
 fi
 
-source "${ZENTIC_SHELL_INTEGRATION_DIR}/zentic-integration.zsh"
+source "${ZENTLINK_SHELL_INTEGRATION_DIR}/zentlink-integration.zsh"

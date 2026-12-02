@@ -22,12 +22,12 @@ import {
 
 const openServers: ReturnType<typeof createServer>[] = [];
 const openUpgradeHubs: UpgradeRejectingHub[] = [];
-const openZenticHomes: string[] = [];
+const openZentlinkHomes: string[] = [];
 
 afterEach(async () => {
   for (const hub of openUpgradeHubs.splice(0)) hub.destroyConnections();
   await Promise.all(openServers.splice(0).map((server) => closeServer(server)));
-  await Promise.all(openZenticHomes.splice(0).map((home) => rm(home, { recursive: true })));
+  await Promise.all(openZentlinkHomes.splice(0).map((home) => rm(home, { recursive: true })));
 });
 
 test.each([401, 403, 404])(
@@ -97,11 +97,11 @@ test.each([
     const server = createServer();
     const webSockets = new WebSocketServer({ noServer: true });
     if (acknowledge) {
-      webSockets.on("headers", (headers) => headers.push("x-zentic-session-protocol: 1"));
+      webSockets.on("headers", (headers) => headers.push("x-zentlink-session-protocol: 1"));
     }
     let offeredProtocol: string | string[] | undefined;
     server.on("upgrade", (request, socket, head) => {
-      offeredProtocol = request.headers["x-zentic-session-protocol"];
+      offeredProtocol = request.headers["x-zentlink-session-protocol"];
       webSockets.handleUpgrade(request, socket, head, () => undefined);
     });
     openServers.push(server);
@@ -613,10 +613,10 @@ async function connectController(
   hub: UpgradeRejectingHub,
   clock: ManualRelationshipClock,
 ): Promise<HubRelationshipController> {
-  const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-hub-socket-"));
-  openZenticHomes.push(zenticHome);
+  const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-hub-socket-"));
+  openZentlinkHomes.push(zentlinkHome);
   const controller = new HubRelationshipController({
-    zenticHome,
+    zentlinkHome,
     hostname: "test-daemon.local",
     serverId: "server-1",
     daemonPublicKey: "daemon-public-key",

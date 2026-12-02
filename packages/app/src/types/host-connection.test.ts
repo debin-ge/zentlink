@@ -135,7 +135,7 @@ describe("normalizeStoredHostProfile", () => {
     const profile = normalizeStoredHostProfile({
       serverId: "srv_old",
       connections: [
-        { id: "socket:/tmp/zentic.sock", type: "directSocket", path: "/tmp/zentic.sock" },
+        { id: "socket:/tmp/zentlink.sock", type: "directSocket", path: "/tmp/zentlink.sock" },
       ],
     });
 
@@ -147,7 +147,7 @@ describe("normalizeStoredHostProfile", () => {
       serverId: "srv_new",
       appearance: { color: "teal", badgeDisplay: "icon" },
       connections: [
-        { id: "socket:/tmp/zentic.sock", type: "directSocket", path: "/tmp/zentic.sock" },
+        { id: "socket:/tmp/zentlink.sock", type: "directSocket", path: "/tmp/zentlink.sock" },
       ],
     });
 
@@ -202,9 +202,9 @@ describe("createRemoteSshHostConnection", () => {
 
 describe("upsertHostConnectionInProfiles", () => {
   const connection: HostConnection = {
-    id: "socket:/tmp/zentic.sock",
+    id: "socket:/tmp/zentlink.sock",
     type: "directSocket",
-    path: "/tmp/zentic.sock",
+    path: "/tmp/zentlink.sock",
   };
 
   it.each([false, true])(

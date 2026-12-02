@@ -6,9 +6,9 @@ import type { AddressInfo } from "node:net";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { runLocalZentic } from "./helpers/local-cli.js";
+import { runLocalZentlink } from "./helpers/local-cli.js";
 
-const cwd = await mkdtemp(path.join(tmpdir(), "zentic-hub-installed-"));
+const cwd = await mkdtemp(path.join(tmpdir(), "zentlink-hub-installed-"));
 const requests: Array<{ url: string | undefined; body: unknown }> = [];
 const server = createServer((request, response) => {
   let body = "";
@@ -44,21 +44,21 @@ const server = createServer((request, response) => {
 });
 
 try {
-  const workflows = path.join(cwd, ".zentic", "workflows");
+  const workflows = path.join(cwd, ".zentlink", "workflows");
   await mkdir(path.join(workflows, "partials"), { recursive: true });
   const files = [
     {
-      path: ".zentic/hub.yml",
+      path: ".zentlink/hub.yml",
       content:
         "environments:\n  studio:\n    kind: daemon\n    daemon: local\n    cwd: /workspace\nagents:\n  codex-safe:\n    provider: codex\n    options:\n      sandbox_workspace_write:\n        writable_roots: [/var/cache/npm]\n        network_access: false\n",
     },
     {
-      path: ".zentic/workflows/run.yml",
+      path: ".zentlink/workflows/run.yml",
       content:
-        "name: run\non: manual.run\nmax_runtime: 1h\ninputs:\n  repo:\n    type: string\n    choices: [studio]\n  agent:\n    type: string\n    choices: [codex-safe]\nsteps:\n  - id: work\n    environment: ${{ zentic.inputs.repo }}\n    max_runtime: 30m\n    idle_timeout: 5m\n    agent: ${{ zentic.inputs.agent }}\n    prompt:\n      - include: partials/instructions.md\n      - text: ${{ zentic.prompt }}\n",
+        "name: run\non: manual.run\nmax_runtime: 1h\ninputs:\n  repo:\n    type: string\n    choices: [studio]\n  agent:\n    type: string\n    choices: [codex-safe]\nsteps:\n  - id: work\n    environment: ${{ zentlink.inputs.repo }}\n    max_runtime: 30m\n    idle_timeout: 5m\n    agent: ${{ zentlink.inputs.agent }}\n    prompt:\n      - include: partials/instructions.md\n      - text: ${{ zentlink.prompt }}\n",
     },
     {
-      path: ".zentic/workflows/partials/instructions.md",
+      path: ".zentlink/workflows/partials/instructions.md",
       content: "Keep structured provider options unchanged.\n",
     },
   ];
@@ -72,7 +72,7 @@ try {
   assert.equal(malformed.status, 400);
   assert.equal(requests.length, 0);
 
-  const validate = await runLocalZentic(
+  const validate = await runLocalZentlink(
     [
       "hub",
       "deploy",
@@ -96,7 +96,7 @@ try {
     origin,
   });
 
-  const install = await runLocalZentic(
+  const install = await runLocalZentlink(
     ["hub", "deploy", "-p", "studio", "--hub", origin, "--api-key", "test-secret", "--json"],
     {},
     cwd,

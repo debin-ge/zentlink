@@ -1,4 +1,4 @@
-import type { AgentSnapshotPayload } from "@getzentic/protocol/messages";
+import type { AgentSnapshotPayload } from "@getzentlink/protocol/messages";
 import { resolveAgentId, type connectToDaemon } from "./client.js";
 
 type DaemonClient = Awaited<ReturnType<typeof connectToDaemon>>;

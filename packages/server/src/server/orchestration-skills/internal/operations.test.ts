@@ -27,7 +27,7 @@ interface Sandbox {
 }
 
 async function makeSandbox(): Promise<Sandbox> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "zentic-skills-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "zentlink-skills-"));
   const targets: SkillTargets = {
     sourceDir: path.join(root, "bundle"),
     agentsDir: path.join(root, "home", ".agents", "skills"),
@@ -75,8 +75,8 @@ async function writeOnDiskSkillToAllTargets(
 }
 
 async function writeCurrentBundle(sourceDir: string): Promise<void> {
-  await writeBundleSkill(sourceDir, "zentic", { "SKILL.md": "zentic-v1" });
-  await writeBundleSkill(sourceDir, "zentic-loop", { "SKILL.md": "loop-v1" });
+  await writeBundleSkill(sourceDir, "zentlink", { "SKILL.md": "zentlink-v1" });
+  await writeBundleSkill(sourceDir, "zentlink-loop", { "SKILL.md": "loop-v1" });
 }
 
 async function pathExists(p: string): Promise<boolean> {
@@ -112,42 +112,44 @@ describe("getSkillsStatus", () => {
 
     expect(status.state).toBe("not-installed");
     expect(status.ops).toEqual([
-      { kind: "add", name: "zentic" },
-      { kind: "add", name: "zentic-loop" },
+      { kind: "add", name: "zentlink" },
+      { kind: "add", name: "zentlink-loop" },
     ]);
   });
 
   it("reports every bundled skill as available", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeBundleSkill(sandbox.targets.sourceDir, "zentic-advisor", {
+    await writeBundleSkill(sandbox.targets.sourceDir, "zentlink-advisor", {
       "SKILL.md": "advisor-v1",
     });
 
-    const status = await getSkillsStatus(sandbox.targets, only("zentic"));
+    const status = await getSkillsStatus(sandbox.targets, only("zentlink"));
 
-    expect(status.available).toEqual(["zentic", "zentic-advisor", "zentic-loop"]);
+    expect(status.available).toEqual(["zentlink", "zentlink-advisor", "zentlink-loop"]);
   });
 
   it("reports a skill present in only one target as installed", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentic", { "SKILL.md": "zentic-v1" });
+    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentlink", { "SKILL.md": "zentlink-v1" });
 
     const status = await getSkillsStatus(sandbox.targets, ALL_SKILLS);
 
     // `add` means "missing from at least one target", so it cannot answer
     // "is there a directory here to delete". `installed` answers that.
-    expect(status.installed).toEqual(["zentic"]);
+    expect(status.installed).toEqual(["zentlink"]);
     expect(status.ops).toEqual([
-      { kind: "add", name: "zentic" },
-      { kind: "add", name: "zentic-loop" },
+      { kind: "add", name: "zentlink" },
+      { kind: "add", name: "zentlink-loop" },
     ]);
   });
 
   it("reports legacy skill directories left on disk as installed", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic-chat", { "SKILL.md": "chat-old" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink-chat", { "SKILL.md": "chat-old" });
 
-    expect((await getSkillsStatus(sandbox.targets, ALL_SKILLS)).installed).toEqual(["zentic-chat"]);
+    expect((await getSkillsStatus(sandbox.targets, ALL_SKILLS)).installed).toEqual([
+      "zentlink-chat",
+    ]);
   });
 
   it("returns not-installed when only user-personal skill dirs exist (the live bug)", async () => {
@@ -160,40 +162,40 @@ describe("getSkillsStatus", () => {
 
     expect(status.state).toBe("not-installed");
     expect(status.ops).toEqual([
-      { kind: "add", name: "zentic" },
-      { kind: "add", name: "zentic-loop" },
+      { kind: "add", name: "zentlink" },
+      { kind: "add", name: "zentlink-loop" },
     ]);
   });
 
   it("returns up-to-date when every bundled skill matches on disk", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentic-loop", { "SKILL.md": "loop-v1" });
+    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentlink-loop", { "SKILL.md": "loop-v1" });
 
     const status = await getSkillsStatus(sandbox.targets, ALL_SKILLS);
 
     expect(status).toEqual({
       state: "up-to-date",
       ops: [],
-      available: ["zentic", "zentic-loop"],
-      installed: ["zentic", "zentic-loop"],
+      available: ["zentlink", "zentlink-loop"],
+      installed: ["zentlink", "zentlink-loop"],
     });
   });
 
   it("ignores user-added files inside current managed skill dirs in every target", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentic-loop", { "SKILL.md": "loop-v1" });
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic", {
-      "SKILL.md": "zentic-v1",
+    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentlink-loop", { "SKILL.md": "loop-v1" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink", {
+      "SKILL.md": "zentlink-v1",
       "my-context.md": "user context",
     });
-    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentic", {
-      "SKILL.md": "zentic-v1",
+    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentlink", {
+      "SKILL.md": "zentlink-v1",
       "commands/local.md": "user command",
     });
-    await writeOnDiskSkill(sandbox.targets.codexDir, "zentic", {
-      "SKILL.md": "zentic-v1",
+    await writeOnDiskSkill(sandbox.targets.codexDir, "zentlink", {
+      "SKILL.md": "zentlink-v1",
       "hooks/guard.sh": "user guard",
     });
 
@@ -202,75 +204,75 @@ describe("getSkillsStatus", () => {
     expect(status).toEqual({
       state: "up-to-date",
       ops: [],
-      available: ["zentic", "zentic-loop"],
-      installed: ["zentic", "zentic-loop"],
+      available: ["zentlink", "zentlink-loop"],
+      installed: ["zentlink", "zentlink-loop"],
     });
   });
 
   it("returns drift with a single update op when one bundled file diverges", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic", { "SKILL.md": "stale" });
-    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkill(sandbox.targets.codexDir, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentic-loop", { "SKILL.md": "loop-v1" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink", { "SKILL.md": "stale" });
+    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkill(sandbox.targets.codexDir, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentlink-loop", { "SKILL.md": "loop-v1" });
 
     const status = await getSkillsStatus(sandbox.targets, ALL_SKILLS);
 
     expect(status.state).toBe("drift");
-    expect(status.ops).toEqual([{ kind: "update", name: "zentic" }]);
+    expect(status.ops).toEqual([{ kind: "update", name: "zentlink" }]);
   });
 
   it("returns drift when a secondary agent target is stale", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic-loop", { "SKILL.md": "loop-v1" });
-    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentic", { "SKILL.md": "stale" });
-    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentic-loop", { "SKILL.md": "loop-v1" });
-    await writeOnDiskSkill(sandbox.targets.codexDir, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkill(sandbox.targets.codexDir, "zentic-loop", { "SKILL.md": "loop-v1" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink-loop", { "SKILL.md": "loop-v1" });
+    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentlink", { "SKILL.md": "stale" });
+    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentlink-loop", { "SKILL.md": "loop-v1" });
+    await writeOnDiskSkill(sandbox.targets.codexDir, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkill(sandbox.targets.codexDir, "zentlink-loop", { "SKILL.md": "loop-v1" });
 
     const status = await getSkillsStatus(sandbox.targets, ALL_SKILLS);
 
     expect(status.state).toBe("drift");
-    expect(status.ops).toEqual([{ kind: "update", name: "zentic" }]);
+    expect(status.ops).toEqual([{ kind: "update", name: "zentlink" }]);
   });
 
   it("returns drift with add ops for the bundled skills missing from disk", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentic", { "SKILL.md": "zentic-v1" });
+    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentlink", { "SKILL.md": "zentlink-v1" });
 
     const status = await getSkillsStatus(sandbox.targets, ALL_SKILLS);
 
     expect(status.state).toBe("drift");
-    expect(status.ops).toEqual([{ kind: "add", name: "zentic-loop" }]);
+    expect(status.ops).toEqual([{ kind: "add", name: "zentlink-loop" }]);
   });
 
   it("returns drift with a delete op for a legacy skill name still on disk", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentic-loop", { "SKILL.md": "loop-v1" });
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic-chat", { "SKILL.md": "chat-old" });
+    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentlink-loop", { "SKILL.md": "loop-v1" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink-chat", { "SKILL.md": "chat-old" });
 
     const status = await getSkillsStatus(sandbox.targets, ALL_SKILLS);
 
     expect(status.state).toBe("drift");
-    expect(status.ops).toEqual([{ kind: "delete", name: "zentic-chat" }]);
+    expect(status.ops).toEqual([{ kind: "delete", name: "zentlink-chat" }]);
   });
 
   it("emits add + update + delete ops sorted by name when state is mixed", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic", { "SKILL.md": "stale" });
-    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkill(sandbox.targets.codexDir, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic-chat", { "SKILL.md": "chat-old" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink", { "SKILL.md": "stale" });
+    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkill(sandbox.targets.codexDir, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink-chat", { "SKILL.md": "chat-old" });
 
     const status = await getSkillsStatus(sandbox.targets, ALL_SKILLS);
 
     expect(status.state).toBe("drift");
     expect(status.ops).toEqual([
-      { kind: "update", name: "zentic" },
-      { kind: "delete", name: "zentic-chat" },
-      { kind: "add", name: "zentic-loop" },
+      { kind: "update", name: "zentlink" },
+      { kind: "delete", name: "zentlink-chat" },
+      { kind: "add", name: "zentlink-loop" },
     ]);
   });
 });
@@ -281,7 +283,7 @@ describe("custom skill selection", () => {
   beforeEach(async () => {
     sandbox = await makeSandbox();
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeBundleSkill(sandbox.targets.sourceDir, "zentic-advisor", {
+    await writeBundleSkill(sandbox.targets.sourceDir, "zentlink-advisor", {
       "SKILL.md": "advisor-v1",
     });
   });
@@ -291,56 +293,56 @@ describe("custom skill selection", () => {
   });
 
   it("installs only the selected skills", async () => {
-    const status = await installSkills(sandbox.targets, only("zentic", "zentic-loop"));
+    const status = await installSkills(sandbox.targets, only("zentlink", "zentlink-loop"));
 
     expect(status).toEqual({
       state: "up-to-date",
       ops: [],
-      available: ["zentic", "zentic-advisor", "zentic-loop"],
-      installed: ["zentic", "zentic-loop"],
+      available: ["zentlink", "zentlink-advisor", "zentlink-loop"],
+      installed: ["zentlink", "zentlink-loop"],
     });
-    expect(await installedIn(sandbox.targets, "zentic")).toEqual([true, true, false]);
-    expect(await installedIn(sandbox.targets, "zentic-loop")).toEqual([true, true, false]);
-    expect(await installedIn(sandbox.targets, "zentic-advisor")).toEqual([false, false, false]);
+    expect(await installedIn(sandbox.targets, "zentlink")).toEqual([true, true, false]);
+    expect(await installedIn(sandbox.targets, "zentlink-loop")).toEqual([true, true, false]);
+    expect(await installedIn(sandbox.targets, "zentlink-advisor")).toEqual([false, false, false]);
   });
 
   it("reports up-to-date while an unselected bundled skill is absent", async () => {
-    await installSkills(sandbox.targets, only("zentic"));
+    await installSkills(sandbox.targets, only("zentlink"));
 
-    const status = await getSkillsStatus(sandbox.targets, only("zentic"));
+    const status = await getSkillsStatus(sandbox.targets, only("zentlink"));
 
     expect(status).toEqual({
       state: "up-to-date",
       ops: [],
-      available: ["zentic", "zentic-advisor", "zentic-loop"],
-      installed: ["zentic"],
+      available: ["zentlink", "zentlink-advisor", "zentlink-loop"],
+      installed: ["zentlink"],
     });
   });
 
   it("removes a previously installed skill once it leaves the selection", async () => {
     await installSkills(sandbox.targets, ALL_SKILLS);
 
-    const status = await installSkills(sandbox.targets, only("zentic"));
+    const status = await installSkills(sandbox.targets, only("zentlink"));
 
     expect(status.state).toBe("up-to-date");
-    expect(await installedIn(sandbox.targets, "zentic")).toEqual([true, true, false]);
-    expect(await installedIn(sandbox.targets, "zentic-loop")).toEqual([false, false, false]);
-    expect(await installedIn(sandbox.targets, "zentic-advisor")).toEqual([false, false, false]);
+    expect(await installedIn(sandbox.targets, "zentlink")).toEqual([true, true, false]);
+    expect(await installedIn(sandbox.targets, "zentlink-loop")).toEqual([false, false, false]);
+    expect(await installedIn(sandbox.targets, "zentlink-advisor")).toEqual([false, false, false]);
   });
 
   it("reports a delete op for a deselected skill before it is applied", async () => {
     await installSkills(sandbox.targets, ALL_SKILLS);
 
-    const status = await getSkillsStatus(sandbox.targets, only("zentic", "zentic-advisor"));
+    const status = await getSkillsStatus(sandbox.targets, only("zentlink", "zentlink-advisor"));
 
     expect(status.state).toBe("drift");
-    expect(status.ops).toEqual([{ kind: "delete", name: "zentic-loop" }]);
+    expect(status.ops).toEqual([{ kind: "delete", name: "zentlink-loop" }]);
   });
 
   it("leaves unrelated user skills untouched", async () => {
     await writeOnDiskSkill(sandbox.targets.agentsDir, "unslop", { "SKILL.md": "user-unslop" });
 
-    await installSkills(sandbox.targets, only("zentic"));
+    await installSkills(sandbox.targets, only("zentlink"));
 
     expect(
       await fs.readFile(path.join(sandbox.targets.agentsDir, "unslop", "SKILL.md"), "utf-8"),
@@ -355,33 +357,33 @@ describe("custom skill selection", () => {
     expect(status).toEqual({
       state: "not-installed",
       ops: [],
-      available: ["zentic", "zentic-advisor", "zentic-loop"],
+      available: ["zentlink", "zentlink-advisor", "zentlink-loop"],
       installed: [],
     });
-    expect(await installedIn(sandbox.targets, "zentic")).toEqual([false, false, false]);
-    expect(await installedIn(sandbox.targets, "zentic-loop")).toEqual([false, false, false]);
+    expect(await installedIn(sandbox.targets, "zentlink")).toEqual([false, false, false]);
+    expect(await installedIn(sandbox.targets, "zentlink-loop")).toEqual([false, false, false]);
   });
 
   it("ignores selected names that the bundle does not ship", async () => {
-    const status = await installSkills(sandbox.targets, only("zentic", "not-a-skill"));
+    const status = await installSkills(sandbox.targets, only("zentlink", "not-a-skill"));
 
     expect(status).toEqual({
       state: "up-to-date",
       ops: [],
-      available: ["zentic", "zentic-advisor", "zentic-loop"],
-      installed: ["zentic"],
+      available: ["zentlink", "zentlink-advisor", "zentlink-loop"],
+      installed: ["zentlink"],
     });
     expect(await installedIn(sandbox.targets, "not-a-skill")).toEqual([false, false, false]);
   });
 
   it("still deletes legacy skill names that are not selectable", async () => {
-    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentic-orchestrator", {
+    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentlink-orchestrator", {
       "SKILL.md": "orchestrator-old",
     });
 
-    await installSkills(sandbox.targets, only("zentic"));
+    await installSkills(sandbox.targets, only("zentlink"));
 
-    expect(await installedIn(sandbox.targets, "zentic-orchestrator")).toEqual([
+    expect(await installedIn(sandbox.targets, "zentlink-orchestrator")).toEqual([
       false,
       false,
       false,
@@ -409,13 +411,13 @@ describe("installSkills / updateSkills", () => {
     expect(status).toEqual({
       state: "up-to-date",
       ops: [],
-      available: ["zentic", "zentic-loop"],
-      installed: ["zentic", "zentic-loop"],
+      available: ["zentlink", "zentlink-loop"],
+      installed: ["zentlink", "zentlink-loop"],
     });
-    for (const name of ["zentic", "zentic-loop"]) {
+    for (const name of ["zentlink", "zentlink-loop"]) {
       expect(
         await fs.readFile(path.join(sandbox.targets.agentsDir, name, "SKILL.md"), "utf-8"),
-      ).toBe(name === "zentic" ? "zentic-v1" : "loop-v1");
+      ).toBe(name === "zentlink" ? "zentlink-v1" : "loop-v1");
       expect(await pathExists(path.join(sandbox.targets.codexDir, name, "SKILL.md"))).toBe(false);
       expect(await pathExists(path.join(sandbox.targets.claudeDir, name))).toBe(true);
     }
@@ -427,8 +429,8 @@ describe("installSkills / updateSkills", () => {
   it("retires unchanged managed Codex copies while preserving personal files", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
     await installSkills(sandbox.targets, ALL_SKILLS);
-    const legacy = path.join(sandbox.targets.codexDir, "zentic");
-    const managed = { "SKILL.md": "zentic-v1", "references/old.md": "bundled reference" };
+    const legacy = path.join(sandbox.targets.codexDir, "zentlink");
+    const managed = { "SKILL.md": "zentlink-v1", "references/old.md": "bundled reference" };
     const hashes = Object.fromEntries(
       Object.entries(managed).map(([name, content]) => [
         name,
@@ -438,7 +440,7 @@ describe("installSkills / updateSkills", () => {
     await writeFiles(legacy, {
       ...managed,
       "notes/mine.md": "personal notes",
-      ".zentic-managed-files.json": JSON.stringify({ version: 1, files: hashes }),
+      ".zentlink-managed-files.json": JSON.stringify({ version: 1, files: hashes }),
     });
     const status = await autoUpdateInstalledSkills(sandbox.targets, ALL_SKILLS);
     expect(status.state).toBe("up-to-date");
@@ -452,23 +454,23 @@ describe("installSkills / updateSkills", () => {
   it("keeps edited or untracked Codex skill definitions", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
     await installSkills(sandbox.targets, ALL_SKILLS);
-    const originalHash = createHash("sha256").update("zentic-v1").digest("hex");
-    await writeOnDiskSkill(sandbox.targets.codexDir, "zentic", {
+    const originalHash = createHash("sha256").update("zentlink-v1").digest("hex");
+    await writeOnDiskSkill(sandbox.targets.codexDir, "zentlink", {
       "SKILL.md": "personalized skill",
-      ".zentic-managed-files.json": JSON.stringify({
+      ".zentlink-managed-files.json": JSON.stringify({
         version: 1,
         files: { "SKILL.md": originalHash },
       }),
     });
-    await writeOnDiskSkill(sandbox.targets.codexDir, "zentic-loop", {
+    await writeOnDiskSkill(sandbox.targets.codexDir, "zentlink-loop", {
       "SKILL.md": "untracked skill",
     });
     expect((await autoUpdateInstalledSkills(sandbox.targets, ALL_SKILLS)).state).toBe("up-to-date");
     expect(
-      await fs.readFile(path.join(sandbox.targets.codexDir, "zentic", "SKILL.md"), "utf8"),
+      await fs.readFile(path.join(sandbox.targets.codexDir, "zentlink", "SKILL.md"), "utf8"),
     ).toBe("personalized skill");
     expect(
-      await fs.readFile(path.join(sandbox.targets.codexDir, "zentic-loop", "SKILL.md"), "utf8"),
+      await fs.readFile(path.join(sandbox.targets.codexDir, "zentlink-loop", "SKILL.md"), "utf8"),
     ).toBe("untracked skill");
   });
 
@@ -492,7 +494,7 @@ describe("installSkills / updateSkills", () => {
 
       expect(installed.state).toBe("up-to-date");
       expect(updated.state).toBe("up-to-date");
-      for (const name of ["zentic", "zentic-loop"]) {
+      for (const name of ["zentlink", "zentlink-loop"]) {
         expect(await installedIn(sandbox.targets, name)).toEqual([true, true, true]);
       }
     },
@@ -500,11 +502,11 @@ describe("installSkills / updateSkills", () => {
 
   it("keeps an installed skill when its Codex directory links to the shared copy", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await fs.mkdir(path.join(sandbox.targets.agentsDir, "zentic"), { recursive: true });
+    await fs.mkdir(path.join(sandbox.targets.agentsDir, "zentlink"), { recursive: true });
     await fs.mkdir(sandbox.targets.codexDir, { recursive: true });
     await fs.symlink(
-      path.join(sandbox.targets.agentsDir, "zentic"),
-      path.join(sandbox.targets.codexDir, "zentic"),
+      path.join(sandbox.targets.agentsDir, "zentlink"),
+      path.join(sandbox.targets.codexDir, "zentlink"),
       "dir",
     );
 
@@ -514,54 +516,54 @@ describe("installSkills / updateSkills", () => {
     expect(installed.state).toBe("up-to-date");
     expect(updated.state).toBe("up-to-date");
     expect(
-      await fs.readFile(path.join(sandbox.targets.agentsDir, "zentic", "SKILL.md"), "utf8"),
-    ).toBe("zentic-v1");
+      await fs.readFile(path.join(sandbox.targets.agentsDir, "zentlink", "SKILL.md"), "utf8"),
+    ).toBe("zentlink-v1");
   });
 
   it("repairs missing and edited skills without deleting a legacy directory", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic", { "SKILL.md": "stale" });
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic-chat", { "SKILL.md": "chat-old" });
-    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentic-chat", { "SKILL.md": "chat-old" });
-    await writeOnDiskSkill(sandbox.targets.codexDir, "zentic-chat", { "SKILL.md": "chat-old" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink", { "SKILL.md": "stale" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink-chat", { "SKILL.md": "chat-old" });
+    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentlink-chat", { "SKILL.md": "chat-old" });
+    await writeOnDiskSkill(sandbox.targets.codexDir, "zentlink-chat", { "SKILL.md": "chat-old" });
 
     const status = await updateSkills(sandbox.targets, ALL_SKILLS);
 
     expect(status).toEqual({
       state: "drift",
-      ops: [{ kind: "delete", name: "zentic-chat" }],
-      available: ["zentic", "zentic-loop"],
-      installed: ["zentic", "zentic-chat", "zentic-loop"],
+      ops: [{ kind: "delete", name: "zentlink-chat" }],
+      available: ["zentlink", "zentlink-loop"],
+      installed: ["zentlink", "zentlink-chat", "zentlink-loop"],
     });
     expect(
-      await fs.readFile(path.join(sandbox.targets.agentsDir, "zentic", "SKILL.md"), "utf-8"),
-    ).toBe("zentic-v1");
+      await fs.readFile(path.join(sandbox.targets.agentsDir, "zentlink", "SKILL.md"), "utf-8"),
+    ).toBe("zentlink-v1");
     expect(
-      await fs.readFile(path.join(sandbox.targets.agentsDir, "zentic-loop", "SKILL.md"), "utf-8"),
+      await fs.readFile(path.join(sandbox.targets.agentsDir, "zentlink-loop", "SKILL.md"), "utf-8"),
     ).toBe("loop-v1");
     for (const dir of [
       sandbox.targets.agentsDir,
       sandbox.targets.claudeDir,
       sandbox.targets.codexDir,
     ]) {
-      expect(await pathExists(path.join(dir, "zentic-chat"))).toBe(true);
+      expect(await pathExists(path.join(dir, "zentlink-chat"))).toBe(true);
     }
   });
 
   it("defines updated as the state reached after preserving user files", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentic-loop", { "SKILL.md": "loop-v1" });
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic", {
+    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkillToAllTargets(sandbox.targets, "zentlink-loop", { "SKILL.md": "loop-v1" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink", {
       "SKILL.md": "stale",
       "hooks/guard.sh": "user guard",
     });
-    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentic", {
-      "SKILL.md": "zentic-v1",
+    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentlink", {
+      "SKILL.md": "zentlink-v1",
       "notes/local.md": "claude notes",
     });
-    await writeOnDiskSkill(sandbox.targets.codexDir, "zentic", {
-      "SKILL.md": "zentic-v1",
+    await writeOnDiskSkill(sandbox.targets.codexDir, "zentlink", {
+      "SKILL.md": "zentlink-v1",
       "prompts/local.md": "codex prompt",
     });
 
@@ -571,24 +573,24 @@ describe("installSkills / updateSkills", () => {
     expect(await getSkillsStatus(sandbox.targets, ALL_SKILLS)).toEqual({
       state: "up-to-date",
       ops: [],
-      available: ["zentic", "zentic-loop"],
-      installed: ["zentic", "zentic-loop"],
+      available: ["zentlink", "zentlink-loop"],
+      installed: ["zentlink", "zentlink-loop"],
     });
     expect(
       await fs.readFile(
-        path.join(sandbox.targets.agentsDir, "zentic", "hooks", "guard.sh"),
+        path.join(sandbox.targets.agentsDir, "zentlink", "hooks", "guard.sh"),
         "utf-8",
       ),
     ).toBe("user guard");
     expect(
       await fs.readFile(
-        path.join(sandbox.targets.claudeDir, "zentic", "notes", "local.md"),
+        path.join(sandbox.targets.claudeDir, "zentlink", "notes", "local.md"),
         "utf-8",
       ),
     ).toBe("claude notes");
     expect(
       await fs.readFile(
-        path.join(sandbox.targets.codexDir, "zentic", "prompts", "local.md"),
+        path.join(sandbox.targets.codexDir, "zentlink", "prompts", "local.md"),
         "utf-8",
       ),
     ).toBe("codex prompt");
@@ -596,23 +598,23 @@ describe("installSkills / updateSkills", () => {
 
   it("repairs secondary agent targets even when agents skills are current", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic-loop", { "SKILL.md": "loop-v1" });
-    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkill(sandbox.targets.codexDir, "zentic", { "SKILL.md": "zentic-v1" });
-    await writeOnDiskSkill(sandbox.targets.codexDir, "zentic-loop", { "SKILL.md": "loop-v1" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink-loop", { "SKILL.md": "loop-v1" });
+    await writeOnDiskSkill(sandbox.targets.claudeDir, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkill(sandbox.targets.codexDir, "zentlink", { "SKILL.md": "zentlink-v1" });
+    await writeOnDiskSkill(sandbox.targets.codexDir, "zentlink-loop", { "SKILL.md": "loop-v1" });
 
     const status = await updateSkills(sandbox.targets, ALL_SKILLS);
 
     expect(status.state).toBe("up-to-date");
     expect(
-      await fs.readFile(path.join(sandbox.targets.claudeDir, "zentic-loop", "SKILL.md"), "utf-8"),
+      await fs.readFile(path.join(sandbox.targets.claudeDir, "zentlink-loop", "SKILL.md"), "utf-8"),
     ).toBe("loop-v1");
   });
 
   it("auto-updates drifted installed skills", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
-    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentic", {
+    await writeOnDiskSkill(sandbox.targets.agentsDir, "zentlink", {
       "SKILL.md": "stale",
       "hooks/guard.sh": "user guard",
     });
@@ -622,11 +624,11 @@ describe("installSkills / updateSkills", () => {
     expect(status.state).toBe("up-to-date");
     expect((await getSkillsStatus(sandbox.targets, ALL_SKILLS)).state).toBe("up-to-date");
     expect(
-      await fs.readFile(path.join(sandbox.targets.agentsDir, "zentic", "SKILL.md"), "utf-8"),
-    ).toBe("zentic-v1");
+      await fs.readFile(path.join(sandbox.targets.agentsDir, "zentlink", "SKILL.md"), "utf-8"),
+    ).toBe("zentlink-v1");
     expect(
       await fs.readFile(
-        path.join(sandbox.targets.agentsDir, "zentic", "hooks", "guard.sh"),
+        path.join(sandbox.targets.agentsDir, "zentlink", "hooks", "guard.sh"),
         "utf-8",
       ),
     ).toBe("user guard");
@@ -640,13 +642,13 @@ describe("installSkills / updateSkills", () => {
     expect(status).toEqual({
       state: "not-installed",
       ops: [
-        { kind: "add", name: "zentic" },
-        { kind: "add", name: "zentic-loop" },
+        { kind: "add", name: "zentlink" },
+        { kind: "add", name: "zentlink-loop" },
       ],
-      available: ["zentic", "zentic-loop"],
+      available: ["zentlink", "zentlink-loop"],
       installed: [],
     });
-    expect(await installedIn(sandbox.targets, "zentic")).toEqual([false, false, false]);
+    expect(await installedIn(sandbox.targets, "zentlink")).toEqual([false, false, false]);
   });
 
   it("is idempotent — running install twice keeps state at up-to-date", async () => {
@@ -671,7 +673,7 @@ describe("uninstallSkills", () => {
     await fs.rm(sandbox.root, { recursive: true, force: true });
   });
 
-  it("removes every Zentic skill from all three targets and preserves user dirs", async () => {
+  it("removes every Zentlink skill from all three targets and preserves user dirs", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
     await installSkills(sandbox.targets, ALL_SKILLS);
     for (const name of ["unslop", "tdd", "devbox"]) {
@@ -681,7 +683,7 @@ describe("uninstallSkills", () => {
     const status = await uninstallSkills(sandbox.targets, ALL_SKILLS);
 
     expect(status.state).toBe("not-installed");
-    for (const name of ["zentic", "zentic-loop", ...LEGACY_SKILL_NAMES]) {
+    for (const name of ["zentlink", "zentlink-loop", ...LEGACY_SKILL_NAMES]) {
       expect(await installedIn(sandbox.targets, name)).toEqual([false, false, false]);
     }
     for (const name of ["unslop", "tdd", "devbox"]) {
@@ -706,12 +708,12 @@ describe("uninstallSkills", () => {
       sandbox.targets.claudeDir,
       sandbox.targets.codexDir,
     ]) {
-      await writeOnDiskSkill(dir, "zentic-chat", { "SKILL.md": "chat-old" });
+      await writeOnDiskSkill(dir, "zentlink-chat", { "SKILL.md": "chat-old" });
     }
 
     const status = await uninstallSkills(sandbox.targets, ALL_SKILLS);
 
     expect(status.state).toBe("not-installed");
-    expect(await installedIn(sandbox.targets, "zentic-chat")).toEqual([false, false, false]);
+    expect(await installedIn(sandbox.targets, "zentlink-chat")).toEqual([false, false, false]);
   });
 });

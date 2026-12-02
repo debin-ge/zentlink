@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { WorkspaceDescriptorPayload } from "@getzentic/protocol/messages";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { WorkspaceDescriptorPayload } from "@getzentlink/protocol/messages";
 import {
   normalizeProjectDescriptor,
   normalizeWorkspaceDescriptor,

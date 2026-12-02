@@ -1,4 +1,4 @@
-import type { ProviderOptions } from "@getzentic/protocol/agent-types";
+import type { ProviderOptions } from "@getzentlink/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../provider-options.js";
 import {
@@ -365,9 +365,9 @@ type OpenCodeAgentConfig = Omit<AgentSessionConfig, "providerOptions"> & {
 };
 
 const OPENCODE_SESSION_ENV_KEYS = new Set([
-  "ZENTIC_AGENT_ID",
-  "ZENTIC_AGENT_CWD",
-  "ZENTIC_WORKSPACE_ID",
+  "ZENTLINK_AGENT_ID",
+  "ZENTLINK_AGENT_CWD",
+  "ZENTLINK_WORKSPACE_ID",
 ]);
 
 function requiresDedicatedOpenCodeServer(
@@ -1478,7 +1478,7 @@ export class OpenCodeAgentClient implements AgentClient {
     this.bridge = deps.bridge;
     this.capabilities = {
       ...OPENCODE_CAPABILITIES,
-      ...(this.bridge ? { supportsNativeZenticTools: true } : {}),
+      ...(this.bridge ? { supportsNativeZentlinkTools: true } : {}),
     };
     this.runtimeSettings = runtimeSettings;
     this.createOpenCodeClient = deps.createClient ?? createSdkOpenCodeClient;
@@ -1731,7 +1731,7 @@ export class OpenCodeAgentClient implements AgentClient {
     return this.bridge.bindSession({
       sessionId,
       env: launchContext.env ?? {},
-      tools: launchContext.zenticTools,
+      tools: launchContext.zentlinkTools,
     });
   }
 
@@ -3639,7 +3639,7 @@ class OpenCodeAgentSession implements AgentSession {
   }
 
   /**
-   * The OpenCode session outlives the server process that served it, and Zentic starts the
+   * The OpenCode session outlives the server process that served it, and Zentlink starts the
    * next server on a new port. Move to the current server before talking to OpenCode again,
    * so the session does not keep calling a port nothing listens on.
    */

@@ -8,24 +8,24 @@ category: Hub
 
 # Daemons in Hub
 
-A daemon is one of your machines running the Zentic daemon. Enroll it once with your Hub organization, then triggers can reference it.
+A daemon is one of your machines running the Zentlink daemon. Enroll it once with your Hub organization, then triggers can reference it.
 
 ## Connect
 
 Log in from the machine first:
 
 ```sh
-zentic hub login https://hub.example.com
+zentlink hub login https://hub.example.com
 ```
 
-The CLI prints a URL and a verification code and opens your browser. The approved login is stored under `ZENTIC_HOME`.
+The CLI prints a URL and a verification code and opens your browser. The approved login is stored under `ZENTLINK_HOME`.
 
-In an interactive terminal, login offers to connect this daemon and separately asks whether to allow Hub automations to run agents. Connection defaults to yes; execution permission defaults to no. It then links to **Triggers** and prints `zentic hub init` for creating a starter trigger as code. `--json` or non-TTY login only logs in. [Quickstart](/docs/hub/quickstart) walks through connection and initialization.
+In an interactive terminal, login offers to connect this daemon and separately asks whether to allow Hub automations to run agents. Connection defaults to yes; execution permission defaults to no. It then links to **Triggers** and prints `zentlink hub init` for creating a starter trigger as code. `--json` or non-TTY login only logs in. [Quickstart](/docs/hub/quickstart) walks through connection and initialization.
 
 Enroll the daemon on its own when you declined, or when the machine is already logged in:
 
 ```sh
-zentic hub connect
+zentlink hub connect
 ```
 
 `connect` uses the active login to request a single-use enrollment token. The daemon exchanges it for its own relationship credential; your CLI login is never stored as daemon authority.
@@ -39,30 +39,30 @@ You can rename the slug later without changing the daemon ID. Renaming after a c
 For unattended setup, pass an organization API key without storing it:
 
 ```sh
-ZENTIC_HUB_URL=https://hub.example.com ZENTIC_HUB_API_KEY=zentic_pk_... zentic hub connect
+ZENTLINK_HUB_URL=https://hub.example.com ZENTLINK_HUB_API_KEY=zentlink_pk_... zentlink hub connect
 ```
 
-Origin precedence is explicit `[origin]`, `ZENTIC_HUB_URL`, active stored login, then `https://hub.zentic.sh`. An explicit `--api-key <secret>` takes precedence over the environment and an exact-origin stored login.
+Origin precedence is explicit `[origin]`, `ZENTLINK_HUB_URL`, active stored login, then `https://hub.zentic.sh`. An explicit `--api-key <secret>` takes precedence over the environment and an exact-origin stored login.
 
 Check and undo:
 
 ```sh
-zentic hub status
-zentic hub disconnect
-zentic hub disconnect --force   # drop local authority when Hub is unreachable
+zentlink hub status
+zentlink hub disconnect
+zentlink hub disconnect --force   # drop local authority when Hub is unreachable
 ```
 
 One daemon has one Hub relationship. Connecting a daemon that already has one is refused.
 
-`zentic hub logout` removes the active CLI login. The daemon's relationship is a separate identity and stays connected.
+`zentlink hub logout` removes the active CLI login. The daemon's relationship is a separate identity and stays connected.
 
 In an interactive terminal, logout offers to disconnect a daemon enrolled with the same Hub. Accepting disconnects first and then deletes the login, so a failed disconnection keeps your credential. Declining removes only the login.
 
 Noninteractive and `--json` logout never disconnect implicitly:
 
 ```sh
-zentic hub logout --disconnect-daemon           # remove both identities
-zentic hub logout --disconnect-daemon --force   # drop local authority when Hub is unreachable
+zentlink hub logout --disconnect-daemon           # remove both identities
+zentlink hub logout --disconnect-daemon --force   # drop local authority when Hub is unreachable
 ```
 
 ## Let Hub run agents on it
@@ -70,9 +70,9 @@ zentic hub logout --disconnect-daemon --force   # drop local authority when Hub 
 Enrolling a daemon does not let Hub start agents on it. That is the separate `hub.execute` permission, which login asks about and defaults to no. Grant it from the machine at any time:
 
 ```sh
-zentic hub permissions list
-zentic hub permissions grant hub.execute
-zentic hub permissions revoke hub.execute
+zentlink hub permissions list
+zentlink hub permissions grant hub.execute
+zentlink hub permissions revoke hub.execute
 ```
 
 Until it is granted, Hub keeps the daemon for identity and presence only. The Daemons page shows it as **Connected only** with the grant command, and Home's checklist reads **Cannot run agents**. [Hub security](/docs/hub/security#choose-daemon-authority) covers what the permission allows once granted.
@@ -96,11 +96,11 @@ To keep executions off your working tree, add a worktree:
 ```yaml
 worktree:
   mode: branch-off
-  newBranch: trigger-${{ zentic.execution.id }}
+  newBranch: trigger-${{ zentlink.execution.id }}
   base: origin/main
 ```
 
-`${{ zentic.execution.id }}` renders the execution's UUID, so every execution gets its own branch off `origin/main`.
+`${{ zentlink.execution.id }}` renders the execution's UUID, so every execution gets its own branch off `origin/main`.
 
 [Environment fields](/docs/hub/configuration/hub-yml#environments) lists what `newBranch` accepts. See [Git worktrees](/docs/worktrees) for setup hooks and scripts.
 

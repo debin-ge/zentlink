@@ -1,6 +1,6 @@
 import { basename } from "path";
 import { createHash } from "node:crypto";
-import { parseGitHubRemoteUrl } from "@getzentic/protocol/git-remote";
+import { parseGitHubRemoteUrl } from "@getzentlink/protocol/git-remote";
 import { slugify } from "../utils/worktree.js";
 
 export function parseGitHubRepoFromRemote(remoteUrl: string): string | null {

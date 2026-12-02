@@ -8,9 +8,9 @@ import { resolveProjectName, runRenameCommand } from "./rename.js";
 
 const project = {
   projectId: "project-1",
-  projectDisplayName: "Zentic",
+  projectDisplayName: "Zentlink",
   projectCustomName: null,
-  projectRootPath: "/tmp/zentic",
+  projectRootPath: "/tmp/zentlink",
   projectKind: "git" as const,
 };
 const addProject = vi.fn(async () => ({ project, error: null }));
@@ -56,9 +56,9 @@ describe("project commands", () => {
     expect(addProject).toHaveBeenCalledWith(path.resolve("relative/project"));
     expect(result.data).toEqual({
       projectId: "project-1",
-      name: "Zentic",
+      name: "Zentlink",
       kind: "git",
-      path: "/tmp/zentic",
+      path: "/tmp/zentlink",
     });
     expect(close).toHaveBeenCalled();
   });

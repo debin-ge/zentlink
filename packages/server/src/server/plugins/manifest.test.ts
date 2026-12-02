@@ -25,7 +25,7 @@ describe("plugin manifest", () => {
   });
 
   it("reads display metadata and ignores future top-level fields", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-manifest-"));
     directories.push(directory);
     const manifest = {
       id: "review",
@@ -34,7 +34,7 @@ describe("plugin manifest", () => {
       media: ["assets/screenshot.webp", "demo.mp4", "https://example.com/media?id=1"],
     };
     await writeFile(
-      path.join(directory, "zentic-plugin.json"),
+      path.join(directory, "zentlink-plugin.json"),
       JSON.stringify({ ...manifest, futureField: { enabled: true } }),
     );
     await expect(readPluginManifest(directory)).resolves.toEqual(manifest);
@@ -67,42 +67,42 @@ describe("plugin manifest", () => {
     { media: ["assets/"] },
     { id: "INVALID" },
     { description: 42 },
-    { requirements: { zentico: ">=0.11.0" } },
+    { requirements: { zentlinko: ">=0.11.0" } },
   ])("rejects invalid known fields: %j", async (fields) => {
-    const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-manifest-"));
     directories.push(directory);
     await writeFile(
-      path.join(directory, "zentic-plugin.json"),
+      path.join(directory, "zentlink-plugin.json"),
       JSON.stringify({ id: "example", futureField: true, ...fields }),
     );
     await expect(readPluginManifest(directory)).rejects.toThrow();
   });
 
   it("accepts omitted metadata and empty media", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-manifest-"));
     directories.push(directory);
     for (const manifest of [{ id: "example" }, { id: "example", media: [] }]) {
-      await writeFile(path.join(directory, "zentic-plugin.json"), JSON.stringify(manifest));
+      await writeFile(path.join(directory, "zentlink-plugin.json"), JSON.stringify(manifest));
       await expect(readPluginManifest(directory)).resolves.toEqual(manifest);
     }
   });
 
   it("reads and validates requirements before any plugin code runs", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-manifest-"));
     directories.push(directory);
-    const manifest = path.join(directory, "zentic-plugin.json");
+    const manifest = path.join(directory, "zentlink-plugin.json");
     await writeFile(
       manifest,
-      JSON.stringify({ id: "example", requirements: { zentic: "^0.8.0" } }),
+      JSON.stringify({ id: "example", requirements: { zentlink: "^0.8.0" } }),
     );
     await expect(readPluginManifest(directory)).resolves.toEqual({
       id: "example",
-      requirements: { zentic: "^0.8.0" },
+      requirements: { zentlink: "^0.8.0" },
     });
     for (const requirements of [
-      { zentic: "latest" },
-      { zentic: "" },
-      { zentic: 8 },
+      { zentlink: "latest" },
+      { zentlink: "" },
+      { zentlink: 8 },
       { node: ">=20" },
       "0.8.0",
     ]) {
@@ -112,10 +112,10 @@ describe("plugin manifest", () => {
   });
 
   it("reads an optional description", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-manifest-"));
     directories.push(directory);
     await writeFile(
-      path.join(directory, "zentic-plugin.json"),
+      path.join(directory, "zentlink-plugin.json"),
       JSON.stringify({ id: "described", description: "Reviews changes before merge" }),
     );
 
@@ -125,7 +125,7 @@ describe("plugin manifest", () => {
     });
 
     await writeFile(
-      path.join(directory, "zentic-plugin.json"),
+      path.join(directory, "zentlink-plugin.json"),
       JSON.stringify({ id: "described", description: "   " }),
     );
     await expect(readPluginManifest(directory)).rejects.toThrow();
@@ -136,10 +136,10 @@ describe("plugin manifest", () => {
   it.each([{ "zh-cn": { name: "示例" } }, { "zh-CN": { desc: "示例" } }, "zh-CN"])(
     "ignores listing translations: %j",
     async (translations) => {
-      const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-manifest-"));
+      const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-manifest-"));
       directories.push(directory);
       await writeFile(
-        path.join(directory, "zentic-plugin.json"),
+        path.join(directory, "zentlink-plugin.json"),
         JSON.stringify({ id: "described", translations }),
       );
       await expect(readPluginManifest(directory)).resolves.toEqual({ id: "described" });
@@ -147,9 +147,9 @@ describe("plugin manifest", () => {
   );
 
   it("accepts only non-empty argv arrays for build commands", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-manifest-"));
     directories.push(directory);
-    const manifest = path.join(directory, "zentic-plugin.json");
+    const manifest = path.join(directory, "zentlink-plugin.json");
 
     await writeFile(
       manifest,
@@ -166,7 +166,7 @@ describe("plugin manifest", () => {
   });
 
   async function manifestDirectory(files: Record<string, unknown>): Promise<string> {
-    const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-manifest-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-manifest-"));
     directories.push(directory);
     for (const [name, body] of Object.entries(files)) {
       await writeFile(path.join(directory, name), JSON.stringify(body));
@@ -174,31 +174,31 @@ describe("plugin manifest", () => {
     return directory;
   }
 
-  it("reads a Paseo manifest and maps requirements.paseo to requirements.zentic", async () => {
+  it("reads a Paseo manifest and maps requirements.paseo to requirements.zentlink", async () => {
     const directory = await manifestDirectory({
       "paseo-plugin.json": { id: "defer", name: "Defer", requirements: { paseo: ">=0.14.0" } },
     });
     await expect(readPluginManifest(directory)).resolves.toEqual({
       id: "defer",
       name: "Defer",
-      requirements: { zentic: ">=0.14.0" },
+      requirements: { zentlink: ">=0.14.0" },
     });
   });
 
-  it("prefers zentic-plugin.json when both manifests exist", async () => {
+  it("prefers zentlink-plugin.json when both manifests exist", async () => {
     const directory = await manifestDirectory({
-      "zentic-plugin.json": { id: "native", requirements: { zentic: ">=0.16.0" } },
+      "zentlink-plugin.json": { id: "native", requirements: { zentlink: ">=0.16.0" } },
       "paseo-plugin.json": { id: "upstream", requirements: { paseo: ">=0.14.0" } },
     });
     await expect(readPluginManifest(directory)).resolves.toEqual({
       id: "native",
-      requirements: { zentic: ">=0.16.0" },
+      requirements: { zentlink: ">=0.16.0" },
     });
   });
 
-  it("rejects requirements.paseo in a Zentic manifest", async () => {
+  it("rejects requirements.paseo in a Zentlink manifest", async () => {
     const directory = await manifestDirectory({
-      "zentic-plugin.json": { id: "native", requirements: { paseo: ">=0.14.0" } },
+      "zentlink-plugin.json": { id: "native", requirements: { paseo: ">=0.14.0" } },
     });
     await expect(readPluginManifest(directory)).rejects.toThrow();
   });
@@ -207,11 +207,11 @@ describe("plugin manifest", () => {
     const directory = await manifestDirectory({
       "paseo-plugin.json": { id: "defer", requirements: { paseo: "latest" } },
     });
-    await expect(readPluginManifest(directory)).rejects.toThrow("Invalid requirements.zentic");
+    await expect(readPluginManifest(directory)).rejects.toThrow("Invalid requirements.zentlink");
   });
 
-  it("names the Zentic manifest when neither exists", async () => {
+  it("names the Zentlink manifest when neither exists", async () => {
     const directory = await manifestDirectory({});
-    await expect(readPluginManifest(directory)).rejects.toThrow(/zentic-plugin\.json/);
+    await expect(readPluginManifest(directory)).rejects.toThrow(/zentlink-plugin\.json/);
   });
 });

@@ -15,8 +15,8 @@ import {
 
 describe("pid-lock ownership", () => {
   test("writes and releases lock for explicit owner pid", async () => {
-    const parent = await mkdtemp(join(tmpdir(), "zentic-pid-lock-owner-"));
-    const zenticHome = join(parent, "home");
+    const parent = await mkdtemp(join(tmpdir(), "zentlink-pid-lock-owner-"));
+    const zentlinkHome = join(parent, "home");
     const ownerPid = process.pid + 10_000;
 
     try {
@@ -26,12 +26,12 @@ describe("pid-lock ownership", () => {
           sockPath: string | null,
           options: { ownerPid: number },
         ) => Promise<void>
-      )(zenticHome, null, { ownerPid });
+      )(zentlinkHome, null, { ownerPid });
 
       if (process.platform !== "win32") {
-        expect((await stat(zenticHome)).mode & 0o777).toBe(0o700);
+        expect((await stat(zentlinkHome)).mode & 0o777).toBe(0o700);
       }
-      const lock = await getPidLockInfo(zenticHome);
+      const lock = await getPidLockInfo(zentlinkHome);
       expect(lock?.pid).toBe(ownerPid);
       expect(lock?.listen).toBeNull();
       expect(lock?.heartbeat).toBe(true);
@@ -42,21 +42,21 @@ describe("pid-lock ownership", () => {
           patch: { listen: string },
           options: { ownerPid: number },
         ) => Promise<void>
-      )(zenticHome, { listen: "127.0.0.1:6767" }, { ownerPid });
+      )(zentlinkHome, { listen: "127.0.0.1:6767" }, { ownerPid });
 
-      const updatedLock = await getPidLockInfo(zenticHome);
+      const updatedLock = await getPidLockInfo(zentlinkHome);
       expect(updatedLock?.listen).toBe("127.0.0.1:6767");
 
       await (
         releasePidLock as unknown as (home: string, options: { ownerPid: number }) => Promise<void>
-      )(zenticHome, { ownerPid: ownerPid + 1 });
-      const lockAfterWrongOwnerRelease = await getPidLockInfo(zenticHome);
+      )(zentlinkHome, { ownerPid: ownerPid + 1 });
+      const lockAfterWrongOwnerRelease = await getPidLockInfo(zentlinkHome);
       expect(lockAfterWrongOwnerRelease?.pid).toBe(ownerPid);
 
       await (
         releasePidLock as unknown as (home: string, options: { ownerPid: number }) => Promise<void>
-      )(zenticHome, { ownerPid });
-      const lockAfterOwnerRelease = await getPidLockInfo(zenticHome);
+      )(zentlinkHome, { ownerPid });
+      const lockAfterOwnerRelease = await getPidLockInfo(zentlinkHome);
       expect(lockAfterOwnerRelease).toBeNull();
     } finally {
       await rm(parent, { recursive: true, force: true });
@@ -64,11 +64,11 @@ describe("pid-lock ownership", () => {
   });
 
   test("keeps a stale heartbeat lock when the recorded pid is alive without a reachability check", async () => {
-    const zenticHome = await mkdtemp(join(tmpdir(), "zentic-pid-lock-stale-heartbeat-"));
+    const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-pid-lock-stale-heartbeat-"));
     const replacementOwnerPid = process.pid + 10_000;
 
     try {
-      const pidPath = join(zenticHome, "zentic.pid");
+      const pidPath = join(zentlinkHome, "zentlink.pid");
       await writeFile(
         pidPath,
         JSON.stringify({
@@ -84,24 +84,26 @@ describe("pid-lock ownership", () => {
       const staleTime = new Date(Date.now() - 10 * 60_000);
       await utimes(pidPath, staleTime, staleTime);
 
-      await expect(isLocked(zenticHome)).resolves.toMatchObject({ locked: true });
+      await expect(isLocked(zentlinkHome)).resolves.toMatchObject({ locked: true });
       await expect(
-        acquirePidLock(zenticHome, null, { ownerPid: replacementOwnerPid }),
-      ).rejects.toThrow("Another Zentic daemon is already running");
+        acquirePidLock(zentlinkHome, null, { ownerPid: replacementOwnerPid }),
+      ).rejects.toThrow("Another Zentlink daemon is already running");
 
-      const lock = await getPidLockInfo(zenticHome);
+      const lock = await getPidLockInfo(zentlinkHome);
       expect(lock?.pid).toBe(process.pid);
     } finally {
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
     }
   });
 
   test("preserves a stale live desktop heartbeat lock", async () => {
-    const zenticHome = await mkdtemp(join(tmpdir(), "zentic-pid-lock-stale-desktop-heartbeat-"));
+    const zentlinkHome = await mkdtemp(
+      join(tmpdir(), "zentlink-pid-lock-stale-desktop-heartbeat-"),
+    );
     const replacementOwnerPid = process.pid + 10_000;
 
     try {
-      const pidPath = join(zenticHome, "zentic.pid");
+      const pidPath = join(zentlinkHome, "zentlink.pid");
       await writeFile(
         pidPath,
         JSON.stringify({
@@ -118,20 +120,20 @@ describe("pid-lock ownership", () => {
       await utimes(pidPath, staleTime, staleTime);
 
       await expect(
-        acquirePidLock(zenticHome, null, { ownerPid: replacementOwnerPid }),
-      ).rejects.toThrow("Another Zentic daemon is already running");
+        acquirePidLock(zentlinkHome, null, { ownerPid: replacementOwnerPid }),
+      ).rejects.toThrow("Another Zentlink daemon is already running");
 
-      const lock = await getPidLockInfo(zenticHome);
+      const lock = await getPidLockInfo(zentlinkHome);
       expect(lock?.pid).toBe(process.pid);
       expect(lock?.listen).toBe("127.0.0.1:6767");
     } finally {
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
     }
   });
 
   test("keeps a stale live lock written by a pre-heartbeat daemon", async () => {
-    const zenticHome = await mkdtemp(join(tmpdir(), "zentic-pid-lock-legacy-live-"));
-    const pidPath = join(zenticHome, "zentic.pid");
+    const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-pid-lock-legacy-live-"));
+    const pidPath = join(zentlinkHome, "zentlink.pid");
 
     try {
       await writeFile(
@@ -149,20 +151,20 @@ describe("pid-lock ownership", () => {
       await utimes(pidPath, staleTime, staleTime);
 
       await expect(
-        acquirePidLock(zenticHome, null, { ownerPid: process.pid + 10_000 }),
-      ).rejects.toThrow("Another Zentic daemon is already running");
+        acquirePidLock(zentlinkHome, null, { ownerPid: process.pid + 10_000 }),
+      ).rejects.toThrow("Another Zentlink daemon is already running");
 
-      const lock = await getPidLockInfo(zenticHome);
+      const lock = await getPidLockInfo(zentlinkHome);
       expect(lock?.pid).toBe(process.pid);
     } finally {
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
     }
   });
 
   test("preserves a stale live legacy desktop lock", async () => {
-    const zenticHome = await mkdtemp(join(tmpdir(), "zentic-pid-lock-legacy-desktop-"));
+    const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-pid-lock-legacy-desktop-"));
     const replacementOwnerPid = process.pid + 10_000;
-    const pidPath = join(zenticHome, "zentic.pid");
+    const pidPath = join(zentlinkHome, "zentlink.pid");
 
     try {
       await writeFile(
@@ -180,60 +182,60 @@ describe("pid-lock ownership", () => {
       await utimes(pidPath, staleTime, staleTime);
 
       await expect(
-        acquirePidLock(zenticHome, null, { ownerPid: replacementOwnerPid }),
-      ).rejects.toThrow("Another Zentic daemon is already running");
+        acquirePidLock(zentlinkHome, null, { ownerPid: replacementOwnerPid }),
+      ).rejects.toThrow("Another Zentlink daemon is already running");
 
-      const lock = await getPidLockInfo(zenticHome);
+      const lock = await getPidLockInfo(zentlinkHome);
       expect(lock?.pid).toBe(process.pid);
       expect(lock?.heartbeat).toBeUndefined();
     } finally {
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
     }
   });
 
   test("rejects a heartbeat refresh after another supervisor takes ownership", async () => {
-    const zenticHome = await mkdtemp(join(tmpdir(), "zentic-pid-lock-refresh-owner-"));
+    const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-pid-lock-refresh-owner-"));
 
     try {
-      await acquirePidLock(zenticHome, null, { ownerPid: process.pid + 10_000 });
+      await acquirePidLock(zentlinkHome, null, { ownerPid: process.pid + 10_000 });
 
-      await expect(refreshPidLock(zenticHome, { ownerPid: process.pid })).rejects.toBeInstanceOf(
+      await expect(refreshPidLock(zentlinkHome, { ownerPid: process.pid })).rejects.toBeInstanceOf(
         PidLockError,
       );
     } finally {
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
     }
   });
 
   test("retries a heartbeat refresh while its owner is rewriting the lock", async () => {
-    const zenticHome = await mkdtemp(join(tmpdir(), "zentic-pid-lock-refresh-rewrite-"));
-    const pidPath = join(zenticHome, "zentic.pid");
+    const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-pid-lock-refresh-rewrite-"));
+    const pidPath = join(zentlinkHome, "zentlink.pid");
 
     try {
-      await acquirePidLock(zenticHome, null, { ownerPid: process.pid });
-      const lock = await getPidLockInfo(zenticHome);
+      await acquirePidLock(zentlinkHome, null, { ownerPid: process.pid });
+      const lock = await getPidLockInfo(zentlinkHome);
       expect(lock).not.toBeNull();
 
       const rewriteHandle = await open(pidPath, "r+");
       await rewriteHandle.truncate(0);
 
-      const refresh = refreshPidLock(zenticHome, { ownerPid: process.pid });
+      const refresh = refreshPidLock(zentlinkHome, { ownerPid: process.pid });
       await new Promise((resolve) => setTimeout(resolve, 250));
       await rewriteHandle.writeFile(JSON.stringify(lock));
       await rewriteHandle.close();
 
       await expect(refresh).resolves.toBeUndefined();
     } finally {
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
     }
   });
 
   test("keeps a fresh lock when the recorded pid is alive", async () => {
-    const zenticHome = await mkdtemp(join(tmpdir(), "zentic-pid-lock-fresh-heartbeat-"));
+    const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-pid-lock-fresh-heartbeat-"));
 
     try {
       await writeFile(
-        join(zenticHome, "zentic.pid"),
+        join(zentlinkHome, "zentlink.pid"),
         JSON.stringify({
           pid: process.pid,
           startedAt: new Date().toISOString(),
@@ -246,48 +248,48 @@ describe("pid-lock ownership", () => {
       );
 
       await expect(
-        acquirePidLock(zenticHome, null, { ownerPid: process.pid + 10_000 }),
-      ).rejects.toThrow("Another Zentic daemon is already running");
+        acquirePidLock(zentlinkHome, null, { ownerPid: process.pid + 10_000 }),
+      ).rejects.toThrow("Another Zentlink daemon is already running");
 
-      const lock = await getPidLockInfo(zenticHome);
+      const lock = await getPidLockInfo(zentlinkHome);
       expect(lock?.pid).toBe(process.pid);
       expect(lock?.listen).toBe("127.0.0.1:6767");
     } finally {
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
     }
   });
 
   test("starts over an empty lock file left by a supervisor killed before writing it", async () => {
-    const zenticHome = await mkdtemp(join(tmpdir(), "zentic-pid-lock-empty-"));
+    const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-pid-lock-empty-"));
     const ownerPid = process.pid + 10_000;
 
     try {
-      await writeFile(join(zenticHome, "zentic.pid"), "");
+      await writeFile(join(zentlinkHome, "zentlink.pid"), "");
 
-      await expect(getPidLockInfo(zenticHome)).resolves.toBeNull();
-      await acquirePidLock(zenticHome, null, { ownerPid });
+      await expect(getPidLockInfo(zentlinkHome)).resolves.toBeNull();
+      await acquirePidLock(zentlinkHome, null, { ownerPid });
 
-      const lock = await getPidLockInfo(zenticHome);
+      const lock = await getPidLockInfo(zentlinkHome);
       expect(lock?.pid).toBe(ownerPid);
     } finally {
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
     }
   });
 
   test("keeps a lock file whose contents cannot be read as a lock", async () => {
-    const zenticHome = await mkdtemp(join(tmpdir(), "zentic-pid-lock-unparseable-"));
-    const pidPath = join(zenticHome, "zentic.pid");
+    const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-pid-lock-unparseable-"));
+    const pidPath = join(zentlinkHome, "zentlink.pid");
 
     try {
       await writeFile(pidPath, JSON.stringify({ pid: "unknown" }));
 
       await expect(
-        acquirePidLock(zenticHome, null, { ownerPid: process.pid + 10_000 }),
+        acquirePidLock(zentlinkHome, null, { ownerPid: process.pid + 10_000 }),
       ).rejects.toThrow("Cannot read daemon state");
 
       await expect(readFile(pidPath, "utf-8")).resolves.toBe(JSON.stringify({ pid: "unknown" }));
     } finally {
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
     }
   });
 });

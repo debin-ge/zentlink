@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { DaemonClient, type DaemonTransport } from "@getzentic/client/internal/daemon-client";
-import type { SessionInboundMessage, SessionOutboundMessage } from "@getzentic/protocol/messages";
+import { DaemonClient, type DaemonTransport } from "@getzentlink/client/internal/daemon-client";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@getzentlink/protocol/messages";
 import type { ProjectedTimelineForwardFetchPlan } from "./timeline-sync-plan";
 import {
   consumeForcedTimelineTailReplacement,

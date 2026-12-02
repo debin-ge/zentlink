@@ -78,14 +78,14 @@ DEEPGRAM_API_KEY=your-deepgram-key-here  # Streaming STT
 STT_MODEL=whisper-1        # Optional: override to gpt-4o-transcribe, etc.
 STT_CONFIDENCE_THRESHOLD=-3.0  # Optional: reject low-confidence clips
 STT_DEBUG_AUDIO_DIR=.stt-debug # Optional: persist raw dictation audio for debugging
-ZENTIC_HOME=~/.zentic        # Runtime state directory (agents/, etc.)
-ZENTIC_LISTEN=127.0.0.1:6767  # Listen address (host:port or /path/to/socket)
+ZENTLINK_HOME=~/.zentlink        # Runtime state directory (agents/, etc.)
+ZENTLINK_LISTEN=127.0.0.1:6767  # Listen address (host:port or /path/to/socket)
 ```
 
-`ZENTIC_HOME` defaults to `~/.zentic` and isolates runtime artifacts like `agents/`. `ZENTIC_LISTEN` controls the daemon listen address. For blue/green testing you can run a parallel server without touching production state:
+`ZENTLINK_HOME` defaults to `~/.zentlink` and isolates runtime artifacts like `agents/`. `ZENTLINK_LISTEN` controls the daemon listen address. For blue/green testing you can run a parallel server without touching production state:
 
 ```bash
-ZENTIC_HOME=~/.zentic-blue ZENTIC_LISTEN=127.0.0.1:7777 npm run dev
+ZENTLINK_HOME=~/.zentlink-blue ZENTLINK_LISTEN=127.0.0.1:7777 npm run dev
 ```
 
 ## Tech Stack

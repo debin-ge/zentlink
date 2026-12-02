@@ -16,7 +16,7 @@ const [
   daemonUrl,
   workspaceId,
   agentId,
-  appId = "sh.zentic.debug",
+  appId = "sh.zentlink.debug",
   metroPort = "8081",
 ] = process.argv;
 assert(
@@ -26,8 +26,8 @@ assert(
 const url = new URL(daemonUrl);
 assert(["127.0.0.1", "localhost"].includes(url.hostname), "Use an isolated loopback daemon");
 assert(!["", "6767", "6768"].includes(url.port), "Do not use the installed or development daemon");
-const directory = await mkdtemp(path.join(tmpdir(), "zentic-composer-overlay-"));
-const artifacts = process.env.ZENTIC_OVERLAY_ARTIFACTS_DIR ?? path.join(directory, "evidence");
+const directory = await mkdtemp(path.join(tmpdir(), "zentlink-composer-overlay-"));
+const artifacts = process.env.ZENTLINK_OVERLAY_ARTIFACTS_DIR ?? path.join(directory, "evidence");
 await mkdir(artifacts, { recursive: true });
 const pluginId = "composer-overlay-mobile-repro";
 const pillLabel = "Overlay regression pill";
@@ -52,10 +52,10 @@ try {
   previousConfig = (await client.getDaemonConfig()).config;
   await client.patchDaemonConfig({ pluginsEnabled: true });
   await writeFile(
-    path.join(directory, "zentic-plugin.json"),
+    path.join(directory, "zentlink-plugin.json"),
     JSON.stringify({
       id: pluginId,
-      requirements: { zentic: ">=0.11.4" },
+      requirements: { zentlink: ">=0.11.4" },
     }),
   );
   await writeFile(

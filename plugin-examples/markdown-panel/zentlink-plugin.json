@@ -1,0 +1,6 @@
+{
+  "id": "markdown-panel",
+  "requirements": {
+    "zentlink": ">=0.13.0"
+  }
+}

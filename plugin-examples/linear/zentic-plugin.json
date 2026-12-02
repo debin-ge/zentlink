@@ -1,6 +1,0 @@
-{
-  "id": "linear",
-  "requirements": {
-    "zentic": ">=0.8.0"
-  }
-}

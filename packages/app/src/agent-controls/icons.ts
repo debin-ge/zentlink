@@ -17,7 +17,7 @@ import { isLucideIconName, pluginIconComponent } from "@/plugins/icons";
 import {
   getModeVisuals,
   type AgentProviderDefinition,
-} from "@getzentic/protocol/provider-manifest";
+} from "@getzentlink/protocol/provider-manifest";
 
 export interface AgentControlIconProps {
   size: number;

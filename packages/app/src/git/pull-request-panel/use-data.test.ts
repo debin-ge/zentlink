@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type {
   CheckoutPrStatusResponse,
   PullRequestTimelineResponse,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 import {
   createInMemoryUnsupportedTimelineRegistry,
   extractPrRepoIdentity,
@@ -40,7 +40,7 @@ function prStatus(overrides: Partial<CheckoutPrStatus> = {}): CheckoutPrStatus {
   return {
     forge: "github",
     number: 42,
-    url: "https://github.com/debin-ge/zentic/pull/42",
+    url: "https://github.com/debin-ge/zentlink/pull/42",
     title: "Wire real PR pane data",
     state: "open",
     baseRefName: "main",
@@ -51,7 +51,7 @@ function prStatus(overrides: Partial<CheckoutPrStatus> = {}): CheckoutPrStatus {
     checks: [],
     reviewDecision: null,
     repoOwner: "debin-ge",
-    repoName: "zentic",
+    repoName: "zentlink",
     github: githubStatus,
     ...overrides,
   };
@@ -119,7 +119,7 @@ describe("extractPrRepoIdentity", () => {
     expect(extractPrRepoIdentity(prStatus())).toEqual({
       prNumber: 42,
       repoOwner: "debin-ge",
-      repoName: "zentic",
+      repoName: "zentlink",
     });
   });
 
@@ -152,7 +152,7 @@ describe("shouldFetchTimelineFrom", () => {
     timelineEnabled: true,
     githubFeaturesEnabled: true,
     cwd: "/repo",
-    identity: { prNumber: 42, repoOwner: "debin-ge", repoName: "zentic" },
+    identity: { prNumber: 42, repoOwner: "debin-ge", repoName: "zentlink" },
     timelineUnsupported: false,
   };
 
@@ -213,11 +213,11 @@ describe("fetchPrPaneTimelinePage", () => {
       cwd: "/repo",
       prNumber: 42,
       repoOwner: "debin-ge",
-      repoName: "zentic",
+      repoName: "zentlink",
     });
 
     expect(client.calls).toEqual([
-      { cwd: "/repo", prNumber: 42, repoOwner: "debin-ge", repoName: "zentic" },
+      { cwd: "/repo", prNumber: 42, repoOwner: "debin-ge", repoName: "zentlink" },
     ]);
   });
 
@@ -230,7 +230,7 @@ describe("fetchPrPaneTimelinePage", () => {
           author: "octocat",
           body: "Looks good",
           createdAt: Date.now(),
-          url: "https://github.com/debin-ge/zentic/pull/42#c1",
+          url: "https://github.com/debin-ge/zentlink/pull/42#c1",
         },
       ],
     });
@@ -244,7 +244,7 @@ describe("fetchPrPaneTimelinePage", () => {
       cwd: "/repo",
       prNumber: 42,
       repoOwner: "debin-ge",
-      repoName: "zentic",
+      repoName: "zentlink",
     });
 
     expect(result).toBe(payload);
@@ -265,7 +265,7 @@ describe("fetchPrPaneTimelinePage", () => {
         cwd: "/repo",
         prNumber: 99,
         repoOwner: "debin-ge",
-        repoName: "zentic",
+        repoName: "zentlink",
       }),
     ).rejects.toBe(error);
 
@@ -289,7 +289,7 @@ describe("fetchPrPaneTimelinePage", () => {
         cwd: "/repo",
         prNumber: 99,
         repoOwner: "debin-ge",
-        repoName: "zentic",
+        repoName: "zentlink",
       }),
     ).rejects.toBe(error);
 
@@ -315,7 +315,7 @@ describe("fetchPrPaneTimelinePage", () => {
         cwd: "/repo-a",
         prNumber: 1,
         repoOwner: "debin-ge",
-        repoName: "zentic",
+        repoName: "zentlink",
       }),
     ).rejects.toThrow();
 
@@ -326,7 +326,7 @@ describe("fetchPrPaneTimelinePage", () => {
       cwd: "/repo-b",
       prNumber: 2,
       repoOwner: "debin-ge",
-      repoName: "zentic",
+      repoName: "zentlink",
     });
 
     expect(result.prNumber).toBe(2);
@@ -431,7 +431,7 @@ describe("selectPrPaneState", () => {
             author: "octocat",
             body: "Belongs to another PR",
             createdAt: Date.now(),
-            url: "https://github.com/debin-ge/zentic/pull/41#c1",
+            url: "https://github.com/debin-ge/zentlink/pull/41#c1",
           },
         ],
       }),

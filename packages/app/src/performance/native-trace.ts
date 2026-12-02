@@ -1,14 +1,14 @@
 import { watchdog } from "@/watchdog";
-import type { DaemonClientTrace } from "@getzentic/client/internal/daemon-client";
+import type { DaemonClientTrace } from "@getzentlink/client/internal/daemon-client";
 import { requireOptionalNativeModule } from "expo-modules-core";
 import { isProfileBuild } from "@/constants/build-profile";
 
-interface ZenticNativeTraceModule {
+interface ZentlinkNativeTraceModule {
   beginSection(name: string): void;
   endSection(): void;
 }
 
-const traceModule = requireOptionalNativeModule<ZenticNativeTraceModule>("ZenticNativeTrace");
+const traceModule = requireOptionalNativeModule<ZentlinkNativeTraceModule>("ZentlinkNativeTrace");
 
 const nativeSink: DaemonClientTrace | null =
   isProfileBuild && traceModule

@@ -79,7 +79,7 @@ export function addHubProjectsCommand(
       parent
         .command("projects")
         .description("List projects for the authenticated Hub organization")
-        .option("--hub <origin>", "Zentic Hub origin")
+        .option("--hub <origin>", "Zentlink Hub origin")
         .option("--api-key <secret>", "Organization API key"),
     ),
   ).action(

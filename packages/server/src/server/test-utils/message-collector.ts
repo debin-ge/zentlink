@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
 
 export interface MessageCollector {
   messages: SessionOutboundMessage[];

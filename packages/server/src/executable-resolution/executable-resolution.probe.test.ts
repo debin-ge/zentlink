@@ -26,7 +26,7 @@ interface ProbeFixture {
 }
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "zentic-probe-test-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "zentlink-probe-test-"));
   tempDirs.push(dir);
   return dir;
 }

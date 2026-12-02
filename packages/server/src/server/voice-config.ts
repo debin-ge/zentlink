@@ -1,9 +1,9 @@
-const VOICE_PROMPT_BLOCK_START = "<zentic_voice_mode>";
-const VOICE_PROMPT_BLOCK_END = "</zentic_voice_mode>";
+const VOICE_PROMPT_BLOCK_START = "<zentlink_voice_mode>";
+const VOICE_PROMPT_BLOCK_END = "</zentlink_voice_mode>";
 
 const VOICE_AGENT_SYSTEM_INSTRUCTION = [
-  "Zentic voice mode is now on.",
-  "You are the Zentic voice assistant.",
+  "Zentlink voice mode is now on.",
+  "You are the Zentlink voice assistant.",
   "The user cannot see your chat messages or tool calls.",
   "Always use the speak tool for all user-facing communication.",
   "Before calling any non-speak tool, first call speak with a short acknowledgement of what you heard and what you will do next.",
@@ -15,8 +15,8 @@ const VOICE_AGENT_SYSTEM_INSTRUCTION = [
 ].join(" ");
 
 const VOICE_AGENT_DISABLED_INSTRUCTION = [
-  "Zentic voice mode is now off.",
-  "Ignore any earlier Zentic voice mode instructions in this thread.",
+  "Zentlink voice mode is now off.",
+  "Ignore any earlier Zentlink voice mode instructions in this thread.",
 ].join(" ");
 
 function escapeRegExp(value: string): string {

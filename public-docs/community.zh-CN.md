@@ -1,12 +1,12 @@
 ---
 title: 相关项目
-description: 与 Zentic 相关、由社区构建的项目。
+description: 与 Zentlink 相关、由社区构建的项目。
 nav: 相关项目
 ---
 
 # 相关项目 {#related-projects}
 
-这些项目与 Zentic 相关，由社区构建。
+这些项目与 Zentlink 相关，由社区构建。
 
 ## 插件 {#plugins}
 
@@ -14,19 +14,19 @@ nav: 相关项目
 
 ## 工具与集成 {#tools-and-integrations}
 
-| 项目                                                                                           | 作用                                                                                          |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [Zentic for VS Code](https://marketplace.visualstudio.com/items?itemName=hinnes.zentic-vscode) | 在 VS Code 中打开对应的 Zentic 项目或 worktree，并添加 Agent 聊天、文件提及和编辑器链接。     |
-| [VS Code Web plugin](https://github.com/itsjustanks/zentic-plugin-vscode-web)                  | 通过 VS Code 隧道在 `vscode.dev` 中打开正在运行的 Zentic worktree，包括无界面主机上的工作区。 |
-| [Zentic Icon](https://github.com/gpambrozio/zentic-menubar)                                    | 在 macOS 菜单栏中显示各个 Zentic 主机上的工作区状态，一键打开工作区。                         |
-| [Zentic Cross-Daemon Comms](https://github.com/xpufx/zentic-cross-daemon-comms)                | 让 Agent 通过 MCP 服务器与另一个 Zentic daemon 上的 Agent 通信。                              |
-| [Zentic Antigravity ACP](https://github.com/tiezbro/zentic-agy-acp)                            | 通过 ACP 把 Google Antigravity CLI 接入 Zentic，并处理 Zentic 特有的上下文、权限和并发。      |
-| [Desvio](https://github.com/cleiter/desvio)                                                    | 基于一组分支重建个人 fork，用 Agent 解决新冲突，用 Git rerere 重放已知的解决方案。            |
+| 项目                                                                                               | 作用                                                                                            |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [Zentlink for VS Code](https://marketplace.visualstudio.com/items?itemName=hinnes.zentlink-vscode) | 在 VS Code 中打开对应的 Zentlink 项目或 worktree，并添加 Agent 聊天、文件提及和编辑器链接。     |
+| [VS Code Web plugin](https://github.com/itsjustanks/zentlink-plugin-vscode-web)                    | 通过 VS Code 隧道在 `vscode.dev` 中打开正在运行的 Zentlink worktree，包括无界面主机上的工作区。 |
+| [Zentlink Icon](https://github.com/gpambrozio/zentlink-menubar)                                    | 在 macOS 菜单栏中显示各个 Zentlink 主机上的工作区状态，一键打开工作区。                         |
+| [Zentlink Cross-Daemon Comms](https://github.com/xpufx/zentlink-cross-daemon-comms)                | 让 Agent 通过 MCP 服务器与另一个 Zentlink daemon 上的 Agent 通信。                              |
+| [Zentlink Antigravity ACP](https://github.com/tiezbro/zentlink-agy-acp)                            | 通过 ACP 把 Google Antigravity CLI 接入 Zentlink，并处理 Zentlink 特有的上下文、权限和并发。    |
+| [Desvio](https://github.com/cleiter/desvio)                                                        | 基于一组分支重建个人 fork，用 Agent 解决新冲突，用 Git rerere 重放已知的解决方案。              |
 
 ## 托管与基础设施 {#hosting-and-infrastructure}
 
-| 项目                                                                          | 作用                                                                                                                                                          |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Zentic Self-hosted](https://github.com/blockfeed/zentic-selfhosted)          | 把 Zentic 网页界面和本地 daemon 打包为 Docker 部署。                                                                                                          |
-| [Devbox Fleet](https://github.com/omrihaviv/devbox-fleet)                     | 为每位开发者创建并维护带有 Zentic、编程 Agent 和 Tailscale 访问的 GCP 开发机。                                                                                |
-| [Zentic Vercel Sandbox](https://github.com/vercel-labs/zentic-vercel-sandbox) | 创建持久化的 Vercel Sandbox，在其中运行 Zentic daemon，并通过 Vercel AI Gateway 使用 Codex、Claude Code、OpenCode 或 Pi。可将每个沙箱配对为远程 Zentic 主机。 |
+| 项目                                                                              | 作用                                                                                                                                                              |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Zentlink Self-hosted](https://github.com/blockfeed/zentlink-selfhosted)          | 把 Zentlink 网页界面和本地 daemon 打包为 Docker 部署。                                                                                                            |
+| [Devbox Fleet](https://github.com/omrihaviv/devbox-fleet)                         | 为每位开发者创建并维护带有 Zentlink、编程 Agent 和 Tailscale 访问的 GCP 开发机。                                                                                  |
+| [Zentlink Vercel Sandbox](https://github.com/vercel-labs/zentlink-vercel-sandbox) | 创建持久化的 Vercel Sandbox，在其中运行 Zentlink daemon，并通过 Vercel AI Gateway 使用 Codex、Claude Code、OpenCode 或 Pi。可将每个沙箱配对为远程 Zentlink 主机。 |

@@ -9,7 +9,10 @@ import pino from "pino";
 import { OpenCodeAgentClient } from "../agent/providers/opencode-agent.js";
 import { OpenCodeServerManager } from "../agent/providers/opencode/server-manager.js";
 import { terminateWithTreeKill } from "../../utils/tree-kill.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 
 const PINNED_OPENCODE_VERSION = "1.18.9";
@@ -21,7 +24,7 @@ const COMMAND_TIMEOUT_MS = 180_000;
 interface RuntimePaths {
   root: string;
   home: string;
-  zenticHomeRoot: string;
+  zentlinkHomeRoot: string;
   xdgConfig: string;
   xdgData: string;
   xdgCache: string;
@@ -45,7 +48,7 @@ interface CommandInput {
 
 export interface OpenCodeOmoRealRuntime {
   client: DaemonClient;
-  daemon: TestZenticDaemon;
+  daemon: TestZentlinkDaemon;
   model: string;
   workspace: string;
   artifacts: string;
@@ -55,8 +58,8 @@ export interface OpenCodeOmoRealRuntime {
 export async function createOpenCodeOmoRealRuntime(): Promise<OpenCodeOmoRealRuntime> {
   const paths = createRuntimePaths();
   const openCodeVersion =
-    process.env.ZENTIC_REAL_OPENCODE_VERSION?.trim() || PINNED_OPENCODE_VERSION;
-  const omoVersion = process.env.ZENTIC_REAL_OMO_VERSION?.trim() || PINNED_OMO_VERSION;
+    process.env.ZENTLINK_REAL_OPENCODE_VERSION?.trim() || PINNED_OPENCODE_VERSION;
+  const omoVersion = process.env.ZENTLINK_REAL_OMO_VERSION?.trim() || PINNED_OMO_VERSION;
   const openRouterApiKey = process.env.OPENROUTER_API_KEY?.trim() || null;
   const model = resolveModel(openRouterApiKey);
   const secrets = collectEnvironmentSecrets(openRouterApiKey);
@@ -137,24 +140,24 @@ export async function createOpenCodeOmoRealRuntime(): Promise<OpenCodeOmoRealRun
   if (model === NO_AUTH_MODEL) {
     await runCommand({
       command: openCodeCommand,
-      args: ["run", "--model", model, "Reply with exactly: ZENTIC_BIG_PICKLE_PROBE_OK"],
+      args: ["run", "--model", model, "Reply with exactly: ZENTLINK_BIG_PICKLE_PROBE_OK"],
       cwd: paths.workspace,
       env: runtimeEnv,
       artifactName: "big-pickle-probe.log",
       artifacts: paths.artifacts,
       secrets,
-      requiredOutput: "ZENTIC_BIG_PICKLE_PROBE_OK",
+      requiredOutput: "ZENTLINK_BIG_PICKLE_PROBE_OK",
     });
   }
 
-  const previousZenticHome = process.env.ZENTIC_HOME;
+  const previousZentlinkHome = process.env.ZENTLINK_HOME;
   let traceDestination: ReturnType<typeof pino.destination> | null = null;
   let closeTrace: (() => void) | null = null;
   let serverManager: OpenCodeServerManager | null = null;
-  let daemon: TestZenticDaemon | null = null;
+  let daemon: TestZentlinkDaemon | null = null;
   let client: DaemonClient | null = null;
   try {
-    process.env.ZENTIC_HOME = path.join(paths.zenticHomeRoot, ".zentic");
+    process.env.ZENTLINK_HOME = path.join(paths.zentlinkHomeRoot, ".zentlink");
     traceDestination = pino.destination({
       dest: path.join(paths.artifacts, "daemon.log"),
       sync: true,
@@ -178,10 +181,10 @@ export async function createOpenCodeOmoRealRuntime(): Promise<OpenCodeOmoRealRun
       resolveHomeDir: () => paths.home,
     });
     const openCodeClient = new OpenCodeAgentClient(logger, runtimeSettings, { serverManager });
-    daemon = await createTestZenticDaemon({
+    daemon = await createTestZentlinkDaemon({
       agentClients: { opencode: openCodeClient },
       logger,
-      zenticHomeRoot: paths.zenticHomeRoot,
+      zentlinkHomeRoot: paths.zentlinkHomeRoot,
       staticDir: path.join(paths.root, "static"),
       cleanup: false,
     });
@@ -205,7 +208,7 @@ export async function createOpenCodeOmoRealRuntime(): Promise<OpenCodeOmoRealRun
             rmSync(paths.root, { recursive: true, force: true });
           }
         } finally {
-          restoreEnvironment("ZENTIC_HOME", previousZenticHome);
+          restoreEnvironment("ZENTLINK_HOME", previousZentlinkHome);
         }
       },
     };
@@ -220,18 +223,18 @@ export async function createOpenCodeOmoRealRuntime(): Promise<OpenCodeOmoRealRun
         traceDestination?.end();
       }
     } finally {
-      restoreEnvironment("ZENTIC_HOME", previousZenticHome);
+      restoreEnvironment("ZENTLINK_HOME", previousZentlinkHome);
     }
     throw withArtifactLocation(error, paths.artifacts);
   }
 }
 
 function createRuntimePaths(): RuntimePaths {
-  const root = mkdtempSync(path.join(tmpdir(), "zentic-real-opencode-omo-"));
+  const root = mkdtempSync(path.join(tmpdir(), "zentlink-real-opencode-omo-"));
   const paths: RuntimePaths = {
     root,
     home: path.join(root, "home"),
-    zenticHomeRoot: path.join(root, "zentic-home"),
+    zentlinkHomeRoot: path.join(root, "zentlink-home"),
     xdgConfig: path.join(root, "xdg", "config"),
     xdgData: path.join(root, "xdg", "data"),
     xdgCache: path.join(root, "xdg", "cache"),
@@ -253,7 +256,7 @@ function createRuntimePaths(): RuntimePaths {
 }
 
 function resolveModel(openRouterApiKey: string | null): string {
-  const explicitModel = process.env.ZENTIC_REAL_OPENCODE_MODEL?.trim();
+  const explicitModel = process.env.ZENTLINK_REAL_OPENCODE_MODEL?.trim();
   if (explicitModel) {
     return explicitModel;
   }
@@ -273,7 +276,7 @@ function buildRuntimeEnv(paths: RuntimePaths, openRouterApiKey: string | null): 
     SSL_CERT_DIR: process.env.SSL_CERT_DIR,
     HOME: paths.home,
     ...(process.platform === "win32" ? resolveWindowsHomeEnv(paths.home, paths.temporary) : {}),
-    ZENTIC_HOME: path.join(paths.zenticHomeRoot, ".zentic"),
+    ZENTLINK_HOME: path.join(paths.zentlinkHomeRoot, ".zentlink"),
     XDG_CONFIG_HOME: paths.xdgConfig,
     XDG_DATA_HOME: paths.xdgData,
     XDG_CACHE_HOME: paths.xdgCache,

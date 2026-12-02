@@ -69,7 +69,7 @@ function loadAppVersion(): string {
 }
 
 export async function loadProtocolSchemas(): Promise<
-  typeof import("@getzentic/protocol/messages")
+  typeof import("@getzentlink/protocol/messages")
 > {
   const moduleUrl = pathToFileURL(
     path.resolve(__dirname, "../../../../../packages/protocol/dist/messages.js"),

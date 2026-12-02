@@ -66,8 +66,8 @@ import { useGitActions } from "@/git/use-actions";
 import { WorkspaceBaseBranchPicker } from "@/git/workspace-base-branch-picker";
 import { GIT_ACTION_ICONS } from "@/git/action-icons";
 import { buildForgeSignInCommand, getForgePresentation, type Forge } from "@/git/forge";
-import { parseGitRemoteLocation } from "@getzentic/protocol/git-remote";
-import type { ForgeAuthState } from "@getzentic/protocol/messages";
+import { parseGitRemoteLocation } from "@getzentlink/protocol/git-remote";
+import type { ForgeAuthState } from "@getzentlink/protocol/messages";
 import { useCheckoutGitActionsStore } from "@/git/actions-store";
 import { useToast } from "@/contexts/toast-context";
 import { useSessionStore } from "@/stores/session-store";
@@ -640,9 +640,9 @@ function ChangesToolbarTrailing({ children }: { children: ReactNode }) {
 }
 
 function isManagedWorktree(
-  status: { isZenticOwnedWorktree?: boolean } | null | undefined,
+  status: { isZentlinkOwnedWorktree?: boolean } | null | undefined,
 ): boolean {
-  return status?.isZenticOwnedWorktree === true;
+  return status?.isZentlinkOwnedWorktree === true;
 }
 
 function ChangesRepositoryToolbar({

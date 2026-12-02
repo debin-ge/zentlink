@@ -9,7 +9,7 @@ import {
   TerminalStreamOpcode,
   decodeTerminalStreamFrame,
   type TerminalStreamFrame,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 import type { ServerMessage, TerminalSession } from "./terminal.js";
 import {
   TerminalSessionController,
@@ -362,9 +362,9 @@ describe("terminal-session-controller legacy terminal creation", () => {
   });
 });
 
-describe("terminal-session-controller with terminals held by a newer Zentic", () => {
+describe("terminal-session-controller with terminals held by a newer Zentlink", () => {
   const incompatible = new TerminalWorkerIncompatibleError({
-    zenticVersion: "9.9.9",
+    zentlinkVersion: "9.9.9",
     protocolVersion: 7,
   });
 
@@ -546,7 +546,7 @@ describe("terminal-session-controller subdirectory aggregation", () => {
 
   test("keeps nested workspace terminals out of the parent workspace terminal list", async () => {
     const rootCwd = "/work/repo";
-    const worktreeCwd = "/work/repo/.dev/zentic-home/worktrees/hash/feature-a";
+    const worktreeCwd = "/work/repo/.dev/zentlink-home/worktrees/hash/feature-a";
     const rootTerminal = listSession({ id: "root-term", name: "Terminal 1", cwd: rootCwd });
     const worktreeTerminal = listSession({
       id: "worktree-term",

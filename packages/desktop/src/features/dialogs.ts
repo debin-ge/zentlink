@@ -28,7 +28,7 @@ function resolveDialogType(kind: AskOptions["kind"]): "warning" | "error" | "que
 }
 
 export function registerDialogHandlers(): void {
-  ipcMain.handle("zentic:dialog:ask", async (event, message: string, options?: AskOptions) => {
+  ipcMain.handle("zentlink:dialog:ask", async (event, message: string, options?: AskOptions) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     const result = await dialog.showMessageBox(win ?? BrowserWindow.getFocusedWindow()!, {
       type: resolveDialogType(options?.kind),
@@ -42,7 +42,7 @@ export function registerDialogHandlers(): void {
   });
 
   ipcMain.handle(
-    "zentic:dialog:askWithCheckbox",
+    "zentlink:dialog:askWithCheckbox",
     async (event, message: string, options: AskWithCheckboxOptions) => {
       const win = BrowserWindow.fromWebContents(event.sender);
       const result = await dialog.showMessageBox(win ?? BrowserWindow.getFocusedWindow()!, {
@@ -62,7 +62,7 @@ export function registerDialogHandlers(): void {
     },
   );
 
-  ipcMain.handle("zentic:dialog:open", async (event, options?: OpenOptions) => {
+  ipcMain.handle("zentlink:dialog:open", async (event, options?: OpenOptions) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     const properties: Electron.OpenDialogOptions["properties"] = [];
     if (options?.directory) properties.push("openDirectory");

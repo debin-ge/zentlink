@@ -12,7 +12,7 @@ import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
 
-import { createZenticDaemon, parseListenString, type ZenticDaemonConfig } from "./bootstrap.js";
+import { createZentlinkDaemon, parseListenString, type ZentlinkDaemonConfig } from "./bootstrap.js";
 import { loadConfig } from "./config.js";
 import {
   FileBackedProjectRegistry,
@@ -25,7 +25,7 @@ import { ensureAgentLoaded } from "./agent/agent-loading.js";
 import { AgentManagerShuttingDownError } from "./agent/agent-manager.js";
 import { hashDaemonPassword } from "./auth.js";
 import { generateLocalPairingOffer } from "./pairing-offer.js";
-import { createTestZenticDaemon } from "./test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "./test-utils/zentlink-daemon.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
 import { isPlatform } from "../test-utils/platform.js";
@@ -62,13 +62,13 @@ type WebSocketProbeResult =
   | { status: "connected" }
   | { status: "rejected"; statusCode: number | null };
 
-describe("zentic daemon bootstrap", () => {
+describe("zentlink daemon bootstrap", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
   test("starts and serves health endpoint", async () => {
-    const daemonHandle = await createTestZenticDaemon({
+    const daemonHandle = await createTestZentlinkDaemon({
       openai: { stt: { apiKey: "test-openai-api-key" }, tts: { apiKey: "test-openai-api-key" } },
       speech: {
         providers: {
@@ -94,14 +94,14 @@ describe("zentic daemon bootstrap", () => {
   });
 
   test("keeps timeline activity in memory and removes obsolete timeline files at startup", async () => {
-    const zenticHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-timeline-cleanup-"));
-    const zenticHome = path.join(zenticHomeRoot, ".zentic");
-    const obsoleteTimelineDirectory = path.join(zenticHome, "agent-timelines");
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-timeline-agent-"));
+    const zentlinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-timeline-cleanup-"));
+    const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+    const obsoleteTimelineDirectory = path.join(zentlinkHome, "agent-timelines");
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-timeline-agent-"));
     await mkdir(obsoleteTimelineDirectory, { recursive: true });
     await writeFile(path.join(obsoleteTimelineDirectory, "obsolete.json"), "{}\n", "utf-8");
 
-    const daemonHandle = await createTestZenticDaemon({ zenticHomeRoot, cleanup: false });
+    const daemonHandle = await createTestZentlinkDaemon({ zentlinkHomeRoot, cleanup: false });
     try {
       await expect(access(obsoleteTimelineDirectory)).rejects.toMatchObject({ code: "ENOENT" });
 
@@ -120,17 +120,17 @@ describe("zentic daemon bootstrap", () => {
     } finally {
       await daemonHandle.close();
       await Promise.all([
-        rm(zenticHomeRoot, { recursive: true, force: true }),
+        rm(zentlinkHomeRoot, { recursive: true, force: true }),
         rm(agentCwd, { recursive: true, force: true }),
       ]);
     }
   });
 
   test("does not create a timeline directory for live timeline activity", async () => {
-    const zenticHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-timeline-memory-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-timeline-agent-"));
-    const daemonHandle = await createTestZenticDaemon({ zenticHomeRoot, cleanup: false });
-    const timelineDirectory = path.join(daemonHandle.zenticHome, "agent-timelines");
+    const zentlinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-timeline-memory-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-timeline-agent-"));
+    const daemonHandle = await createTestZentlinkDaemon({ zentlinkHomeRoot, cleanup: false });
+    const timelineDirectory = path.join(daemonHandle.zentlinkHome, "agent-timelines");
     try {
       const agent = await daemonHandle.daemon.agentManager.createAgent(
         { provider: "codex", cwd: agentCwd },
@@ -147,19 +147,21 @@ describe("zentic daemon bootstrap", () => {
     } finally {
       await daemonHandle.close();
       await Promise.all([
-        rm(zenticHomeRoot, { recursive: true, force: true }),
+        rm(zentlinkHomeRoot, { recursive: true, force: true }),
         rm(agentCwd, { recursive: true, force: true }),
       ]);
     }
   });
 
   test("reload applies live HTTP, MCP, Git, provider, relay, and app policies", async () => {
-    const zenticHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-config-reload-runtime-"));
-    const zenticHome = path.join(zenticHomeRoot, ".zentic");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-config-reload-agent-"));
-    await mkdir(zenticHome, { recursive: true });
-    const configPath = path.join(zenticHome, "config.json");
+    const zentlinkHomeRoot = await mkdtemp(
+      path.join(os.tmpdir(), "zentlink-config-reload-runtime-"),
+    );
+    const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-config-reload-agent-"));
+    await mkdir(zentlinkHome, { recursive: true });
+    const configPath = path.join(zentlinkHome, "config.json");
     const initialPersisted = {
       version: 1 as const,
       daemon: {
@@ -180,10 +182,10 @@ describe("zentic daemon bootstrap", () => {
       app: { baseUrl: "https://before.example.test" },
     };
     await writeFile(configPath, `${JSON.stringify(initialPersisted, null, 2)}\n`, "utf-8");
-    const config = loadConfig(zenticHome, { env: {} });
+    const config = loadConfig(zentlinkHome, { env: {} });
     config.staticDir = staticDir;
     config.agentClients = createTestAgentClients();
-    config.agentStoragePath = path.join(zenticHome, "agents");
+    config.agentStoragePath = path.join(zentlinkHome, "agents");
     config.isDev = true;
     config.speech = {
       providers: {
@@ -193,7 +195,7 @@ describe("zentic daemon bootstrap", () => {
         voiceTts: { provider: "local", explicit: true, enabled: false },
       },
     };
-    const daemon = await createZenticDaemon(config, pino({ level: "silent" }));
+    const daemon = await createZentlinkDaemon(config, pino({ level: "silent" }));
     let client: DaemonClient | null = null;
     let proxyUpstream: http.Server | null = null;
 
@@ -339,7 +341,7 @@ describe("zentic daemon bootstrap", () => {
         await new Promise<void>((resolve) => proxyUpstream?.close(() => resolve()));
       }
       await Promise.all([
-        rm(zenticHomeRoot, { recursive: true, force: true }),
+        rm(zentlinkHomeRoot, { recursive: true, force: true }),
         rm(staticDir, { recursive: true, force: true }),
         rm(agentCwd, { recursive: true, force: true }),
       ]);
@@ -383,7 +385,7 @@ describe("zentic daemon bootstrap", () => {
       throw new Error("Expected upstream TCP address");
     }
 
-    const daemonHandle = await createTestZenticDaemon({
+    const daemonHandle = await createTestZentlinkDaemon({
       auth: { password: hashDaemonPassword("secret") },
     });
     try {
@@ -416,7 +418,7 @@ describe("zentic daemon bootstrap", () => {
   });
 
   test("configured public service namespace misses never reach daemon APIs", async () => {
-    const daemonHandle = await createTestZenticDaemon({
+    const daemonHandle = await createTestZentlinkDaemon({
       serviceProxy: {
         publicBaseUrl: "https://services.example.com",
         standaloneListen: null,
@@ -445,20 +447,20 @@ describe("zentic daemon bootstrap", () => {
       throw new Error("Expected occupied TCP address");
     }
 
-    const zenticHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-standalone-rollback-"));
-    const zenticHome = path.join(zenticHomeRoot, ".zentic");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    await mkdir(zenticHome, { recursive: true });
-    const config: ZenticDaemonConfig = {
+    const zentlinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-standalone-rollback-"));
+    const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    await mkdir(zentlinkHome, { recursive: true });
+    const config: ZentlinkDaemonConfig = {
       listen: "127.0.0.1:0",
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
       relayEnabled: false,
       appBaseUrl: "https://app.zentic.sh",
       openai: undefined,
@@ -467,7 +469,7 @@ describe("zentic daemon bootstrap", () => {
         standaloneListen: `127.0.0.1:${address.port}`,
       },
     };
-    const daemon = await createZenticDaemon(config, pino({ level: "silent" }));
+    const daemon = await createZentlinkDaemon(config, pino({ level: "silent" }));
 
     try {
       await expect(daemon.start()).rejects.toThrow();
@@ -475,13 +477,13 @@ describe("zentic daemon bootstrap", () => {
     } finally {
       await daemon.stop().catch(() => undefined);
       await new Promise<void>((resolve) => occupiedServer.close(() => resolve()));
-      await rm(zenticHomeRoot, { recursive: true, force: true });
+      await rm(zentlinkHomeRoot, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
     }
   });
 
   test("local service namespace misses never reach daemon APIs", async () => {
-    const daemonHandle = await createTestZenticDaemon({
+    const daemonHandle = await createTestZentlinkDaemon({
       auth: { password: hashDaemonPassword("secret") },
     });
     try {
@@ -498,7 +500,7 @@ describe("zentic daemon bootstrap", () => {
   });
 
   test("daemon websocket still upgrades when service proxy upgrade handler is mounted", async () => {
-    const daemonHandle = await createTestZenticDaemon();
+    const daemonHandle = await createTestZentlinkDaemon();
     const ws = new WebSocket(`ws://127.0.0.1:${daemonHandle.port}/ws`);
     try {
       await new Promise<void>((resolve, reject) => {
@@ -513,12 +515,12 @@ describe("zentic daemon bootstrap", () => {
   });
 
   test("relay config changes during Hub enrollment reach the live runtime", async () => {
-    const zenticHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-relay-startup-"));
-    const zenticHome = path.join(zenticHomeRoot, ".zentic");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    await mkdir(zenticHome, { recursive: true });
+    const zentlinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-relay-startup-"));
+    const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    await mkdir(zentlinkHome, { recursive: true });
     await writeFile(
-      path.join(zenticHome, "hub-relationship.json"),
+      path.join(zentlinkHome, "hub-relationship.json"),
       `${JSON.stringify({
         version: 1,
         state: "pending",
@@ -562,16 +564,16 @@ describe("zentic daemon bootstrap", () => {
         return { close: () => undefined };
       },
     };
-    const config: ZenticDaemonConfig = {
+    const config: ZentlinkDaemonConfig = {
       listen: "127.0.0.1:0",
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
       relayEnabled: false,
       relayEndpoint: "127.0.0.1:9",
       relayUseTls: false,
@@ -579,7 +581,7 @@ describe("zentic daemon bootstrap", () => {
       openai: undefined,
       speech: undefined,
     };
-    const daemon = await createZenticDaemon(config, pino({ level: "silent" }), {
+    const daemon = await createZentlinkDaemon(config, pino({ level: "silent" }), {
       hubRelationshipRemote: remote,
     });
     const starting = daemon.start();
@@ -607,7 +609,7 @@ describe("zentic daemon bootstrap", () => {
       await starting.catch(() => undefined);
       await client?.close().catch(() => undefined);
       await daemon.stop().catch(() => undefined);
-      await rm(zenticHomeRoot, { recursive: true, force: true });
+      await rm(zentlinkHomeRoot, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
     }
   });
@@ -634,7 +636,7 @@ describe("zentic daemon bootstrap", () => {
       throw new Error("Expected upstream TCP address");
     }
 
-    const daemonHandle = await createTestZenticDaemon({
+    const daemonHandle = await createTestZentlinkDaemon({
       serviceProxy: { standaloneListen: `127.0.0.1:${standalonePort}` },
     });
     try {
@@ -676,19 +678,19 @@ describe("zentic daemon bootstrap", () => {
     await new Promise<void>((resolve) => occupiedMain.listen(mainPort, "127.0.0.1", resolve));
     const standalonePort = await findFreePort();
 
-    const zenticHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-main-rollback-"));
-    const zenticHome = path.join(zenticHomeRoot, ".zentic");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    const pluginDirectory = path.join(zenticHomeRoot, "plugin");
+    const zentlinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-main-rollback-"));
+    const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    const pluginDirectory = path.join(zentlinkHomeRoot, "plugin");
     const pluginPidPath = path.join(pluginDirectory, "plugin.pid");
-    await mkdir(zenticHome, { recursive: true });
+    await mkdir(zentlinkHome, { recursive: true });
     if (!isPlatform("win32")) {
       await mkdir(pluginDirectory);
       await writeFile(
-        path.join(pluginDirectory, "zentic-plugin.json"),
+        path.join(pluginDirectory, "zentlink-plugin.json"),
         JSON.stringify({
           id: "startup-rollback",
-          requirements: { zentic: `>=${resolveDaemonVersion(import.meta.url)}` },
+          requirements: { zentlink: `>=${resolveDaemonVersion(import.meta.url)}` },
         }),
       );
       await writeFile(
@@ -700,16 +702,16 @@ export default function contribute(plugin: unknown) {
 }`,
       );
     }
-    const config: ZenticDaemonConfig = {
+    const config: ZentlinkDaemonConfig = {
       listen: `127.0.0.1:${mainPort}`,
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
       relayEnabled: false,
       appBaseUrl: "https://app.zentic.sh",
       openai: undefined,
@@ -720,7 +722,7 @@ export default function contribute(plugin: unknown) {
         ? {}
         : { "startup-rollback": { source: "directory", path: pluginDirectory } },
     };
-    const daemon = await createZenticDaemon(config, pino({ level: "silent" }));
+    const daemon = await createZentlinkDaemon(config, pino({ level: "silent" }));
 
     try {
       await expect(daemon.start()).rejects.toThrow();
@@ -731,7 +733,7 @@ export default function contribute(plugin: unknown) {
     } finally {
       await daemon.stop().catch(() => undefined);
       await new Promise<void>((resolve) => occupiedMain.close(() => resolve()));
-      await rm(zenticHomeRoot, { recursive: true, force: true });
+      await rm(zentlinkHomeRoot, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
     }
   });
@@ -746,7 +748,7 @@ export default function contribute(plugin: unknown) {
         },
       },
     );
-    const daemonHandle = await createTestZenticDaemon({
+    const daemonHandle = await createTestZentlinkDaemon({
       logger,
       mcpDebug: true,
     });
@@ -784,21 +786,21 @@ export default function contribute(plugin: unknown) {
   });
 
   test("starts when OpenAI speech provider is configured without credentials", async () => {
-    const zenticHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-openai-config-"));
-    const zenticHome = path.join(zenticHomeRoot, ".zentic");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    await mkdir(zenticHome, { recursive: true });
+    const zentlinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-openai-config-"));
+    const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    await mkdir(zentlinkHome, { recursive: true });
 
-    const config: ZenticDaemonConfig = {
+    const config: ZentlinkDaemonConfig = {
       listen: "127.0.0.1:0",
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
       relayEnabled: false,
       appBaseUrl: "https://app.zentic.sh",
       openai: undefined,
@@ -812,7 +814,7 @@ export default function contribute(plugin: unknown) {
     };
 
     try {
-      const daemon = await createZenticDaemon(config, pino({ level: "silent" }));
+      const daemon = await createZentlinkDaemon(config, pino({ level: "silent" }));
       try {
         await daemon.start();
         expect(daemon.getListenTarget()).toBeDefined();
@@ -821,7 +823,7 @@ export default function contribute(plugin: unknown) {
         await daemon.stop();
       }
     } finally {
-      await rm(zenticHomeRoot, { recursive: true, force: true });
+      await rm(zentlinkHomeRoot, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
     }
   });
@@ -837,7 +839,7 @@ export default function contribute(plugin: unknown) {
       vi.fn(() => fetchGate),
     );
 
-    const daemonHandle = await createTestZenticDaemon({
+    const daemonHandle = await createTestZentlinkDaemon({
       speech: {
         providers: {
           dictationStt: { provider: "local", explicit: true, enabled: true },
@@ -846,7 +848,7 @@ export default function contribute(plugin: unknown) {
           voiceTts: { provider: "local", explicit: true, enabled: false },
         },
         local: {
-          modelsDir: path.join(os.tmpdir(), `zentic-missing-models-${Date.now()}`),
+          modelsDir: path.join(os.tmpdir(), `zentlink-missing-models-${Date.now()}`),
           models: {
             dictationStt: "parakeet-tdt-0.6b-v2-int8",
             voiceStt: "parakeet-tdt-0.6b-v2-int8",
@@ -897,19 +899,19 @@ export default function contribute(plugin: unknown) {
     // A Windows drive path like C:\daemon must NOT be silently parsed as TCP
     // (split(":") would yield host="C" and port="\\daemon" which is nonsensical).
     expect(() => parseListenString(String.raw`C:\daemon`)).toThrow();
-    expect(() => parseListenString(String.raw`D:\Users\foo\.zentic\daemon.sock`)).toThrow();
+    expect(() => parseListenString(String.raw`D:\Users\foo\.zentlink\daemon.sock`)).toThrow();
     // Single-letter "host" with no valid port is not a valid listen string
     expect(() => parseListenString(String.raw`C:\some\path`)).toThrow();
   });
 
   test("parses Windows named pipes as managed IPC listen targets", () => {
-    expect(parseListenString(String.raw`\\.\pipe\zentic-managed-test`)).toEqual({
+    expect(parseListenString(String.raw`\\.\pipe\zentlink-managed-test`)).toEqual({
       type: "pipe",
-      path: String.raw`\\.\pipe\zentic-managed-test`,
+      path: String.raw`\\.\pipe\zentlink-managed-test`,
     });
-    expect(parseListenString(`pipe://${String.raw`\\.\pipe\zentic-managed-test`}`)).toEqual({
+    expect(parseListenString(`pipe://${String.raw`\\.\pipe\zentlink-managed-test`}`)).toEqual({
       type: "pipe",
-      path: String.raw`\\.\pipe\zentic-managed-test`,
+      path: String.raw`\\.\pipe\zentlink-managed-test`,
     });
   });
 
@@ -917,24 +919,24 @@ export default function contribute(plugin: unknown) {
   test.skipIf(isPlatform("win32"))(
     "generates a relay pairing offer for unix socket listeners",
     async () => {
-      const zenticHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-socket-relay-"));
-      const zenticHome = path.join(zenticHomeRoot, ".zentic");
-      const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-      const socketPath = path.join(zenticHomeRoot, "run", "zentic.sock");
+      const zentlinkHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-socket-relay-"));
+      const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+      const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+      const socketPath = path.join(zentlinkHomeRoot, "run", "zentlink.sock");
       await mkdir(path.dirname(socketPath), { recursive: true });
-      await mkdir(zenticHome, { recursive: true });
+      await mkdir(zentlinkHome, { recursive: true });
       const logger = pino({ level: "silent" });
 
-      const config: ZenticDaemonConfig = {
+      const config: ZentlinkDaemonConfig = {
         listen: socketPath,
-        zenticHome,
+        zentlinkHome,
         corsAllowedOrigins: [],
         hostnames: true,
         mcpEnabled: false,
         staticDir,
         mcpDebug: false,
         agentClients: createTestAgentClients(),
-        agentStoragePath: path.join(zenticHome, "agents"),
+        agentStoragePath: path.join(zentlinkHome, "agents"),
         relayEnabled: true,
         relayEndpoint: "127.0.0.1:9",
         relayPublicEndpoint: "127.0.0.1:9",
@@ -943,12 +945,12 @@ export default function contribute(plugin: unknown) {
         speech: undefined,
       };
 
-      const daemon = await createZenticDaemon(config, logger);
+      const daemon = await createZentlinkDaemon(config, logger);
 
       try {
         await daemon.start();
         const pairing = await generateLocalPairingOffer({
-          zenticHome,
+          zentlinkHome,
           relayEnabled: true,
           relayEndpoint: "127.0.0.1:9",
           relayPublicEndpoint: "127.0.0.1:9",
@@ -960,7 +962,7 @@ export default function contribute(plugin: unknown) {
       } finally {
         await daemon.stop().catch(() => undefined);
         await daemon.agentManager.flush().catch(() => undefined);
-        await rm(zenticHomeRoot, { recursive: true, force: true });
+        await rm(zentlinkHomeRoot, { recursive: true, force: true });
         await rm(staticDir, { recursive: true, force: true });
       }
     },
@@ -995,11 +997,11 @@ function holdAgentClose(): HeldAgentClose {
 
 async function beginDaemonShutdownWithAgentClosing(): Promise<BlockedDaemonShutdown> {
   const heldAgentClose = holdAgentClose();
-  const daemonHandle = await createTestZenticDaemon({
+  const daemonHandle = await createTestZentlinkDaemon({
     cleanup: false,
     agentClients: createTestAgentClients({ closeSession: heldAgentClose.closeSession }),
   });
-  const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-shutdown-agent-"));
+  const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-shutdown-agent-"));
   await daemonHandle.daemon.agentManager.createAgent(
     {
       provider: "codex",
@@ -1038,7 +1040,7 @@ async function beginDaemonShutdownWithAgentClosing(): Promise<BlockedDaemonShutd
       await stopPromise;
       await daemonHandle.daemon.agentManager.flush().catch(() => undefined);
       await Promise.all([
-        rm(path.dirname(daemonHandle.zenticHome), { recursive: true, force: true }),
+        rm(path.dirname(daemonHandle.zentlinkHome), { recursive: true, force: true }),
         rm(daemonHandle.staticDir, { recursive: true, force: true }),
         rm(agentCwd, { recursive: true, force: true }),
       ]);
@@ -1070,12 +1072,12 @@ function probeWebSocketConnection(
 }
 
 test("disabled recovery closes stale active records without resuming sessions", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "zentic-stale-status-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "zentlink-stale-status-"));
   const logger = pino({ level: "silent" });
-  const storagePath = path.join(root, ".zentic", "agents");
+  const storagePath = path.join(root, ".zentlink", "agents");
   const storage = new AgentStorage(storagePath, logger);
   const timestamp = "2025-01-01T00:00:00.000Z";
-  const registryDir = path.join(root, ".zentic", "projects");
+  const registryDir = path.join(root, ".zentlink", "projects");
   await new FileBackedProjectRegistry(path.join(registryDir, "projects.json"), logger).upsert(
     createPersistedProjectRecord({
       projectId: "existing-project",
@@ -1108,7 +1110,7 @@ test("disabled recovery closes stale active records without resuming sessions", 
       lastActivityAt: "2025-01-02T00:00:00.000Z",
       lastStatus: status as StoredAgentRecord["lastStatus"],
       title: `Keep ${status}`,
-      labels: { "zentic.parent-agent-id": "parent", custom: "keep" },
+      labels: { "zentlink.parent-agent-id": "parent", custom: "keep" },
       metadata: {},
       persistence: { provider: "codex", sessionId: `session-${index}` },
       config: { modeId: "full-access" },
@@ -1120,8 +1122,8 @@ test("disabled recovery closes stale active records without resuming sessions", 
   );
   for (const record of records) await storage.upsert(record);
   let sessionsCreated = 0;
-  const handle = await createTestZenticDaemon({
-    zenticHomeRoot: root,
+  const handle = await createTestZentlinkDaemon({
+    zentlinkHomeRoot: root,
     resumeOnStartup: false,
     agentClients: createTestAgentClients({
       beforeCreateSession: async () => {
@@ -1252,13 +1254,13 @@ test.each(["reject", "stall"] as const)(
         await never;
       },
     });
-    const handle = await createTestZenticDaemon({ agentClients: { claude, codex: peers.codex } });
+    const handle = await createTestZentlinkDaemon({ agentClients: { claude, codex: peers.codex } });
     let stopped = false;
     let run: Promise<unknown> | undefined;
     let peerRun: Promise<unknown> | undefined;
     try {
       const agent = await handle.daemon.agentManager.createAgent(
-        { provider: "claude", cwd: handle.zenticHome },
+        { provider: "claude", cwd: handle.zentlinkHome },
         undefined,
         { workspaceId: undefined },
       );
@@ -1266,7 +1268,7 @@ test.each(["reject", "stall"] as const)(
       await processReady;
       expect(handle.daemon.agentManager.getAgent(agent.id)?.lifecycle).toBe("running");
       const peer = await handle.daemon.agentManager.createAgent(
-        { provider: "codex", cwd: handle.zenticHome, modeId: "full-access" },
+        { provider: "codex", cwd: handle.zentlinkHome, modeId: "full-access" },
         undefined,
         { workspaceId: undefined },
       );
@@ -1289,7 +1291,7 @@ test.each(["reject", "stall"] as const)(
       }
       if (!stopped) await handle.daemon.stop();
       await Promise.all([run, peerRun]);
-      await rm(path.dirname(handle.zenticHome), { recursive: true, force: true });
+      await rm(path.dirname(handle.zentlinkHome), { recursive: true, force: true });
       await rm(handle.staticDir, { recursive: true, force: true });
     }
   },

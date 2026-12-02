@@ -12,14 +12,14 @@ describe("workspace automation gate", () => {
         kind: "change_request",
         forge: "github",
         number: 42,
-        headRepository: "contributor/zentic",
+        headRepository: "contributor/zentlink",
       }),
     ).toThrowError(
       new WorkspaceAutomationBlockedError({
         kind: "change_request",
         forge: "github",
         number: 42,
-        headRepository: "contributor/zentic",
+        headRepository: "contributor/zentlink",
       }),
     );
   });
@@ -39,8 +39,10 @@ describe("workspace automation gate", () => {
         kind: "change_request",
         forge,
         number: 42,
-        headRepository: "contributor/zentic",
+        headRepository: "contributor/zentlink",
       }),
-    ).toBe(`Scripts are blocked for ${noun} #42 from contributor/zentic. Run setup to allow them.`);
+    ).toBe(
+      `Scripts are blocked for ${noun} #42 from contributor/zentlink. Run setup to allow them.`,
+    );
   });
 });

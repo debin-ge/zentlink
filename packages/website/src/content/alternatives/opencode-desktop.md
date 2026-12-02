@@ -1,27 +1,27 @@
 ---
 title: OpenCode Desktop Alternative With Native Mobile and Multi-Provider Orchestration
-description: Zentic is an OpenCode Desktop alternative for developers who want native mobile apps, a self-hosted daemon, and OpenCode alongside Claude Code, Codex, Copilot, and more.
+description: Zentlink is an OpenCode Desktop alternative for developers who want native mobile apps, a self-hosted daemon, and OpenCode alongside Claude Code, Codex, Copilot, and more.
 nav: OpenCode Desktop
 order: 56
 ---
 
-# Zentic vs OpenCode Desktop
+# Zentlink vs OpenCode Desktop
 
 OpenCode Desktop is the desktop app for OpenCode. It is available in beta for macOS, Windows, and Linux.
 
-Zentic is an open source agentic development environment. Run parallel agents in separate worktrees, edit files, review diffs and pull requests, and test your app with terminals and a built-in desktop browser. Available on desktop, mobile, web, and CLI under Apache-2.0.
+Zentlink is an open source agentic development environment. Run parallel agents in separate worktrees, edit files, review diffs and pull requests, and test your app with terminals and a built-in desktop browser. Available on desktop, mobile, web, and CLI under Apache-2.0.
 
-![Zentic desktop and mobile app](/hero-mockup.png)
+![Zentlink desktop and mobile app](/hero-mockup.png)
 
 ## The main difference
 
-OpenCode connects many model providers through the OpenCode agent runtime. Zentic runs OpenCode alongside independent Claude Code, Codex, Pi, ACP, and custom agent harnesses.
+OpenCode connects many model providers through the OpenCode agent runtime. Zentlink runs OpenCode alongside independent Claude Code, Codex, Pi, ACP, and custom agent harnesses.
 
-OpenCode provides terminal, IDE, web, and beta desktop interfaces. Zentic adds native iOS and Android clients, managed worktrees and services, pull-request workflows, and application plugins.
+OpenCode provides terminal, IDE, web, and beta desktop interfaces. Zentlink adds native iOS and Android clients, managed worktrees and services, pull-request workflows, and application plugins.
 
 ## Architecture
 
-Zentic runs a daemon on your machine. Desktop, web, mobile, and CLI clients connect to it over a websocket. The daemon launches OpenCode and other providers as local processes, using your installed CLIs and credentials.
+Zentlink runs a daemon on your machine. Desktop, web, mobile, and CLI clients connect to it over a websocket. The daemon launches OpenCode and other providers as local processes, using your installed CLIs and credentials.
 
 OpenCode Desktop is the desktop app for OpenCode. OpenCode is available as a terminal interface, desktop app, IDE extension, web surface, and integrations.
 
@@ -29,17 +29,17 @@ OpenCode Desktop is the desktop app for OpenCode. OpenCode is available as a ter
 
 OpenCode is a multi-model coding agent. It can connect to many LLM providers through its own provider system, including OpenCode Zen, local models, and API providers.
 
-Zentic is multi-provider at the agent harness layer. It runs OpenCode, Claude Code, Codex, Pi, Antigravity, and Muse Code natively, plus 30+ more agents through the in-app catalog including GitHub Copilot, Cursor, Gemini CLI, and Amp. Zentic speaks the [Agent Client Protocol](https://agentclientprotocol.com), so any ACP agent works. Custom providers run any CLI agent. See [all supported providers](/agents).
+Zentlink is multi-provider at the agent harness layer. It runs OpenCode, Claude Code, Codex, Pi, Antigravity, and Muse Code natively, plus 30+ more agents through the in-app catalog including GitHub Copilot, Cursor, Gemini CLI, and Amp. Zentlink speaks the [Agent Client Protocol](https://agentclientprotocol.com), so any ACP agent works. Custom providers run any CLI agent. See [all supported providers](/agents).
 
 ## Application plugins
 
-[Zentic plugins](/docs/plugins) extend Zentic itself. They can add server behavior and native client components such as workspace panels, sidebar items, composer attachments, themes, and Command Center items across desktop, browser, iOS, and Android.
+[Zentlink plugins](/docs/plugins) extend Zentlink itself. They can add server behavior and native client components such as workspace panels, sidebar items, composer attachments, themes, and Command Center items across desktop, browser, iOS, and Android.
 
 OpenCode Desktop does not document an application extension API for adding both server behavior and native client components.
 
 ## Desktop platforms
 
-Zentic ships on macOS, Linux, and Windows. OpenCode provides beta desktop builds for the same platforms.
+Zentlink ships on macOS, Linux, and Windows. OpenCode provides beta desktop builds for the same platforms.
 
 ## Mobile
 
@@ -49,13 +49,13 @@ OpenCode Desktop is a desktop app. OpenCode also has web and share-link workflow
 
 ## Panes
 
-Zentic's app has split panes and tabs (⌘D for vertical, ⌘⇧D for horizontal). Panes include agents, terminals, a diff viewer, and a browser for testing running services.
+Zentlink's app has split panes and tabs (⌘D for vertical, ⌘⇧D for horizontal). Panes include agents, terminals, a diff viewer, and a browser for testing running services.
 
 OpenCode is available in terminal, IDE, and desktop surfaces. Its core workflow centers on OpenCode sessions.
 
 ## GitHub
 
-Zentic's app handles commit, push, opening PRs, watching checks and reviews, and merging.
+Zentlink's app handles commit, push, opening PRs, watching checks and reviews, and merging.
 
 OpenCode has GitHub and GitLab integrations, and OpenCode sessions can make and review code changes through its agent workflow.
 
@@ -63,38 +63,38 @@ OpenCode has GitHub and GitLab integrations, and OpenCode sessions can make and 
 
 OpenCode has its own terminal interface, CLI, IDE extension, GitHub and GitLab integrations, and share links.
 
-Zentic's CLI controls the same daemon as the app:
+Zentlink's CLI controls the same daemon as the app:
 
 ```bash
-zentic run --provider opencode "implement OAuth"
-zentic run --provider claude --worktree refactor-auth "refactor auth"
-zentic run --host devbox:6767 "run the test suite"
-zentic ls
-zentic send <agent-id> "add tests"
-zentic schedule create --cron "0 9 * * 1" "audit the codebase"
+zentlink run --provider opencode "implement OAuth"
+zentlink run --provider claude --worktree refactor-auth "refactor auth"
+zentlink run --host devbox:6767 "run the test suite"
+zentlink ls
+zentlink send <agent-id> "add tests"
+zentlink schedule create --cron "0 9 * * 1" "audit the codebase"
 ```
 
-`zentic run --host` connects to a remote daemon. `zentic schedule` runs an agent on a cron. The MCP server lets other agents create worktrees, launch agents, open terminals, and send prompts.
+`zentlink run --host` connects to a remote daemon. `zentlink schedule` runs an agent on a cron. The MCP server lets other agents create worktrees, launch agents, open terminals, and send prompts.
 
 ## Worktrees and services
 
-Zentic runs each agent in its own Git worktree. Each worktree gets its own dev server URL like `web--fix-auth--my-app.localhost`, so parallel agents don't fight for ports.
+Zentlink runs each agent in its own Git worktree. Each worktree gets its own dev server URL like `web--fix-auth--my-app.localhost`, so parallel agents don't fight for ports.
 
-OpenCode supports multi-session work on the same project. If you want worktree isolation around OpenCode sessions, Zentic can provide that by launching OpenCode inside Zentic workspaces.
+OpenCode supports multi-session work on the same project. If you want worktree isolation around OpenCode sessions, Zentlink can provide that by launching OpenCode inside Zentlink workspaces.
 
 ## Privacy and source
 
 Both tools are open source.
 
-Zentic is Apache-2.0 and runs your agents through a daemon you control. OpenCode is open source and says it does not store your code or context data by default. OpenCode share links are public when you create them.
+Zentlink is Apache-2.0 and runs your agents through a daemon you control. OpenCode is open source and says it does not store your code or context data by default. OpenCode share links are public when you create them.
 
 ## Voice
 
-Zentic supports dictation and realtime voice mode. Speech-to-text and text-to-speech can run locally on your device.
+Zentlink supports dictation and realtime voice mode. Speech-to-text and text-to-speech can run locally on your device.
 
 ## Comparison
 
-|                              | Zentic                                                                                             | OpenCode Desktop                                |
+|                              | Zentlink                                                                                           | OpenCode Desktop                                |
 | ---------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | License                      | Open source (Apache-2.0)                                                                           | Open source (MIT)                               |
 | Account required             | No                                                                                                 | -                                               |
@@ -121,4 +121,4 @@ Zentic supports dictation and realtime voice mode. Speech-to-text and text-to-sp
 | Voice                        | Yes (local dictation, realtime voice)                                                              | No                                              |
 | Telemetry                    | None                                                                                               | -                                               |
 
-See also: [Zentic vs Codex App](/alternatives/codex-app), [Zentic vs Claude Desktop](/alternatives/claude-desktop), [Zentic vs OpenChamber](/alternatives/openchamber).
+See also: [Zentlink vs Codex App](/alternatives/codex-app), [Zentlink vs Claude Desktop](/alternatives/claude-desktop), [Zentlink vs OpenChamber](/alternatives/openchamber).

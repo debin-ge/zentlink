@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
-import { useNewWorkspace, useRpc } from "@getzentic/plugin/client";
-import { Combobox } from "@getzentic/plugin/client/ui";
+import { useNewWorkspace, useRpc } from "@getzentlink/plugin/client";
+import { Combobox } from "@getzentlink/plugin/client/ui";
 import { searchIssuesRpc, type Issue } from "../shared/issues";
 
 const ISSUE_KEY = "new-workspace-issues.issue";

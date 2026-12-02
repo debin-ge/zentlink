@@ -1,10 +1,10 @@
 /**
- * Test setup utilities for Zentic CLI E2E tests
+ * Test setup utilities for Zentlink CLI E2E tests
  *
  * Critical rules from design doc:
  * 1. Port: Random port via 10000 + Math.floor(Math.random() * 50000) - NEVER 6767
  * 2. Protocol: WebSocket ONLY - daemon has no HTTP endpoints
- * 3. Temp dirs: Create temp directories for ZENTIC_HOME and agent --cwd
+ * 3. Temp dirs: Create temp directories for ZENTLINK_HOME and agent --cwd
  * 4. Model: Always --provider claude with haiku model for agent tests
  * 5. Cleanup: Kill daemon and remove temp dirs after each test
  */
@@ -15,20 +15,20 @@ import { tmpdir } from "os";
 import { join } from "path";
 
 const TEST_ENV_DEFAULTS = {
-  ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTIC_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
-  ZENTIC_DICTATION_ENABLED: process.env.ZENTIC_DICTATION_ENABLED ?? "0",
-  ZENTIC_VOICE_MODE_ENABLED: process.env.ZENTIC_VOICE_MODE_ENABLED ?? "0",
+  ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.ZENTLINK_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
+  ZENTLINK_DICTATION_ENABLED: process.env.ZENTLINK_DICTATION_ENABLED ?? "0",
+  ZENTLINK_VOICE_MODE_ENABLED: process.env.ZENTLINK_VOICE_MODE_ENABLED ?? "0",
 };
 
-function testEnvironment(zenticHome: string): NodeJS.ProcessEnv {
+function testEnvironment(zentlinkHome: string): NodeJS.ProcessEnv {
   return {
     ...Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTIC_")),
+      Object.entries(process.env).filter(([key]) => !key.startsWith("ZENTLINK_")),
     ),
     ...TEST_ENV_DEFAULTS,
-    ZENTIC_HOME: zenticHome,
-    HOME: zenticHome,
-    USERPROFILE: zenticHome,
+    ZENTLINK_HOME: zentlinkHome,
+    HOME: zentlinkHome,
+    USERPROFILE: zentlinkHome,
   };
 }
 
@@ -62,14 +62,14 @@ function killPidTree(pid: number, signal: NodeJS.Signals): void {
 export interface TestContext {
   /** Random port for test daemon (never 6767) */
   port: number;
-  /** Temp directory for ZENTIC_HOME */
-  zenticHome: string;
+  /** Temp directory for ZENTLINK_HOME */
+  zentlinkHome: string;
   /** Temp directory for agent working directory */
   workDir: string;
   /** Running daemon process */
   daemon: ProcessPromise | null;
-  /** Run a zentic CLI command against the test daemon */
-  zentic: (args: string[]) => ProcessPromise;
+  /** Run a zentlink CLI command against the test daemon */
+  zentlink: (args: string[]) => ProcessPromise;
   /** Clean up all resources */
   cleanup: () => Promise<void>;
 }
@@ -85,21 +85,21 @@ export function getRandomPort(): number {
 /**
  * Create isolated temp directories for testing
  */
-export async function createTempDirs(): Promise<{ zenticHome: string; workDir: string }> {
-  const zenticHome = await mkdtemp(join(tmpdir(), "zentic-test-home-"));
-  const workDir = await mkdtemp(join(tmpdir(), "zentic-test-work-"));
-  return { zenticHome, workDir };
+export async function createTempDirs(): Promise<{ zentlinkHome: string; workDir: string }> {
+  const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-test-home-"));
+  const workDir = await mkdtemp(join(tmpdir(), "zentlink-test-work-"));
+  return { zentlinkHome, workDir };
 }
 
 /**
  * Wait for daemon to be ready by testing WebSocket connection
- * Uses `zentic agent ls` which connects via WebSocket
+ * Uses `zentlink agent ls` which connects via WebSocket
  */
-async function probeDaemon(port: number, zenticHome: string): Promise<boolean> {
+async function probeDaemon(port: number, zentlinkHome: string): Promise<boolean> {
   try {
     const result = await $({
-      env: testEnvironment(zenticHome),
-    })`zentic agent ls --host localhost:${port}`.nothrow();
+      env: testEnvironment(zentlinkHome),
+    })`zentlink agent ls --host localhost:${port}`.nothrow();
     return result.exitCode === 0;
   } catch {
     return false;
@@ -108,12 +108,12 @@ async function probeDaemon(port: number, zenticHome: string): Promise<boolean> {
 
 export async function waitForDaemon(
   port: number,
-  zenticHome: string,
+  zentlinkHome: string,
   timeout = 30000,
 ): Promise<void> {
   const deadline = Date.now() + timeout;
   async function poll(): Promise<void> {
-    if (await probeDaemon(port, zenticHome)) return;
+    if (await probeDaemon(port, zentlinkHome)) return;
     if (Date.now() >= deadline) {
       throw new Error(`Daemon failed to start on port ${port} within ${timeout}ms`);
     }
@@ -126,16 +126,16 @@ export async function waitForDaemon(
 /**
  * Start an isolated test daemon
  */
-export async function startDaemon(port: number, zenticHome: string): Promise<ProcessPromise> {
+export async function startDaemon(port: number, zentlinkHome: string): Promise<ProcessPromise> {
   $.verbose = false;
   const daemon = $({
     env: {
-      ...testEnvironment(zenticHome),
-      ZENTIC_LISTEN: `127.0.0.1:${port}`,
-      ZENTIC_RELAY_ENABLED: "false",
+      ...testEnvironment(zentlinkHome),
+      ZENTLINK_LISTEN: `127.0.0.1:${port}`,
+      ZENTLINK_RELAY_ENABLED: "false",
       CI: "true",
     },
-  })`zentic daemon run`.nothrow();
+  })`zentlink daemon run`.nothrow();
   return daemon;
 }
 
@@ -144,12 +144,14 @@ export async function startDaemon(port: number, zenticHome: string): Promise<Pro
  */
 export async function createTestContext(): Promise<TestContext> {
   const port = getRandomPort();
-  const { zenticHome, workDir } = await createTempDirs();
+  const { zentlinkHome, workDir } = await createTempDirs();
 
   // Helper to run CLI commands against test daemon
-  const zentic = (args: string[]): ProcessPromise => {
+  const zentlink = (args: string[]): ProcessPromise => {
     $.verbose = false;
-    return $({ env: testEnvironment(zenticHome) })`zentic --home ${zenticHome} ${args}`.nothrow();
+    return $({
+      env: testEnvironment(zentlinkHome),
+    })`zentlink --home ${zentlinkHome} ${args}`.nothrow();
   };
 
   // Cleanup function
@@ -163,16 +165,16 @@ export async function createTestContext(): Promise<TestContext> {
         ctx.daemon.kill();
       }
     }
-    await rm(zenticHome, { recursive: true, force: true });
+    await rm(zentlinkHome, { recursive: true, force: true });
     await rm(workDir, { recursive: true, force: true });
   };
 
   const ctx: TestContext = {
     port,
-    zenticHome,
+    zentlinkHome,
     workDir,
     daemon: null,
-    zentic,
+    zentlink,
     cleanup,
   };
 
@@ -185,8 +187,8 @@ export async function createTestContext(): Promise<TestContext> {
  */
 export async function createTestContextWithDaemon(): Promise<TestContext> {
   const ctx = await createTestContext();
-  ctx.daemon = await startDaemon(ctx.port, ctx.zenticHome);
-  await waitForDaemon(ctx.port, ctx.zenticHome);
+  ctx.daemon = await startDaemon(ctx.port, ctx.zentlinkHome);
+  await waitForDaemon(ctx.port, ctx.zentlinkHome);
   return ctx;
 }
 

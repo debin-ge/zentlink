@@ -59,7 +59,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 describe("Codex terminal agent hooks", () => {
   it("installs POSIX and Windows hook commands idempotently", () => {
-    const configDir = createTempDir("zentic-codex-config-");
+    const configDir = createTempDir("zentlink-codex-config-");
 
     installAgentHooks(codexAgentHookProvider, { configDir });
     const secondInstall = installAgentHooks(codexAgentHookProvider, { configDir });
@@ -68,8 +68,8 @@ describe("Codex terminal agent hooks", () => {
     for (const event of codexAgentHookProvider.events) {
       expect(commandHooks(config, event.event)).toEqual([
         {
-          command: `if [ -n "$ZENTIC_TERMINAL_ID" ]; then "\${ZENTIC_HOOK_CLI:-zentic}" hooks codex ${event.event}; fi`,
-          commandWindows: `if defined ZENTIC_TERMINAL_ID (if defined ZENTIC_HOOK_CLI ("%ZENTIC_HOOK_CLI%" hooks codex ${event.event}) else (zentic hooks codex ${event.event})) else (exit /b 0)`,
+          command: `if [ -n "$ZENTLINK_TERMINAL_ID" ]; then "\${ZENTLINK_HOOK_CLI:-zentlink}" hooks codex ${event.event}; fi`,
+          commandWindows: `if defined ZENTLINK_TERMINAL_ID (if defined ZENTLINK_HOOK_CLI ("%ZENTLINK_HOOK_CLI%" hooks codex ${event.event}) else (zentlink hooks codex ${event.event})) else (exit /b 0)`,
         },
       ]);
     }
@@ -78,7 +78,7 @@ describe("Codex terminal agent hooks", () => {
   });
 
   it("preserves unrelated user hooks", () => {
-    const configDir = createTempDir("zentic-codex-config-preserve-");
+    const configDir = createTempDir("zentlink-codex-config-preserve-");
     writeFileSync(
       join(configDir, "hooks.json"),
       `${JSON.stringify(
@@ -102,12 +102,12 @@ describe("Codex terminal agent hooks", () => {
     const stopCommands = commandHooks(readHooksFile(configDir), "Stop").map((hook) => hook.command);
     expect(stopCommands).toEqual([
       "say codex done",
-      'if [ -n "$ZENTIC_TERMINAL_ID" ]; then "${ZENTIC_HOOK_CLI:-zentic}" hooks codex Stop; fi',
+      'if [ -n "$ZENTLINK_TERMINAL_ID" ]; then "${ZENTLINK_HOOK_CLI:-zentlink}" hooks codex Stop; fi',
     ]);
   });
 
   it("uninstalls only marker-matched hooks", () => {
-    const configDir = createTempDir("zentic-codex-config-uninstall-");
+    const configDir = createTempDir("zentlink-codex-config-uninstall-");
     installAgentHooks(codexAgentHookProvider, { configDir });
     const config = readHooksFile(configDir);
     config.hooks = {

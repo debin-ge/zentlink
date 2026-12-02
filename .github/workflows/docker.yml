@@ -25,7 +25,7 @@ permissions:
   packages: write
 
 env:
-  IMAGE: ghcr.io/debin-ge/zentic
+  IMAGE: ghcr.io/debin-ge/zentlink
 
 jobs:
   publish:
@@ -75,9 +75,9 @@ jobs:
           file: docker/base/Dockerfile
           platforms: linux/amd64,linux/arm64
           build-args: |
-            ZENTIC_VERSION=${{ steps.tags.outputs.version }}
+            ZENTLINK_VERSION=${{ steps.tags.outputs.version }}
           tags: ${{ steps.tags.outputs.tags }}
           push: true
           provenance: false
-          cache-from: type=gha,scope=zentic
-          cache-to: type=gha,scope=zentic,mode=max
+          cache-from: type=gha,scope=zentlink
+          cache-to: type=gha,scope=zentlink,mode=max

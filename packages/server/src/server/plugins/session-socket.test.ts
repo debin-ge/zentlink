@@ -18,9 +18,9 @@ describe("PluginSessionSocket", () => {
     socket.send("last");
 
     expect(sent).toEqual([
-      { type: "zentic_frame", data: "first", isBinary: false },
-      { type: "zentic_frame", data: new Uint8Array([1, 2, 3]), isBinary: true },
-      { type: "zentic_frame", data: "last", isBinary: false },
+      { type: "zentlink_frame", data: "first", isBinary: false },
+      { type: "zentlink_frame", data: new Uint8Array([1, 2, 3]), isBinary: true },
+      { type: "zentlink_frame", data: "last", isBinary: false },
     ]);
   });
 

@@ -64,11 +64,11 @@ export async function startLocalElixirRelay(): Promise<LocalElixirRelay> {
   }
 
   const relayRoot =
-    process.env.ZENTIC_RELAY_CHECKOUT ??
-    path.resolve(__dirname, "../../../../../..", "zentic-relay");
+    process.env.ZENTLINK_RELAY_CHECKOUT ??
+    path.resolve(__dirname, "../../../../../..", "zentlink-relay");
   if (!existsSync(path.join(relayRoot, "mix.exs"))) {
     throw new Error(
-      `Expected the Elixir relay checkout at ${relayRoot}. Set ZENTIC_RELAY_CHECKOUT to override it.`,
+      `Expected the Elixir relay checkout at ${relayRoot}. Set ZENTLINK_RELAY_CHECKOUT to override it.`,
     );
   }
 
@@ -86,9 +86,9 @@ export async function startLocalElixirRelay(): Promise<LocalElixirRelay> {
       env: {
         ...process.env,
         MIX_ENV: "prod",
-        ZENTIC_RELAY_HOST: "127.0.0.1",
-        ZENTIC_RELAY_PORT: String(port),
-        ZENTIC_RELAY_MIN_CLUSTER_SIZE: "1",
+        ZENTLINK_RELAY_HOST: "127.0.0.1",
+        ZENTLINK_RELAY_PORT: String(port),
+        ZENTLINK_RELAY_MIN_CLUSTER_SIZE: "1",
       },
       stdio: ["ignore", "pipe", "pipe"],
     });

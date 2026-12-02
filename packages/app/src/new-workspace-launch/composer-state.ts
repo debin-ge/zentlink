@@ -4,8 +4,8 @@ import {
   formatResolvedCommand,
   profileTakesPrompt,
   substitutePrompt,
-} from "@getzentic/protocol/terminal-profiles";
-import type { TerminalProfile } from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/terminal-profiles";
+import type { TerminalProfile } from "@getzentlink/protocol/messages";
 import { resolveLaunchProfile, type LaunchTarget } from "./target";
 
 export interface TerminalComposerState {

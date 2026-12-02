@@ -15,7 +15,7 @@ const supervisor = spawn(process.execPath, supervisorArgs, {
   stdio: "inherit",
   env: {
     ...process.env,
-    ZENTIC_LOG_FORMAT: process.env.ZENTIC_LOG_FORMAT ?? "pretty",
+    ZENTLINK_LOG_FORMAT: process.env.ZENTLINK_LOG_FORMAT ?? "pretty",
   },
 });
 

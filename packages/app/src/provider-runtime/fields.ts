@@ -207,13 +207,13 @@ const RUNTIME_FIELD_GROUPS: Record<string, RuntimeFieldGroup[]> = {
         {
           id: "opencodeServerUrl",
           type: "url",
-          target: env("ZENTIC_OPENCODE_SERVER_URL"),
+          target: env("ZENTLINK_OPENCODE_SERVER_URL"),
           hasHint: true,
         },
         {
           id: "opencodeServerPassword",
           type: "secret",
-          target: env("ZENTIC_OPENCODE_SERVER_PASSWORD"),
+          target: env("ZENTLINK_OPENCODE_SERVER_PASSWORD"),
         },
       ],
     },
@@ -223,14 +223,14 @@ const RUNTIME_FIELD_GROUPS: Record<string, RuntimeFieldGroup[]> = {
         {
           id: "opencodeBridgePort",
           type: "int",
-          target: env("ZENTIC_OPENCODE_BRIDGE_PORT"),
+          target: env("ZENTLINK_OPENCODE_BRIDGE_PORT"),
           min: 1,
           max: 65_535,
         },
         {
           id: "opencodeBridgeUrl",
           type: "url",
-          target: env("ZENTIC_OPENCODE_BRIDGE_URL"),
+          target: env("ZENTLINK_OPENCODE_BRIDGE_URL"),
           hasHint: true,
         },
       ],
@@ -281,7 +281,7 @@ export interface ProviderRuntimeSpec {
 }
 
 /**
- * Resolves what the runtime sheet shows for a provider, or null when Zentic does not own its
+ * Resolves what the runtime sheet shows for a provider, or null when Zentlink does not own its
  * launch (plugin providers). A derived entry edits the fields of the provider it extends.
  */
 export function resolveProviderRuntimeSpec(input: {

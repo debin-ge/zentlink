@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { ToolCallDetail } from "../../agent-sdk-types.js";
-import { stripCwdPrefix } from "@getzentic/protocol/path-utils";
+import { stripCwdPrefix } from "@getzentlink/protocol/path-utils";
 import {
   ToolEditInputSchema,
   ToolEditOutputSchema,

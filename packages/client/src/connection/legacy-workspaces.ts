@@ -1,9 +1,9 @@
-import { AgentSnapshotPayloadSchema } from "@getzentic/protocol/messages";
-import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getzentic/protocol/messages";
+import { AgentSnapshotPayloadSchema } from "@getzentlink/protocol/messages";
+import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getzentlink/protocol/messages";
 import {
   deriveAgentStateBucket,
   getWorkspaceStateBucketPriority,
-} from "@getzentic/protocol/agent-state-bucket";
+} from "@getzentlink/protocol/agent-state-bucket";
 
 type AgentEntry = Extract<
   SessionOutboundMessage,
@@ -151,7 +151,7 @@ function workspaceId(entry: AgentEntry): string {
 
 function workspaceKind(checkout: AgentEntry["project"]["checkout"]): Workspace["workspaceKind"] {
   if (!checkout.isGit) return "directory";
-  if (checkout.isZenticOwnedWorktree) return "worktree";
+  if (checkout.isZentlinkOwnedWorktree) return "worktree";
   return "checkout";
 }
 
@@ -168,7 +168,7 @@ function gitRuntime(checkout: AgentEntry["project"]["checkout"]): Workspace["git
   return {
     currentBranch: checkout.currentBranch,
     remoteUrl: checkout.remoteUrl,
-    isZenticOwnedWorktree: checkout.isZenticOwnedWorktree,
+    isZentlinkOwnedWorktree: checkout.isZentlinkOwnedWorktree,
     isDirty: null,
     aheadBehind: null,
     aheadOfOrigin: null,

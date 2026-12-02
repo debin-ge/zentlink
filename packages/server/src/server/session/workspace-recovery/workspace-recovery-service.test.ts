@@ -18,10 +18,10 @@ import pino from "pino";
 import { archivePersistedWorkspaceRecord } from "../../workspace-archive-service.js";
 import { getCheckoutStatus } from "../../../utils/checkout-git.js";
 import {
-  readZenticWorktreeMetadata,
-  writeZenticWorktreeMetadata,
+  readZentlinkWorktreeMetadata,
+  writeZentlinkWorktreeMetadata,
 } from "../../../utils/worktree-metadata.js";
-import { createWorktree, deleteZenticWorktree } from "../../../utils/worktree.js";
+import { createWorktree, deleteZentlinkWorktree } from "../../../utils/worktree.js";
 import {
   FileBackedWorkspaceRegistry,
   createPersistedProjectRecord,
@@ -64,7 +64,7 @@ function createWorkspace(
     title: "TDD reproduction",
     branch: "diagnose-repro-tdd",
     worktreeRoot: "/worktrees/trigger-1525443412986298439",
-    isZenticOwnedWorktree: true,
+    isZentlinkOwnedWorktree: true,
     mainRepoRoot: "/repo",
     createdAt: NOW,
     updatedAt: NOW,
@@ -77,7 +77,7 @@ function createHarness(input?: {
   workspace?: PersistedWorkspaceRecord | null;
   project?: PersistedProjectRecord | null;
   directories?: string[];
-  zenticHome?: string;
+  zentlinkHome?: string;
   worktreesRoot?: string;
 }) {
   const workspace = input?.workspace === undefined ? createWorkspace() : input.workspace;
@@ -85,7 +85,7 @@ function createHarness(input?: {
   const directories = new Set(input?.directories ?? ["/repo"]);
   const unarchived: string[] = [];
   const service = createWorkspaceRecoveryService({
-    zenticHome: input?.zenticHome ?? "/zentic-home",
+    zentlinkHome: input?.zentlinkHome ?? "/zentlink-home",
     worktreesRoot: input?.worktreesRoot ?? "/worktrees",
     getWorkspace: async (workspaceId) =>
       workspace?.workspaceId === workspaceId ? workspace : null,
@@ -148,14 +148,14 @@ describe("workspace recovery", () => {
     execFileSync("git", ["commit", "-m", "add app"], { cwd: repoDir, stdio: "pipe" });
     execFileSync("git", ["branch", branch], { cwd: repoDir, stdio: "pipe" });
 
-    const zenticHome = join(tempDir, "zentic-home");
+    const zentlinkHome = join(tempDir, "zentlink-home");
     const worktreesRoot = join(tempDir, "worktrees");
     const created = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "mixed-project",
       source: { kind: "checkout-branch", branchName: branch },
 
-      zenticHome,
+      zentlinkHome,
       worktreesRoot,
     });
     const worktreeRoot = realpathSync(created.worktreePath);
@@ -180,7 +180,7 @@ describe("workspace recovery", () => {
     });
     const unarchived: string[] = [];
     const service = createWorkspaceRecoveryService({
-      zenticHome,
+      zentlinkHome,
       worktreesRoot,
       getWorkspace: async (workspaceId) =>
         workspaceId === workspace.workspaceId ? workspace : null,
@@ -204,14 +204,14 @@ describe("workspace recovery", () => {
     const { tempDir, repoDir } = createGitRepository();
     const branch = "feature/without-subproject";
     execFileSync("git", ["branch", branch], { cwd: repoDir, stdio: "pipe" });
-    const zenticHome = join(tempDir, "zentic-home");
+    const zentlinkHome = join(tempDir, "zentlink-home");
     const worktreesRoot = join(tempDir, "worktrees");
     const created = await createWorktree({
       cwd: repoDir,
       worktreeSlug: "without-subproject",
       source: { kind: "checkout-branch", branchName: branch },
 
-      zenticHome,
+      zentlinkHome,
       worktreesRoot,
     });
     const worktreeRoot = realpathSync(created.worktreePath);
@@ -229,7 +229,7 @@ describe("workspace recovery", () => {
     });
     const unarchived: string[] = [];
     const service = createWorkspaceRecoveryService({
-      zenticHome,
+      zentlinkHome,
       worktreesRoot,
       getWorkspace: async (workspaceId) =>
         workspaceId === workspace.workspaceId ? workspace : null,
@@ -277,7 +277,7 @@ describe("workspace recovery", () => {
 });
 
 function createGitRepository(): { tempDir: string; repoDir: string } {
-  const tempDir = mkdtempSync(join(tmpdir(), "zentic-workspace-recovery-"));
+  const tempDir = mkdtempSync(join(tmpdir(), "zentlink-workspace-recovery-"));
   tempDirectories.push(tempDir);
   const repoDir = join(tempDir, "repo");
   mkdirSync(repoDir);
@@ -286,7 +286,7 @@ function createGitRepository(): { tempDir: string; repoDir: string } {
     cwd: repoDir,
     stdio: "pipe",
   });
-  execFileSync("git", ["config", "user.name", "Zentic Test"], {
+  execFileSync("git", ["config", "user.name", "Zentlink Test"], {
     cwd: repoDir,
     stdio: "pipe",
   });
@@ -298,10 +298,10 @@ function createGitRepository(): { tempDir: string; repoDir: string } {
 
 async function createBaseRecoveryFixture(baseBranch: string | null) {
   const { tempDir, repoDir } = createGitRepository();
-  const zenticHome = join(tempDir, "zentic-home");
+  const zentlinkHome = join(tempDir, "zentlink-home");
   const created = await createWorktree({
     cwd: repoDir,
-    zenticHome,
+    zentlinkHome,
     worktreeSlug: "base-recovery",
     source: { kind: "branch-off", branchName: "feature", baseBranch: "main" },
   });
@@ -327,7 +327,7 @@ async function createBaseRecoveryFixture(baseBranch: string | null) {
   );
   await registry.upsert(workspace);
   const service = createWorkspaceRecoveryService({
-    zenticHome,
+    zentlinkHome,
     getWorkspace: (id) => registry.get(id),
     getProject: async () => project,
     isDirectory: async (target) => existsSync(target) && statSync(target).isDirectory(),
@@ -340,20 +340,20 @@ async function createBaseRecoveryFixture(baseBranch: string | null) {
       workspaceId: workspace.workspaceId,
       workspaceRegistry: registry,
     });
-    await deleteZenticWorktree({ cwd: repoDir, worktreePath: workspace.cwd, zenticHome });
+    await deleteZentlinkWorktree({ cwd: repoDir, worktreePath: workspace.cwd, zentlinkHome });
     expect(existsSync(workspace.cwd)).toBe(false);
   }
-  return { workspace, registry, service, zenticHome, repoDir, tempDir, archiveAndRemove };
+  return { workspace, registry, service, zentlinkHome, repoDir, tempDir, archiveAndRemove };
 }
 
 test("preserves ordinary checkout behavior when no separate base was recorded", async () => {
   const fixture = await createBaseRecoveryFixture(null);
-  await writeZenticWorktreeMetadata(fixture.workspace.cwd, { baseRefName: "feature" });
+  await writeZentlinkWorktreeMetadata(fixture.workspace.cwd, { baseRefName: "feature" });
   await fixture.archiveAndRemove();
   await fixture.service.restore(fixture.workspace.workspaceId);
   expect((await fixture.registry.get(fixture.workspace.workspaceId))?.baseBranch).toBeNull();
   expect(
-    await getCheckoutStatus(fixture.workspace.cwd, { zenticHome: fixture.zenticHome }),
+    await getCheckoutStatus(fixture.workspace.cwd, { zentlinkHome: fixture.zentlinkHome }),
   ).toMatchObject({ currentBranch: "feature", baseRef: "feature" });
 });
 
@@ -381,7 +381,7 @@ test("restores a branchless workspace from its recorded base so work can continu
   });
 
   const checkout = await getCheckoutStatus(fixture.workspace.cwd, {
-    zenticHome: fixture.zenticHome,
+    zentlinkHome: fixture.zentlinkHome,
   });
   expect(checkout.currentBranch).toBeTruthy();
   expect(checkout.currentBranch).not.toBe("feature");
@@ -433,7 +433,7 @@ test("restores the branch HEAD with a base name when the exact base is missing",
   });
   expect(existsSync(fixture.workspace.cwd)).toBe(true);
   expect((await fixture.registry.get(fixture.workspace.workspaceId))?.archivedAt).toBeNull();
-  const metadata = await readZenticWorktreeMetadata(fixture.workspace.cwd);
+  const metadata = await readZentlinkWorktreeMetadata(fixture.workspace.cwd);
   expect(metadata).toMatchObject({ baseRefName: "main" });
   expect(metadata?.baseRef).toBeUndefined();
   expect(
@@ -453,11 +453,11 @@ test("restore fetches a deleted local branch from origin and retains its base", 
   await fixture.archiveAndRemove();
   execFileSync("git", ["branch", "-D", "feature"], { cwd: fixture.repoDir });
   await fixture.service.restore(fixture.workspace.workspaceId);
-  expect((await readZenticWorktreeMetadata(fixture.workspace.cwd))?.baseRef).toBe(
+  expect((await readZentlinkWorktreeMetadata(fixture.workspace.cwd))?.baseRef).toBe(
     "refs/heads/main",
   );
   expect(
-    await getCheckoutStatus(fixture.workspace.cwd, { zenticHome: fixture.zenticHome }),
+    await getCheckoutStatus(fixture.workspace.cwd, { zentlinkHome: fixture.zentlinkHome }),
   ).toMatchObject({
     currentBranch: "feature",
     baseRef: "main",
@@ -482,7 +482,7 @@ test("restore rejects a branch checked out elsewhere without inventing another b
   ).toBe("* feature");
 });
 
-test("restores a user-created worktree at its recorded path outside Zentic's root", async () => {
+test("restores a user-created worktree at its recorded path outside Zentlink's root", async () => {
   const { tempDir, repoDir } = createGitRepository();
   const worktreeRoot = join(realpathSync(tempDir), "external-worktree");
   execFileSync("git", ["worktree", "add", "-b", "external-feature", worktreeRoot], {
@@ -495,12 +495,12 @@ test("restores a user-created worktree at its recorded path outside Zentic's roo
     mainRepoRoot: repoDir,
     branch: "external-feature",
     baseBranch: "main",
-    isZenticOwnedWorktree: false,
+    isZentlinkOwnedWorktree: false,
   });
   execFileSync("git", ["worktree", "remove", worktreeRoot], { cwd: repoDir, stdio: "pipe" });
   const unarchived: string[] = [];
   const service = createWorkspaceRecoveryService({
-    zenticHome: join(tempDir, "zentic-home"),
+    zentlinkHome: join(tempDir, "zentlink-home"),
     getWorkspace: async () => workspace,
     getProject: async () => createProject({ rootPath: repoDir }),
     isDirectory: async (target) => existsSync(target) && statSync(target).isDirectory(),

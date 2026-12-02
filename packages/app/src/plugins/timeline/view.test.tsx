@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import appPackage from "../../../package.json";
-import { DaemonClient, type DaemonTransport } from "@getzentic/client/internal/daemon-client";
+import { DaemonClient, type DaemonTransport } from "@getzentlink/client/internal/daemon-client";
 import React, { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -23,7 +23,7 @@ vi.mock("../navigation", () => ({
 }));
 vi.mock("../client-runtime", () => ({
   createPluginClientRuntime: () => ({
-    zentic: {},
+    zentlink: {},
     dispose: () => {},
     rpc: async () => undefined,
     openSurface: () => undefined,
@@ -126,7 +126,7 @@ describe("PluginTimelineItemView", () => {
       [
         {
           id: "reports",
-          requirements: { zentic: `>=${appPackage.version}` },
+          requirements: { zentlink: `>=${appPackage.version}` },
           clientBundle: bundle,
         },
       ],
@@ -156,7 +156,7 @@ describe("PluginTimelineItemView", () => {
       [
         {
           id: "reports",
-          requirements: { zentic: `>=${appPackage.version}` },
+          requirements: { zentlink: `>=${appPackage.version}` },
           clientBundle: failingBundle,
         },
       ],
@@ -194,7 +194,7 @@ describe("PluginTimelineItemView", () => {
       [
         {
           id: "reports",
-          requirements: { zentic: `>=${appPackage.version}` },
+          requirements: { zentlink: `>=${appPackage.version}` },
           clientBundle: recoveringBundle,
         },
       ],
@@ -295,14 +295,14 @@ it("a renderer releases its observation on the plugin's client when it crashes, 
   selectedHost.client = client;
   const liveBundle = `(function(require) {
     const React = require("react");
-    const { useZentic } = require("@getzentic/plugin/client");
+    const { useZentlink } = require("@getzentlink/plugin/client");
     return { default(plugin) {
       function Card(props) {
-        const zentic = useZentic();
+        const zentlink = useZentlink();
         React.useEffect(() => {
-          const owner = zentic.observeEvents(["project.update"]);
+          const owner = zentlink.observeEvents(["project.update"]);
           return () => { void owner.release(); };
-        }, [zentic]);
+        }, [zentlink]);
         if (props.item.data.label === "explode") throw new Error("owned renderer failed");
         return React.createElement("span", null, props.item.data.label);
       }
@@ -319,7 +319,7 @@ it("a renderer releases its observation on the plugin's client when it crashes, 
     [
       {
         id: "reports",
-        requirements: { zentic: `>=${appPackage.version}` },
+        requirements: { zentlink: `>=${appPackage.version}` },
         clientBundle: liveBundle,
       },
     ],

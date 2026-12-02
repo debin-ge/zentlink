@@ -16,8 +16,8 @@ function getLogger(logger: LoggerLike | undefined): LoggerLike | undefined {
   return logger?.child({ module: "server-id" });
 }
 
-function getServerIdPath(zenticHome: string): string {
-  return path.join(zenticHome, SERVER_ID_FILENAME);
+function getServerIdPath(zentlinkHome: string): string {
+  return path.join(zentlinkHome, SERVER_ID_FILENAME);
 }
 
 function generateServerId(): string {
@@ -27,22 +27,22 @@ function generateServerId(): string {
 }
 
 /**
- * Stable daemon identifier scoped to a given $ZENTIC_HOME.
+ * Stable daemon identifier scoped to a given $ZENTLINK_HOME.
  *
- * - Persisted to `$ZENTIC_HOME/server-id`
- * - Can be overridden via `ZENTIC_SERVER_ID` (useful for tests)
+ * - Persisted to `$ZENTLINK_HOME/server-id`
+ * - Can be overridden via `ZENTLINK_SERVER_ID` (useful for tests)
  */
 export function getOrCreateServerId(
-  zenticHome: string,
+  zentlinkHome: string,
   options?: { env?: NodeJS.ProcessEnv; logger?: LoggerLike },
 ): string {
   const env = options?.env ?? process.env;
   const log = getLogger(options?.logger);
-  const serverIdPath = getServerIdPath(zenticHome);
+  const serverIdPath = getServerIdPath(zentlinkHome);
 
   const envOverride =
-    typeof env.ZENTIC_SERVER_ID === "string" && env.ZENTIC_SERVER_ID.trim().length > 0
-      ? env.ZENTIC_SERVER_ID.trim()
+    typeof env.ZENTLINK_SERVER_ID === "string" && env.ZENTLINK_SERVER_ID.trim().length > 0
+      ? env.ZENTLINK_SERVER_ID.trim()
       : null;
 
   if (envOverride) {
@@ -50,9 +50,9 @@ export function getOrCreateServerId(
     if (!existsSync(serverIdPath)) {
       try {
         writePrivateFileAtomicSync(serverIdPath, `${envOverride}\n`);
-        log?.info({ serverId: envOverride }, "Persisted ZENTIC_SERVER_ID override");
+        log?.info({ serverId: envOverride }, "Persisted ZENTLINK_SERVER_ID override");
       } catch (error) {
-        log?.warn({ error }, "Failed to persist ZENTIC_SERVER_ID override");
+        log?.warn({ error }, "Failed to persist ZENTLINK_SERVER_ID override");
       }
     } else {
       ensurePrivateFile(serverIdPath);

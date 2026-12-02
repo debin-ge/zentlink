@@ -4,10 +4,13 @@ import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterEach, expect, test } from "vitest";
-import { createZenticApi } from "@getzentic/client";
-import { createHostClient, createHostChannelTransport } from "@getzentic/client/node";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
-import type { HostDirectory } from "@getzentic/protocol/hosts";
+import { createZentlinkApi } from "@getzentlink/client";
+import { createHostClient, createHostChannelTransport } from "@getzentlink/client/node";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
+import type { HostDirectory } from "@getzentlink/protocol/hosts";
 
 const cleanup: (() => Promise<unknown>)[] = [];
 
@@ -55,13 +58,13 @@ afterEach(async () => {
   for (const close of cleanup.splice(0).toReversed()) await close();
 });
 async function daemon(
-  options: Parameters<typeof createTestZenticDaemon>[0] = {},
-): Promise<TestZenticDaemon> {
-  const instance = await createTestZenticDaemon(options);
+  options: Parameters<typeof createTestZentlinkDaemon>[0] = {},
+): Promise<TestZentlinkDaemon> {
+  const instance = await createTestZentlinkDaemon(options);
   cleanup.push(() => instance.close());
   return instance;
 }
-async function api(instance: TestZenticDaemon) {
+async function api(instance: TestZentlinkDaemon) {
   const client = createHostClient(`127.0.0.1:${instance.port}`, {
     clientId: crypto.randomUUID(),
     reconnect: { enabled: false },
@@ -69,19 +72,19 @@ async function api(instance: TestZenticDaemon) {
   await client.connect();
   expect(client.getLastServerInfoMessage()).toMatchObject({ sourceId: "owner" });
   expect(client.getLastServerInfoMessage()).not.toHaveProperty("principalId");
-  const zentic = createZenticApi(client);
+  const zentlink = createZentlinkApi(client);
   cleanup.push(async () => {
-    await zentic.dispose();
+    await zentlink.dispose();
     await client.close();
   });
-  return { zentic, client };
+  return { zentlink, client };
 }
-async function online(zentic: ReturnType<typeof createZenticApi>): Promise<HostDirectory> {
+async function online(zentlink: ReturnType<typeof createZentlinkApi>): Promise<HostDirectory> {
   let directory!: HostDirectory;
   await expect
     .poll(
       async () => {
-        directory = await zentic.hosts.list();
+        directory = await zentlink.hosts.list();
         return directory.hosts[0]?.status;
       },
       { timeout: 15000 },
@@ -92,8 +95,8 @@ async function online(zentic: ReturnType<typeof createZenticApi>): Promise<HostD
 
 test("SDK saves unreachable hosts, rejects syntax and preserves source identity without exposing secrets", async () => {
   const a = await daemon();
-  const { zentic } = await api(a);
-  await expect(zentic.hosts.add({ connection: "ssh://-bad" })).rejects.toMatchObject({
+  const { zentlink } = await api(a);
+  await expect(zentlink.hosts.add({ connection: "ssh://-bad" })).rejects.toMatchObject({
     code: "invalid_connection",
   });
   for (const connection of [
@@ -101,12 +104,12 @@ test("SDK saves unreachable hosts, rejects syntax and preserves source identity 
     "not-a-scheme://localhost:6767",
     "localhost/path:6767",
   ]) {
-    const failure = await zentic.hosts.add({ connection }).catch((error: unknown) => error);
+    const failure = await zentlink.hosts.add({ connection }).catch((error: unknown) => error);
     expect(failure).toMatchObject({ code: "invalid_connection" });
     expect(String(failure)).not.toContain("example-secret");
-    expect((await zentic.hosts.list()).hosts).toEqual([]);
+    expect((await zentlink.hosts.list()).hosts).toEqual([]);
   }
-  const saved = await zentic.hosts.add({
+  const saved = await zentlink.hosts.add({
     connection: "tcp://127.0.0.1:1?password=private-secret",
     label: "Unavailable",
     metadata: { team: "infra" },
@@ -120,10 +123,10 @@ test("SDK saves unreachable hosts, rejects syntax and preserves source identity 
     metadata: { team: "infra" },
     enabled: true,
   });
-  expect(JSON.stringify(await zentic.hosts.list())).not.toContain("private-secret");
-  await zentic.hosts.update(saved.registrationId, { enabled: false });
+  expect(JSON.stringify(await zentlink.hosts.list())).not.toContain("private-secret");
+  await zentlink.hosts.update(saved.registrationId, { enabled: false });
   expect(
-    await zentic.hosts.add({
+    await zentlink.hosts.add({
       connection: "tcp://127.0.0.1:1?password=private-secret",
       label: "Unavailable",
       metadata: { team: "infra" },
@@ -131,24 +134,24 @@ test("SDK saves unreachable hosts, rejects syntax and preserves source identity 
     }),
   ).toMatchObject({ registrationId: saved.registrationId, enabled: false, status: "disabled" });
   await expect(
-    zentic.hosts.add({ connection: "127.0.0.1:2", sourceKey: "stable" }),
+    zentlink.hosts.add({ connection: "127.0.0.1:2", sourceKey: "stable" }),
   ).rejects.toMatchObject({ code: "source_conflict" });
-  await zentic.hosts.remove(saved.registrationId);
-  expect((await zentic.hosts.list()).hosts).toEqual([]);
+  await zentlink.hosts.remove(saved.registrationId);
+  expect((await zentlink.hosts.list()).hosts).toEqual([]);
 });
 
 test("ordinary routed APIs isolate scopes and enforce one-hop, disable and origin disposal", async () => {
   const b = await daemon();
   const wire = await hostWire(b);
   const a = await daemon();
-  const { zentic } = await api(a);
-  const observation = zentic.hosts.observe();
+  const { zentlink } = await api(a);
+  const observation = zentlink.hosts.observe();
   expect((await observation.ready).hosts).toEqual([]);
-  const saved = await zentic.hosts.add({ connection: wire.connection, label: "B" });
-  const directory = await online(zentic);
+  const saved = await zentlink.hosts.add({ connection: wire.connection, label: "B" });
+  const directory = await online(zentlink);
   const serverId = directory.hosts[0]!.serverId!;
-  const first = await zentic.hosts.client(serverId);
-  const second = await zentic.hosts.client(serverId);
+  const first = await zentlink.hosts.client(serverId);
+  const second = await zentlink.hosts.client(serverId);
   expect(wire.connections()).toBe(1);
   expect(wire.active()).toBe(1);
   const workspaces = await second.workspaces.list({ subscribe: {} });
@@ -159,10 +162,10 @@ test("ordinary routed APIs isolate scopes and enforce one-hop, disable and origi
   await expect(second.hosts.client(directory.self.serverId)).rejects.toMatchObject({
     code: "unsupported_capability",
   });
-  await zentic.hosts.update(saved.registrationId, { enabled: false });
-  await expect(zentic.hosts.client(serverId)).rejects.toMatchObject({ code: "host_disabled" });
-  await zentic.hosts.update(saved.registrationId, { enabled: true });
-  await online(zentic);
+  await zentlink.hosts.update(saved.registrationId, { enabled: false });
+  await expect(zentlink.hosts.client(serverId)).rejects.toMatchObject({ code: "host_disabled" });
+  await zentlink.hosts.update(saved.registrationId, { enabled: true });
+  await online(zentlink);
   await expect
     .poll(
       async () => {
@@ -180,15 +183,15 @@ test("ordinary routed APIs isolate scopes and enforce one-hop, disable and origi
   await second.dispose();
   expect(wire.active()).toBe(1);
   await observation.release();
-  await zentic.dispose();
+  await zentlink.dispose();
 });
 
 test("routed authority isolates simultaneous sessions and preserves ordinary permission RPC errors", async () => {
   const b = await daemon();
   const a = await daemon();
   const owner = await api(a);
-  await owner.zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-  const directory = await online(owner.zentic);
+  await owner.zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const directory = await online(owner.zentlink);
   const serverId = directory.hosts[0]!.serverId!;
   const viewerClient = createHostClient(`127.0.0.1:${a.port}`, {
     clientId: "overlapping",
@@ -196,7 +199,7 @@ test("routed authority isolates simultaneous sessions and preserves ordinary per
     reconnect: { enabled: false },
   });
   await viewerClient.connect();
-  const viewer = createZenticApi(viewerClient);
+  const viewer = createZentlinkApi(viewerClient);
   cleanup.push(async () => {
     await viewer.dispose();
     await viewerClient.close();
@@ -204,19 +207,19 @@ test("routed authority isolates simultaneous sessions and preserves ordinary per
   const remote = await viewer.hosts.client(serverId);
   expect((await remote.workspaces.list()).entries).toEqual([]);
   await expect(
-    remote.workspaces.create({ source: { kind: "directory", path: b.zenticHome } }),
+    remote.workspaces.create({ source: { kind: "directory", path: b.zentlinkHome } }),
   ).rejects.toMatchObject({ code: "access_denied" });
   await expect(viewer.hosts.add({ connection: "127.0.0.1:1" })).rejects.toMatchObject({
     code: "permission_denied",
   });
-  expect((await owner.zentic.hosts.list()).hosts).toHaveLength(1);
+  expect((await owner.zentlink.hosts.list()).hosts).toHaveLength(1);
   const directClient = createHostClient(`127.0.0.1:${b.port}`, {
     clientId: crypto.randomUUID(),
     sessionPermissions: ["daemon.read", "workspace.read"],
     reconnect: { enabled: false },
   });
   await directClient.connect();
-  const direct = createZenticApi(directClient);
+  const direct = createZentlinkApi(directClient);
   cleanup.push(async () => {
     await direct.dispose();
     await directClient.close();
@@ -238,9 +241,9 @@ test("distinct origin sessions cannot collide through a caller-selected route sc
   const wire = await hostWire(b);
   const a = await daemon();
   const admin = await api(a);
-  await admin.zentic.hosts.add({ connection: wire.connection });
-  const serverId = (await online(admin.zentic)).hosts[0]!.serverId!;
-  const remote = await admin.zentic.hosts.client(serverId);
+  await admin.zentlink.hosts.add({ connection: wire.connection });
+  const serverId = (await online(admin.zentlink)).hosts[0]!.serverId!;
+  const remote = await admin.zentlink.hosts.client(serverId);
   const workspace = await remote.workspaces.create({
     source: { kind: "directory", path: b.staticDir },
   });
@@ -315,13 +318,13 @@ import {
   decodeTerminalStreamFrame,
   encodeTerminalStreamFrame,
   TerminalStreamOpcode,
-} from "@getzentic/protocol/binary-frames/index";
+} from "@getzentlink/protocol/binary-frames/index";
 import {
   WSOutboundMessageSchema,
   type SessionOutboundMessage,
   type SessionInboundMessage,
-} from "@getzentic/protocol/messages";
-import { DaemonClient } from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/protocol/messages";
+import { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 class RoutePeer {
   readonly messages: SessionOutboundMessage[] = [];
   readonly bytes: Uint8Array[] = [];
@@ -468,54 +471,54 @@ test("identity discovery failures remain inspectable and changing a pinned desti
   const a = await daemon();
   const b = await daemon();
   const c = await daemon();
-  const { zentic } = await api(a);
-  const self = await zentic.hosts.add({ connection: `127.0.0.1:${a.port}` });
+  const { zentlink } = await api(a);
+  const self = await zentlink.hosts.add({ connection: `127.0.0.1:${a.port}` });
   await expect
-    .poll(async () => (await zentic.hosts.list()).hosts[0]!.error?.code)
+    .poll(async () => (await zentlink.hosts.list()).hosts[0]!.error?.code)
     .toBe("self_host");
-  expect((await zentic.hosts.list()).hosts[0]!.serverId).toBe(a.daemon.getServerId());
-  await zentic.hosts.remove(self.registrationId);
-  const original = await zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-  const bId = (await online(zentic)).hosts[0]!.serverId;
-  const duplicate = await zentic.hosts.add({ connection: `ws://127.0.0.1:${b.port}/ws` });
+  expect((await zentlink.hosts.list()).hosts[0]!.serverId).toBe(a.daemon.getServerId());
+  await zentlink.hosts.remove(self.registrationId);
+  const original = await zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const bId = (await online(zentlink)).hosts[0]!.serverId;
+  const duplicate = await zentlink.hosts.add({ connection: `ws://127.0.0.1:${b.port}/ws` });
   await expect
-    .poll(async () => (await zentic.hosts.list()).hosts[1]!.error?.code)
+    .poll(async () => (await zentlink.hosts.list()).hosts[1]!.error?.code)
     .toBe("duplicate_host");
-  expect((await zentic.hosts.list()).hosts[1]!.serverId).toBe(bId);
-  await zentic.hosts.remove(duplicate.registrationId);
-  await zentic.hosts.update(original.registrationId, { connection: `127.0.0.1:${c.port}` });
+  expect((await zentlink.hosts.list()).hosts[1]!.serverId).toBe(bId);
+  await zentlink.hosts.remove(duplicate.registrationId);
+  await zentlink.hosts.update(original.registrationId, { connection: `127.0.0.1:${c.port}` });
   await expect
-    .poll(async () => (await zentic.hosts.list()).hosts[0]!.error?.code)
+    .poll(async () => (await zentlink.hosts.list()).hosts[0]!.error?.code)
     .toBe("server_id_mismatch");
-  expect((await zentic.hosts.list()).hosts[0]!.serverId).toBe(bId);
-  await zentic.hosts.update(original.registrationId, {
+  expect((await zentlink.hosts.list()).hosts[0]!.serverId).toBe(bId);
+  await zentlink.hosts.update(original.registrationId, {
     connection: `127.0.0.1:${c.port}`,
     replaceIdentity: true,
   });
-  expect((await online(zentic)).hosts[0]!.serverId).toBe(c.daemon.getServerId());
+  expect((await online(zentlink)).hosts[0]!.serverId).toBe(c.daemon.getServerId());
 });
 
 test("disabled host configuration and source survive a fresh daemon instance", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zentic-host-restart-"));
+  const root = await mkdtemp(join(tmpdir(), "zentlink-host-restart-"));
   cleanup.push(() => rm(root, { recursive: true, force: true }));
-  const a = await createTestZenticDaemon({ zenticHomeRoot: root, cleanup: false });
+  const a = await createTestZentlinkDaemon({ zentlinkHomeRoot: root, cleanup: false });
   cleanup.push(() => a.close());
-  const { zentic } = await api(a);
-  const host = await zentic.hosts.add({
+  const { zentlink } = await api(a);
+  const host = await zentlink.hosts.add({
     connection: "tcp://127.0.0.1:1?password=secret",
     label: "Persistent",
     metadata: { team: "infra" },
     sourceKey: "stable",
   });
-  await zentic.hosts.update(host.registrationId, { enabled: false });
+  await zentlink.hosts.update(host.registrationId, { enabled: false });
   // Windows exposes inherited ACLs, not POSIX owner/group/other mode bits.
   if (process.platform !== "win32")
-    expect((await stat(join(a.zenticHome, "hosts.json"))).mode & 0o777).toBe(0o600);
+    expect((await stat(join(a.zentlinkHome, "hosts.json"))).mode & 0o777).toBe(0o600);
   await a.close();
-  const restarted = await createTestZenticDaemon({ zenticHomeRoot: root, cleanup: false });
+  const restarted = await createTestZentlinkDaemon({ zentlinkHomeRoot: root, cleanup: false });
   cleanup.push(() => restarted.close());
   const next = await api(restarted);
-  expect((await next.zentic.hosts.list()).hosts).toEqual([
+  expect((await next.zentlink.hosts.list()).hosts).toEqual([
     expect.objectContaining({
       registrationId: host.registrationId,
       label: "Persistent",
@@ -530,27 +533,27 @@ test("disabled host configuration and source survive a fresh daemon instance", a
 test("server plugins use ordinary remote SDK operations and retain qualified source ownership on B", async () => {
   const b = await daemon();
   const a = await daemon();
-  const { zentic, client } = await api(a);
-  await zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-  const serverId = (await online(zentic)).hosts[0]!.serverId!;
+  const { zentlink, client } = await api(a);
+  await zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const serverId = (await online(zentlink)).hosts[0]!.serverId!;
   const directory = join(a.staticDir, "host-plugin");
   await mkdir(directory);
   await writeFile(
-    join(directory, "zentic-plugin.json"),
+    join(directory, "zentlink-plugin.json"),
     JSON.stringify({
       id: "connected-host-test",
-      requirements: { zentic: `>=${resolveDaemonVersion(import.meta.url)}` },
+      requirements: { zentlink: `>=${resolveDaemonVersion(import.meta.url)}` },
     }),
   );
   await writeFile(
     join(directory, "index.server.ts"),
     `
-import { defineRpc } from "@getzentic/plugin";
+import { defineRpc } from "@getzentlink/plugin";
 import { z } from "zod";
 const operate = defineRpc({ name: "operate", input: z.object({ serverId: z.string(), path: z.string() }), output: z.object({ workspaceId: z.string(), registrationId: z.string(), sourceId: z.string() }) });
 export default function contribute(server) {
   server.handle(operate, async (input, context) => {
-    const remote = await context.zentic.hosts.client(input.serverId);
+    const remote = await context.zentlink.hosts.client(input.serverId);
     try {
       const workspace = await remote.workspaces.create({ source: { kind: "directory", path: input.path }, title: "Plugin remote workspace" });
       const host = await remote.hosts.add({ connection: "127.0.0.1:1", sourceKey: "plugin-stable", metadata: { team: "plugin" } });
@@ -572,8 +575,8 @@ export default function contribute(server) {
     sourceId: `route:owner:${a.daemon.getServerId()}:plugin%3Aconnected-host-test`,
   });
   const direct = await api(b);
-  expect((await direct.zentic.workspaces.list()).entries).toHaveLength(1);
-  expect((await direct.zentic.hosts.list()).hosts[0]).toMatchObject({
+  expect((await direct.zentlink.workspaces.list()).entries).toHaveLength(1);
+  expect((await direct.zentlink.hosts.list()).hosts[0]).toMatchObject({
     source: {
       id: `route:owner:${a.daemon.getServerId()}:plugin%3Aconnected-host-test`,
       key: "plugin-stable",
@@ -581,7 +584,7 @@ export default function contribute(server) {
     metadata: { team: "plugin" },
   });
   await client.removePlugin("connected-host-test");
-  expect((await direct.zentic.workspaces.list()).entries).toHaveLength(1);
+  expect((await direct.zentlink.workspaces.list()).entries).toHaveLength(1);
 });
 
 import { execFile, spawn } from "node:child_process";
@@ -660,19 +663,19 @@ test("resuming an A session with narrower grants terminates existing routes and 
   const b = await daemon();
   const a = await daemon();
   const admin = await api(a);
-  await admin.zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-  const serverId = (await online(admin.zentic)).hosts[0]!.serverId!;
+  await admin.zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const serverId = (await online(admin.zentlink)).hosts[0]!.serverId!;
   const origin = createHostClient(`127.0.0.1:${a.port}`, {
     clientId: "resumed-authority",
     reconnect: { enabled: false },
   });
   await origin.connect();
-  const zentic = createZenticApi(origin);
+  const zentlink = createZentlinkApi(origin);
   cleanup.push(async () => {
-    await zentic.dispose();
+    await zentlink.dispose();
     await origin.close();
   });
-  const remote = await zentic.hosts.client(serverId);
+  const remote = await zentlink.hosts.client(serverId);
   const observed = await remote.workspaces.list({ subscribe: {} });
   const snapshots: unknown[] = [];
   observed.subscription.subscribe({
@@ -740,36 +743,36 @@ test("old capabilities fail before execution and authentication errors recover t
   });
   await old.connect();
   cleanup.push(() => old.close());
-  await expect(createZenticApi(old).hosts.add({ connection: "127.0.0.1:1" })).rejects.toMatchObject(
-    {
-      code: "unsupported_capability",
-    },
-  );
-  expect(operations).toEqual([]);
-  const a = await daemon();
-  const { zentic } = await api(a);
-  const registration = await zentic.hosts.add({ connection: `127.0.0.1:${address.port}` });
-  await expect
-    .poll(async () => (await zentic.hosts.list()).hosts[0]!.error?.code)
-    .toBe("unsupported_capability");
-  await expect(zentic.hosts.client("srv_old")).rejects.toMatchObject({
+  await expect(
+    createZentlinkApi(old).hosts.add({ connection: "127.0.0.1:1" }),
+  ).rejects.toMatchObject({
     code: "unsupported_capability",
   });
   expect(operations).toEqual([]);
-  await zentic.hosts.remove(registration.registrationId);
-  const b = await createTestZenticDaemon({ auth: { password: hashSync("right-password", 4) } });
+  const a = await daemon();
+  const { zentlink } = await api(a);
+  const registration = await zentlink.hosts.add({ connection: `127.0.0.1:${address.port}` });
+  await expect
+    .poll(async () => (await zentlink.hosts.list()).hosts[0]!.error?.code)
+    .toBe("unsupported_capability");
+  await expect(zentlink.hosts.client("srv_old")).rejects.toMatchObject({
+    code: "unsupported_capability",
+  });
+  expect(operations).toEqual([]);
+  await zentlink.hosts.remove(registration.registrationId);
+  const b = await createTestZentlinkDaemon({ auth: { password: hashSync("right-password", 4) } });
   cleanup.push(() => b.close());
-  const saved = await zentic.hosts.add({
+  const saved = await zentlink.hosts.add({
     connection: `tcp://127.0.0.1:${b.port}?password=wrong-password`,
   });
   await expect
-    .poll(async () => (await zentic.hosts.list()).hosts[0]!.error?.code)
+    .poll(async () => (await zentlink.hosts.list()).hosts[0]!.error?.code)
     .toBe("authentication_failed");
-  expect(JSON.stringify(await zentic.hosts.list())).not.toContain("wrong-password");
-  await zentic.hosts.update(saved.registrationId, {
+  expect(JSON.stringify(await zentlink.hosts.list())).not.toContain("wrong-password");
+  await zentlink.hosts.update(saved.registrationId, {
     connection: `tcp://127.0.0.1:${b.port}?password=right-password`,
   });
-  expect((await online(zentic)).hosts[0]!.serverId).toBe(b.daemon.getServerId());
+  expect((await online(zentlink)).hosts[0]!.serverId).toBe(b.daemon.getServerId());
 });
 
 async function updatableDestination() {
@@ -827,12 +830,12 @@ async function updatableDestination() {
     },
   };
 }
-async function capabilityRetry(zentic: ReturnType<typeof createZenticApi>): Promise<number> {
+async function capabilityRetry(zentlink: ReturnType<typeof createZentlinkApi>): Promise<number> {
   let retryAt = "";
   await expect
     .poll(
       async () => {
-        const row = (await zentic.hosts.list()).hosts[0];
+        const row = (await zentlink.hosts.list()).hosts[0];
         retryAt = row?.nextRetryAt ?? "";
         return row;
       },
@@ -849,43 +852,43 @@ async function capabilityRetry(zentic: ReturnType<typeof createZenticApi>): Prom
 test("a destination updated past unsupported_capability keeps its guidance while retrying and comes online, while duplicate_host stays terminal", async () => {
   const destination = await updatableDestination();
   const a = await daemon();
-  const { zentic } = await api(a);
-  const host = await zentic.hosts.add({ connection: `127.0.0.1:${destination.port}` });
-  await capabilityRetry(zentic);
+  const { zentlink } = await api(a);
+  const host = await zentlink.hosts.add({ connection: `127.0.0.1:${destination.port}` });
+  await capabilityRetry(zentlink);
   destination.hold();
   await expect
-    .poll(async () => (await zentic.hosts.list()).hosts[0], { timeout: 5000 })
+    .poll(async () => (await zentlink.hosts.list()).hosts[0], { timeout: 5000 })
     .toMatchObject({ status: "connecting", error: { code: "unsupported_capability" } });
-  await expect(zentic.hosts.client("srv_updated")).rejects.toMatchObject({
+  await expect(zentlink.hosts.client("srv_updated")).rejects.toMatchObject({
     code: "unsupported_capability",
   });
   destination.update();
-  expect((await online(zentic)).hosts[0]).toMatchObject({
+  expect((await online(zentlink)).hosts[0]).toMatchObject({
     registrationId: host.registrationId,
     serverId: "srv_updated",
     nextRetryAt: null,
     error: null,
   });
-  await zentic.hosts.add({ connection: `ws://127.0.0.1:${destination.port}/ws` });
+  await zentlink.hosts.add({ connection: `ws://127.0.0.1:${destination.port}/ws` });
   await expect
-    .poll(async () => (await zentic.hosts.list()).hosts[1], { timeout: 5000 })
+    .poll(async () => (await zentlink.hosts.list()).hosts[1], { timeout: 5000 })
     .toMatchObject({ status: "error", nextRetryAt: null, error: { code: "duplicate_host" } });
 });
 
 test("disabling or removing a host cancels its pending capability retry", async () => {
   const destination = await updatableDestination();
   const a = await daemon();
-  const { zentic } = await api(a);
-  const host = await zentic.hosts.add({ connection: `127.0.0.1:${destination.port}` });
-  let retryAt = await capabilityRetry(zentic);
+  const { zentlink } = await api(a);
+  const host = await zentlink.hosts.add({ connection: `127.0.0.1:${destination.port}` });
+  let retryAt = await capabilityRetry(zentlink);
   let connections = destination.connections();
-  await zentic.hosts.update(host.registrationId, { enabled: false });
+  await zentlink.hosts.update(host.registrationId, { enabled: false });
   await new Promise((resolve) => setTimeout(resolve, retryAt - Date.now() + 500));
   expect(destination.connections()).toBe(connections);
-  await zentic.hosts.update(host.registrationId, { enabled: true });
-  retryAt = await capabilityRetry(zentic);
+  await zentlink.hosts.update(host.registrationId, { enabled: true });
+  retryAt = await capabilityRetry(zentlink);
   connections = destination.connections();
-  await zentic.hosts.remove(host.registrationId);
+  await zentlink.hosts.remove(host.registrationId);
   await new Promise((resolve) => setTimeout(resolve, retryAt - Date.now() + 500));
   expect(destination.connections()).toBe(connections);
 });
@@ -896,7 +899,7 @@ import {
   generateKeyPair,
   openDaemonSecureChannel,
   type Transport,
-} from "@getzentic/relay/e2ee";
+} from "@getzentlink/relay/e2ee";
 test("a capability retry over a relay keeps the protected endpoint security it negotiated", async () => {
   const keys = generateKeyPair();
   const legacyReceived: unknown[] = [];
@@ -968,11 +971,11 @@ test("a capability retry over a relay keeps the protected endpoint security it n
   const address = http.address();
   if (!address || typeof address === "string") throw new Error("Missing relay port");
   const a = await daemon();
-  const { zentic } = await api(a);
-  await zentic.hosts.add({
+  const { zentlink } = await api(a);
+  await zentlink.hosts.add({
     connection: `relay://127.0.0.1:${address.port}/srv_relayed?key=${encodeURIComponent(exportPublicKey(keys.publicKey))}`,
   });
-  await capabilityRetry(zentic);
+  await capabilityRetry(zentlink);
   await expect.poll(() => retryClosed, { timeout: 15000 }).toBe(true);
   expect(legacyReceived).toEqual([]);
 });
@@ -985,12 +988,12 @@ test("an unreachable saved target becomes online after its daemon starts without
   if (!address || typeof address === "string") throw new Error("Missing reserved port");
   await new Promise<void>((resolve) => reservation.close(() => resolve()));
   const a = await daemon();
-  const { zentic } = await api(a);
-  const host = await zentic.hosts.add({ connection: `127.0.0.1:${address.port}` });
-  await expect.poll(async () => (await zentic.hosts.list()).hosts[0]!.status).toBe("offline");
-  const b = await createTestZenticDaemon({ listenPort: address.port });
+  const { zentlink } = await api(a);
+  const host = await zentlink.hosts.add({ connection: `127.0.0.1:${address.port}` });
+  await expect.poll(async () => (await zentlink.hosts.list()).hosts[0]!.status).toBe("offline");
+  const b = await createTestZentlinkDaemon({ listenPort: address.port });
   cleanup.push(() => b.close());
-  expect((await online(zentic)).hosts[0]).toMatchObject({
+  expect((await online(zentlink)).hosts[0]).toMatchObject({
     registrationId: host.registrationId,
     serverId: b.daemon.getServerId(),
     status: "online",
@@ -1002,10 +1005,10 @@ test("an unreachable saved target becomes online after its daemon starts without
 test("losing a sent mutation result retains ordinary errors, identifies the destination and never replays it", async () => {
   const b = await daemon();
   const a = await daemon();
-  const { zentic, client } = await api(a);
-  await zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-  const serverId = (await online(zentic)).hosts[0]!.serverId!;
-  const remote = await zentic.hosts.client(serverId);
+  const { zentlink, client } = await api(a);
+  await zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+  const serverId = (await online(zentlink)).hosts[0]!.serverId!;
+  const remote = await zentlink.hosts.client(serverId);
   const pending = remote.config.patch({ pluginsEnabled: false });
   const result = pending.catch((error: unknown) => error);
   await client.close();
@@ -1020,7 +1023,7 @@ test("losing a sent mutation result retains ordinary errors, identifies the dest
   });
   const direct = await api(b);
   await direct.client.close();
-  const terminalFailure = (await direct.zentic.terminals
+  const terminalFailure = (await direct.zentlink.terminals
     .list()
     .catch((error: unknown) => error)) as Error;
   await expect(remote.terminals.list()).rejects.toThrow(terminalFailure.message);
@@ -1028,7 +1031,7 @@ test("losing a sent mutation result retains ordinary errors, identifies the dest
     source: { kind: "directory" as const, path: "/tmp" },
     workspaceId: "offline-never-created",
   };
-  const creationFailure = (await direct.zentic.workspaces
+  const creationFailure = (await direct.zentlink.workspaces
     .create(creation)
     .catch((error: unknown) => error)) as Error;
   await expect(remote.workspaces.create(creation)).rejects.toThrow(creationFailure.message);
@@ -1090,28 +1093,28 @@ test("disposing an origin during routed handshake settles acquisition and closes
   const address = http.address();
   if (!address || typeof address === "string") throw new Error("Missing pending endpoint port");
   const a = await daemon();
-  const { zentic } = await api(a);
-  await zentic.hosts.add({ connection: `127.0.0.1:${address.port}` });
-  await online(zentic);
-  const pending = zentic.hosts.client("srv_pending");
+  const { zentlink } = await api(a);
+  await zentlink.hosts.add({ connection: `127.0.0.1:${address.port}` });
+  await online(zentlink);
+  const pending = zentlink.hosts.client("srv_pending");
   const result = pending.catch((error: unknown) => error);
   await expect.poll(() => routeHello).toBe(true);
-  await zentic.dispose();
+  await zentlink.dispose();
   expect(await result).toBeInstanceOf(Error);
   await expect.poll(() => routeClosed).toBe(true);
   expect(ws.clients.size).toBe(1);
   expect(connections).toBe(1);
   routeClosed = false;
   const next = await api(a);
-  await expect(next.zentic.hosts.client("srv_pending")).rejects.toMatchObject({
+  await expect(next.zentlink.hosts.client("srv_pending")).rejects.toMatchObject({
     code: "host_offline",
     serverId: "srv_pending",
   });
   await expect.poll(() => routeClosed).toBe(true);
   expect(ws.clients.size).toBe(1);
   expect(connections).toBe(1);
-  expect((await next.zentic.workspaces.list()).entries).toEqual([]);
-  expect((await next.zentic.hosts.list()).hosts[0]?.status).toBe("online");
+  expect((await next.zentlink.workspaces.list()).entries).toEqual([]);
+  expect((await next.zentlink.hosts.list()).hosts[0]?.status).toBe("online");
 });
 
 test("source-key registration remains idempotent at directory capacity", async () => {
@@ -1145,7 +1148,7 @@ test("source-key registration remains idempotent at directory capacity", async (
 });
 
 /** Real WebSocket proxy records the A–B physical wire without replacing either daemon. */
-async function hostWire(b: TestZenticDaemon, options: { legacyFlowControl?: boolean } = {}) {
+async function hostWire(b: TestZentlinkDaemon, options: { legacyFlowControl?: boolean } = {}) {
   const http = createServer();
   const wss = new WebSocketServer({ server: http });
   const frames: { binary: boolean; bytes: Buffer; direction: "toB" | "fromB" }[] = [];
@@ -1213,7 +1216,7 @@ test("a resumed physical link re-admits every logical session under its current 
   cleanup.push(() => logical.close());
   const connecting = logical.connect();
   expect(() => logical.ensureConnected()).not.toThrow();
-  const scoped = createZenticApi(logical);
+  const scoped = createZentlinkApi(logical);
   cleanup.push(() => scoped.dispose());
   const initialCall = scoped.workspaces.list();
   await connecting;
@@ -1402,14 +1405,14 @@ test.skipIf(process.platform !== "linux" || !existsSync("/usr/sbin/sshd"))(
     cleanup.push(async () => {
       process.env.PATH = originalPath;
     });
-    const b = await createTestZenticDaemon({ auth: { password: hashSync("ssh-password", 4) } });
+    const b = await createTestZentlinkDaemon({ auth: { password: hashSync("ssh-password", 4) } });
     cleanup.push(() => b.close());
     const a = await daemon();
-    const { zentic, client } = await api(a);
-    const host = await zentic.hosts.add({
+    const { zentlink, client } = await api(a);
+    const host = await zentlink.hosts.add({
       connection: `ssh://${userInfo().username}@127.0.0.1:${address.port}?daemonPort=${b.port}&password=ssh-password`,
     });
-    await expect.poll(async () => (await zentic.hosts.list()).hosts[0]?.status).toBe("offline");
+    await expect.poll(async () => (await zentlink.hosts.list()).hosts[0]?.status).toBe("offline");
     const sshd = spawn("/usr/sbin/sshd", [
       "-D",
       "-f",
@@ -1420,12 +1423,12 @@ test.skipIf(process.platform !== "linux" || !existsSync("/usr/sbin/sshd"))(
     cleanup.push(async () => {
       sshd.kill();
     });
-    await online(zentic);
+    await online(zentlink);
     const attempts = async () =>
       (await readFile(join(root, "attempts"), "utf8")).trim().split("\n").length;
     const before = await attempts();
-    const first = await zentic.hosts.client(b.daemon.getServerId());
-    const sibling = await zentic.hosts.client(b.daemon.getServerId());
+    const first = await zentlink.hosts.client(b.daemon.getServerId());
+    const sibling = await zentlink.hosts.client(b.daemon.getServerId());
     expect((await sibling.workspaces.list()).entries).toEqual([]);
     expect(await attempts()).toBe(before);
     await first.dispose();
@@ -1445,9 +1448,9 @@ test.skipIf(process.platform !== "linux" || !existsSync("/usr/sbin/sshd"))(
     await stream.close();
     expect(await attempts()).toBe(before);
 
-    await zentic.hosts.update(host.registrationId, { enabled: false });
-    await zentic.hosts.update(host.registrationId, { enabled: true });
-    await online(zentic);
+    await zentlink.hosts.update(host.registrationId, { enabled: false });
+    await zentlink.hosts.update(host.registrationId, { enabled: true });
+    await online(zentlink);
     await expect
       .poll(
         async () => {
@@ -1469,16 +1472,16 @@ test.skipIf(process.platform !== "linux" || !existsSync("/usr/sbin/sshd"))(
     await terminal.kill();
     expect(await attempts()).toBe(before + 1);
     await sibling.dispose();
-    await zentic.hosts.update(host.registrationId, { enabled: false });
+    await zentlink.hosts.update(host.registrationId, { enabled: false });
     await writeFile(join(root, "authorized_keys"), "");
-    await zentic.hosts.update(host.registrationId, { enabled: true });
+    await zentlink.hosts.update(host.registrationId, { enabled: true });
     await expect
-      .poll(async () => (await zentic.hosts.list()).hosts[0]?.error?.code, { timeout: 15000 })
+      .poll(async () => (await zentlink.hosts.list()).hosts[0]?.error?.code, { timeout: 15000 })
       .toBe("authentication_failed");
-    expect((await zentic.hosts.list()).hosts[0]?.nextRetryAt).toBeNull();
+    expect((await zentlink.hosts.list()).hosts[0]?.nextRetryAt).toBeNull();
     await writeFile(join(root, "authorized_keys"), authorized);
-    await zentic.hosts.update(host.registrationId, { enabled: true });
-    await online(zentic);
+    await zentlink.hosts.update(host.registrationId, { enabled: true });
+    await online(zentlink);
   },
   60000,
 );
@@ -1511,7 +1514,7 @@ test("malformed routing headers terminate their physical source and leave the da
   const closed = once(socket, "close");
   socket.send(new Uint8Array([0x30, 0, 3, 97]));
   expect((await closed)[0]).toBe(1008);
-  expect((await (await api(b)).zentic.workspaces.list()).entries).toEqual([]);
+  expect((await (await api(b)).zentlink.workspaces.list()).entries).toEqual([]);
 });
 
 test("cancelling a logical scope during admission settles it and releases its owned channel", async () => {
@@ -1565,10 +1568,10 @@ test(
       }),
     });
     const b = await daemon();
-    const { zentic, client: aClient } = await api(a);
-    await zentic.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
-    const directory = await online(zentic);
-    const workspace = await zentic.workspaces.create({
+    const { zentlink, client: aClient } = await api(a);
+    await zentlink.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
+    const directory = await online(zentlink);
+    const workspace = await zentlink.workspaces.create({
       source: { kind: "directory", path: a.staticDir },
     });
     const parent = await workspace.agents.create({
@@ -1622,10 +1625,10 @@ test(
     expect(remote.serverId).toBe(serverId);
     const bApi = await api(b);
     expect(
-      (await bApi.zentic.agents.ref(String(remote.agentId)).refresh())?.agent.labels,
+      (await bApi.zentlink.agents.ref(String(remote.agentId)).refresh())?.agent.labels,
     ).toMatchObject({
-      "zentic.parent-agent-id": parent.id,
-      "zentic.parent-server-id": directory.self.serverId,
+      "zentlink.parent-agent-id": parent.id,
+      "zentlink.parent-server-id": directory.self.serverId,
     });
     await expect
       .poll(() => parentPrompts.join("\n"), { timeout: 10000 })
@@ -1749,10 +1752,10 @@ test(
   async () => {
     const a = await daemon();
     const b = await daemon();
-    const { zentic } = await api(a);
-    await zentic.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
-    const directory = await online(zentic);
-    const workspace = await zentic.workspaces.create({
+    const { zentlink } = await api(a);
+    await zentlink.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
+    const directory = await online(zentlink);
+    const workspace = await zentlink.workspaces.create({
       source: { kind: "directory", path: a.staticDir },
     });
     const parent = await workspace.agents.create({
@@ -1801,11 +1804,11 @@ test(
       background: true,
     });
     const snapshot = async (agentId: unknown) =>
-      (await bApi.zentic.agents.ref(String(agentId)).refresh())?.agent;
+      (await bApi.zentlink.agents.ref(String(agentId)).refresh())?.agent;
     expect(await snapshot(helper.agentId)).toMatchObject({ background: true });
     expect((await snapshot(visible.agentId))?.background).toBeUndefined();
 
-    const sdkChild = await bApi.zentic.workspaces.ref(String(hidden.workspaceId)).agents.create({
+    const sdkChild = await bApi.zentlink.workspaces.ref(String(hidden.workspaceId)).agents.create({
       config: { provider: "claude/claude-test" },
       title: "SDK helper",
       parent,
@@ -1841,16 +1844,16 @@ test(
     });
     const origin = await api(a);
     const destination = await api(b);
-    await origin.zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    await destination.zentic.hosts.add({ connection: `127.0.0.1:${a.port}` });
-    const aDirectory = await online(origin.zentic);
-    const bDirectory = await online(destination.zentic);
+    await origin.zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    await destination.zentlink.hosts.add({ connection: `127.0.0.1:${a.port}` });
+    const aDirectory = await online(origin.zentlink);
+    const bDirectory = await online(destination.zentlink);
     const aId = aDirectory.self.serverId;
     const bId = bDirectory.self.serverId;
-    const aWorkspace = await origin.zentic.workspaces.create({
+    const aWorkspace = await origin.zentlink.workspaces.create({
       source: { kind: "directory", path: a.staticDir },
     });
-    const bWorkspace = await destination.zentic.workspaces.create({
+    const bWorkspace = await destination.zentlink.workspaces.create({
       source: { kind: "directory", path: b.staticDir },
     });
     const parent = await aWorkspace.agents.create({
@@ -1860,9 +1863,9 @@ test(
     const child = await bWorkspace.agents.create({
       config: { provider: "claude/claude-test", modeId: "full-access" },
       title: "Batch child",
-      labels: { "zentic.parent-agent-id": parent.id, "zentic.parent-server-id": aId },
+      labels: { "zentlink.parent-agent-id": parent.id, "zentlink.parent-server-id": aId },
     });
-    const caller = async (host: TestZenticDaemon, agentId: string) => {
+    const caller = async (host: TestZentlinkDaemon, agentId: string) => {
       const mcp = new Client({ name: "batching-agent", version: "1" });
       await mcp.connect(
         new StreamableHTTPClientTransport(
@@ -1925,7 +1928,7 @@ test(
         "--json",
       ],
       {
-        env: { ...process.env, ZENTIC_AGENT_ID: parent.id },
+        env: { ...process.env, ZENTLINK_AGENT_ID: parent.id },
         timeout: 15000,
       },
     );
@@ -1933,7 +1936,7 @@ test(
     await expect.poll(() => parentPrompts, { timeout: 10000 }).toHaveLength(2);
     expect(parentPrompts[1]).toContain("LOCAL_CLI_REPORT");
     const receiptStates = async () => {
-      const directory = join(a.zenticHome, "agent-requests");
+      const directory = join(a.zentlinkHome, "agent-requests");
       const receipts = await Promise.all(
         (await readdir(directory))
           .filter((file) => file.endsWith(".json"))
@@ -1992,9 +1995,9 @@ test(
     const wire = await hostWire(b);
     const origin = await api(a);
     const destination = await api(b);
-    await origin.zentic.hosts.add({ connection: wire.connection });
-    const serverId = (await online(origin.zentic)).hosts[0]!.serverId!;
-    const workspace = await destination.zentic.workspaces.create({
+    await origin.zentlink.hosts.add({ connection: wire.connection });
+    const serverId = (await online(origin.zentlink)).hosts[0]!.serverId!;
+    const workspace = await destination.zentlink.workspaces.create({
       source: { kind: "directory", path: b.staticDir },
     });
     const agent = await workspace.agents.create({
@@ -2058,20 +2061,20 @@ test(
         },
       });
     const a = await daemon({
-      zenticHomeRoot: root,
+      zentlinkHomeRoot: root,
       cleanup: false,
       agentClients: clients(),
       mcpEnabled: true,
     });
     const origin = await api(a);
     const destination = await api(b);
-    const saved = await origin.zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const directory = await online(origin.zentic);
+    const saved = await origin.zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const directory = await online(origin.zentlink);
     const remoteId = directory.hosts[0]!.serverId!;
-    const workspace = await origin.zentic.workspaces.create({
+    const workspace = await origin.zentlink.workspaces.create({
       source: { kind: "directory", path: a.staticDir },
     });
-    const remoteWorkspace = await destination.zentic.workspaces.create({
+    const remoteWorkspace = await destination.zentlink.workspaces.create({
       source: { kind: "directory", path: b.staticDir },
     });
     const parent = await workspace.agents.create({
@@ -2101,33 +2104,33 @@ test(
     expect((await destination.client.fetchAgent(childId))?.agent.status).toBe("running");
     const records = async (home: string) =>
       JSON.parse(await readFile(join(home, "finish-subscriptions.json"), "utf8"));
-    expect(await records(a.zenticHome)).toHaveLength(1);
+    expect(await records(a.zentlinkHome)).toHaveLength(1);
     // An unavailable saved route must retain intent, including through a restart.
-    await origin.zentic.hosts.update(saved.registrationId, { enabled: false });
-    await origin.zentic.dispose();
+    await origin.zentlink.hosts.update(saved.registrationId, { enabled: false });
+    await origin.zentlink.dispose();
     await origin.client.close();
     await mcp.close();
     await a.close();
     const restarted = await daemon({
-      zenticHomeRoot: root,
+      zentlinkHomeRoot: root,
       cleanup: false,
       agentClients: clients(),
       mcpEnabled: true,
     });
     const recovered = await api(restarted);
-    expect(await records(restarted.zenticHome)).toHaveLength(1);
+    expect(await records(restarted.zentlinkHome)).toHaveLength(1);
     expect(parentPrompts).toEqual([]);
     expect((await destination.client.fetchAgent(childId))?.agent.status).toBe("running");
-    await recovered.zentic.hosts.update(saved.registrationId, { enabled: true });
-    await online(recovered.zentic);
+    await recovered.zentlink.hosts.update(saved.registrationId, { enabled: true });
+    await online(recovered.zentlink);
     expect(parentPrompts).toEqual([]);
-    expect(await records(restarted.zenticHome)).toHaveLength(1);
+    expect(await records(restarted.zentlinkHome)).toHaveLength(1);
     finish.resolve();
     await expect.poll(() => parentPrompts, { timeout: 15000 }).toHaveLength(1);
     expect(parentPrompts[0]).toContain(`Agent ${childId}`);
     expect(parentPrompts[0]).toContain(`Server: ${remoteId}`);
     expect(parentPrompts[0]).toContain('event="finished"');
-    await expect.poll(() => records(restarted.zenticHome), { timeout: 5000 }).toEqual([]);
+    await expect.poll(() => records(restarted.zentlinkHome), { timeout: 5000 }).toEqual([]);
   },
 );
 
@@ -2139,12 +2142,12 @@ test(
     const b = await daemon();
     const origin = await api(a);
     const destination = await api(b);
-    await origin.zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const directory = await online(origin.zentic);
-    const workspace = await origin.zentic.workspaces.create({
+    await origin.zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const directory = await online(origin.zentlink);
+    const workspace = await origin.zentlink.workspaces.create({
       source: { kind: "directory", path: a.staticDir },
     });
-    const remoteWorkspace = await destination.zentic.workspaces.create({
+    const remoteWorkspace = await destination.zentlink.workspaces.create({
       source: { kind: "directory", path: b.staticDir },
     });
     const parent = await workspace.agents.create({
@@ -2206,12 +2209,12 @@ test(
     });
     const origin = await api(a);
     const destination = await api(b);
-    await origin.zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const directory = await online(origin.zentic);
-    const workspace = await origin.zentic.workspaces.create({
+    await origin.zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const directory = await online(origin.zentlink);
+    const workspace = await origin.zentlink.workspaces.create({
       source: { kind: "directory", path: a.staticDir },
     });
-    const remoteWorkspace = await destination.zentic.workspaces.create({
+    const remoteWorkspace = await destination.zentlink.workspaces.create({
       source: { kind: "directory", path: b.staticDir },
     });
     const parent = await workspace.agents.create({
@@ -2244,7 +2247,7 @@ test(
     const child = (await destination.client.fetchAgent(childId))!.agent;
     expect(child.pendingPermissions).toHaveLength(1);
     expect(
-      JSON.parse(await readFile(join(a.zenticHome, "finish-subscriptions.json"), "utf8")),
+      JSON.parse(await readFile(join(a.zentlinkHome, "finish-subscriptions.json"), "utf8")),
     ).toHaveLength(1);
     await destination.client.respondToPermission(childId, child.pendingPermissions[0]!.id, {
       behavior: "allow",
@@ -2258,7 +2261,7 @@ test(
       // Provider start precedes dispatch acknowledgment and the durable removal commit.
       .poll(
         async () =>
-          JSON.parse(await readFile(join(a.zenticHome, "finish-subscriptions.json"), "utf8")),
+          JSON.parse(await readFile(join(a.zentlinkHome, "finish-subscriptions.json"), "utf8")),
         {
           timeout: 10000,
           message: "Parent accepted completion; waiting for durable intent removal",
@@ -2285,13 +2288,13 @@ test(
     const b = await daemon({ agentClients: createTestAgentClients() });
     const origin = await api(a);
     const destination = await api(b);
-    const saved = await origin.zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const directory = await online(origin.zentic);
+    const saved = await origin.zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const directory = await online(origin.zentlink);
     const serverId = directory.hosts[0]!.serverId!;
-    const workspace = await origin.zentic.workspaces.create({
+    const workspace = await origin.zentlink.workspaces.create({
       source: { kind: "directory", path: a.staticDir },
     });
-    const remoteWorkspace = await destination.zentic.workspaces.create({
+    const remoteWorkspace = await destination.zentlink.workspaces.create({
       source: { kind: "directory", path: b.staticDir },
     });
     const parent = await workspace.agents.create({
@@ -2309,17 +2312,17 @@ test(
         new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
       ),
     );
-    await origin.zentic.hosts.update(saved.registrationId, { enabled: false });
+    await origin.zentlink.hosts.update(saved.registrationId, { enabled: false });
     const response = await mcp.callTool({
       name: "send_agent_prompt",
       arguments: { serverId, agentId: child.id, prompt: "Never sent" },
     });
     expect(response.isError).toBe(true);
     const records = () =>
-      readFile(join(a.zenticHome, "finish-subscriptions.json"), "utf8").then(JSON.parse);
+      readFile(join(a.zentlinkHome, "finish-subscriptions.json"), "utf8").then(JSON.parse);
     expect(await records()).toEqual([]);
-    await origin.zentic.hosts.update(saved.registrationId, { enabled: true });
-    await online(origin.zentic);
+    await origin.zentlink.hosts.update(saved.registrationId, { enabled: true });
+    await online(origin.zentlink);
     expect((await destination.client.fetchAgent(child.id))?.agent.status).toBe("idle");
     expect(await records()).toEqual([]);
     expect(parentPrompts).toEqual([]);
@@ -2348,13 +2351,13 @@ test.each(["removed", "disabled"] as const)(
     });
     const origin = await api(a);
     const destination = await api(b);
-    const saved = await origin.zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const directory = await online(origin.zentic);
+    const saved = await origin.zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const directory = await online(origin.zentlink);
     const serverId = directory.hosts[0]!.serverId!;
-    const workspace = await origin.zentic.workspaces.create({
+    const workspace = await origin.zentlink.workspaces.create({
       source: { kind: "directory", path: a.staticDir },
     });
-    const remoteWorkspace = await destination.zentic.workspaces.create({
+    const remoteWorkspace = await destination.zentlink.workspaces.create({
       source: { kind: "directory", path: b.staticDir },
     });
     const parent = await workspace.agents.create({
@@ -2381,8 +2384,8 @@ test.each(["removed", "disabled"] as const)(
     });
     expect(response.isError).not.toBe(true);
     const childId = (response.structuredContent as { agentId: string }).agentId;
-    if (availability === "removed") await origin.zentic.hosts.remove(saved.registrationId);
-    else await origin.zentic.hosts.update(saved.registrationId, { enabled: false });
+    if (availability === "removed") await origin.zentlink.hosts.remove(saved.registrationId);
+    else await origin.zentlink.hosts.update(saved.registrationId, { enabled: false });
     await expect.poll(() => parentPrompts, { timeout: 15000 }).toHaveLength(1);
     expect(parentPrompts[0]).toContain(`Status of child agent ${childId}`);
     expect(parentPrompts[0]).toContain(`Server: ${serverId}`);
@@ -2396,20 +2399,20 @@ test.each(["removed", "disabled"] as const)(
     await expect
       .poll(
         async () =>
-          JSON.parse(await readFile(join(a.zenticHome, "finish-subscriptions.json"), "utf8")),
+          JSON.parse(await readFile(join(a.zentlinkHome, "finish-subscriptions.json"), "utf8")),
         { timeout: 10000 },
       )
       .toEqual([]);
     if (availability === "removed")
-      await origin.zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    else await origin.zentic.hosts.update(saved.registrationId, { enabled: true });
-    await online(origin.zentic);
+      await origin.zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    else await origin.zentlink.hosts.update(saved.registrationId, { enabled: true });
+    await online(origin.zentlink);
     finish.resolve();
     const completed = await destination.client.waitForFinish(childId, 5000);
     expect(completed.final?.status).toBe("idle");
     expect(parentPrompts).toHaveLength(1);
     expect(
-      JSON.parse(await readFile(join(a.zenticHome, "finish-subscriptions.json"), "utf8")),
+      JSON.parse(await readFile(join(a.zentlinkHome, "finish-subscriptions.json"), "utf8")),
     ).toEqual([]);
   },
 );
@@ -2422,7 +2425,7 @@ test(
     const a = await daemon();
     const destination = await api(b);
     const origin = await api(a);
-    const workspace = await destination.zentic.workspaces.create({
+    const workspace = await destination.zentlink.workspaces.create({
       source: { kind: "directory", path: b.staticDir },
     });
     const agent = await workspace.agents.create({
@@ -2435,9 +2438,9 @@ test(
     for (let index = 0; index < rowCount; index++) {
       await b.daemon.agentManager.appendTimelineItem(agent.id, { type: "user_message", text });
     }
-    await origin.zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const serverId = (await online(origin.zentic)).hosts[0]!.serverId!;
-    const remote = await origin.zentic.hosts.client(serverId);
+    await origin.zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const serverId = (await online(origin.zentlink)).hosts[0]!.serverId!;
+    const remote = await origin.zentlink.hosts.client(serverId);
     const response = await remote.agents.ref(agent.id).timeline.refetch({ limit: 0 });
     const messages = response.entries.flatMap((row) =>
       row.item.type === "user_message" ? [row.item.text] : [],
@@ -2455,7 +2458,7 @@ test(
 test("a host channel waits for its downstream consumer without blocking sibling requests", async () => {
   const b = await daemon();
   const destination = await api(b);
-  const workspace = await destination.zentic.workspaces.create({
+  const workspace = await destination.zentlink.workspaces.create({
     source: { kind: "directory", path: b.staticDir },
   });
   const agent = await workspace.agents.create({
@@ -2488,7 +2491,7 @@ test("a host channel waits for its downstream consumer without blocking sibling 
     reconnect: { enabled: false },
     transportFactory: () => channel,
   });
-  const remote = createZenticApi(consumer);
+  const remote = createZentlinkApi(consumer);
   cleanup.push(async () => {
     forward.resolve();
     await remote.dispose();
@@ -2616,7 +2619,7 @@ test("mixed asynchronous and synchronous receiver failures close only their host
 });
 
 test("a pre-write host budget rejection leaves sibling routes connected", async () => {
-  const { HostTransportBudget } = await import("@getzentic/client/node");
+  const { HostTransportBudget } = await import("@getzentlink/client/node");
   const b = await daemon();
   const origin = createHostClient(
     `127.0.0.1:${b.port}`,
@@ -2675,12 +2678,12 @@ test.each([false, true])(
     cleanup.push(async () => finish.resolve());
     const origin = await api(a);
     const destination = await api(b);
-    await origin.zentic.hosts.add({ connection: `127.0.0.1:${b.port}` });
-    const remoteId = (await online(origin.zentic)).hosts[0]!.serverId!;
-    const workspace = await origin.zentic.workspaces.create({
+    await origin.zentlink.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const remoteId = (await online(origin.zentlink)).hosts[0]!.serverId!;
+    const workspace = await origin.zentlink.workspaces.create({
       source: { kind: "directory", path: a.staticDir },
     });
-    const remoteWorkspace = await destination.zentic.workspaces.create({
+    const remoteWorkspace = await destination.zentlink.workspaces.create({
       source: { kind: "directory", path: b.staticDir },
     });
     const parent = await workspace.agents.create({
@@ -2719,7 +2722,7 @@ test.each([false, true])(
     });
     await expect
       .poll(async () =>
-        JSON.parse(await readFile(join(a.zenticHome, "finish-subscriptions.json"), "utf8")),
+        JSON.parse(await readFile(join(a.zentlinkHome, "finish-subscriptions.json"), "utf8")),
       )
       .toEqual([]);
   },

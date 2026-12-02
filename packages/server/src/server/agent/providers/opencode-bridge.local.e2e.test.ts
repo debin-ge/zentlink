@@ -12,12 +12,15 @@ import {
   getRealProviderConfig,
   getRealProviderRuntimeSettings,
 } from "../../daemon-e2e/real-provider-test-config.js";
-import type { ZenticToolCatalog } from "../tools/types.js";
+import type { ZentlinkToolCatalog } from "../tools/types.js";
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
 import { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
-import { createZenticAgentToolManifest, createZenticToolCatalog } from "../tools/zentic-tools.js";
-import { serializeZenticToolInputParameters } from "../tools/zentic-tool-serialization.js";
+import {
+  createZentlinkAgentToolManifest,
+  createZentlinkToolCatalog,
+} from "../tools/zentlink-tools.js";
+import { serializeZentlinkToolInputParameters } from "../tools/zentlink-tool-serialization.js";
 import { OpenCodeAgentClient } from "./opencode-agent.js";
 import { OpenCodeV2AgentClient } from "./opencode/v2/agent.js";
 import { OpenCodeBridge } from "./opencode/bridge.js";
@@ -29,7 +32,7 @@ import {
 } from "./opencode/test-utils/v2-local-e2e-helpers.js";
 
 test("real OpenCode server advertises agent-scoped notification descriptions", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "zentic-opencode-manifest-real-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "zentlink-opencode-manifest-real-"));
   const logger = createTestLogger();
   const providerSnapshotManager = new ProviderSnapshotManager({ logger });
   const dependencies = {
@@ -38,8 +41,8 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
     providerSnapshotManager,
     logger,
   };
-  const bridge = new OpenCodeBridge({ zenticHome: root, logger });
-  bridge.setManifestCatalog(createZenticAgentToolManifest(dependencies));
+  const bridge = new OpenCodeBridge({ zentlinkHome: root, logger });
+  bridge.setManifestCatalog(createZentlinkAgentToolManifest(dependencies));
   const manager = new OpenCodeServerManager({
     logger,
     resolveHomeDir: () => root,
@@ -60,11 +63,11 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
     const sdk = createOpencodeClient({ baseUrl: inspection.server.url, directory: root });
     const response = await sdk.tool.list({ directory: root, provider: "openai", model: "gpt-5.4" });
     expect(response.error).toBeUndefined();
-    const agentCatalog = createZenticToolCatalog({ ...dependencies, callerAgentId: "caller" });
+    const agentCatalog = createZentlinkToolCatalog({ ...dependencies, callerAgentId: "caller" });
     for (const name of ["create_agent", "send_agent_prompt"]) {
-      const actual = response.data!.find((tool) => tool.id === `zentic_${name}`)!;
+      const actual = response.data!.find((tool) => tool.id === `zentlink_${name}`)!;
       expect(actual).toBeDefined();
-      const expected = serializeZenticToolInputParameters(agentCatalog.getTool(name)!);
+      const expected = serializeZentlinkToolInputParameters(agentCatalog.getTool(name)!);
       expect(actual.parameters).toMatchObject({
         properties: {
           notifyOnFinish: {
@@ -84,7 +87,7 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
 }, 120_000);
 
 test("real OpenCode server persists provider permissions across creation and resume", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "zentic-opencode-permissions-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "zentlink-opencode-permissions-"));
   const cwd = path.join(root, "repo");
   const logger = createTestLogger();
   const manager = new OpenCodeServerManager({ logger, resolveHomeDir: () => root });
@@ -130,11 +133,11 @@ test("real OpenCode server persists provider permissions across creation and res
 }, 120_000);
 
 test("real OpenCode server shares one process while shell.env stays session-scoped", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "zentic-opencode-real-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "zentlink-opencode-real-"));
   const firstCwd = path.join(root, "first");
   const secondCwd = path.join(root, "second");
   const logger = createTestLogger();
-  const bridge = new OpenCodeBridge({ zenticHome: root, logger });
+  const bridge = new OpenCodeBridge({ zentlinkHome: root, logger });
   await bridge.start();
   const firstTools = createCallerCatalog("real-agent-one");
   const secondTools = createCallerCatalog("real-agent-two");
@@ -166,8 +169,8 @@ test("real OpenCode server shares one process while shell.env stays session-scop
       },
       {
         agentId: "real-agent-one",
-        env: { ZENTIC_AGENT_ID: "real-agent-one", ZENTIC_AGENT_CWD: firstCwd },
-        zenticTools: firstTools,
+        env: { ZENTLINK_AGENT_ID: "real-agent-one", ZENTLINK_AGENT_CWD: firstCwd },
+        zentlinkTools: firstTools,
       },
       { persistSession: false },
     );
@@ -175,8 +178,8 @@ test("real OpenCode server shares one process while shell.env stays session-scop
       { provider: "opencode", cwd: secondCwd },
       {
         agentId: "real-agent-two",
-        env: { ZENTIC_AGENT_ID: "real-agent-two", ZENTIC_AGENT_CWD: secondCwd },
-        zenticTools: secondTools,
+        env: { ZENTLINK_AGENT_ID: "real-agent-two", ZENTLINK_AGENT_CWD: secondCwd },
+        zentlinkTools: secondTools,
       },
       { persistSession: false },
     );
@@ -188,13 +191,13 @@ test("real OpenCode server shares one process while shell.env stays session-scop
         sessionID: requireSessionId(first),
         directory: firstCwd,
         agent: "build",
-        command: 'printf "%s|%s" "$ZENTIC_AGENT_ID" "$ZENTIC_AGENT_CWD"',
+        command: 'printf "%s|%s" "$ZENTLINK_AGENT_ID" "$ZENTLINK_AGENT_CWD"',
       }),
       sdk.session.shell({
         sessionID: requireSessionId(second),
         directory: secondCwd,
         agent: "build",
-        command: 'printf "%s|%s" "$ZENTIC_AGENT_ID" "$ZENTIC_AGENT_CWD"',
+        command: 'printf "%s|%s" "$ZENTLINK_AGENT_ID" "$ZENTLINK_AGENT_CWD"',
       }),
     ]);
 
@@ -215,14 +218,14 @@ test("real OpenCode server shares one process while shell.env stays session-scop
       },
       {
         agentId: "real-agent-one",
-        env: { ZENTIC_AGENT_ID: "real-agent-one", ZENTIC_AGENT_CWD: firstCwd },
-        zenticTools: firstTools,
+        env: { ZENTLINK_AGENT_ID: "real-agent-one", ZENTLINK_AGENT_CWD: firstCwd },
+        zentlinkTools: firstTools,
       },
       { persistSession: false },
     );
     const agentResult = await first.run(
       [
-        "Use the bash tool to run: env | grep -E '^(ZENTIC_AGENT_ID|ZENTIC_AGENT_CWD)='",
+        "Use the bash tool to run: env | grep -E '^(ZENTLINK_AGENT_ID|ZENTLINK_AGENT_CWD)='",
         "Then report both values in your response:",
         "AGENT=real-agent-one",
         `CWD=${firstCwd}`,
@@ -239,7 +242,7 @@ test("real OpenCode server shares one process while shell.env stays session-scop
 
     const callerResult = await first.run(
       [
-        "Use the zentic_report_caller_agent_id tool to read your Zentic caller agent ID.",
+        "Use the zentlink_report_caller_agent_id tool to read your Zentlink caller agent ID.",
         "Then report that ID in your response.",
       ].join("\n"),
     );
@@ -247,7 +250,7 @@ test("real OpenCode server shares one process while shell.env stays session-scop
       expect.arrayContaining([
         expect.objectContaining({
           type: "tool_call",
-          name: "zentic_report_caller_agent_id",
+          name: "zentlink_report_caller_agent_id",
           status: "completed",
         }),
       ]),
@@ -263,11 +266,11 @@ test("real OpenCode server shares one process while shell.env stays session-scop
   }
 }, 240_000);
 
-test("real OpenCode server asks before running a Zentic tool with an ask rule", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "zentic-opencode-ask-"));
+test("real OpenCode server asks before running a Zentlink tool with an ask rule", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "zentlink-opencode-ask-"));
   const cwd = path.join(root, "repo");
   const logger = createTestLogger();
-  const bridge = new OpenCodeBridge({ zenticHome: root, logger });
+  const bridge = new OpenCodeBridge({ zentlinkHome: root, logger });
   await bridge.start();
   const catalog = createCallerCatalog("ask-rule-agent");
   bridge.setManifestCatalog(catalog);
@@ -276,7 +279,7 @@ test("real OpenCode server asks before running a Zentic tool with an ask rule", 
     ...realSettings,
     env: {
       ...realSettings.env,
-      OPENCODE_CONFIG_CONTENT: JSON.stringify({ permission: { "zentic_*": "ask" } }),
+      OPENCODE_CONFIG_CONTENT: JSON.stringify({ permission: { "zentlink_*": "ask" } }),
     },
   };
   const manager = new OpenCodeServerManager({
@@ -295,7 +298,7 @@ test("real OpenCode server asks before running a Zentic tool with an ask rule", 
     await mkdir(cwd);
     session = await client.createSession(
       { ...getRealProviderConfig("opencode"), cwd },
-      { agentId: "ask-rule-agent", zenticTools: catalog },
+      { agentId: "ask-rule-agent", zentlinkTools: catalog },
       { persistSession: false },
     );
     const asked: string[] = [];
@@ -316,11 +319,11 @@ test("real OpenCode server asks before running a Zentic tool with an ask rule", 
     });
 
     await session.run(
-      "Call the zentic_report_caller_agent_id tool once, then reply with its exact result. Do not use any other tools.",
+      "Call the zentlink_report_caller_agent_id tool once, then reply with its exact result. Do not use any other tools.",
     );
 
-    expect(completedTools).toContain("zentic_report_caller_agent_id");
-    expect(asked).toContain("zentic_report_caller_agent_id");
+    expect(completedTools).toContain("zentlink_report_caller_agent_id");
+    expect(asked).toContain("zentlink_report_caller_agent_id");
   } finally {
     await session?.close();
     await manager.shutdown();
@@ -329,11 +332,11 @@ test("real OpenCode server asks before running a Zentic tool with an ask rule", 
   }
 }, 180_000);
 
-function createCallerCatalog(callerAgentId: string): ZenticToolCatalog {
+function createCallerCatalog(callerAgentId: string): ZentlinkToolCatalog {
   const tool = {
     name: "report_caller_agent_id",
-    title: "Report Zentic caller agent ID",
-    description: "Returns the caller agent ID assigned by Zentic.",
+    title: "Report Zentlink caller agent ID",
+    description: "Returns the caller agent ID assigned by Zentlink.",
     inputSchema: {},
     async handler() {
       return { content: [{ type: "text", text: callerAgentId }] };
@@ -352,10 +355,10 @@ function createCallerCatalog(callerAgentId: string): ZenticToolCatalog {
 }
 
 test("v2 native tool bridge preserves caller identity", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "zentic-opencode-v2-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "zentlink-opencode-v2-"));
   const logger = createTestLogger();
-  const bridge = new OpenCodeBridge({ zenticHome: root, logger });
-  const catalog = createCallerCatalog("zentic-v2-caller");
+  const bridge = new OpenCodeBridge({ zentlinkHome: root, logger });
+  const catalog = createCallerCatalog("zentlink-v2-caller");
   bridge.setManifestCatalog(catalog);
   await bridge.start();
   const client = new OpenCodeV2AgentClient({ logger, bridge });
@@ -369,25 +372,25 @@ test("v2 native tool bridge preserves caller identity", async () => {
         featureValues: { auto_accept: true },
       },
       {
-        agentId: "zentic-v2-caller",
-        zenticTools: catalog,
-        env: { ZENTIC_TEST_SCOPE: "V2_ENV_OK" },
+        agentId: "zentlink-v2-caller",
+        zentlinkTools: catalog,
+        env: { ZENTLINK_TEST_SCOPE: "V2_ENV_OK" },
       },
       { persistSession: false },
     );
     const result = await session.run(
-      "Call the zentic_report_caller_agent_id tool once, then reply with its exact result. Do not use any other tools.",
+      "Call the zentlink_report_caller_agent_id tool once, then reply with its exact result. Do not use any other tools.",
     );
-    expect(readAssistantText(result.timeline)).toContain("zentic-v2-caller");
+    expect(readAssistantText(result.timeline)).toContain("zentlink-v2-caller");
     const environment = await session.run(
-      "Use the shell tool to run printf '%s' \"$ZENTIC_TEST_SCOPE\", then reply with its output.",
+      "Use the shell tool to run printf '%s' \"$ZENTLINK_TEST_SCOPE\", then reply with its output.",
     );
     expect(environment.finalText).toContain("V2_ENV_OK");
     expect(result.timeline).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           type: "tool_call",
-          name: "zentic_report_caller_agent_id",
+          name: "zentlink_report_caller_agent_id",
           status: "completed",
         }),
       ]),
@@ -433,7 +436,7 @@ test.each([
     expectedInitialTimeline,
     expectedNotices,
   }) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "zentic-opencode-versioned-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "zentlink-opencode-versioned-"));
     const client = new OpenCodeRuntimeClient(createTestLogger(), {
       command: {
         mode: "replace",

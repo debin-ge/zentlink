@@ -1,4 +1,4 @@
-import { brandDocsUrl } from "@getzentic/protocol/brand-domains";
+import { brandDocsUrl } from "@getzentlink/protocol/brand-domains";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import Animated, {
@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { BookOpen, Copy, RotateCw, TriangleAlert } from "lucide-react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { ZenticLogo, zenticLogoSvgMarkup } from "@/components/icons/zentic-logo";
+import { ZentlinkLogo, zentlinkLogoSvgMarkup } from "@/components/icons/zentlink-logo";
 import { Button } from "@/components/ui/button";
 import { getDesktopDaemonLogs, type DesktopDaemonLogs } from "@/desktop/daemon/desktop-daemon";
 import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
@@ -30,7 +30,7 @@ interface StartupSplashScreenProps {
   };
 }
 
-const GITHUB_ISSUE_URL = "https://github.com/debin-ge/zentic/issues/new";
+const GITHUB_ISSUE_URL = "https://github.com/debin-ge/zentlink/issues/new";
 const DOCS_URL = brandDocsUrl();
 
 const LOGO_SIZE = 96;
@@ -45,8 +45,8 @@ function openDocs(): void {
   void openExternalUrl(DOCS_URL);
 }
 
-const WEB_SPLASH_SHIMMER_KEYFRAME_ID = "zentic-splash-shimmer-keyframes";
-const WEB_SPLASH_SHIMMER_ANIMATION_NAME = "zentic-splash-shimmer";
+const WEB_SPLASH_SHIMMER_KEYFRAME_ID = "zentlink-splash-shimmer-keyframes";
+const WEB_SPLASH_SHIMMER_ANIMATION_NAME = "zentlink-splash-shimmer";
 
 const WEB_SPLASH_SHIMMER_KEYFRAME_CSS = `
   @keyframes ${WEB_SPLASH_SHIMMER_ANIMATION_NAME} {
@@ -99,7 +99,7 @@ function WebLogoShimmer({ color }: { color: string }) {
     () => ({
       width: LOGO_SIZE,
       height: LOGO_SIZE,
-      WebkitMaskImage: `url("data:image/svg+xml,${encodeURIComponent(zenticLogoSvgMarkup(LOGO_SIZE, "black"))}")`,
+      WebkitMaskImage: `url("data:image/svg+xml,${encodeURIComponent(zentlinkLogoSvgMarkup(LOGO_SIZE, "black"))}")`,
       WebkitMaskSize: "contain",
       WebkitMaskRepeat: "no-repeat",
       WebkitMaskPosition: "center",
@@ -151,7 +151,7 @@ function NativeLogoShimmer({ color }: { color: string }) {
   const maskElement = useMemo(
     () => (
       <View style={styles.shimmerMask}>
-        <ZenticLogo size={LOGO_SIZE} color="#000000" />
+        <ZentlinkLogo size={LOGO_SIZE} color="#000000" />
       </View>
     ),
     [],
@@ -161,7 +161,7 @@ function NativeLogoShimmer({ color }: { color: string }) {
     <MaskedView style={trackStyle} maskElement={maskElement}>
       <View style={trackStyle}>
         <View style={styles.nativeShimmerBase}>
-          <ZenticLogo size={LOGO_SIZE} color={color} />
+          <ZentlinkLogo size={LOGO_SIZE} color={color} />
         </View>
         <Animated.View style={peakCombinedStyle}>
           <Svg width="100%" height="100%" preserveAspectRatio="none">
@@ -401,7 +401,7 @@ export function StartupSplashScreen({ bootstrapState }: StartupSplashScreenProps
       >
         <View style={styles.errorContent}>
           <View style={styles.errorHeader}>
-            <ZenticLogo size={64} />
+            <ZentlinkLogo size={64} />
             <Text style={styles.title}>{t("startup.errorTitle")}</Text>
           </View>
 

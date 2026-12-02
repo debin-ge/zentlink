@@ -463,7 +463,7 @@ export async function queueComposerWithButton(page: Page): Promise<void> {
 }
 export async function configureComposerQueueSend(page: Page): Promise<void> {
   await page.addInitScript(() =>
-    localStorage.setItem("@zentic:app-settings", JSON.stringify({ sendBehavior: "queue" })),
+    localStorage.setItem("@zentlink:app-settings", JSON.stringify({ sendBehavior: "queue" })),
   );
 }
 

@@ -13,8 +13,8 @@ export function SiteHeader() {
   return (
     <header className="flex flex-col items-center gap-4 md:flex-row md:justify-between">
       <a href={localize("/")} className="flex items-center gap-3">
-        <img src="/logo.svg" alt="Zentic" className="w-6 h-6" />
-        <span className="text-lg font-medium">Zentic</span>
+        <img src="/logo.svg" alt="Zentlink" className="w-6 h-6" />
+        <span className="text-lg font-medium">Zentlink</span>
       </a>
       <div className="flex flex-wrap items-center justify-center gap-4">
         {PLUGINS_LINKED && (
@@ -36,7 +36,7 @@ export function SiteHeader() {
         </a>
         <LanguageSelector />
         <a
-          href="https://github.com/debin-ge/zentic"
+          href="https://github.com/debin-ge/zentlink"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="GitHub"

@@ -1,6 +1,6 @@
 import type { Command } from "commander";
-import type { AgentProviderNotice } from "@getzentic/protocol/agent-types";
-import type { AgentSnapshotPayload } from "@getzentic/protocol/messages";
+import type { AgentProviderNotice } from "@getzentlink/protocol/agent-types";
+import type { AgentSnapshotPayload } from "@getzentlink/protocol/messages";
 import { connectToDaemon } from "../../utils/client.js";
 import type {
   CommandOptions,
@@ -166,7 +166,7 @@ function parseAgentChanges(options: AgentUpdateOptions): AgentChanges {
       code: "INVALID_THINKING_OPTION",
       message: "--thinking cannot be empty",
       details:
-        'Provide a thinking option ID. Use "zentic provider models <provider> --thinking" to list valid IDs.',
+        'Provide a thinking option ID. Use "zentlink provider models <provider> --thinking" to list valid IDs.',
     } satisfies CommandError;
   }
 
@@ -208,7 +208,7 @@ export async function runUpdateCommand(
     const error: CommandError = {
       code: "MISSING_AGENT_ID",
       message: "Agent ID is required",
-      details: "Usage: zentic agent update <id> [--name <name>] [--label <key=value>]",
+      details: "Usage: zentlink agent update <id> [--name <name>] [--label <key=value>]",
     };
     throw error;
   }
@@ -223,7 +223,7 @@ export async function runUpdateCommand(
       const error: CommandError = {
         code: "AGENT_NOT_FOUND",
         message: `Agent not found: ${agentIdArg}`,
-        details: 'Use "zentic ls" to list available agents',
+        details: 'Use "zentlink ls" to list available agents',
       };
       throw error;
     }

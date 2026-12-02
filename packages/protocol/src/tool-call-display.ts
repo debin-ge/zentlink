@@ -1,8 +1,8 @@
 import type { ToolCallTimelineItem } from "./agent-types.js";
 import {
   buildAgentMessageDisplay,
-  buildZenticToolDisplay,
-} from "./zentic-tool-presentation/index.js";
+  buildZentlinkToolDisplay,
+} from "./zentlink-tool-presentation/index.js";
 import { stripCwdPrefix } from "./path-utils.js";
 
 export type ToolCallDisplayInput = Pick<
@@ -10,7 +10,7 @@ export type ToolCallDisplayInput = Pick<
   "name" | "status" | "error" | "metadata" | "detail" | "agentMessage"
 > & {
   cwd?: string;
-  /** Title of the agent a Zentic call targets, when the caller knows it. */
+  /** Title of the agent a Zentlink call targets, when the caller knows it. */
   targetAgentTitle?: string;
 };
 
@@ -151,17 +151,17 @@ function buildUnknownDetailOverride(input: ToolCallDisplayInput): DetailDisplay 
 
 export function buildToolCallDisplayModel(input: ToolCallDisplayInput): ToolCallDisplayModel {
   const errorText = input.status === "failed" ? formatErrorText(input.error) : undefined;
-  const zenticDisplay = input.agentMessage
+  const zentlinkDisplay = input.agentMessage
     ? buildAgentMessageDisplay(input.agentMessage)
-    : buildZenticToolDisplay({
+    : buildZentlinkToolDisplay({
         toolName: input.name,
         detail: input.detail,
         targetAgentTitle: input.targetAgentTitle,
       });
-  if (zenticDisplay) {
+  if (zentlinkDisplay) {
     return {
-      displayName: zenticDisplay.displayName,
-      ...(zenticDisplay.summary ? { summary: zenticDisplay.summary } : {}),
+      displayName: zentlinkDisplay.displayName,
+      ...(zentlinkDisplay.summary ? { summary: zentlinkDisplay.summary } : {}),
       ...(errorText ? { errorText } : {}),
     };
   }

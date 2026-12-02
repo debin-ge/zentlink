@@ -1,4 +1,4 @@
-import type { PluginServerContext } from "@getzentic/plugin/server";
+import type { PluginServerContext } from "@getzentlink/plugin/server";
 
 export default function contribute(server: PluginServerContext) {
   server.addHook("agent.create.before", async ({ request }) => {

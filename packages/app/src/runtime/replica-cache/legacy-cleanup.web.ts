@@ -1,4 +1,4 @@
-const LEGACY_DATABASE_NAME = "zentic-replica-cache";
+const LEGACY_DATABASE_NAME = "zentlink-replica-cache";
 
 export function clearLegacyReplicaCache(): Promise<void> {
   return new Promise((resolve, reject) => {

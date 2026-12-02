@@ -1,16 +1,20 @@
 import { paseoEnvironmentAliases } from "./paseo-compat.js";
-import { resolveZenticHome } from "../zentic-home.js";
+import { resolveZentlinkHome } from "../zentlink-home.js";
 import { validateWorktreePath } from "../../utils/worktree-path.js";
-import type { PluginHookPayload } from "@getzentic/plugin/server";
+import type { PluginHookPayload } from "@getzentlink/plugin/server";
 import type { PluginWireBeforeRequests, PluginBeforeResults } from "./lifecycle/index.js";
 import type { SessionOpenWireRequest, AttachedAgentTool } from "./agent-tools.js";
-import type { UsageScope } from "@getzentic/plugin/server/usage";
+import type { UsageScope } from "@getzentlink/plugin/server/usage";
 import {
   ProviderStatusSchema,
   type ProviderStatus,
   type ProviderStatusRequest,
-} from "@getzentic/plugin/server/provider";
-import type { PluginHookEvents, PluginHookAgent, AgentToolResult } from "@getzentic/plugin/server";
+} from "@getzentlink/plugin/server/provider";
+import type {
+  PluginHookEvents,
+  PluginHookAgent,
+  AgentToolResult,
+} from "@getzentlink/plugin/server";
 import { validateBeforeRequest, validateBeforeResult } from "./lifecycle/index.js";
 import { fork } from "node:child_process";
 import path from "node:path";
@@ -25,10 +29,10 @@ import {
   type ProviderConnection,
   type ProviderEvent,
   type ProviderInput,
-} from "@getzentic/plugin/server/provider";
-import type { PluginLogEntry } from "@getzentic/protocol/messages";
+} from "@getzentlink/plugin/server/provider";
+import type { PluginLogEntry } from "@getzentlink/protocol/messages";
 import { compileDirectoryPlugin } from "./compiler.js";
-import type { PluginRequirements } from "@getzentic/protocol/messages";
+import type { PluginRequirements } from "@getzentlink/protocol/messages";
 import type {
   PluginProcessMessage,
   PluginProcessRequest,
@@ -106,7 +110,7 @@ interface PluginFrameInput {
   session: PluginSessionBinding;
   pluginId: string;
   child: PluginChild;
-  sessionHost: PluginZenticSessionHost;
+  sessionHost: PluginZentlinkSessionHost;
   frame: string | Uint8Array;
   isBinary: boolean;
 }
@@ -136,7 +140,7 @@ interface PluginRuntimeDependencies {
   settingsDirectory?: string;
   onSettingsChanged?: (pluginId: string, settingsId: string) => void;
   spawnChild?: () => PluginChild;
-  sessionHost?: PluginZenticSessionHost;
+  sessionHost?: PluginZentlinkSessionHost;
 }
 
 interface PluginLogTail {
@@ -212,7 +216,7 @@ class PluginOutputCapture {
   }
 }
 
-export interface PluginZenticSessionHost {
+export interface PluginZentlinkSessionHost {
   attachPluginSocket(
     pluginId: string,
     socket: PluginSessionSocket,
@@ -245,7 +249,7 @@ function spawnPluginChild(): PluginChild {
   return fork(fileURLToPath(resolveWorkerUrl()), [], {
     execArgv: resolveWorkerExecArgv(),
     // COMPAT(paseoPlugins): added in v0.16.0-beta.2, remove after 2027-11-29.
-    env: { ...process.env, ...paseoEnvironmentAliases(process.env, resolveZenticHome()) },
+    env: { ...process.env, ...paseoEnvironmentAliases(process.env, resolveZentlinkHome()) },
     serialization: "advanced",
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   }) as PluginChild;
@@ -289,7 +293,7 @@ export class PluginRuntime {
   private readonly logTails = new Map<string, PluginLogTail>();
   private readonly logger: pino.Logger;
   private readonly spawnChild: () => PluginChild;
-  private sessionHost: PluginZenticSessionHost | null;
+  private sessionHost: PluginZentlinkSessionHost | null;
   private readonly listeners = new Set<(pluginId: string, error?: string) => void>();
   private readonly sessionOpenListeners = new Set<() => void>();
 
@@ -303,7 +307,7 @@ export class PluginRuntime {
     this.sessionHost = dependencies.sessionHost ?? null;
   }
 
-  bindZenticSessionHost(sessionHost: PluginZenticSessionHost): void {
+  bindZentlinkSessionHost(sessionHost: PluginZentlinkSessionHost): void {
     if (this.plugins.size > 0)
       throw new Error("Cannot replace the plugin session host while running");
     this.sessionHost = sessionHost;
@@ -330,13 +334,13 @@ export class PluginRuntime {
     canPublish: () => boolean = () => true,
   ): Promise<void> {
     if (this.plugins.has(pluginId)) throw new Error(`Plugin is already running: ${pluginId}`);
-    this.appendLog(pluginId, "stdout", "[zentic] Loading plugin");
+    this.appendLog(pluginId, "stdout", "[zentlink] Loading plugin");
     const loaded = await this.loadDirectoryPlugin(pluginId, configuredPath, canPublish).catch(
       (error) => {
         this.appendLog(
           pluginId,
           "stderr",
-          `[zentic] Plugin failed to load: ${describeError(error)}`,
+          `[zentlink] Plugin failed to load: ${describeError(error)}`,
         );
         throw error;
       },
@@ -347,12 +351,12 @@ export class PluginRuntime {
     }
     this.plugins.set(pluginId, loaded);
     this.notifySessionOpenChange(loaded);
-    this.appendLog(pluginId, "stdout", "[zentic] Plugin ready");
+    this.appendLog(pluginId, "stdout", "[zentlink] Plugin ready");
   }
 
   async startBuiltinPlugin(input: { id: string; directory: string }): Promise<void> {
     if (this.plugins.has(input.id)) throw new Error(`Plugin is already running: ${input.id}`);
-    this.appendLog(input.id, "stdout", "[zentic] Loading plugin");
+    this.appendLog(input.id, "stdout", "[zentlink] Loading plugin");
     const directory = path.resolve(input.directory);
     const bundles = await compileDirectoryPlugin(directory, this.daemonVersion, input.id);
     const { manifest } = bundles;
@@ -367,7 +371,7 @@ export class PluginRuntime {
     });
     this.plugins.set(input.id, loaded);
     this.notifySessionOpenChange(loaded);
-    this.appendLog(input.id, "stdout", "[zentic] Plugin ready");
+    this.appendLog(input.id, "stdout", "[zentlink] Plugin ready");
   }
 
   async validatePlugin(configuredPath: string): Promise<void> {
@@ -865,7 +869,7 @@ export class PluginRuntime {
   }): Promise<LoadedPlugin> {
     const { pluginId, requirements, child, bundle, clientBundle } = input;
     const sessionHost = this.sessionHost;
-    if (!sessionHost) throw new Error("Plugin Zentic session host is not attached");
+    if (!sessionHost) throw new Error("Plugin Zentlink session host is not attached");
     const outputCapture = new PluginOutputCapture(child, (stream, message) => {
       this.appendLog(pluginId, stream, message);
     });
@@ -908,7 +912,7 @@ export class PluginRuntime {
               return;
             }
             const message = parsed.data;
-            if (message.type === "zentic_frame") {
+            if (message.type === "zentlink_frame") {
               this.routePluginFrame({
                 session,
                 pluginId,
@@ -917,7 +921,7 @@ export class PluginRuntime {
                 frame: message.data,
                 isBinary: message.isBinary,
               });
-            } else if (message.type === "zentic_close") {
+            } else if (message.type === "zentlink_close") {
               session.socket.peerClosed();
             } else if (message.type === "ready") {
               if (settled) return;
@@ -1019,10 +1023,14 @@ export class PluginRuntime {
         session.plugin.sessionClosed = attachment.closed;
       }
       replacement.receive(frame, isBinary);
-      this.appendLog(pluginId, "stdout", "[zentic] Re-attached plugin session");
+      this.appendLog(pluginId, "stdout", "[zentlink] Re-attached plugin session");
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
-      this.appendLog(pluginId, "stderr", `[zentic] Failed to re-attach plugin session: ${reason}`);
+      this.appendLog(
+        pluginId,
+        "stderr",
+        `[zentlink] Failed to re-attach plugin session: ${reason}`,
+      );
       this.logger.warn({ pluginId, err: error }, "Failed to re-attach a plugin session");
       this.notify(pluginId, `Plugin session could not be re-attached: ${pluginId}`);
     }
@@ -1343,7 +1351,7 @@ export class PluginRuntime {
     const connectionId = readConnectionId(rawMessage);
     const state = connectionId ? loaded.providerConnections.get(connectionId) : undefined;
     if (!connectionId || !state) {
-      this.appendLog(loaded.id, "stderr", `[zentic] ${error.message}`);
+      this.appendLog(loaded.id, "stderr", `[zentlink] ${error.message}`);
       terminatePluginChild(loaded.child!);
       return;
     }
@@ -1388,7 +1396,7 @@ export class PluginRuntime {
   }
 
   private async stopPlugin(loaded: LoadedPlugin): Promise<void> {
-    this.appendLog(loaded.id, "stdout", "[zentic] Stopping plugin");
+    this.appendLog(loaded.id, "stdout", "[zentlink] Stopping plugin");
     for (const [connectionId, state] of loaded.providerConnections) {
       if (state.connected) continue;
       this.abandonProviderConnect(
@@ -1400,13 +1408,13 @@ export class PluginRuntime {
     }
     const { child, sessionSocket, sessionClosed } = loaded;
     if (!child || !sessionSocket || !sessionClosed) {
-      this.appendLog(loaded.id, "stdout", "[zentic] Plugin stopped");
+      this.appendLog(loaded.id, "stdout", "[zentlink] Plugin stopped");
       return;
     }
     if (child.killed) {
       sessionSocket.peerClosed();
       await sessionClosed;
-      this.appendLog(loaded.id, "stdout", "[zentic] Plugin stopped");
+      this.appendLog(loaded.id, "stdout", "[zentlink] Plugin stopped");
       return;
     }
     const closed = new Promise<void>((resolve) =>
@@ -1428,7 +1436,7 @@ export class PluginRuntime {
     });
     sessionSocket.peerClosed();
     await sessionClosed;
-    this.appendLog(loaded.id, "stdout", "[zentic] Plugin stopped");
+    this.appendLog(loaded.id, "stdout", "[zentlink] Plugin stopped");
   }
 
   /** Rejects in-flight requests and closes open subscriptions with the reason. */

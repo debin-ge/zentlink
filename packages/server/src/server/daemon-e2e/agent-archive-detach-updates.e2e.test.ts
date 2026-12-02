@@ -1,11 +1,14 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
-import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getzentic/protocol/messages";
-import { PARENT_AGENT_ID_LABEL } from "@getzentic/protocol/agent-labels";
+import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getzentlink/protocol/messages";
+import { PARENT_AGENT_ID_LABEL } from "@getzentlink/protocol/agent-labels";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestZenticDaemon, type TestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import {
+  createTestZentlinkDaemon,
+  type TestZentlinkDaemon,
+} from "../test-utils/zentlink-daemon.js";
 
 const CREATED_AT = "2026-11-04T08:00:00.000Z";
 const UPDATED_AT = "2026-11-04T09:00:00.000Z";
@@ -20,12 +23,12 @@ test.each([false, true])(
   "parent archive preserves a stored survivor for subscribers (filtered=%s)",
   async (filtered) => {
     const fixture = seedFixture();
-    let daemon: TestZenticDaemon | null = null;
+    let daemon: TestZentlinkDaemon | null = null;
     let observer: DaemonClient | null = null;
     let actor: DaemonClient | null = null;
     try {
-      daemon = await createTestZenticDaemon({
-        zenticHomeRoot: fixture.zenticHomeRoot,
+      daemon = await createTestZentlinkDaemon({
+        zentlinkHomeRoot: fixture.zentlinkHomeRoot,
         staticDir: fixture.staticDir,
         cleanup: false,
       });
@@ -86,14 +89,14 @@ function seedFixture() {
   const root = mkdtempSync(path.join(artifacts, "archive-detach-"));
   const parentCwd = path.join(root, "parent");
   const childCwd = path.join(root, "child");
-  const zenticHomeRoot = path.join(root, "home");
+  const zentlinkHomeRoot = path.join(root, "home");
   const staticDir = path.join(root, "static");
   mkdirSync(staticDir);
   mkdirSync(parentCwd);
   mkdirSync(childCwd);
-  const zenticHome = path.join(zenticHomeRoot, ".zentic");
-  const projectsDir = path.join(zenticHome, "projects");
-  const agentsDir = path.join(zenticHome, "agents");
+  const zentlinkHome = path.join(zentlinkHomeRoot, ".zentlink");
+  const projectsDir = path.join(zentlinkHome, "projects");
+  const agentsDir = path.join(zentlinkHome, "agents");
   mkdirSync(projectsDir, { recursive: true });
   mkdirSync(agentsDir, { recursive: true });
   const project = (projectId: string, rootPath: string) => ({
@@ -154,7 +157,7 @@ function seedFixture() {
     path.join(agentsDir, "child-manual.json"),
     agent("child-manual", childCwd, "ws-child", { [PARENT_AGENT_ID_LABEL]: "parent" }),
   );
-  return { zenticHomeRoot, staticDir, cleanupPaths: [root] };
+  return { zentlinkHomeRoot, staticDir, cleanupPaths: [root] };
 }
 
 function writeJson(filePath: string, value: unknown): void {

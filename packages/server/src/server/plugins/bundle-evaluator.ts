@@ -1,10 +1,10 @@
 import { createRequire } from "node:module";
-import * as pluginSharedRuntime from "@getzentic/plugin";
-import * as pluginProviderRuntime from "@getzentic/plugin/server/provider";
-import * as pluginAcpRuntime from "@getzentic/plugin/server/acp";
-import * as pluginUsageRuntime from "@getzentic/plugin/server/usage";
-import * as pluginServerRuntime from "@getzentic/plugin/server";
-import type { PluginServerContribution } from "@getzentic/plugin/server";
+import * as pluginSharedRuntime from "@getzentlink/plugin";
+import * as pluginProviderRuntime from "@getzentlink/plugin/server/provider";
+import * as pluginAcpRuntime from "@getzentlink/plugin/server/acp";
+import * as pluginUsageRuntime from "@getzentlink/plugin/server/usage";
+import * as pluginServerRuntime from "@getzentlink/plugin/server";
+import type { PluginServerContribution } from "@getzentlink/plugin/server";
 import * as zod from "zod";
 import { isPluginClientOnlySdkSpecifier } from "./plugin-sdk-specifiers.js";
 
@@ -14,13 +14,13 @@ function runtimeRequire(name: string): unknown {
   if (isPluginClientOnlySdkSpecifier(name)) {
     throw new Error(`${name} is available only in plugin client code`);
   }
-  if (name === "@getzentic/plugin") return pluginSharedRuntime;
-  if (name === "@getzentic/plugin/server") return pluginServerRuntime;
-  if (name === "@getzentic/plugin/server/provider") return pluginProviderRuntime;
-  if (name === "@getzentic/plugin/server/acp") return pluginAcpRuntime;
-  if (name === "@getzentic/plugin/server/usage") return pluginUsageRuntime;
+  if (name === "@getzentlink/plugin") return pluginSharedRuntime;
+  if (name === "@getzentlink/plugin/server") return pluginServerRuntime;
+  if (name === "@getzentlink/plugin/server/provider") return pluginProviderRuntime;
+  if (name === "@getzentlink/plugin/server/acp") return pluginAcpRuntime;
+  if (name === "@getzentlink/plugin/server/usage") return pluginUsageRuntime;
   if (name === "zod") return zod;
-  if (name === "@getzentic/plugin/client/host")
+  if (name === "@getzentlink/plugin/client/host")
     throw new Error(`${name} is private to the app host`);
   return nodeRequire(name);
 }

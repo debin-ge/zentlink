@@ -12,8 +12,8 @@ describe("agent skills protocol", () => {
       AgentSkillsSaveSelectionRequestSchema.parse({
         type: "agent.skills.save_selection.request",
         requestId: "request-1",
-        selection: { mode: "custom", skills: ["zentic"] },
-        confirmedRemovals: ["zentic-loop"],
+        selection: { mode: "custom", skills: ["zentlink"] },
+        confirmedRemovals: ["zentlink-loop"],
       }),
     ).toMatchObject({ requestId: "request-1" });
     expect(
@@ -31,8 +31,8 @@ describe("agent skills protocol", () => {
         payload: {
           requestId: "request-3",
           state: "not-installed",
-          ops: [{ kind: "add", name: "zentic" }],
-          available: ["zentic"],
+          ops: [{ kind: "add", name: "zentlink" }],
+          available: ["zentlink"],
           installed: [],
           selection: { mode: "all" },
         },

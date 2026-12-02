@@ -1,4 +1,4 @@
-import { defineAttachmentSource, defineRpc } from "@getzentic/plugin";
+import { defineAttachmentSource, defineRpc } from "@getzentlink/plugin";
 import { z } from "zod";
 
 const SearchPayloadSchema = z.object({

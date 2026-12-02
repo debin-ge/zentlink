@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { SubscribeTerminalRequest } from "@getzentic/protocol/messages";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { SubscribeTerminalRequest } from "@getzentlink/protocol/messages";
 import type { TerminalOutputData } from "./terminal-emulator-runtime";
 import { i18n } from "@/i18n/i18next";
 
@@ -26,7 +26,7 @@ export interface TerminalStreamControllerOptions {
   onExit?: (terminalId: string) => void;
   onReplay?: (input: {
     terminalId: string;
-    replay: import("@getzentic/client").TerminalReplayEvent;
+    replay: import("@getzentlink/client").TerminalReplayEvent;
   }) => void;
   getRestoreOptions?: () => SubscribeTerminalRequest["restore"] | undefined;
   onStatusChange?: (status: TerminalStreamControllerStatus) => void;

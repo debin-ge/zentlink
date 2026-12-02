@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { supportsUsageReports } from "@getzentic/client/internal/daemon-client";
+import { supportsUsageReports } from "@getzentlink/client/internal/daemon-client";
 import { useCallback, useMemo } from "react";
 import {
   skipToken,

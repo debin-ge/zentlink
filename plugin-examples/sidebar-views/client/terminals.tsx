@@ -5,10 +5,10 @@ import {
   useHosts,
   useTerminals,
   useTerminal,
-  useZentic,
+  useZentlink,
   type TerminalRef,
   type PluginSidebarViewProps,
-} from "@getzentic/plugin/client";
+} from "@getzentlink/plugin/client";
 import { Heading } from "./rows";
 
 class TerminalError extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -28,9 +28,9 @@ function TerminalRow({
   view: PluginSidebarViewProps;
 }) {
   const terminal = useTerminal(reference);
-  const zentic = useZentic();
-  const focus = useCallback(() => zentic.terminals.ref(reference).focus(), [zentic, reference]);
-  const close = useMutation({ mutationFn: () => zentic.terminals.ref(reference).kill() });
+  const zentlink = useZentlink();
+  const focus = useCallback(() => zentlink.terminals.ref(reference).focus(), [zentlink, reference]);
+  const close = useMutation({ mutationFn: () => zentlink.terminals.ref(reference).kill() });
   const kill = useCallback(() => close.mutate(), [close]);
   const style = useMemo(
     () => ({ color: view.theme.colors.foreground, fontSize: 12, padding: 12 }),

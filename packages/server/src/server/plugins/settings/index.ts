@@ -2,8 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z, type ZodType } from "zod";
-import { defineSettings, settingsRpc, type SettingsDefinition } from "@getzentic/plugin";
-import type { PluginSettings, PluginSettingsState } from "@getzentic/plugin/server";
+import { defineSettings, settingsRpc, type SettingsDefinition } from "@getzentlink/plugin";
+import type { PluginSettings, PluginSettingsState } from "@getzentlink/plugin/server";
 
 const envelopeSchema = z.object({ version: z.number().int().positive(), values: z.json() });
 function message(error: unknown): string {

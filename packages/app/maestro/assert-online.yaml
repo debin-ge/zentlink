@@ -1,8 +1,8 @@
-appId: sh.zentic
+appId: sh.zentlink
 ---
 - runFlow:
     when:
-      visible: "Open in.*Zentic.*\\?"
+      visible: "Open in.*Zentlink.*\\?"
     commands:
       - tapOn: "Open"
 

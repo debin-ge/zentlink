@@ -3,11 +3,11 @@ import { shortenPath } from "./shorten-path";
 
 describe("shortenPath", () => {
   it("shortens a macOS home directory path", () => {
-    expect(shortenPath("/Users/moboudra/dev/zentic")).toBe("~/dev/zentic");
+    expect(shortenPath("/Users/moboudra/dev/zentlink")).toBe("~/dev/zentlink");
   });
 
   it("shortens a Linux home directory path", () => {
-    expect(shortenPath("/home/moboudra/dev/zentic")).toBe("~/dev/zentic");
+    expect(shortenPath("/home/moboudra/dev/zentlink")).toBe("~/dev/zentlink");
   });
 
   it("leaves non-home absolute paths unchanged", () => {
@@ -15,8 +15,8 @@ describe("shortenPath", () => {
   });
 
   it("leaves Windows paths unchanged", () => {
-    expect(shortenPath("C:\\Users\\moboudra\\dev\\zentic")).toBe(
-      "C:\\Users\\moboudra\\dev\\zentic",
+    expect(shortenPath("C:\\Users\\moboudra\\dev\\zentlink")).toBe(
+      "C:\\Users\\moboudra\\dev\\zentlink",
     );
   });
 

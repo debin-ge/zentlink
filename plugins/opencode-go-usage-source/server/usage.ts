@@ -9,7 +9,7 @@ import {
   toneFromUsedPct,
   windowFromUsedPct,
   type UsageReport,
-} from "@getzentic/plugin/server/usage";
+} from "@getzentlink/plugin/server/usage";
 import type { Input } from "../shared/input.js";
 
 const authSchema = z

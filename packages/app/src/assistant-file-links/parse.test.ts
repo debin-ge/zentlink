@@ -351,32 +351,32 @@ describe("parseAssistantFileLink", () => {
 
   it("keeps tilde hrefs as direct home-relative file targets", () => {
     expect(
-      parseAssistantFileLink("~/.zentic/plans/file-preview.md", {
+      parseAssistantFileLink("~/.zentlink/plans/file-preview.md", {
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
-      raw: "~/.zentic/plans/file-preview.md",
-      path: "~/.zentic/plans/file-preview.md",
+      raw: "~/.zentlink/plans/file-preview.md",
+      path: "~/.zentlink/plans/file-preview.md",
       lineStart: undefined,
       lineEnd: undefined,
     });
     expect(
-      parseAssistantFileLink("~/.zentic/plans/file-preview.md:12", {
+      parseAssistantFileLink("~/.zentlink/plans/file-preview.md:12", {
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
-      raw: "~/.zentic/plans/file-preview.md:12",
-      path: "~/.zentic/plans/file-preview.md",
+      raw: "~/.zentlink/plans/file-preview.md:12",
+      path: "~/.zentlink/plans/file-preview.md",
       lineStart: 12,
       lineEnd: undefined,
     });
     expect(
-      parseAssistantFileLink("~\\.zentic\\plans\\file-preview.md", {
+      parseAssistantFileLink("~\\.zentlink\\plans\\file-preview.md", {
         workspaceRoot: "/Users/test/project",
       }),
     ).toEqual({
-      raw: "~\\.zentic\\plans\\file-preview.md",
-      path: "~/.zentic/plans/file-preview.md",
+      raw: "~\\.zentlink\\plans\\file-preview.md",
+      path: "~/.zentlink/plans/file-preview.md",
       lineStart: undefined,
       lineEnd: undefined,
     });
@@ -570,10 +570,10 @@ describe("normalizeInlinePathTarget", () => {
 
   it("keeps tilde paths as home-relative file targets", () => {
     expect(
-      normalizeInlinePathTarget("~/.zentic/plans/file-preview.md", "/Users/test/project"),
+      normalizeInlinePathTarget("~/.zentlink/plans/file-preview.md", "/Users/test/project"),
     ).toEqual({
-      directory: "~/.zentic/plans",
-      file: "~/.zentic/plans/file-preview.md",
+      directory: "~/.zentlink/plans",
+      file: "~/.zentlink/plans/file-preview.md",
     });
   });
 

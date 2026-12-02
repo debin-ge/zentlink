@@ -1,5 +1,5 @@
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import { getOpenAgentTabLabel } from "@getzentic/protocol/agent-labels";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import { getOpenAgentTabLabel } from "@getzentlink/protocol/agent-labels";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/shallow";
 import { useSessionStore } from "@/stores/session-store";

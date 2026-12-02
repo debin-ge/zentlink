@@ -137,8 +137,8 @@ export function buildAgentHookShellCommand<TConfig>(
   provider: AgentHookProvider<TConfig>,
   event: AgentHookEventDefinition,
 ): string {
-  const hookCommand = `"\${ZENTIC_HOOK_CLI:-zentic}" hooks ${shellToken(provider.id)} ${shellToken(event.event)}`;
-  return `if [ -n "$ZENTIC_TERMINAL_ID" ]; then ${hookCommand}; fi`;
+  const hookCommand = `"\${ZENTLINK_HOOK_CLI:-zentlink}" hooks ${shellToken(provider.id)} ${shellToken(event.event)}`;
+  return `if [ -n "$ZENTLINK_TERMINAL_ID" ]; then ${hookCommand}; fi`;
 }
 
 export function buildAgentHookWindowsCommand<TConfig>(
@@ -146,7 +146,7 @@ export function buildAgentHookWindowsCommand<TConfig>(
   event: AgentHookEventDefinition,
 ): string {
   const hookArgs = `hooks ${windowsToken(provider.id)} ${windowsToken(event.event)}`;
-  return `if defined ZENTIC_TERMINAL_ID (if defined ZENTIC_HOOK_CLI ("%ZENTIC_HOOK_CLI%" ${hookArgs}) else (zentic ${hookArgs})) else (exit /b 0)`;
+  return `if defined ZENTLINK_TERMINAL_ID (if defined ZENTLINK_HOOK_CLI ("%ZENTLINK_HOOK_CLI%" ${hookArgs}) else (zentlink ${hookArgs})) else (exit /b 0)`;
 }
 
 function installAgentHookPluginFile(

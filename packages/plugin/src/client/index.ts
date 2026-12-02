@@ -73,7 +73,7 @@ export {
   useFileText,
   useFileUrl,
 } from "./file.js";
-export { useZentic } from "./zentic-context.js";
+export { useZentlink } from "./zentlink-context.js";
 export {
   useAgent,
   useWorkspace,
@@ -121,7 +121,9 @@ export interface PluginHostSummary {
 /** Live configured hosts. Supplied by the app's client bundle loader. */
 export declare function useHosts(): readonly PluginHostSummary[];
 /** Borrow an online host's API under this installation's lifetime. */
-export declare function getZenticClient(serverId: string): import("@getzentic/client").ZenticApi;
+export declare function getZentlinkClient(
+  serverId: string,
+): import("@getzentlink/client").ZentlinkApi;
 /** Open an absolute HTTP(S) URL using the client platform’s external opener. */
 export declare function openExternalUrl(url: string): Promise<void>;
 
@@ -135,7 +137,7 @@ export type { WorkspaceRef, AgentRef, ProjectRef, TerminalRef } from "../refs.js
 export type { Query, Group, GroupKey } from "./query.js";
 
 export type {
-  PluginZenticApi,
+  PluginZentlinkApi,
   PluginProjectHandle,
   PluginTerminalHandle,
 } from "./reference-api.js";

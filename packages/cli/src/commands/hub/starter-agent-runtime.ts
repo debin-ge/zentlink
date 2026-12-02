@@ -1,4 +1,4 @@
-import type { ProviderSnapshotEntry } from "@getzentic/protocol/agent-types";
+import type { ProviderSnapshotEntry } from "@getzentlink/protocol/agent-types";
 
 export interface HubStarterAgentRuntime {
   provider: string;

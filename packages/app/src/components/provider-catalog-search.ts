@@ -2,7 +2,7 @@ import {
   compareMatchScores,
   scoreTextFields,
   type MatchScore,
-} from "@getzentic/protocol/search/text-match";
+} from "@getzentlink/protocol/search/text-match";
 
 export interface SearchableCatalogEntry {
   id: string;

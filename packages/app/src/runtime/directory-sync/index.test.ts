@@ -9,8 +9,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type {
   DaemonClient,
   WorkspaceLabelListPayload,
-} from "@getzentic/client/internal/daemon-client";
-import type { SessionOutboundMessage } from "@getzentic/protocol/messages";
+} from "@getzentlink/client/internal/daemon-client";
+import type { SessionOutboundMessage } from "@getzentlink/protocol/messages";
 import {
   normalizeProjectDescriptor,
   normalizeWorkspaceDescriptor,
@@ -359,7 +359,7 @@ describe("DirectorySync session readiness", () => {
     const cachedWorkspace = normalizeWorkspaceDescriptor({
       id: "workspace-1",
       projectId: "project-1",
-      projectDisplayName: "Zentic",
+      projectDisplayName: "Zentlink",
       projectRootPath: "/repo",
       workspaceDirectory: "/repo",
       projectKind: "git",
@@ -438,7 +438,7 @@ describe("DirectorySync session readiness", () => {
     const workspace = normalizeWorkspaceDescriptor({
       id: "workspace-1",
       projectId: "project-1",
-      projectDisplayName: "Zentic",
+      projectDisplayName: "Zentlink",
       projectRootPath: "/repo",
       workspaceDirectory: "/repo",
       projectKind: "git",
@@ -472,9 +472,9 @@ describe("DirectorySync session readiness", () => {
           {
             scriptName: "web",
             type: "service",
-            hostname: "web.zentic.localhost",
+            hostname: "web.zentlink.localhost",
             port: 3000,
-            proxyUrl: "http://web.zentic.localhost:6767",
+            proxyUrl: "http://web.zentlink.localhost:6767",
             lifecycle: "running",
             health: "healthy",
             exitCode: null,
@@ -514,7 +514,7 @@ describe("DirectorySync session readiness", () => {
     const script = {
       scriptName: "worker",
       type: "script" as const,
-      hostname: "worker.zentic.localhost",
+      hostname: "worker.zentlink.localhost",
       port: null,
       proxyUrl: null,
       lifecycle: "running" as const,

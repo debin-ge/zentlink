@@ -1,5 +1,5 @@
-import { isSyntaxThemeId, type SyntaxThemeId } from "@getzentic/highlight";
-import type { ActiveTurnBehavior } from "@getzentic/protocol/messages";
+import { isSyntaxThemeId, type SyntaxThemeId } from "@getzentlink/highlight";
+import type { ActiveTurnBehavior } from "@getzentlink/protocol/messages";
 import type { QueryClient } from "@tanstack/react-query";
 import type { DesktopSettings } from "@/desktop/settings/desktop-settings";
 import type { AppLanguage } from "@/i18n/locales";

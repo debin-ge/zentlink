@@ -1,4 +1,4 @@
-import type { ProviderOptions } from "@getzentic/protocol/agent-types";
+import type { ProviderOptions } from "@getzentlink/protocol/agent-types";
 import { isDeepStrictEqual } from "node:util";
 import type { z } from "zod";
 

@@ -92,7 +92,7 @@ describe("listProjectSuggestions", () => {
     root = realpathSync.native(mkdtempSync(path.join(tmpdir(), "project-suggestions-")));
     gitService = new WorkspaceGitServiceImpl({
       logger: createTestLogger(),
-      zenticHome: path.join(root, ".zentic"),
+      zentlinkHome: path.join(root, ".zentlink"),
     });
   });
 

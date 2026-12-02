@@ -90,14 +90,14 @@ test("browses from the directory into a category, a plugin, and its author", asy
   await expect(page).toHaveURL(/\/plugins\/omercnet\/fresh-worktrees$/);
   await expect(page.getByRole("heading", { name: "Fresh Worktrees" })).toHaveCount(1);
   await waitForHydration(page);
-  await expect(page.getByText("zentic plugin add omercnet/fresh-worktrees")).toHaveCount(1);
+  await expect(page.getByText("zentlink plugin add omercnet/fresh-worktrees")).toHaveCount(1);
   await expect(
     page.getByRole("heading", { level: 2, name: "Behavior", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Copy to clipboard" }).click();
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __copied?: string }).__copied))
-    .toBe("zentic plugin add omercnet/fresh-worktrees");
+    .toBe("zentlink plugin add omercnet/fresh-worktrees");
   await expect(page.getByRole("link", { name: "Git", exact: true })).toHaveAttribute(
     "href",
     "/plugins/category/git",
@@ -105,7 +105,7 @@ test("browses from the directory into a category, a plugin, and its author", asy
   // The source is a folder in a monorepo; issues are filed on the repository.
   await expect(page.getByRole("link", { name: "Report a bug" })).toHaveAttribute(
     "href",
-    "https://github.com/omercnet/zentic-plugins/issues/new",
+    "https://github.com/omercnet/zentlink-plugins/issues/new",
   );
 
   await page.getByRole("link", { name: "Omer Cohen" }).click();
@@ -315,42 +315,42 @@ test.describe("search engine visits without JavaScript", () => {
   }) => {
     await openPlugins(page);
     await expect(page.getByRole("link", { name: /Base2Tone/ }).first()).toBeVisible();
-    await expectPageMetadata(page, "Plugins – Extend Zentic with community plugins", "/plugins");
+    await expectPageMetadata(page, "Plugins – Extend Zentlink with community plugins", "/plugins");
 
     await page.goto("/plugins/category/git");
     await expect(page.getByRole("link", { name: /Fresh Worktrees/ })).toBeVisible();
-    await expectPageMetadata(page, "Git – Zentic plugins", "/plugins/category/git");
+    await expectPageMetadata(page, "Git – Zentlink plugins", "/plugins/category/git");
 
     await page.goto("/plugins/omercnet");
     await expect(page.getByRole("heading", { level: 1, name: "Omer Cohen" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Fresh Worktrees/ }).first()).toBeVisible();
-    await expectPageMetadata(page, "Omer Cohen – Zentic plugins", "/plugins/omercnet");
+    await expectPageMetadata(page, "Omer Cohen – Zentlink plugins", "/plugins/omercnet");
 
     const response = await page.goto("/plugins/omercnet/fresh-worktrees");
     expect(response?.status()).toBe(200);
     expect(response?.headers()["cache-control"]).toBe("private, no-store");
     expect(response?.headers()["x-robots-tag"]).toBeUndefined();
-    await expect(page.getByText("zentic plugin add omercnet/fresh-worktrees")).toBeVisible();
+    await expect(page.getByText("zentlink plugin add omercnet/fresh-worktrees")).toBeVisible();
     await expect(
       page.getByRole("heading", { level: 2, name: "Behavior", exact: true }),
     ).toBeVisible();
     await expectPageMetadata(
       page,
-      "Fresh Worktrees – Zentic plugin",
+      "Fresh Worktrees – Zentlink plugin",
       "/plugins/omercnet/fresh-worktrees",
     );
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
-      "https://raw.githubusercontent.com/omercnet/zentic-plugins/main/fresh-worktrees/docs/images/fresh-worktrees-behind.png",
+      "https://raw.githubusercontent.com/omercnet/zentlink-plugins/main/fresh-worktrees/docs/images/fresh-worktrees-behind.png",
     );
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",
-      "Fast-forwards clean local base branches before Zentic creates branch-off worktrees",
+      "Fast-forwards clean local base branches before Zentlink creates branch-off worktrees",
     );
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 
     await page.goto("/plugins/tomgrin10/graphite");
-    await expectPageMetadata(page, "Graphite – Zentic plugin", "/plugins/tomgrin10/graphite");
+    await expectPageMetadata(page, "Graphite – Zentlink plugin", "/plugins/tomgrin10/graphite");
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
       "https://zentic.sh/og-image.png",
@@ -381,15 +381,15 @@ test.describe("search engine visits without JavaScript", () => {
     const plugin = await page.goto("/plugins/acme/does-not-exist");
     expect(plugin?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Plugin not found" })).toBeVisible();
-    await expect(page).toHaveTitle("Plugin not found – Zentic");
+    await expect(page).toHaveTitle("Plugin not found – Zentlink");
     const author = await page.goto("/plugins/does-not-exist");
     expect(author?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Author not found" })).toBeVisible();
-    await expect(page).toHaveTitle("Author not found – Zentic");
+    await expect(page).toHaveTitle("Author not found – Zentlink");
     const category = await page.goto("/plugins/category/does-not-exist");
     expect(category?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Category not found" })).toBeVisible();
-    await expect(page).toHaveTitle("Category not found – Zentic");
+    await expect(page).toHaveTitle("Category not found – Zentlink");
   });
 
   test("redirects old category links permanently", async ({ request }) => {

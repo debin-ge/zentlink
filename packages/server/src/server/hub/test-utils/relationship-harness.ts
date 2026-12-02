@@ -1,4 +1,4 @@
-import { BRAND_APP_URL, BRAND_RELAY_ENDPOINT } from "@getzentic/protocol/brand-domains";
+import { BRAND_APP_URL, BRAND_RELAY_ENDPOINT } from "@getzentlink/protocol/brand-domains";
 import { execFile } from "node:child_process";
 import { execFileSync } from "node:child_process";
 import { EventEmitter } from "node:events";
@@ -21,7 +21,11 @@ import type {
   CreateAgentWorktreeTarget,
   SessionOutboundMessage,
 } from "../../messages.js";
-import { createZenticDaemon, type ZenticDaemon, type ZenticDaemonConfig } from "../../bootstrap.js";
+import {
+  createZentlinkDaemon,
+  type ZentlinkDaemon,
+  type ZentlinkDaemonConfig,
+} from "../../bootstrap.js";
 import type { WebSocketLike } from "../../websocket-server.js";
 import type {
   AgentClient,
@@ -448,10 +452,10 @@ const providerCatalog = {
 export class HubRelationshipHarness {
   private readonly clock = new TestRelationshipClock();
   private readonly remote = new InMemoryHubRelationships(() => this.captureRelationship());
-  private daemon: ZenticDaemon | null = null;
-  private config!: ZenticDaemonConfig;
+  private daemon: ZentlinkDaemon | null = null;
+  private config!: ZentlinkDaemonConfig;
   private root = "";
-  private zenticHome = "";
+  private zentlinkHome = "";
   private host = "";
   private readonly logs: string[] = [];
   private readonly providerPrompts: AgentPromptInput[] = [];
@@ -563,7 +567,7 @@ export class HubRelationshipHarness {
 
   async relationshipStateBecomes(expected: string | null): Promise<void> {
     const observed = deferred<void>();
-    const watcher = watch(this.zenticHome, () => {
+    const watcher = watch(this.zentlinkHome, () => {
       if ((this.relationshipFile()?.state ?? null) === expected) observed.resolve();
     });
     if ((this.relationshipFile()?.state ?? null) === expected) observed.resolve();
@@ -858,7 +862,7 @@ export class HubRelationshipHarness {
 
   async durableOwnedAgentIdsOnDisk(): Promise<string[]> {
     const storage = new AgentStorage(
-      path.join(this.zenticHome, "agents"),
+      path.join(this.zentlinkHome, "agents"),
       pino({ level: "silent" }),
     );
     return (await storage.listAll())
@@ -927,7 +931,7 @@ export class HubRelationshipHarness {
   }
 
   async hubExecutionIntentFiles(): Promise<string[]> {
-    const directory = path.join(this.zenticHome, "hub-executions");
+    const directory = path.join(this.zentlinkHome, "hub-executions");
     return existsSync(directory) ? readdir(directory) : [];
   }
 
@@ -982,7 +986,7 @@ export class HubRelationshipHarness {
 
   private workspaceArchivedAt(workspaceId: string): string | null {
     const records = JSON.parse(
-      readFileSync(path.join(this.zenticHome, "projects", "workspaces.json"), "utf8"),
+      readFileSync(path.join(this.zentlinkHome, "projects", "workspaces.json"), "utf8"),
     ) as Array<{ workspaceId: string; archivedAt?: string | null }>;
     return records.find((workspace) => workspace.workspaceId === workspaceId)?.archivedAt ?? null;
   }
@@ -1273,7 +1277,7 @@ export class HubRelationshipHarness {
 
   async reconstructAndReplay(executionId = "execution-1") {
     const storage = new AgentStorage(
-      path.join(this.zenticHome, "agents"),
+      path.join(this.zentlinkHome, "agents"),
       pino({ level: "silent" }),
     );
     const manager = new AgentManager({
@@ -1292,7 +1296,7 @@ export class HubRelationshipHarness {
   async removeOwnedAgent(agentId: string) {
     await this.daemon!.agentStorage.remove(agentId);
     const storage = new AgentStorage(
-      path.join(this.zenticHome, "agents"),
+      path.join(this.zentlinkHome, "agents"),
       pino({ level: "silent" }),
     );
     return {
@@ -1342,22 +1346,22 @@ export class HubRelationshipHarness {
   }
 
   relationshipFile(): PersistedRelationship | null {
-    const file = path.join(this.zenticHome, "hub-relationship.json");
+    const file = path.join(this.zentlinkHome, "hub-relationship.json");
     if (!existsSync(file)) return null;
     return JSON.parse(readFileSync(file, "utf8")) as PersistedRelationship;
   }
 
   relationshipFileMode(): number {
-    return statSync(path.join(this.zenticHome, "hub-relationship.json")).mode & 0o777;
+    return statSync(path.join(this.zentlinkHome, "hub-relationship.json")).mode & 0o777;
   }
 
   async corruptRelationshipFile(contents = "{not-json"): Promise<void> {
     await this.stopDaemon();
-    await writeFile(path.join(this.zenticHome, "hub-relationship.json"), contents, "utf8");
+    await writeFile(path.join(this.zentlinkHome, "hub-relationship.json"), contents, "utf8");
   }
 
   async quarantinedRelationshipFiles(): Promise<string[]> {
-    return (await readdir(this.zenticHome)).filter((file) =>
+    return (await readdir(this.zentlinkHome)).filter((file) =>
       file.startsWith("hub-relationship.invalid-"),
     );
   }
@@ -1399,10 +1403,10 @@ export class HubRelationshipHarness {
   }
 
   private async createHome(): Promise<void> {
-    this.root = await mkdtemp(path.join(tmpdir(), "zentic-hub-relationship-"));
-    this.zenticHome = path.join(this.root, ".zentic");
+    this.root = await mkdtemp(path.join(tmpdir(), "zentlink-hub-relationship-"));
+    this.zentlinkHome = path.join(this.root, ".zentlink");
     const staticDir = path.join(this.root, "static");
-    await Promise.all([mkdir(this.zenticHome, { recursive: true }), mkdir(staticDir)]);
+    await Promise.all([mkdir(this.zentlinkHome, { recursive: true }), mkdir(staticDir)]);
     execFileSync("git", ["init", "-b", "main", this.root], { stdio: "ignore" });
     execFileSync("git", ["-C", this.root, "config", "user.email", "hub@test.invalid"]);
     execFileSync("git", ["-C", this.root, "config", "user.name", "Hub Test"]);
@@ -1411,7 +1415,7 @@ export class HubRelationshipHarness {
     });
     this.config = {
       listen: "0.0.0.0:0",
-      zenticHome: this.zenticHome,
+      zentlinkHome: this.zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: this.mcpEnabled,
@@ -1421,7 +1425,7 @@ export class HubRelationshipHarness {
         ...createTestAgentClients(),
         codex: this.codex,
       },
-      agentStoragePath: path.join(this.zenticHome, "agents"),
+      agentStoragePath: path.join(this.zentlinkHome, "agents"),
       relayEnabled: false,
       relayEndpoint: BRAND_RELAY_ENDPOINT,
       appBaseUrl: BRAND_APP_URL,
@@ -1435,7 +1439,7 @@ export class HubRelationshipHarness {
         done();
       },
     });
-    this.daemon = await createZenticDaemon(this.config, pino({ level: "trace" }, destination), {
+    this.daemon = await createZentlinkDaemon(this.config, pino({ level: "trace" }, destination), {
       hubRelationshipRemote: this.remote,
       hubRelationshipClock: this.clock,
       hubRelationshipRetryPolicy: this.clock,

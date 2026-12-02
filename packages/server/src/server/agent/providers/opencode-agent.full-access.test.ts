@@ -73,7 +73,7 @@ describe("OpenCode auto_accept feature", () => {
     const { runtime } = mockOpenCodeClient({
       agents: [
         { name: "build", mode: "primary", hidden: false, description: "Build agent" },
-        { name: "zentic-custom", mode: "primary", hidden: false, description: "Custom agent" },
+        { name: "zentlink-custom", mode: "primary", hidden: false, description: "Custom agent" },
       ],
     });
 
@@ -87,7 +87,7 @@ describe("OpenCode auto_accept feature", () => {
       force: false,
     });
 
-    expect(modes.map((mode) => mode.id)).toEqual(["build", "zentic-custom"]);
+    expect(modes.map((mode) => mode.id)).toEqual(["build", "zentlink-custom"]);
   });
 
   test("returns no modes when discovery finds none, rather than fabricating defaults", async () => {
@@ -268,17 +268,17 @@ describe("OpenCode auto_accept feature", () => {
         providerOptions: undefined,
         parent: {
           provider: "opencode",
-          modeId: "zentic-custom",
+          modeId: "zentlink-custom",
           isUnattended: true,
         },
         unattended: true,
         availableModes: [
           { id: "build", label: "Build" },
           { id: "plan", label: "Plan" },
-          { id: "zentic-custom", label: "Zentic Custom" },
+          { id: "zentlink-custom", label: "Zentlink Custom" },
         ],
       }),
-    ).toEqual({ modeId: "zentic-custom", providerOptions: { auto_accept: true } });
+    ).toEqual({ modeId: "zentlink-custom", providerOptions: { auto_accept: true } });
   });
 
   test("inherits auto accept from an OpenCode parent when the child chooses a mode", () => {

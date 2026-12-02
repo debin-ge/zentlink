@@ -8,7 +8,7 @@ import { Writable } from "node:stream";
 import { spawn } from "node:child_process";
 
 import { generateLocalPairingOffer } from "../pairing-offer.js";
-import { createTestZenticDaemon } from "../test-utils/zentic-daemon.js";
+import { createTestZentlinkDaemon } from "../test-utils/zentlink-daemon.js";
 
 function createCapturingLogger() {
   const lines: string[] = [];
@@ -23,14 +23,14 @@ function createCapturingLogger() {
 }
 
 async function getPairingOfferUrl(args: {
-  zenticHome: string;
+  zentlinkHome: string;
   relayEnabled?: boolean;
   relayEndpoint?: string;
   relayPublicEndpoint?: string;
   appBaseUrl?: string;
 }): Promise<string> {
   const pairing = await generateLocalPairingOffer({
-    zenticHome: args.zenticHome,
+    zentlinkHome: args.zentlinkHome,
     relayEnabled: args.relayEnabled,
     relayEndpoint: args.relayEndpoint,
     relayPublicEndpoint: args.relayPublicEndpoint,
@@ -77,11 +77,11 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
   });
 
   test("emits relay-only offer URL with stable serverId", async () => {
-    process.env.ZENTIC_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.ZENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger } = createCapturingLogger();
 
-    const daemon = await createTestZenticDaemon({
+    const daemon = await createTestZentlinkDaemon({
       listen: "0.0.0.0",
       logger,
       relayEnabled: true,
@@ -89,7 +89,7 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
 
     try {
       const offerUrl = await getPairingOfferUrl({
-        zenticHome: daemon.zenticHome,
+        zentlinkHome: daemon.zentlinkHome,
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
@@ -120,16 +120,16 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
   });
 
   test("persists serverId and daemon keypair across daemon restarts", async () => {
-    process.env.ZENTIC_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.ZENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
-    const tempHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-offer-home-"));
+    const tempHomeRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-offer-home-"));
 
     const { logger: logger1 } = createCapturingLogger();
-    const daemon1 = await createTestZenticDaemon({
+    const daemon1 = await createTestZentlinkDaemon({
       listen: "0.0.0.0",
       logger: logger1,
       relayEnabled: true,
-      zenticHomeRoot: tempHomeRoot,
+      zentlinkHomeRoot: tempHomeRoot,
       cleanup: false,
     });
 
@@ -138,7 +138,7 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
 
     try {
       const offerUrl1 = await getPairingOfferUrl({
-        zenticHome: daemon1.zenticHome,
+        zentlinkHome: daemon1.zentlinkHome,
         relayEnabled: daemon1.config.relayEnabled,
         relayEndpoint: daemon1.config.relayEndpoint,
         relayPublicEndpoint: daemon1.config.relayPublicEndpoint,
@@ -153,18 +153,18 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
       await daemon1.close();
 
       const { logger: logger2 } = createCapturingLogger();
-      const daemon2 = await createTestZenticDaemon({
+      const daemon2 = await createTestZentlinkDaemon({
         listen: "0.0.0.0",
         logger: logger2,
         relayEnabled: true,
-        zenticHomeRoot: tempHomeRoot,
+        zentlinkHomeRoot: tempHomeRoot,
         cleanup: false,
       });
       staticDir2 = daemon2.staticDir;
 
       try {
         const offerUrl2 = await getPairingOfferUrl({
-          zenticHome: daemon2.zenticHome,
+          zentlinkHome: daemon2.zentlinkHome,
           relayEnabled: daemon2.config.relayEnabled,
           relayEndpoint: daemon2.config.relayEndpoint,
           relayPublicEndpoint: daemon2.config.relayPublicEndpoint,
@@ -196,9 +196,9 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
   });
 
   test("respects --no-relay (CLI) by not emitting a pairing offer", async () => {
-    process.env.ZENTIC_PRIMARY_LAN_IP = "192.168.1.12";
+    process.env.ZENTLINK_PRIMARY_LAN_IP = "192.168.1.12";
 
-    const tempHome = await mkdtemp(path.join(os.tmpdir(), "zentic-offer-e2e-"));
+    const tempHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-offer-e2e-"));
     const port = await getAvailablePort();
 
     const serverRoot = path.resolve(import.meta.dirname, "../../..");
@@ -207,12 +207,12 @@ describe("ConnectionOfferV2 (daemon E2E)", () => {
 
     const env = {
       ...process.env,
-      ZENTIC_HOME: tempHome,
-      ZENTIC_LISTEN: `0.0.0.0:${port}`,
+      ZENTLINK_HOME: tempHome,
+      ZENTLINK_LISTEN: `0.0.0.0:${port}`,
       OPENAI_API_KEY: "",
-      ZENTIC_DICTATION_ENABLED: "0",
-      ZENTIC_VOICE_MODE_ENABLED: "0",
-      ZENTIC_LOG_FORMAT: "json",
+      ZENTLINK_DICTATION_ENABLED: "0",
+      ZENTLINK_VOICE_MODE_ENABLED: "0",
+      ZENTLINK_LOG_FORMAT: "json",
     };
 
     const stdoutLines: string[] = [];

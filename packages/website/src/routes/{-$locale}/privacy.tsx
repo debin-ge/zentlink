@@ -9,7 +9,7 @@ export const Route = createFileRoute("/{-$locale}/privacy")({
     const locale = routeLocale(params);
     const document = getLegalDocument("privacy", locale);
     return pageMeta({
-      title: `${document.title} - Zentic`,
+      title: `${document.title} - Zentlink`,
       description: document.description,
       path: "/privacy",
       locale,

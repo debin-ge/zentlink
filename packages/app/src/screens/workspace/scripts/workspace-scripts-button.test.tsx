@@ -5,7 +5,7 @@ import { i18n as testI18n } from "@/i18n/i18next";
 import React, { type ReactElement } from "react";
 import { act, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { WorkspaceScriptPayload } from "@getzentic/protocol/messages";
+import type { WorkspaceScriptPayload } from "@getzentlink/protocol/messages";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRoot } from "react-dom/client";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
@@ -43,9 +43,9 @@ const {
     },
   };
 
-  const routePreferenceByServerId: Record<string, "public" | "zentic" | "direct"> = {};
+  const routePreferenceByServerId: Record<string, "public" | "zentlink" | "direct"> = {};
   const routePreferenceListeners = new Set<() => void>();
-  const setPreferredRoute = vi.fn((serverId: string, kind: "public" | "zentic" | "direct") => {
+  const setPreferredRoute = vi.fn((serverId: string, kind: "public" | "zentlink" | "direct") => {
     routePreferenceByServerId[serverId] = kind;
     for (const listener of routePreferenceListeners) listener();
   });
@@ -405,7 +405,7 @@ describe("WorkspaceScriptsButton", () => {
       script({
         scriptName: "web",
         type: "service",
-        hostname: "web.zentic.localhost",
+        hostname: "web.zentlink.localhost",
         lifecycle: "running",
         health: "healthy",
         port: 3000,
@@ -413,7 +413,7 @@ describe("WorkspaceScriptsButton", () => {
       script({
         scriptName: "api",
         type: "service",
-        hostname: "api.zentic.localhost",
+        hostname: "api.zentlink.localhost",
         lifecycle: "running",
         health: "unhealthy",
         port: 4000,
@@ -421,7 +421,7 @@ describe("WorkspaceScriptsButton", () => {
       script({
         scriptName: "worker",
         type: "service",
-        hostname: "worker.zentic.localhost",
+        hostname: "worker.zentlink.localhost",
         lifecycle: "running",
         health: null,
         port: 5000,
@@ -429,7 +429,7 @@ describe("WorkspaceScriptsButton", () => {
       script({
         scriptName: "old-service",
         type: "service",
-        hostname: "old-service.zentic.localhost",
+        hostname: "old-service.zentlink.localhost",
         lifecycle: "stopped",
         exitCode: 1,
       }),

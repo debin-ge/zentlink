@@ -10,7 +10,7 @@ import pino from "pino";
 
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { hashDaemonPassword } from "../auth.js";
-import { createZenticDaemon, type ZenticDaemonConfig } from "../bootstrap.js";
+import { createZentlinkDaemon, type ZentlinkDaemonConfig } from "../bootstrap.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import type {
   AgentClient,
@@ -95,24 +95,24 @@ interface OfflineMcpDaemon {
 }
 
 async function startOfflineMcpDaemon(): Promise<OfflineMcpDaemon> {
-  const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-home-"));
-  const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
+  const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-home-"));
+  const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
   const removeDirectories = async () => {
-    await rm(zenticHome, { recursive: true, force: true });
+    await rm(zentlinkHome, { recursive: true, force: true });
     await rm(staticDir, { recursive: true, force: true });
   };
   const port = await getAvailablePort();
-  const daemon = await createZenticDaemon(
+  const daemon = await createZentlinkDaemon(
     {
       listen: `127.0.0.1:${port}`,
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
     },
     pino({ level: "silent" }),
   ).catch(async (error: unknown) => {
@@ -174,7 +174,7 @@ class RecordingAgentClient implements AgentClient {
     this.capabilities = {
       ...inner.capabilities,
       supportsMcpServers: true,
-      supportsNativeZenticTools: false,
+      supportsNativeZentlinkTools: false,
     };
   }
 
@@ -232,24 +232,24 @@ async function waitForAgentFinish(options: { client: McpClient; agentId: string 
 
 describe("agent MCP end-to-end (offline)", () => {
   test("create_agent runs initial prompt and affects filesystem", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-agent-cwd-"));
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-home-"));
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-agent-cwd-"));
     const port = await getAvailablePort();
 
-    const daemonConfig: ZenticDaemonConfig = {
+    const daemonConfig: ZentlinkDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
     };
 
-    const daemon = await createZenticDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createZentlinkDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
@@ -294,7 +294,7 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
       await rm(agentCwd, { recursive: true, force: true });
     }
@@ -302,7 +302,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
   test("create_workspace with local isolation adopts only an existing directory", async () => {
     const daemon = await startOfflineMcpDaemon();
-    const root = await mkdtemp(path.join(os.tmpdir(), "zentic-local-workspace-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "zentlink-local-workspace-"));
     const missingPath = path.join(root, "does-not-exist");
     const filePath = path.join(root, "regular-file");
     await writeFile(filePath, "not a directory\n", "utf8");
@@ -322,25 +322,25 @@ describe("agent MCP end-to-end (offline)", () => {
   }, 30_000);
 
   test("password-protected daemon authorizes the agent MCP via the capability token", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-agent-cwd-"));
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-home-"));
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-agent-cwd-"));
     const port = await getAvailablePort();
 
-    const daemonConfig: ZenticDaemonConfig = {
+    const daemonConfig: ZentlinkDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
       auth: { password: hashDaemonPassword("daemon-secret") },
     };
 
-    const daemon = await createZenticDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createZentlinkDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const mcpUrl = `http://127.0.0.1:${port}/mcp/agents`;
@@ -384,44 +384,44 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client?.close();
       await daemon.stop();
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
       await rm(agentCwd, { recursive: true, force: true });
     }
   }, 30_000);
 
-  test("create_agent auto-injects zentic MCP by default and can be disabled", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-agent-cwd-"));
+  test("create_agent auto-injects zentlink MCP by default and can be disabled", async () => {
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-home-"));
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-agent-cwd-"));
     const port = await getAvailablePort();
     const recorder: LaunchRecorder = { recordedLaunches: [] };
 
-    const daemonConfig: ZenticDaemonConfig = {
+    const daemonConfig: ZentlinkDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createMcpRecordingAgentClients(recorder),
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
     };
 
-    const daemon = await createZenticDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createZentlinkDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
 
-    const disabledZenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-home-disabled-"));
-    const disabledStaticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-disabled-"));
-    const disabledAgentCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-agent-cwd-disabled-"));
+    const disabledZentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-home-disabled-"));
+    const disabledStaticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-disabled-"));
+    const disabledAgentCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-agent-cwd-disabled-"));
     const disabledPort = await getAvailablePort();
     const disabledRecorder: LaunchRecorder = { recordedLaunches: [] };
-    const disabledDaemonConfig: ZenticDaemonConfig = {
+    const disabledDaemonConfig: ZentlinkDaemonConfig = {
       listen: `127.0.0.1:${disabledPort}`,
-      zenticHome: disabledZenticHome,
+      zentlinkHome: disabledZentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
@@ -429,9 +429,9 @@ describe("agent MCP end-to-end (offline)", () => {
       staticDir: disabledStaticDir,
       mcpDebug: false,
       agentClients: createMcpRecordingAgentClients(disabledRecorder),
-      agentStoragePath: path.join(disabledZenticHome, "agents"),
+      agentStoragePath: path.join(disabledZentlinkHome, "agents"),
     };
-    const disabledDaemon = await createZenticDaemon(
+    const disabledDaemon = await createZentlinkDaemon(
       disabledDaemonConfig,
       pino({ level: "silent" }),
     );
@@ -457,13 +457,13 @@ describe("agent MCP end-to-end (offline)", () => {
       expect(agentId).toBeTruthy();
 
       expect(recorder.recordedLaunches.at(-1)?.mcpServers).toMatchObject({
-        zentic: {
+        zentlink: {
           type: "http",
           url: `http://127.0.0.1:${port}/mcp/agents?callerAgentId=${agentId!}`,
         },
       });
       const injectedAgent = daemon.agentManager.getAgent(agentId!);
-      expect(injectedAgent?.config.mcpServers?.zentic).toBeUndefined();
+      expect(injectedAgent?.config.mcpServers?.zentlink).toBeUndefined();
 
       const disabledResult = await disabledClient.callTool({
         name: "create_agent",
@@ -480,9 +480,9 @@ describe("agent MCP end-to-end (offline)", () => {
         typeof disabledPayload?.agentId === "string" ? disabledPayload.agentId : null;
       expect(disabledAgentId).toBeTruthy();
 
-      expect(disabledRecorder.recordedLaunches.at(-1)?.mcpServers?.zentic).toBeUndefined();
+      expect(disabledRecorder.recordedLaunches.at(-1)?.mcpServers?.zentlink).toBeUndefined();
       const disabledAgent = disabledDaemon.agentManager.getAgent(disabledAgentId!);
-      expect(disabledAgent?.config.mcpServers?.zentic).toBeUndefined();
+      expect(disabledAgent?.config.mcpServers?.zentlink).toBeUndefined();
     } finally {
       if (agentId) {
         await client.callTool({ name: "kill_agent", args: { agentId } });
@@ -492,37 +492,37 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await disabledClient.close();
       await disabledDaemon.stop();
-      await rm(disabledZenticHome, { recursive: true, force: true });
+      await rm(disabledZentlinkHome, { recursive: true, force: true });
       await rm(disabledStaticDir, { recursive: true, force: true });
       await rm(disabledAgentCwd, { recursive: true, force: true });
       await client.close();
       await daemon.stop();
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
       await rm(agentCwd, { recursive: true, force: true });
     }
   }, 30_000);
 
   test("create_agent injects a loopback MCP URL when the daemon listens on all interfaces", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-agent-cwd-"));
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-home-"));
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-agent-cwd-"));
     const port = await getAvailablePort();
     const recorder: LaunchRecorder = { recordedLaunches: [] };
 
-    const daemonConfig: ZenticDaemonConfig = {
+    const daemonConfig: ZentlinkDaemonConfig = {
       listen: `0.0.0.0:${port}`,
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createMcpRecordingAgentClients(recorder),
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
     };
 
-    const daemon = await createZenticDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createZentlinkDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
@@ -544,44 +544,44 @@ describe("agent MCP end-to-end (offline)", () => {
       expect(agentId).toBeTruthy();
 
       expect(recorder.recordedLaunches.at(-1)?.mcpServers).toMatchObject({
-        zentic: {
+        zentlink: {
           type: "http",
           url: `http://127.0.0.1:${port}/mcp/agents?callerAgentId=${agentId!}`,
         },
       });
       const injectedAgent = daemon.agentManager.getAgent(agentId!);
-      expect(injectedAgent?.config.mcpServers?.zentic).toBeUndefined();
+      expect(injectedAgent?.config.mcpServers?.zentlink).toBeUndefined();
     } finally {
       if (agentId) {
         await client.callTool({ name: "kill_agent", args: { agentId } });
       }
       await client.close();
       await daemon.stop();
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
       await rm(agentCwd, { recursive: true, force: true });
     }
   }, 30_000);
 
   test("create_agent with background initialPrompt reflects running state once the first turn starts", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-agent-cwd-"));
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-home-"));
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-agent-cwd-"));
     const port = await getAvailablePort();
 
-    const daemonConfig: ZenticDaemonConfig = {
+    const daemonConfig: ZentlinkDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
     };
 
-    const daemon = await createZenticDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createZentlinkDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
@@ -616,7 +616,7 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
       await rm(agentCwd, { recursive: true, force: true });
     }
@@ -741,14 +741,14 @@ describe("agent MCP end-to-end (offline)", () => {
       }
     }
 
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentic-agent-cwd-"));
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-home-"));
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "zentlink-agent-cwd-"));
     const port = await getAvailablePort();
 
-    const daemonConfig: ZenticDaemonConfig = {
+    const daemonConfig: ZentlinkDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
@@ -758,10 +758,10 @@ describe("agent MCP end-to-end (offline)", () => {
         ...createTestAgentClients(),
         codex: new StartTurnFailureClient(),
       },
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
     };
 
-    const daemon = await createZenticDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createZentlinkDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
@@ -784,31 +784,31 @@ describe("agent MCP end-to-end (offline)", () => {
     } finally {
       await client.close();
       await daemon.stop();
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
       await rm(agentCwd, { recursive: true, force: true });
     }
   }, 30_000);
 
   test("workspace creation owns async setup and terminal bootstrap before agent attachment", async () => {
-    const zenticHome = await mkdtemp(path.join(os.tmpdir(), "zentic-home-"));
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentic-static-"));
-    const repoRoot = await mkdtemp(path.join(os.tmpdir(), "zentic-worktree-repo-"));
+    const zentlinkHome = await mkdtemp(path.join(os.tmpdir(), "zentlink-home-"));
+    const staticDir = await mkdtemp(path.join(os.tmpdir(), "zentlink-static-"));
+    const repoRoot = await mkdtemp(path.join(os.tmpdir(), "zentlink-worktree-repo-"));
     const port = await getAvailablePort();
 
-    const daemonConfig: ZenticDaemonConfig = {
+    const daemonConfig: ZentlinkDaemonConfig = {
       listen: `127.0.0.1:${port}`,
-      zenticHome,
+      zentlinkHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
       staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(zenticHome, "agents"),
+      agentStoragePath: path.join(zentlinkHome, "agents"),
     };
 
-    const daemon = await createZenticDaemon(daemonConfig, pino({ level: "silent" }));
+    const daemon = await createZentlinkDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
     const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
@@ -824,9 +824,9 @@ describe("agent MCP end-to-end (offline)", () => {
       execSync("git -c commit.gpgsign=false commit -m 'initial'", { cwd: repoRoot, stdio: "pipe" });
 
       const setupCommand =
-        'while [ ! -f "$ZENTIC_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$ZENTIC_WORKTREE_PATH/setup-done.txt"';
+        'while [ ! -f "$ZENTLINK_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$ZENTLINK_WORKTREE_PATH/setup-done.txt"';
       await writeFile(
-        path.join(repoRoot, "zentic.json"),
+        path.join(repoRoot, "zentlink.json"),
         JSON.stringify({
           worktree: {
             setup: [setupCommand],
@@ -840,7 +840,7 @@ describe("agent MCP end-to-end (offline)", () => {
         }),
         "utf8",
       );
-      execSync("git add zentic.json", { cwd: repoRoot, stdio: "pipe" });
+      execSync("git add zentlink.json", { cwd: repoRoot, stdio: "pipe" });
       execSync("git -c commit.gpgsign=false commit -m 'add worktree config'", {
         cwd: repoRoot,
         stdio: "pipe",
@@ -896,7 +896,7 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await client.close();
       await daemon.stop();
-      await rm(zenticHome, { recursive: true, force: true });
+      await rm(zentlinkHome, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
       await rm(repoRoot, { recursive: true, force: true });
     }

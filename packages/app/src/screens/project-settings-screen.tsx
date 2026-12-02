@@ -1,4 +1,4 @@
-import { brandDocsUrl } from "@getzentic/protocol/brand-domains";
+import { brandDocsUrl } from "@getzentlink/protocol/brand-domains";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -9,11 +9,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, MoreVertical, Pencil, Plus } from "lucide-react-native";
 import { ProjectIconView } from "@/components/project-icon-view";
 import type {
-  ZenticConfigRaw,
-  ZenticConfigRevision,
+  ZentlinkConfigRaw,
+  ZentlinkConfigRevision,
   ProjectConfigRpcError,
-} from "@getzentic/protocol/messages";
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
+} from "@getzentlink/protocol/messages";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -252,8 +252,8 @@ function ProjectSettingsBody({
       selectedHost.projectName,
     ],
   );
-  const loadedConfig: ZenticConfigRaw | null = data?.ok ? (data.config ?? {}) : null;
-  const loadedRevision: ZenticConfigRevision | null = data?.ok ? data.revision : null;
+  const loadedConfig: ZentlinkConfigRaw | null = data?.ok ? (data.config ?? {}) : null;
+  const loadedRevision: ZentlinkConfigRevision | null = data?.ok ? data.revision : null;
   const hasUncommittedWorktreeSetupChanges =
     data?.ok === true && data.hasUncommittedWorktreeSetupChanges === true;
   const readError: ProjectConfigRpcError | null = data && !data.ok ? data.error : null;
@@ -322,8 +322,8 @@ function ProjectSettingsBody({
 
 interface RenderContentInput {
   readQuery: ReturnType<typeof useQuery<ReadProjectConfigData>>;
-  loadedConfig: ZenticConfigRaw | null;
-  loadedRevision: ZenticConfigRevision | null;
+  loadedConfig: ZentlinkConfigRaw | null;
+  loadedRevision: ZentlinkConfigRevision | null;
   hasUncommittedWorktreeSetupChanges: boolean;
   readError: ProjectConfigRpcError | null;
   selectedHost: ProjectHostEntry;
@@ -397,7 +397,7 @@ function renderContent({
   );
 }
 
-function revisionToKey(revision: ZenticConfigRevision | null): string {
+function revisionToKey(revision: ZentlinkConfigRevision | null): string {
   if (!revision) return "none";
   return `${revision.mtimeMs}-${revision.size}`;
 }
@@ -467,8 +467,8 @@ function errorToDetail(error: unknown): string | null {
 }
 
 interface ProjectConfigFormProps {
-  baseConfig: ZenticConfigRaw;
-  revision: ZenticConfigRevision | null;
+  baseConfig: ZentlinkConfigRaw;
+  revision: ZentlinkConfigRevision | null;
   hasUncommittedWorktreeSetupChanges: boolean;
   repoRoot: string;
   queryKey: readonly [string, string, string];
@@ -495,8 +495,8 @@ function ProjectConfigForm({
 
   const saveMutation = useMutation({
     mutationFn: async (input: {
-      config: ZenticConfigRaw;
-      expectedRevision: ZenticConfigRevision | null;
+      config: ZentlinkConfigRaw;
+      expectedRevision: ZentlinkConfigRevision | null;
     }) => {
       return client.writeProjectConfig({
         repoRoot,

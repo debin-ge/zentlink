@@ -3,9 +3,9 @@ import { describe, expect, test } from "vitest";
 import { z } from "zod";
 
 import type {
-  ZenticToolCatalog,
-  ZenticToolDefinition,
-  ZenticToolResult,
+  ZentlinkToolCatalog,
+  ZentlinkToolDefinition,
+  ZentlinkToolResult,
 } from "../../tools/types.js";
 import {
   handleOmpHostToolRuntimeEvent,
@@ -15,7 +15,7 @@ import {
 import type { OmpRpcHostToolResult } from "./rpc-types.js";
 import { FakeOmp } from "./test-utils/fake-omp.js";
 
-function createCatalog(tools: ZenticToolDefinition[]): ZenticToolCatalog {
+function createCatalog(tools: ZentlinkToolDefinition[]): ZentlinkToolCatalog {
   const toolMap = new Map(tools.map((tool) => [tool.name, tool]));
   return {
     tools: toolMap,
@@ -30,7 +30,7 @@ function createCatalog(tools: ZenticToolDefinition[]): ZenticToolCatalog {
 
 class OmpHostToolHarness {
   private readonly logger = pino({ level: "silent" });
-  private resolveControlledResult: ((result: ZenticToolResult) => void) | null = null;
+  private resolveControlledResult: ((result: ZentlinkToolResult) => void) | null = null;
   private controlledSignal: AbortSignal | null = null;
   private resolveControlledStart: (() => void) | null = null;
   private readonly controlledStart = new Promise<void>((resolve) => {
@@ -39,13 +39,13 @@ class OmpHostToolHarness {
   private readonly router: OmpHostToolRouter;
 
   private constructor(
-    private readonly catalog: ZenticToolCatalog,
+    private readonly catalog: ZentlinkToolCatalog,
     private readonly runtimeSession: Awaited<ReturnType<FakeOmp["startSession"]>>,
   ) {
     this.router = new OmpHostToolRouter({ runtimeSession, catalog, logger: this.logger });
   }
 
-  static async withTools(tools: ZenticToolDefinition[]): Promise<OmpHostToolHarness> {
+  static async withTools(tools: ZentlinkToolDefinition[]): Promise<OmpHostToolHarness> {
     const omp = new FakeOmp();
     const runtimeSession = await omp.startSession({ cwd: "/workspace/project" });
     return new OmpHostToolHarness(createCatalog(tools), runtimeSession);
@@ -53,13 +53,13 @@ class OmpHostToolHarness {
 
   static async cancellable(): Promise<OmpHostToolHarness> {
     let harness: OmpHostToolHarness;
-    const tool: ZenticToolDefinition = {
+    const tool: ZentlinkToolDefinition = {
       name: "wait_for_agent",
-      description: "Wait for a Zentic agent.",
+      description: "Wait for a Zentlink agent.",
       handler: async (_input, context) => {
         harness.controlledSignal = context.signal ?? null;
         harness.resolveControlledStart?.();
-        return await new Promise<ZenticToolResult>((resolve) => {
+        return await new Promise<ZentlinkToolResult>((resolve) => {
           harness.resolveControlledResult = resolve;
         });
       },
@@ -112,7 +112,7 @@ class OmpHostToolHarness {
     );
   }
 
-  completeControlledCall(result: ZenticToolResult): void {
+  completeControlledCall(result: ZentlinkToolResult): void {
     if (!this.resolveControlledResult) throw new Error("Controlled host tool has not started");
     this.resolveControlledResult(result);
   }
@@ -139,12 +139,12 @@ class OmpHostToolHarness {
 }
 
 describe("OMP host tools", () => {
-  test("marks every caller-scoped Zentic tool essential for direct invocation", () => {
+  test("marks every caller-scoped Zentlink tool essential for direct invocation", () => {
     const catalog = createCatalog([
       {
         name: "create_agent",
         title: "Create agent",
-        description: "Create a Zentic agent.",
+        description: "Create a Zentlink agent.",
         inputSchema: { initialPrompt: z.string().describe("Prompt for the new agent.") },
         handler: async () => ({ content: [] }),
       },
@@ -159,7 +159,7 @@ describe("OMP host tools", () => {
       {
         name: "create_agent",
         label: "Create agent",
-        description: "Create a Zentic agent.",
+        description: "Create a Zentlink agent.",
         loadMode: "essential",
         parameters: expect.objectContaining({ type: "object", required: ["initialPrompt"] }),
       },
@@ -176,7 +176,7 @@ describe("OMP host tools", () => {
     const omp = await OmpHostToolHarness.withTools([
       {
         name: "create_agent",
-        description: "Create a Zentic agent.",
+        description: "Create a Zentlink agent.",
         handler: async (input, context) => {
           context.sendUpdate?.({ content: [{ type: "text", text: "creating" }] });
           return { content: [], structuredContent: { input, agentId: "child-1" } };

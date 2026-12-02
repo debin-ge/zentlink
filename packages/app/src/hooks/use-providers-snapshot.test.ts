@@ -1,12 +1,12 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { DaemonClient } from "@getzentic/client/internal/daemon-client";
-import type { ProviderSnapshotEntry } from "@getzentic/protocol/agent-types";
+import type { DaemonClient } from "@getzentlink/client/internal/daemon-client";
+import type { ProviderSnapshotEntry } from "@getzentlink/protocol/agent-types";
 import {
   compactProviderSnapshot,
   expandProviderSnapshot,
-} from "@getzentic/protocol/provider-snapshot-codec";
+} from "@getzentlink/protocol/provider-snapshot-codec";
 import type { CachedProviderSnapshot, ProviderSnapshotCache } from "@/data/provider-snapshot-cache";
 import { draftAgentCommandsQueryKey, sessionAgentCommandsQueryKey } from "@/agent-commands/cache";
 import { providerSnapshotIcons } from "@/data/provider-icons";

@@ -1,4 +1,7 @@
-import { parseAgentDeepLink, type AgentDeepLinkTarget } from "@getzentic/protocol/agent-deep-link";
+import {
+  parseAgentDeepLink,
+  type AgentDeepLinkTarget,
+} from "@getzentlink/protocol/agent-deep-link";
 
 export function parseAgentDeepLinkFromArgv(argv: string[]): AgentDeepLinkTarget | null {
   for (const arg of argv) {

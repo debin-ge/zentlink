@@ -1,4 +1,4 @@
-import type { AgentPermissionRequest, AgentTimelineItem } from "@getzentic/protocol/agent-types";
+import type { AgentPermissionRequest, AgentTimelineItem } from "@getzentlink/protocol/agent-types";
 
 export function latestOutputText(timeline: readonly AgentTimelineItem[]): string {
   let output = "";

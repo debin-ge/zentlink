@@ -1,15 +1,15 @@
-import { BRAND_ROOT_DOMAIN, BRAND_WEBSITE_URL } from "@getzentic/protocol/brand-domains";
+import { BRAND_ROOT_DOMAIN, BRAND_WEBSITE_URL } from "@getzentlink/protocol/brand-domains";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { PluginIdSchema } from "@getzentic/protocol/messages";
+import { PluginIdSchema } from "@getzentlink/protocol/messages";
 import { resolveCliVersion } from "../../version.js";
 
 const OVERVIEW = `<!--
 OVERVIEW.md is required to list your plugin in the registry. Keep it beside
-zentic-plugin.json in your repository at the pinned commit and in your npm package.
+zentlink-plugin.json in your repository at the pinned commit and in your npm package.
 Replace this comment with useful facts before publishing.
 
-This overview is for people choosing a plugin in Zentic, on the plugin page under
+This overview is for people choosing a plugin in Zentlink, on the plugin page under
 its install command. README assumes a GitHub audience and includes technical
 details, installation instructions, and badges. Long, AI-generated READMEs leave
 people reading past that material to understand what the plugin does.
@@ -52,8 +52,8 @@ const TSCONFIG = {
   include: ["**/*.ts", "**/*.tsx"],
 };
 
-const CLIENT_ENTRY = `import type { PluginClientContext, PluginSidebarItemProps } from "@getzentic/plugin/client";
-import { SidebarRow } from "@getzentic/plugin/client/ui";
+const CLIENT_ENTRY = `import type { PluginClientContext, PluginSidebarItemProps } from "@getzentlink/plugin/client";
+import { SidebarRow } from "@getzentlink/plugin/client/ui";
 import { GreetingScreen } from "./client/greeting";
 
 function GreetingItem({ currentScreen, openScreen }: PluginSidebarItemProps) {
@@ -73,7 +73,7 @@ export default function contribute(client: PluginClientContext) {
 }
 `;
 
-const SERVER_ENTRY = `import type { PluginServerContext } from "@getzentic/plugin/server";
+const SERVER_ENTRY = `import type { PluginServerContext } from "@getzentlink/plugin/server";
 import { createGreeting } from "./server/greeting";
 import { greetingRpc } from "./shared/greeting";
 
@@ -83,7 +83,7 @@ export default function contribute(server: PluginServerContext) {
 }
 `;
 
-const SHARED_GREETING = `import { defineRpc } from "@getzentic/plugin";
+const SHARED_GREETING = `import { defineRpc } from "@getzentlink/plugin";
 import { z } from "zod";
 
 export const greetingRpc = defineRpc({
@@ -93,7 +93,7 @@ export const greetingRpc = defineRpc({
 });
 `;
 
-const SERVER_GREETING = `import type { RpcInput } from "@getzentic/plugin";
+const SERVER_GREETING = `import type { RpcInput } from "@getzentlink/plugin";
 import { greetingRpc } from "../shared/greeting";
 
 export function createGreeting({ name }: RpcInput<typeof greetingRpc>) {
@@ -101,8 +101,8 @@ export function createGreeting({ name }: RpcInput<typeof greetingRpc>) {
 }
 `;
 
-const CLIENT_GREETING = `import type { PluginScreenProps } from "@getzentic/plugin/client";
-import { useRpc } from "@getzentic/plugin/client";
+const CLIENT_GREETING = `import type { PluginScreenProps } from "@getzentlink/plugin/client";
+import { useRpc } from "@getzentlink/plugin/client";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -132,13 +132,13 @@ export function GreetingScreen({ theme, layout }: PluginScreenProps) {
         accessibilityRole="button"
         accessibilityLabel="Create greeting"
         style={styles.button}
-        onPress={() => greeting.mutate({ name: "Zentic" })}
+        onPress={() => greeting.mutate({ name: "Zentlink" })}
       >
         <Text style={styles.buttonText}>Create greeting</Text>
       </Pressable>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel="Open the Zentic website"
+        accessibilityLabel="Open the Zentlink website"
         style={styles.button}
         onPress={() => openExternal("${BRAND_WEBSITE_URL}")}
       >
@@ -186,7 +186,7 @@ export async function scaffoldPluginDirectory(
     private: true,
     version: "0.0.0",
     files: [
-      "zentic-plugin.json",
+      "zentlink-plugin.json",
       "OVERVIEW.md",
       "OVERVIEW.*.md",
       "index.client.ts",
@@ -199,7 +199,7 @@ export async function scaffoldPluginDirectory(
     ],
     scripts: { typecheck: "tsc --noEmit" },
     devDependencies: {
-      "@getzentic/plugin": version,
+      "@getzentlink/plugin": version,
       "@tanstack/react-query": "^5.90.11",
       "@types/react": "~19.2.0",
       react: "19.1.0",
@@ -210,14 +210,14 @@ export async function scaffoldPluginDirectory(
   };
   const files = new Map<string, string>([
     [
-      "zentic-plugin.json",
+      "zentlink-plugin.json",
       `${JSON.stringify(
         {
           id,
           $comment:
             'Add "name": "My plugin" to set a display name. Add "icon": "assets/icon.png" for a PNG inside the package. Add image or video paths (relative to this manifest) or HTTPS URLs to media. Include local assets in package.json files.',
           media: [],
-          requirements: { zentic: `>=${version}` },
+          requirements: { zentlink: `>=${version}` },
         },
         null,
         2,

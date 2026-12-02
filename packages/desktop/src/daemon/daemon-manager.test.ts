@@ -13,7 +13,7 @@ import {
 } from "./daemon-manager";
 
 const mocks = vi.hoisted(() => ({
-  zenticHome: "",
+  zentlinkHome: "",
   settings: {
     releaseChannel: "stable",
     daemon: {
@@ -37,7 +37,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("electron", () => ({
   app: {
-    getPath: vi.fn(() => mocks.zenticHome),
+    getPath: vi.fn(() => mocks.zentlinkHome),
     getVersion: vi.fn(() => "1.2.3"),
     isPackaged: true,
   },
@@ -57,9 +57,9 @@ vi.mock("electron-log/main", () => ({
   },
 }));
 
-vi.mock("@getzentic/server/daemon-control", async (importOriginal) => ({
+vi.mock("@getzentlink/server/daemon-control", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  resolveZenticHome: () => mocks.zenticHome,
+  resolveZentlinkHome: () => mocks.zentlinkHome,
   spawnProcess: mocks.spawnProcess,
 }));
 
@@ -74,7 +74,7 @@ vi.mock("../settings/desktop-settings-electron.js", () => ({
 vi.mock("./runtime-paths.js", () => ({
   createNodeEntrypointInvocation: mocks.createNodeEntrypointInvocation,
   resolveDaemonRunnerEntrypoint: vi.fn(() => ({
-    entryPath: path.join(mocks.zenticHome, "daemon.js"),
+    entryPath: path.join(mocks.zentlinkHome, "daemon.js"),
     execArgv: [],
   })),
 }));
@@ -89,8 +89,8 @@ describe("daemon-manager commands", () => {
   let fixtureRoot: string;
 
   beforeEach(() => {
-    fixtureRoot = mkdtempSync(path.join(tmpdir(), "zentic daemon manager "));
-    mocks.zenticHome = path.join(fixtureRoot, "home");
+    fixtureRoot = mkdtempSync(path.join(tmpdir(), "zentlink daemon manager "));
+    mocks.zentlinkHome = path.join(fixtureRoot, "home");
     mocks.appLogPath = path.join(fixtureRoot, "main.log");
     mocks.settings = DEFAULT_DESKTOP_SETTINGS;
     mocks.runExternalCliJsonCommand.mockReset();
@@ -133,10 +133,10 @@ describe("daemon-manager commands", () => {
   });
 
   it("reports a stopped daemon without launching the CLI when no local daemon runs", async () => {
-    mkdirSync(mocks.zenticHome);
-    writeFileSync(path.join(mocks.zenticHome, "server-id"), "srv_existing\n");
+    mkdirSync(mocks.zentlinkHome);
+    writeFileSync(path.join(mocks.zentlinkHome, "server-id"), "srv_existing\n");
     mocks.runExternalCliJsonCommand.mockResolvedValue({
-      home: mocks.zenticHome,
+      home: mocks.zentlinkHome,
       pid: null,
       startedAt: null,
       listen: null,
@@ -153,8 +153,8 @@ describe("daemon-manager commands", () => {
   });
 
   it("reports an errored daemon when the local daemon state cannot be read", async () => {
-    mkdirSync(mocks.zenticHome);
-    writeFileSync(path.join(mocks.zenticHome, "zentic.pid"), "garbage");
+    mkdirSync(mocks.zentlinkHome);
+    writeFileSync(path.join(mocks.zentlinkHome, "zentlink.pid"), "garbage");
 
     const status = await createDaemonCommandHandlers().desktop_daemon_status();
 
@@ -163,9 +163,9 @@ describe("daemon-manager commands", () => {
   });
 
   it("returns a local credential only for its live managed daemon listen", async () => {
-    mkdirSync(mocks.zenticHome);
+    mkdirSync(mocks.zentlinkHome);
     const token = "a".repeat(43);
-    writeFileSync(path.join(mocks.zenticHome, "local-credential"), `${token}\n`, { mode: 0o600 });
+    writeFileSync(path.join(mocks.zentlinkHome, "local-credential"), `${token}\n`, { mode: 0o600 });
     const lock = {
       pid: process.pid,
       startedAt: new Date().toISOString(),
@@ -174,7 +174,7 @@ describe("daemon-manager commands", () => {
       listen: "127.0.0.1:6799",
       desktopManaged: true,
     };
-    const lockPath = path.join(mocks.zenticHome, "zentic.pid");
+    const lockPath = path.join(mocks.zentlinkHome, "zentlink.pid");
     writeFileSync(lockPath, JSON.stringify(lock));
     const handler = createDaemonCommandHandlers().desktop_local_credential;
     expect(await handler({ listen: "localhost:6799" })).toBe(token);
@@ -230,7 +230,7 @@ describe("desktop stops and terminals", () => {
       stops,
       logged,
       input: {
-        home: "/tmp/zentic-home",
+        home: "/tmp/zentlink-home",
         instance,
         stopInstance,
         runCliJson,

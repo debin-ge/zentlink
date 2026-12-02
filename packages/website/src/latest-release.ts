@@ -25,15 +25,15 @@ export interface ReleaseChannels {
 }
 
 const LINUX_APPIMAGE_ASSET_PATTERN =
-  /^Zentic-(?:\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)-)?x86_64\.AppImage$/;
+  /^Zentlink-(?:\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)-)?x86_64\.AppImage$/;
 
 const REQUIRED_ASSET_PATTERNS = [
-  /Zentic-.*-arm64\.dmg$/,
+  /Zentlink-.*-arm64\.dmg$/,
   LINUX_APPIMAGE_ASSET_PATTERN,
-  /Zentic-Setup-.*\.exe$/,
+  /Zentlink-Setup-.*\.exe$/,
 ];
 
-const GITHUB_RELEASES_URL = "https://api.github.com/repos/debin-ge/zentic/releases?per_page=10";
+const GITHUB_RELEASES_URL = "https://api.github.com/repos/debin-ge/zentlink/releases?per_page=10";
 const RELEASE_CACHE_KEY = "github-release:v2";
 const ANDROID_RELEASE_CACHE_KEY = "github-android-release:v1";
 
@@ -44,11 +44,11 @@ function hasRequiredAssets(release: GitHubRelease): boolean {
 }
 
 function pickWindowsAssets(assets: GitHubAsset[]) {
-  const x64Suffixed = assets.find((asset) => /Zentic-Setup-.*-x64\.exe$/.test(asset.name));
-  const arm64 = assets.find((asset) => /Zentic-Setup-.*-arm64\.exe$/.test(asset.name));
+  const x64Suffixed = assets.find((asset) => /Zentlink-Setup-.*-x64\.exe$/.test(asset.name));
+  const arm64 = assets.find((asset) => /Zentlink-Setup-.*-arm64\.exe$/.test(asset.name));
   const legacy = assets.find(
     (asset) =>
-      /Zentic-Setup-.*\.exe$/.test(asset.name) &&
+      /Zentlink-Setup-.*\.exe$/.test(asset.name) &&
       !asset.name.endsWith("-x64.exe") &&
       !asset.name.endsWith("-arm64.exe"),
   );
@@ -70,7 +70,7 @@ async function fetchGitHubReleases(): Promise<GitHubRelease[]> {
   const response = await fetch(GITHUB_RELEASES_URL, {
     headers: {
       Accept: "application/vnd.github+json",
-      "User-Agent": "zentic-website",
+      "User-Agent": "zentlink-website",
     },
     cf: {
       cacheEverything: true,
@@ -143,7 +143,7 @@ export function getLatestAndroidVersionFromReleases(releases: GitHubRelease[]): 
     const version = versionFromTag(candidate.tag_name);
     if (!/^\d+\.\d+\.\d+$/.test(version)) return false;
     return candidate.assets.some(
-      (asset) => asset.name === `zentic-${candidate.tag_name}-android.apk`,
+      (asset) => asset.name === `zentlink-${candidate.tag_name}-android.apk`,
     );
   });
   if (!release) throw new Error("no stable GitHub release with an Android APK found");
@@ -165,18 +165,18 @@ function isReleaseInfo(value: unknown): value is ReleaseInfo {
     typeof record.version === "string" &&
     /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(record.version) &&
     typeof record.linuxAppImageAsset === "string" &&
-    (record.linuxAppImageAsset === "Zentic-x86_64.AppImage" ||
-      new RegExp(`^Zentic-${record.version.replaceAll(".", "\\.")}-x86_64\\.AppImage$`).test(
+    (record.linuxAppImageAsset === "Zentlink-x86_64.AppImage" ||
+      new RegExp(`^Zentlink-${record.version.replaceAll(".", "\\.")}-x86_64\\.AppImage$`).test(
         record.linuxAppImageAsset,
       )) &&
     (typeof record.windowsX64Asset === "string" || record.windowsX64Asset === null) &&
     (typeof record.windowsArm64Asset === "string" || record.windowsArm64Asset === null) &&
     (record.windowsX64Asset === null ||
-      new RegExp(`^Zentic-Setup-${record.version.replaceAll(".", "\\.")}(?:-x64)?\\.exe$`).test(
+      new RegExp(`^Zentlink-Setup-${record.version.replaceAll(".", "\\.")}(?:-x64)?\\.exe$`).test(
         record.windowsX64Asset,
       )) &&
     (record.windowsArm64Asset === null ||
-      new RegExp(`^Zentic-Setup-${record.version.replaceAll(".", "\\.")}-arm64\\.exe$`).test(
+      new RegExp(`^Zentlink-Setup-${record.version.replaceAll(".", "\\.")}-arm64\\.exe$`).test(
         record.windowsArm64Asset,
       ))
   );

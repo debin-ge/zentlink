@@ -79,11 +79,11 @@ export function ensureNotificationCenterRegistration(): void {
 }
 
 export function registerNotificationHandlers(): void {
-  ipcMain.handle("zentic:notification:isSupported", () => {
+  ipcMain.handle("zentlink:notification:isSupported", () => {
     return Notification.isSupported();
   });
 
-  ipcMain.handle("zentic:notification:send", async (event, rawInput?: NotificationInput) => {
+  ipcMain.handle("zentlink:notification:send", async (event, rawInput?: NotificationInput) => {
     if (!Notification.isSupported()) {
       return false;
     }
@@ -110,7 +110,7 @@ export function registerNotificationHandlers(): void {
       const win = focusSenderWindow(event.sender);
       if (win && data && Object.keys(data).length > 0) {
         const payload: NotificationClickPayload = { data };
-        win.webContents.send("zentic:event:notification-click", payload);
+        win.webContents.send("zentlink:event:notification-click", payload);
       }
       activeNotifications.delete(notification);
     });

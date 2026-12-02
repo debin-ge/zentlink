@@ -1,4 +1,4 @@
-import type { AgentSessionConfig } from "@getzentic/protocol/agent-types";
+import type { AgentSessionConfig } from "@getzentlink/protocol/agent-types";
 
 export function buildWorkspaceDraftAgentConfig(input: {
   provider: AgentSessionConfig["provider"];

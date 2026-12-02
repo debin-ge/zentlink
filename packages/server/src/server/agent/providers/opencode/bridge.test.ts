@@ -9,18 +9,18 @@ import Ajv from "ajv";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import type { ZenticToolCatalog } from "../../tools/types.js";
-import { ZenticToolInputError } from "../../tools/types.js";
+import type { ZentlinkToolCatalog } from "../../tools/types.js";
+import { ZentlinkToolInputError } from "../../tools/types.js";
 import { AgentManager } from "../../agent-manager.js";
 import { AgentStorage } from "../../agent-storage.js";
 import { ProviderSnapshotManager } from "../../provider-snapshot-manager.js";
 import { createTestAgentClients } from "../../../test-utils/fake-agent-client.js";
 import { createTestAgentMessages } from "../../../test-utils/agent-messages.js";
 import {
-  createZenticAgentToolManifest,
-  createZenticToolCatalog,
-} from "../../tools/zentic-tools.js";
-import { serializeZenticToolInputParameters } from "../../tools/zentic-tool-serialization.js";
+  createZentlinkAgentToolManifest,
+  createZentlinkToolCatalog,
+} from "../../tools/zentlink-tools.js";
+import { serializeZentlinkToolInputParameters } from "../../tools/zentlink-tool-serialization.js";
 import {
   OpenCodeBridge,
   decorateOpenCodeV2Env,
@@ -38,7 +38,7 @@ afterEach(async () => {
   );
 });
 
-function createCatalog(): ZenticToolCatalog {
+function createCatalog(): ZentlinkToolCatalog {
   const tool = {
     name: "echo_context",
     title: "Echo context",
@@ -50,7 +50,7 @@ function createCatalog(): ZenticToolCatalog {
         .strict()
         .safeParse(input);
       if (!parsed.success)
-        throw new ZenticToolInputError(parsed.error.message, parsed.error.issues);
+        throw new ZentlinkToolInputError(parsed.error.message, parsed.error.issues);
       return { content: [{ type: "text", text: parsed.data.value }] };
     },
   };
@@ -82,9 +82,9 @@ function readPluginOptions(env: Record<string, string>): {
 
 describe("OpenCodeBridge", () => {
   test("discovers only the requested session's catalog and retains global discovery", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-opencode-discovery-"));
-    temporaryDirectories.push(zenticHome);
-    const bridge = new OpenCodeBridge({ zenticHome, logger: createTestLogger() });
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-discovery-"));
+    temporaryDirectories.push(zentlinkHome);
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger: createTestLogger() });
     const catalog = createCatalog();
     bridge.setManifestCatalog(catalog);
     await bridge.start();
@@ -106,7 +106,7 @@ describe("OpenCodeBridge", () => {
               name: "echo_context",
               title: "Echo context",
               description: "Returns the supplied value.",
-              inputSchema: serializeZenticToolInputParameters(catalog.getTool("echo_context")!),
+              inputSchema: serializeZentlinkToolInputParameters(catalog.getTool("echo_context")!),
             },
           ],
         },
@@ -116,7 +116,7 @@ describe("OpenCodeBridge", () => {
       expect(await discover("?sessionID=disabled")).toEqual({ status: 200, body: { tools: [] } });
       const missing = {
         status: 404,
-        body: { error: "OpenCode session is not bound to a Zentic agent" },
+        body: { error: "OpenCode session is not bound to a Zentlink agent" },
       };
       expect(await discover("?sessionID=unknown")).toEqual(missing);
       expect(await discover("?sessionID=")).toEqual(missing);
@@ -128,9 +128,9 @@ describe("OpenCodeBridge", () => {
   });
 
   test("registers and executes session-only tools without exposing them to other sessions", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-opencode-session-tools-"));
-    temporaryDirectories.push(zenticHome);
-    const bridge = new OpenCodeBridge({ zenticHome, logger: createTestLogger() });
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-session-tools-"));
+    temporaryDirectories.push(zentlinkHome);
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger: createTestLogger() });
     const builtin = createCatalog();
     const pluginTool = {
       name: "plugin_action",
@@ -139,7 +139,7 @@ describe("OpenCodeBridge", () => {
     };
     const tools = new Map([...builtin.tools, [pluginTool.name, pluginTool] as const]);
     const calls: unknown[] = [];
-    const author: ZenticToolCatalog = {
+    const author: ZentlinkToolCatalog = {
       tools,
       getTool: (name) => tools.get(name),
       executeTool: async (name, input, context) => {
@@ -184,16 +184,16 @@ describe("OpenCodeBridge", () => {
       );
       try {
         expect([...registered.keys()]).toEqual([
-          "zentic_structured_output",
-          "zentic_echo_context",
-          `zentic_${pluginTool.name}`,
+          "zentlink_structured_output",
+          "zentlink_echo_context",
+          `zentlink_${pluginTool.name}`,
         ]);
-        const submit = registered.get(`zentic_${pluginTool.name}`)!;
-        expect(submit.input).toEqual(serializeZenticToolInputParameters(pluginTool));
+        const submit = registered.get(`zentlink_${pluginTool.name}`)!;
+        expect(submit.input).toEqual(serializeZentlinkToolInputParameters(pluginTool));
         const visibleTools = [
-          ["author/one", ["zentic_echo_context", `zentic_${pluginTool.name}`, "native"]],
-          ["child", ["zentic_echo_context", `zentic_${pluginTool.name}`, "native"]],
-          ["other", ["zentic_echo_context", "native"]],
+          ["author/one", ["zentlink_echo_context", `zentlink_${pluginTool.name}`, "native"]],
+          ["child", ["zentlink_echo_context", `zentlink_${pluginTool.name}`, "native"]],
+          ["other", ["zentlink_echo_context", "native"]],
           ["disabled", ["native"]],
           ["unrelated", ["native"]],
         ] as const;
@@ -212,16 +212,16 @@ describe("OpenCodeBridge", () => {
           submit.execute({ value: "child revision" }, { sessionID: "child" }),
         ).resolves.toMatchObject({ content: [{ type: "text", text: "Plugin action complete" }] });
         await expect(submit.execute({}, { sessionID: "other" })).rejects.toThrow(
-          "Zentic tool not found",
+          "Zentlink tool not found",
         );
         await expect(submit.execute({}, { sessionID: "disabled" })).rejects.toThrow(
-          "Zentic tools are disabled",
+          "Zentlink tools are disabled",
         );
         await expect(submit.execute({}, { sessionID: "unrelated" })).rejects.toThrow("not bound");
         expect(calls).toEqual([{ value: "revision" }, { value: "child revision" }]);
         await expect(
           registered
-            .get("zentic_echo_context")!
+            .get("zentlink_echo_context")!
             .execute({ value: "builtin" }, { sessionID: "other" }),
         ).resolves.toMatchObject({ content: [{ type: "text", text: "builtin" }] });
       } finally {
@@ -233,11 +233,11 @@ describe("OpenCodeBridge", () => {
   });
 
   test("advertises agent-scoped schemas that execute through both bridge plugins", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-opencode-manifest-"));
-    temporaryDirectories.push(zenticHome);
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-manifest-"));
+    temporaryDirectories.push(zentlinkHome);
     const logger = createTestLogger();
     const clients = createTestAgentClients();
-    const agentStorage = new AgentStorage(path.join(zenticHome, "agents"), logger);
+    const agentStorage = new AgentStorage(path.join(zentlinkHome, "agents"), logger);
     const agentManager = new AgentManager({ clients, registry: agentStorage, logger });
     const providerSnapshotManager = new ProviderSnapshotManager({ logger, extraClients: clients });
     const agentMessages = createTestAgentMessages({ agentManager, agentStorage, logger });
@@ -248,16 +248,16 @@ describe("OpenCodeBridge", () => {
       logger,
       agentMessages: () => agentMessages,
     };
-    const bridge = new OpenCodeBridge({ zenticHome, logger });
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger });
     await bridge.start();
-    bridge.setManifestCatalog(createZenticAgentToolManifest(dependencies));
+    bridge.setManifestCatalog(createZentlinkAgentToolManifest(dependencies));
     try {
       const parent = await agentManager.createAgent(
-        { provider: "codex", cwd: zenticHome },
+        { provider: "codex", cwd: zentlinkHome },
         undefined,
         { workspaceId: "manifest-workspace" },
       );
-      const catalog = createZenticToolCatalog({ ...dependencies, callerAgentId: parent.id });
+      const catalog = createZentlinkToolCatalog({ ...dependencies, callerAgentId: parent.id });
       bridge.bindSession({ sessionId: "bound", env: {}, tools: catalog });
       const plugin = readPluginOptions(bridge.decorateServerEnv({}));
       const response = await fetch(`${plugin.baseUrl}/_internal/opencode/tools`, {
@@ -278,9 +278,9 @@ describe("OpenCodeBridge", () => {
       const definitions = new Map(manifest.tools.map((tool) => [tool.name, tool]));
       const createDefinition = definitions.get("create_agent")!;
       const sendDefinition = definitions.get("send_agent_prompt")!;
-      const topLevelCatalog = createZenticToolCatalog(dependencies);
+      const topLevelCatalog = createZentlinkToolCatalog(dependencies);
       for (const name of ["create_agent", "send_agent_prompt"]) {
-        expect(serializeZenticToolInputParameters(topLevelCatalog.getTool(name)!)).toMatchObject({
+        expect(serializeZentlinkToolInputParameters(topLevelCatalog.getTool(name)!)).toMatchObject({
           properties: { notifyOnFinish: { default: false } },
         });
       }
@@ -317,7 +317,7 @@ describe("OpenCodeBridge", () => {
       );
       try {
         const created = await tools
-          .get("zentic_create_agent")!
+          .get("zentlink_create_agent")!
           .execute(createInput, { sessionID: "bound" });
         const children = agentManager.listAgents().filter((agent) => agent.id !== parent.id);
         expect(children).toHaveLength(1);
@@ -329,9 +329,9 @@ describe("OpenCodeBridge", () => {
         expect([...definitions.keys()]).toEqual([...catalog.tools.keys()]);
         for (const definition of manifest.tools) {
           const accepted = catalog.getTool(definition.name)!;
-          expect(definition.inputSchema).toEqual(serializeZenticToolInputParameters(accepted));
+          expect(definition.inputSchema).toEqual(serializeZentlinkToolInputParameters(accepted));
           expect(definition.description).toBe(accepted.description);
-          expect(tools.get(`zentic_${definition.name}`)!.input).toEqual(definition.inputSchema);
+          expect(tools.get(`zentlink_${definition.name}`)!.input).toEqual(definition.inputSchema);
         }
         expect(createDefinition.inputSchema).toMatchObject({
           properties: { notifyOnFinish: { default: true } },
@@ -351,7 +351,7 @@ describe("OpenCodeBridge", () => {
 
         const v1Module = await import(plugin.pluginUrl);
         const hooks = await v1Module.default({}, plugin);
-        expect(Object.keys(hooks.tool.zentic_create_agent.args)).toEqual(
+        expect(Object.keys(hooks.tool.zentlink_create_agent.args)).toEqual(
           Object.keys(
             z.record(z.string(), z.unknown()).parse(createDefinition.inputSchema.properties),
           ),
@@ -359,7 +359,7 @@ describe("OpenCodeBridge", () => {
         const sendInput = { agentId: child.id, prompt: "Hello again", notifyOnFinish: false };
         expect(ajv.compile(sendDefinition.inputSchema)(sendInput)).toBe(true);
         await expect(
-          hooks.tool.zentic_send_agent_prompt.execute(sendInput, {
+          hooks.tool.zentlink_send_agent_prompt.execute(sendInput, {
             sessionID: "bound",
             ask: async () => undefined,
           }),
@@ -380,7 +380,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("loads packaged bundle bytes without invoking source compilation", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zentic-opencode-artifact-"));
+    const root = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-artifact-"));
     temporaryDirectories.push(root);
     const moduleUrl = pathToFileURL(path.join(root, "bridge.js")).href;
     const bundle = Buffer.from("export default async () => ({})");
@@ -415,8 +415,8 @@ describe("OpenCodeBridge", () => {
   });
 
   test("serves authenticated session context and caller-scoped tools", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-opencode-bridge-"));
-    temporaryDirectories.push(zenticHome);
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-bridge-"));
+    temporaryDirectories.push(zentlinkHome);
     const catalog = createCatalog();
     const executedInputs: unknown[] = [];
     const executeTool = catalog.executeTool;
@@ -424,14 +424,14 @@ describe("OpenCodeBridge", () => {
       executedInputs.push(input);
       return await executeTool(name, input, context);
     };
-    const bridge = new OpenCodeBridge({ zenticHome, logger: createTestLogger() });
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger: createTestLogger() });
     await bridge.start();
     bridge.setManifestCatalog(catalog);
     const release = bridge.bindSession({
       sessionId: "ses_one",
       env: {
-        ZENTIC_AGENT_ID: "agent-one",
-        ZENTIC_AGENT_CWD: "/workspace/one",
+        ZENTLINK_AGENT_ID: "agent-one",
+        ZENTLINK_AGENT_CWD: "/workspace/one",
         CUSTOM_VALUE: "one",
       },
       tools: catalog,
@@ -452,8 +452,8 @@ describe("OpenCodeBridge", () => {
       });
       expect(await context.json()).toEqual({
         env: {
-          ZENTIC_AGENT_ID: "agent-one",
-          ZENTIC_AGENT_CWD: "/workspace/one",
+          ZENTLINK_AGENT_ID: "agent-one",
+          ZENTLINK_AGENT_CWD: "/workspace/one",
           CUSTOM_VALUE: "one",
         },
       });
@@ -497,17 +497,17 @@ describe("OpenCodeBridge", () => {
       );
       const asked: unknown[] = [];
       await expect(
-        hooks.tool.zentic_echo_context.execute(
+        hooks.tool.zentlink_echo_context.execute(
           { value: "through bundled plugin" },
           { sessionID: "ses_one", ask: async (request: unknown) => void asked.push(request) },
         ),
       ).resolves.toMatchObject({ output: "through bundled plugin" });
       expect(asked).toEqual([
-        { permission: "zentic_echo_context", patterns: ["*"], always: ["*"], metadata: {} },
+        { permission: "zentlink_echo_context", patterns: ["*"], always: ["*"], metadata: {} },
       ]);
       asked.length = 0;
       await expect(
-        hooks.tool.zentic_echo_context.execute(
+        hooks.tool.zentlink_echo_context.execute(
           { value: "x" },
           { sessionID: "ses_one", ask: async () => undefined },
         ),
@@ -515,7 +515,7 @@ describe("OpenCodeBridge", () => {
 
       executedInputs.length = 0;
       await expect(
-        hooks.tool.zentic_echo_context.execute(
+        hooks.tool.zentlink_echo_context.execute(
           { value: "rejected" },
           {
             sessionID: "ses_one",
@@ -533,7 +533,7 @@ describe("OpenCodeBridge", () => {
         hooks["shell.env"]({ cwd: "/workspace/one", sessionID: "ses_one" }, { env: {} }),
       ).rejects.toThrow("not bound");
       expect(pluginError).toHaveBeenCalledWith(
-        "[zentic-opencode-plugin] shell.env failed",
+        "[zentlink-opencode-plugin] shell.env failed",
         expect.objectContaining({ sessionID: "ses_one", error: expect.stringContaining("bound") }),
       );
       pluginError.mockRestore();
@@ -549,10 +549,10 @@ describe("OpenCodeBridge", () => {
   });
 
   test("v2 plugin filters caller tools and inherits child session bindings", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-opencode-v2-scope-"));
-    temporaryDirectories.push(zenticHome);
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-v2-scope-"));
+    temporaryDirectories.push(zentlinkHome);
     const catalog = createCatalog();
-    const bridge = new OpenCodeBridge({ zenticHome, logger: createTestLogger() });
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger: createTestLogger() });
     bridge.setManifestCatalog(catalog);
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "parent", env: {}, tools: catalog });
@@ -589,31 +589,33 @@ describe("OpenCodeBridge", () => {
       );
       const allowed: V2TestContext = {
         sessionID: "child",
-        tools: { zentic_echo_context: {}, native: {} },
+        tools: { zentlink_echo_context: {}, native: {} },
       };
       await filter(allowed);
-      expect(Object.keys(allowed.tools)).toEqual(["zentic_echo_context", "native"]);
+      expect(Object.keys(allowed.tools)).toEqual(["zentlink_echo_context", "native"]);
       const disabled: V2TestContext = {
         sessionID: "disabled",
-        tools: { zentic_echo_context: {}, native: {} },
+        tools: { zentlink_echo_context: {}, native: {} },
       };
       await filter(disabled);
       expect(Object.keys(disabled.tools)).toEqual(["native"]);
       const unrelated: V2TestContext = {
         sessionID: "unrelated",
-        tools: { zentic_echo_context: {}, native: {} },
+        tools: { zentlink_echo_context: {}, native: {} },
       };
       await filter(unrelated);
       expect(Object.keys(unrelated.tools)).toEqual(["native"]);
       await expect(
         tools
-          .get("zentic_echo_context")!
+          .get("zentlink_echo_context")!
           .execute({ value: "child result" }, { sessionID: "child" }),
       ).resolves.toMatchObject({ content: [{ type: "text", text: "child result" }] });
       await expect(
-        tools.get("zentic_echo_context")!.execute({ value: "blocked" }, { sessionID: "disabled" }),
+        tools
+          .get("zentlink_echo_context")!
+          .execute({ value: "blocked" }, { sessionID: "disabled" }),
       ).rejects.toMatchObject({
-        message: "Zentic tools are disabled for this session",
+        message: "Zentlink tools are disabled for this session",
         status: 403,
       });
       await dispose();
@@ -625,17 +627,17 @@ describe("OpenCodeBridge", () => {
   });
 
   test("v2 plugin preserves create_agent validation errors from the daemon", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-opencode-v2-errors-"));
-    temporaryDirectories.push(zenticHome);
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-v2-errors-"));
+    temporaryDirectories.push(zentlinkHome);
     const logger = createTestLogger();
     const providerSnapshotManager = new ProviderSnapshotManager({ logger });
-    const catalog = createZenticToolCatalog({
+    const catalog = createZentlinkToolCatalog({
       agentManager: new AgentManager({ logger }),
-      agentStorage: new AgentStorage(zenticHome, logger),
+      agentStorage: new AgentStorage(zentlinkHome, logger),
       providerSnapshotManager,
       logger,
     });
-    const bridge = new OpenCodeBridge({ zenticHome, logger });
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger });
     bridge.setManifestCatalog(catalog);
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "caller", env: {}, tools: catalog });
@@ -676,7 +678,7 @@ describe("OpenCodeBridge", () => {
         const payload = await response.json();
         expect(payload).toMatchObject({ error: "Invalid tool input", issues: expect.any(Array) });
         await expect(
-          tools.get("zentic_create_agent")!.execute(input, { sessionID: "caller" }),
+          tools.get("zentlink_create_agent")!.execute(input, { sessionID: "caller" }),
         ).rejects.toMatchObject({
           status: 400,
           message: expect.stringContaining(
@@ -694,8 +696,8 @@ describe("OpenCodeBridge", () => {
   });
 
   test("v2 plugin returns a tool image as OpenCode file content", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-opencode-v2-image-"));
-    temporaryDirectories.push(zenticHome);
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-v2-image-"));
+    temporaryDirectories.push(zentlinkHome);
     const png =
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
     const screenshot = {
@@ -713,13 +715,13 @@ describe("OpenCodeBridge", () => {
       },
     };
     const tools = new Map([[screenshot.name, screenshot]]);
-    const catalog: ZenticToolCatalog = {
+    const catalog: ZentlinkToolCatalog = {
       tools,
       getTool: (name) => tools.get(name),
       executeTool: async (name, input, context) =>
         await tools.get(name)!.handler(input, context ?? {}),
     };
-    const bridge = new OpenCodeBridge({ zenticHome, logger: createTestLogger() });
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger: createTestLogger() });
     bridge.setManifestCatalog(catalog);
     await bridge.start();
     const release = bridge.bindSession({ sessionId: "session", env: {}, tools: catalog });
@@ -743,7 +745,7 @@ describe("OpenCodeBridge", () => {
         ["session"],
       );
       const result = await pluginTools
-        .get("zentic_browser_screenshot")!
+        .get("zentlink_browser_screenshot")!
         .execute({}, { sessionID: "session" });
       expect(result).toMatchObject({
         content: [
@@ -759,7 +761,7 @@ describe("OpenCodeBridge", () => {
   });
 
   test("v2 structured output validates values and clears its tool on ordinary turns", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "zentic-opencode-v2-structured-"));
+    const root = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-v2-structured-"));
     temporaryDirectories.push(root);
     const pluginUrl = await materializeOpenCodeV2Plugin(root);
     const module: {
@@ -777,7 +779,7 @@ describe("OpenCodeBridge", () => {
         type: "user",
         text: "answer",
         time: { created: 1 },
-        metadata: { zenticOutputSchema: schema },
+        metadata: { zentlinkOutputSchema: schema },
       },
     ];
     const tools = new Map<string, V2TestTool>();
@@ -807,20 +809,20 @@ describe("OpenCodeBridge", () => {
     try {
       const context: V2TestContext = {
         sessionID: "session",
-        tools: { zentic_structured_output: {} },
+        tools: { zentlink_structured_output: {} },
         system: [],
       };
       await hook(context);
-      expect(context.tools.zentic_structured_output.input).toMatchObject({
+      expect(context.tools.zentlink_structured_output.input).toMatchObject({
         properties: { value: schema },
       });
-      const tool = tools.get("zentic_structured_output")!;
+      const tool = tools.get("zentlink_structured_output")!;
       await expect(
         tool.execute({ value: { answer: "wrong" } }, { sessionID: "session" }),
       ).rejects.toThrow("Invalid structured output");
       await expect(
         tool.execute({ value: { answer: 42 } }, { sessionID: "session" }),
-      ).resolves.toMatchObject({ metadata: { zenticStructuredOutput: { answer: 42 } } });
+      ).resolves.toMatchObject({ metadata: { zentlinkStructuredOutput: { answer: 42 } } });
       history.push({ id: "next", type: "user", text: "ordinary", time: { created: 2 } });
       await hook(context);
       expect(context.tools).toEqual({});
@@ -833,14 +835,14 @@ describe("OpenCodeBridge", () => {
   });
 
   test("packages the v2 bridge as a directory with a server entry point", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-opencode-v2-package-"));
-    temporaryDirectories.push(zenticHome);
-    const bridge = new OpenCodeBridge({ zenticHome, logger: createTestLogger() });
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-v2-package-"));
+    temporaryDirectories.push(zentlinkHome);
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger: createTestLogger() });
     await bridge.start();
     try {
       expect(
-        (await readdir(path.join(zenticHome, "runtime", "opencode"))).filter((name) =>
-          name.startsWith("zentic-v2-"),
+        (await readdir(path.join(zentlinkHome, "runtime", "opencode"))).filter((name) =>
+          name.startsWith("zentlink-v2-"),
         ),
       ).toEqual([]);
       const pluginUrl = await bridge.materializeV2Plugin();
@@ -856,7 +858,7 @@ describe("OpenCodeBridge", () => {
       const directory = fileURLToPath(config.plugins[1].package);
       expect((await stat(directory)).isDirectory()).toBe(true);
       const entry = await readFile(path.join(directory, "server.js"), "utf8");
-      expect(entry).toContain('id: "zentic"');
+      expect(entry).toContain('id: "zentlink"');
       expect(await readFile(path.join(directory, "state.mjs"), "utf8")).toBe(
         await readFile(new URL("./v2/state.mjs", import.meta.url), "utf8"),
       );
@@ -868,13 +870,13 @@ describe("OpenCodeBridge", () => {
   });
 
   test("returns actionable 4xx responses for invalid bridge requests", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-opencode-bridge-errors-"));
-    temporaryDirectories.push(zenticHome);
-    const bridge = new OpenCodeBridge({ zenticHome, logger: createTestLogger() });
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-bridge-errors-"));
+    temporaryDirectories.push(zentlinkHome);
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger: createTestLogger() });
     await bridge.start();
     const catalog = createCatalog();
     bridge.bindSession({ sessionId: "ses_errors", env: {}, tools: catalog });
-    const expectedErrorCatalog: ZenticToolCatalog = {
+    const expectedErrorCatalog: ZentlinkToolCatalog = {
       tools: new Map([
         [
           "expected_error",
@@ -883,7 +885,7 @@ describe("OpenCodeBridge", () => {
             description: "Throws an expected tool error.",
             inputSchema: {},
             async handler() {
-              throw new ZenticToolInputError("Agent not found: missing-agent");
+              throw new ZentlinkToolInputError("Agent not found: missing-agent");
             },
           },
         ],
@@ -938,7 +940,7 @@ describe("OpenCodeBridge", () => {
         { method: "POST", headers, body: "{}" },
       );
       expect(unknownTool.status).toBe(404);
-      expect(await unknownTool.json()).toEqual({ error: "Zentic tool not found: missing" });
+      expect(await unknownTool.json()).toEqual({ error: "Zentlink tool not found: missing" });
 
       const malformedBody = await fetch(
         `${plugin.baseUrl}/_internal/opencode/sessions/ses_errors/tools/echo_context`,
@@ -966,9 +968,9 @@ describe("OpenCodeBridge", () => {
   });
 
   test("preserves user OpenCode config while installing one content-addressed plugin", async () => {
-    const zenticHome = await mkdtemp(path.join(tmpdir(), "zentic-opencode-bridge-config-"));
-    temporaryDirectories.push(zenticHome);
-    const bridge = new OpenCodeBridge({ zenticHome, logger: createTestLogger() });
+    const zentlinkHome = await mkdtemp(path.join(tmpdir(), "zentlink-opencode-bridge-config-"));
+    temporaryDirectories.push(zentlinkHome);
+    const bridge = new OpenCodeBridge({ zentlinkHome, logger: createTestLogger() });
     await bridge.start();
 
     try {
@@ -987,7 +989,7 @@ describe("OpenCodeBridge", () => {
       expect(config.model).toBe("provider/model");
       expect(config.plugin[0]).toBe("user-plugin");
       expect(config.plugin).toHaveLength(2);
-      expect(config.plugin[1]?.[0]).toMatch(/zentic-[a-f0-9]{64}\.mjs$/);
+      expect(config.plugin[1]?.[0]).toMatch(/zentlink-[a-f0-9]{64}\.mjs$/);
     } finally {
       await bridge.close();
     }

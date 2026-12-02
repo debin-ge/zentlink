@@ -1,25 +1,25 @@
 ---
 title: CLI 参考
-description: "Zentic CLI 参考：在终端中管理项目、工作区、Agent、插件、脚本、定时任务、daemon 和权限。"
+description: "Zentlink CLI 参考：在终端中管理项目、工作区、Agent、插件、脚本、定时任务、daemon 和权限。"
 nav: CLI 参考
 ---
 
 # CLI 参考 {#cli-reference}
 
-Zentic CLI 让你在终端中管理 Agent。它与 daemon 的 API 提供的接口相同，因此能在应用中做的事，都可以在命令行中完成。
+Zentlink CLI 让你在终端中管理 Agent。它与 daemon 的 API 提供的接口相同，因此能在应用中做的事，都可以在命令行中完成。
 
-> **Agent 编排**：你可以让编程 Agent 使用 Zentic CLI 启动和管理其他 Agent。Zentic 会识别发起调用的 Agent，因此通过 CLI 创建的执行者与通过 MCP 创建的执行者获得相同的工作区和父级默认值。
+> **Agent 编排**：你可以让编程 Agent 使用 Zentlink CLI 启动和管理其他 Agent。Zentlink 会识别发起调用的 Agent，因此通过 CLI 创建的执行者与通过 MCP 创建的执行者获得相同的工作区和父级默认值。
 
 ## 速查 {#quick-reference}
 
 ```bash
-zentic run "fix the tests"            # Start an agent
-zentic ls                             # List running agents
-zentic attach <id>                    # Stream agent output
-zentic send <id> "also fix linting"   # Send follow-up task
-zentic logs <id>                      # View agent timeline
-zentic stop <id>                      # Stop an agent
-zentic usage                          # Show account quotas and balances
+zentlink run "fix the tests"            # Start an agent
+zentlink ls                             # List running agents
+zentlink attach <id>                    # Stream agent output
+zentlink send <id> "also fix linting"   # Send follow-up task
+zentlink logs <id>                      # View agent timeline
+zentlink stop <id>                      # Stop an agent
+zentlink usage                          # Show account quotas and balances
 ```
 
 ## 账号用量 {#account-usage}
@@ -27,14 +27,14 @@ zentic usage                          # Show account quotas and balances
 显示主机用量来源中的账号配额和余额：
 
 ```bash
-zentic usage
-zentic usage ls --refresh
-zentic usage ls --agent <agent-id>
-zentic usage inspect <report-id>
-zentic usage inspect <report-id> --refresh
+zentlink usage
+zentlink usage ls --refresh
+zentlink usage ls --agent <agent-id>
+zentlink usage inspect <report-id>
+zentlink usage inspect <report-id> --refresh
 ```
 
-`zentic usage` 等同于 `zentic usage ls`。摘要按账号对时间窗口和余额分组，并显示报告 ID、来源和账号标签、状态以及获取时间戳。缺失的值显示为 `-`；不可用和失败的报告会附带原因。
+`zentlink usage` 等同于 `zentlink usage ls`。摘要按账号对时间窗口和余额分组，并显示报告 ID、来源和账号标签、状态以及获取时间戳。缺失的值显示为 `-`；不可用和失败的报告会附带原因。
 
 把列表中的完整报告 ID 复制到 `inspect` 中，可以查看重置时间、余额和单位、套餐详情、提供的预测，以及附带恢复说明的登录失败信息。报告 ID 需要完全匹配。
 
@@ -45,9 +45,9 @@ zentic usage inspect <report-id> --refresh
 ### 在脚本中使用用量 {#usage-in-scripts}
 
 ```bash
-zentic usage ls --json
-zentic usage inspect <report-id> --json
-zentic usage ls --quiet
+zentlink usage ls --json
+zentlink usage inspect <report-id> --json
+zentlink usage ls --quiet
 ```
 
 列表的 JSON 始终是一个数组，没有返回报告时为 `[]`。inspect 的 JSON 是一个报告条目。每个条目包含 `id`、`sourceId`、`sourceLabel`、`account`、`fetchedAt` 和一个嵌套的 `report`。访问其数据之前，请先读取 `report.status`：
@@ -67,14 +67,14 @@ zentic usage ls --quiet
 `--host` 选择要管理其已保存连接的 daemon。请用注册项的 `registrationId`，不要用标签。
 
 ```sh
-zentic --host localhost:6767 host add 'ssh://deploy@build-box' --label build-box --meta team=infra
-zentic --host localhost:6767 host ls --json
-zentic --host localhost:6767 host inspect hst_123
-zentic --host localhost:6767 host update hst_123 --meta team=tools --remove-meta obsolete
-zentic --host localhost:6767 host update hst_123 --connection 'ssh://deploy@new-address'
-zentic --host localhost:6767 host disable hst_123
-zentic --host localhost:6767 host enable hst_123
-zentic --host localhost:6767 host rm hst_123
+zentlink --host localhost:6767 host add 'ssh://deploy@build-box' --label build-box --meta team=infra
+zentlink --host localhost:6767 host ls --json
+zentlink --host localhost:6767 host inspect hst_123
+zentlink --host localhost:6767 host update hst_123 --meta team=tools --remove-meta obsolete
+zentlink --host localhost:6767 host update hst_123 --connection 'ssh://deploy@new-address'
+zentlink --host localhost:6767 host disable hst_123
+zentlink --host localhost:6767 host enable hst_123
+zentlink --host localhost:6767 host rm hst_123
 ```
 
 `add` 接受 TCP/主机和端口、`ws://`/`wss://`、本地 socket/管道、SSH，以及 relay/配对 URL。
@@ -91,37 +91,37 @@ JSON 输出不会包含连接凭据。
 让 daemon 检查它实际使用的 Provider 环境：
 
 ```bash
-zentic provider diagnostic claude
-zentic provider diagnostic codex --json
-zentic --host devbox:6767 provider diagnostic opencode
+zentlink provider diagnostic claude
+zentlink provider diagnostic codex --json
+zentlink --host devbox:6767 provider diagnostic opencode
 ```
 
 诊断信息包括配置的命令、daemon 的 `PATH` 和 shell、匹配到的二进制文件、解析出的路径、版本、模型数量和 Provider 状态。对于远程 daemon，请使用全局的 `--host` 选项。这与 **设置 → 你的主机 → Providers → 对应 Provider → 诊断** 下显示的诊断相同。
 
 ## 运行 Agent {#running-agents}
 
-使用 `zentic run` 启动一个带任务的新 Agent：
+使用 `zentlink run` 启动一个带任务的新 Agent：
 
 ```bash
-zentic run "implement user authentication"
-zentic run --provider codex "refactor the API layer"
-zentic run --no-wait "run the focused test suite"
-zentic run --output-schema schema.json "name this branch"
-zentic run --new-workspace worktree --worktree-mode branch-off --new-branch feature/x --base origin/main "implement feature X"
-zentic run --workspace <workspace-id> "review the current diff"
-zentic run --output-schema schema.json "extract release notes"
-zentic run --output-schema '{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}' "summarize release notes"
+zentlink run "implement user authentication"
+zentlink run --provider codex "refactor the API layer"
+zentlink run --no-wait "run the focused test suite"
+zentlink run --output-schema schema.json "name this branch"
+zentlink run --new-workspace worktree --worktree-mode branch-off --new-branch feature/x --base origin/main "implement feature X"
+zentlink run --workspace <workspace-id> "review the current diff"
+zentlink run --output-schema schema.json "extract release notes"
+zentlink run --output-schema '{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}' "summarize release notes"
 ```
 
-在人工操作的 shell 中，不带参数的 `zentic run` 会为当前目录创建一个新的本地工作区。使用 `--workspace <id>` 把 Agent 加入一个已有的工作区，或者使用 `--new-workspace local|worktree` 为这次运行显式创建一个单独的工作区。
+在人工操作的 shell 中，不带参数的 `zentlink run` 会为当前目录创建一个新的本地工作区。使用 `--workspace <id>` 把 Agent 加入一个已有的工作区，或者使用 `--new-workspace local|worktree` 为这次运行显式创建一个单独的工作区。
 
 创建 worktree 时接受 `--worktree-mode branch-off|checkout-branch|checkout-pr`，以及相应的 `--new-branch`/`--base`、`--branch` 或 `--pr-number`/`--forge` 选项。使用 `--worktree-slug` 选择托管目录的 slug。
 
-当一个已有的 Zentic Agent 运行同样的命令时，Zentic 会通过 `ZENTIC_AGENT_ID` 识别它。如果没有显式指定位置，新的 Agent 会成为它在同一工作区中的子 Agent。`--workspace` 可以把这个子 Agent 放到其他地方，而不改变它的父 Agent。
+当一个已有的 Zentlink Agent 运行同样的命令时，Zentlink 会通过 `ZENTLINK_AGENT_ID` 识别它。如果没有显式指定位置，新的 Agent 会成为它在同一工作区中的子 Agent。`--workspace` 可以把这个子 Agent 放到其他地方，而不改变它的父 Agent。
 
 使用 `--output-schema` 只返回符合 schema 的 JSON 输出。你可以传入 schema 文件路径，或内联的 JSON schema 对象。此模式不能与 `--no-wait` 一起使用。
 
-`zentic run` 默认等待完成。使用 `--no-wait` 可以立即返回，同时让 Agent 继续运行，`zentic send` 也使用同一个参数。
+`zentlink run` 默认等待完成。使用 `--no-wait` 可以立即返回，同时让 Agent 继续运行，`zentlink send` 也使用同一个参数。
 
 旧的 `run --background` 和 `-d` 别名仍然表示 `--no-wait`。它们已被弃用，不会出现在帮助中，并会向 stderr 输出警告。请在脚本中使用 `--no-wait`。工作区的可见性通过 `workspace create --background` 单独选择；本版本不会改变 `run --background` 的含义。
 
@@ -131,24 +131,24 @@ zentic run --output-schema '{"type":"object","properties":{"summary":{"type":"st
 
 ```bash
 cd ~/dev/my-app
-zentic project create
-zentic project ls
+zentlink project create
+zentlink project ls
 ```
 
-使用 `zentic project ls` 中的项目 ID 重命名、重置或删除项目：
+使用 `zentlink project ls` 中的项目 ID 重命名、重置或删除项目：
 
 ```bash
-zentic project rename <project-id> "My app"
-zentic project rename <project-id> --reset
-zentic project delete <project-id>
+zentlink project rename <project-id> "My app"
+zentlink project rename <project-id> --reset
+zentlink project delete <project-id>
 ```
 
-`--reset` 恢复由项目目录推导出的名称。删除项目会归档它的活动工作区，并把项目从 Zentic 中移除。它不会删除项目目录。
+`--reset` 恢复由项目目录推导出的名称。删除项目会归档它的活动工作区，并把项目从 Zentlink 中移除。它不会删除项目目录。
 
-对于本地 daemon，`zentic project create [path]` 默认使用当前目录，并在 CLI 所在机器上解析相对路径。当你使用全局的 `--host` 选项或 `ZENTIC_HOST` 时，请提供目标 daemon 能访问的路径：
+对于本地 daemon，`zentlink project create [path]` 默认使用当前目录，并在 CLI 所在机器上解析相对路径。当你使用全局的 `--host` 选项或 `ZENTLINK_HOST` 时，请提供目标 daemon 能访问的路径：
 
 ```bash
-zentic --host devbox:6767 project create /srv/repos/api
+zentlink --host devbox:6767 project create /srv/repos/api
 ```
 
 远程 daemon 会在它自己的机器上解释这个路径。项目如何对工作目录和会话分组，见[工作区](/docs/workspaces)。
@@ -158,9 +158,9 @@ zentic --host devbox:6767 project create /srv/repos/api
 如果你想在启动 Agent 之前先准备好文件，可以单独创建工作区：
 
 ```bash
-zentic workspace create --isolation local --path ~/dev/my-app --title main
+zentlink workspace create --isolation local --path ~/dev/my-app --title main
 
-zentic workspace create \
+zentlink workspace create \
   --isolation worktree \
   --path ~/dev/my-app \
   --mode branch-off \
@@ -168,25 +168,25 @@ zentic workspace create \
   --worktree-slug feature-auth \
   --base origin/main
 
-zentic workspace create \
+zentlink workspace create \
   --isolation worktree \
   --path ~/dev/my-app \
   --mode checkout-branch \
   --branch feature/existing \
   --worktree-slug existing-copy
 
-zentic workspace create \
+zentlink workspace create \
   --isolation worktree \
   --path ~/dev/my-app \
   --mode checkout-pr \
   --pr-number 2186
 ```
 
-添加 `--background` 可以把工作区从默认的发现结果中隐藏。它的 Agent 和终端保留普通的历史记录、持久化、钩子和重启恢复。`--no-background` 显式覆盖从调用方工作区继承的设置；省略时，由 Zentic Agent 运行则继承，在人工操作的 shell 中默认为 false。可见性只能在创建时设置。
+添加 `--background` 可以把工作区从默认的发现结果中隐藏。它的 Agent 和终端保留普通的历史记录、持久化、钩子和重启恢复。`--no-background` 显式覆盖从调用方工作区继承的设置；省略时，由 Zentlink Agent 运行则继承，在人工操作的 shell 中默认为 false。可见性只能在创建时设置。
 
 ```bash
-zentic workspace create --isolation local --background --path /path/to/repo
-zentic run --workspace <workspace-id> --no-wait "review the checkout flow"
+zentlink workspace create --isolation local --background --path /path/to/repo
+zentlink run --workspace <workspace-id> --no-wait "review the checkout flow"
 ```
 
 无论在列表中是否可见，都可以通过确切的工作区 ID 和 Agent ID 访问它们。
@@ -194,29 +194,29 @@ zentic run --workspace <workspace-id> --no-wait "review the checkout flow"
 然后列出、使用、重命名或归档它：
 
 ```bash
-zentic workspace ls
-zentic workspace ls --background               # Also include background workspaces
-zentic run --workspace <workspace-id> "implement authentication"
-zentic workspace rename <workspace-id> "Auth rework"
-zentic workspace rename <workspace-id> --reset   # back to the branch or directory name
-zentic workspace archive <workspace-id>
+zentlink workspace ls
+zentlink workspace ls --background               # Also include background workspaces
+zentlink run --workspace <workspace-id> "implement authentication"
+zentlink workspace rename <workspace-id> "Auth rework"
+zentlink workspace rename <workspace-id> --reset   # back to the branch or directory name
+zentlink workspace archive <workspace-id>
 ```
 
-在 Agent 会话中，`ZENTIC_WORKSPACE_ID` 保存该 Agent 自己的工作区 ID。即使其他工作区共享同一个目录，Agent 也可以运行 `zentic workspace rename "$ZENTIC_WORKSPACE_ID" "Auth rework"` 或 `zentic workspace archive "$ZENTIC_WORKSPACE_ID"`。
+在 Agent 会话中，`ZENTLINK_WORKSPACE_ID` 保存该 Agent 自己的工作区 ID。即使其他工作区共享同一个目录，Agent 也可以运行 `zentlink workspace rename "$ZENTLINK_WORKSPACE_ID" "Auth rework"` 或 `zentlink workspace archive "$ZENTLINK_WORKSPACE_ID"`。
 
-当 Zentic 无法从源检出推断代码托管平台时，为 PR 检出添加 `--forge <name>`。setup 钩子和服务见 [Git worktree](/docs/worktrees)。
+当 Zentlink 无法从源检出推断代码托管平台时，为 PR 检出添加 `--forge <name>`。setup 钩子和服务见 [Git worktree](/docs/worktrees)。
 
 ## 终端 {#terminals}
 
 当多个工作区共享同一个目录时，请使用工作区 ID：
 
 ```bash
-zentic terminal create --workspace <workspace-id> --name Development
-zentic terminal ls --workspace <workspace-id> --json
-zentic terminal send-keys <terminal-id> -l "echo ready"
-zentic terminal send-keys <terminal-id> Enter
-zentic terminal capture <terminal-id>
-zentic terminal kill <terminal-id>
+zentlink terminal create --workspace <workspace-id> --name Development
+zentlink terminal ls --workspace <workspace-id> --json
+zentlink terminal send-keys <terminal-id> -l "echo ready"
+zentlink terminal send-keys <terminal-id> Enter
+zentlink terminal capture <terminal-id>
+zentlink terminal kill <terminal-id>
 ```
 
 创建时默认使用工作区目录。添加 `--cwd <absolute-path>` 可以修改进程目录，同时仍由该工作区拥有。未知或已归档的工作区 ID 会失败。
@@ -227,63 +227,63 @@ zentic terminal kill <terminal-id>
 
 ## 工作区脚本 {#workspace-scripts}
 
-列出、启动和停止在工作区的 `zentic.json` 中配置的脚本：
+列出、启动和停止在工作区的 `zentlink.json` 中配置的脚本：
 
 ```bash
-zentic script ls
-zentic script start web
-zentic script stop web
+zentlink script ls
+zentlink script start web
+zentlink script stop web
 ```
 
-Zentic 默认选择目录为当前目录的工作区。传入 `--cwd <path>` 选择另一个目录，当一个目录有多个工作区时传入 `--workspace <workspace-id>`。使用全局的 `--host` 选项指定另一个 daemon。这些命令也接受 `--json` 等标准输出选项。
+Zentlink 默认选择目录为当前目录的工作区。传入 `--cwd <path>` 选择另一个目录，当一个目录有多个工作区时传入 `--workspace <workspace-id>`。使用全局的 `--host` 选项指定另一个 daemon。这些命令也接受 `--json` 等标准输出选项。
 
-输出包含每个脚本的生命周期和受监管的终端 ID。服务还包含它们分配到的端口、代理 URL 和健康状态。`zentic.json` 的配置见 [Git worktree](/docs/worktrees#scripts-and-services)。
+输出包含每个脚本的生命周期和受监管的终端 ID。服务还包含它们分配到的端口、代理 URL 和健康状态。`zentlink.json` 的配置见 [Git worktree](/docs/worktrees#scripts-and-services)。
 
 ## 插件 {#plugins}
 
-> **信任你添加的每一个插件**。`zentic plugin add` 和 `zentic plugin install` 的含义是“我信任这个代码库”。插件的服务端代码和 Git 准备命令在 daemon 主机上以 daemon 用户的权限运行，没有沙盒；客户端贡献在 Zentic 内部运行。依赖和将来的更新也是这个决定的一部分。使用全局的 `--host` 选项时，命令在远程 daemon 主机上运行。
+> **信任你添加的每一个插件**。`zentlink plugin add` 和 `zentlink plugin install` 的含义是“我信任这个代码库”。插件的服务端代码和 Git 准备命令在 daemon 主机上以 daemon 用户的权限运行，没有沙盒；客户端贡献在 Zentlink 内部运行。依赖和将来的更新也是这个决定的一部分。使用全局的 `--host` 选项时，命令在远程 daemon 主机上运行。
 
 在 daemon 上创建和管理受信任的插件：
 
 ```bash
-zentic plugin init ./plugin
-zentic plugin install ./plugin
-zentic plugin add owner/slug
-zentic plugin add git:owner/repository
-zentic plugin add https://gitlab.com/group/repository.git --ref main
-zentic plugin add git:owner/monorepo:plugins/review
-zentic plugin ls [id]
-zentic plugin update my-plugin
-zentic plugin update --all
-zentic plugin reload my-plugin
-zentic plugin logs my-plugin
-zentic plugin disable my-plugin
-zentic plugin enable my-plugin
-zentic plugin remove my-plugin
+zentlink plugin init ./plugin
+zentlink plugin install ./plugin
+zentlink plugin add owner/slug
+zentlink plugin add git:owner/repository
+zentlink plugin add https://gitlab.com/group/repository.git --ref main
+zentlink plugin add git:owner/monorepo:plugins/review
+zentlink plugin ls [id]
+zentlink plugin update my-plugin
+zentlink plugin update --all
+zentlink plugin reload my-plugin
+zentlink plugin logs my-plugin
+zentlink plugin disable my-plugin
+zentlink plugin enable my-plugin
+zentlink plugin remove my-plugin
 ```
 
-`zentic plugin reload <id>` 报告重新加载本身的结果：在 daemon 停止并启动插件期间，无论耗时多久，它都会等待，并且会排在 daemon 的其他插件工作之后。取消命令或丢失连接不会停止 daemon 的工作，也没有任何列表或日志条目能确定被取消的重新加载做了什么——这些中间状态见[插件参考](/docs/plugins/reference)。再次运行重新加载才能得到结果：它会等待尚未完成的那一次，然后再停止并启动插件一次。
+`zentlink plugin reload <id>` 报告重新加载本身的结果：在 daemon 停止并启动插件期间，无论耗时多久，它都会等待，并且会排在 daemon 的其他插件工作之后。取消命令或丢失连接不会停止 daemon 的工作，也没有任何列表或日志条目能确定被取消的重新加载做了什么——这些中间状态见[插件参考](/docs/plugins/reference)。再次运行重新加载才能得到结果：它会等待尚未完成的那一次，然后再停止并启动插件一次。
 
 不带前缀的 `owner/slug` 会安装经过审查的注册表展示项。GitHub 源码使用 `git:owner/repository`，本地目录使用 `./plugin`。对于 monorepo 中的插件，追加 `:<directory>`。
 
-`zentic plugin ls [id]` 不会联系远程。`zentic plugin logs <id>` 返回插件最近的 daemon 端 stdout 和 stderr。添加 `--json` 获得结构化条目，或运行 `zentic --host <target> plugin logs <id>` 查看另一个 daemon。安装、信任、生命周期和日志保留行为见[插件参考](/docs/plugins/reference)。
+`zentlink plugin ls [id]` 不会联系远程。`zentlink plugin logs <id>` 返回插件最近的 daemon 端 stdout 和 stderr。添加 `--json` 获得结构化条目，或运行 `zentlink --host <target> plugin logs <id>` 查看另一个 daemon。安装、信任、生命周期和日志保留行为见[插件参考](/docs/plugins/reference)。
 
 ## 列出 Agent {#listing-agents}
 
 ```bash
-zentic ls                    # Non-archived agents in active workspaces
-zentic ls -a                 # Also include archived and background agents, with a BACKGROUND column
-zentic ls -g                 # Non-archived agents across all workspaces
-zentic ls -a -g --json       # All agents, including archived, as JSON
-zentic ls --background       # Also include background agents and agents in background workspaces
+zentlink ls                    # Non-archived agents in active workspaces
+zentlink ls -a                 # Also include archived and background agents, with a BACKGROUND column
+zentlink ls -g                 # Non-archived agents across all workspaces
+zentlink ls -a -g --json       # All agents, including archived, as JSON
+zentlink ls --background       # Also include background agents and agents in background workspaces
 ```
 
 ## 流式输出 {#streaming-output}
 
-使用 `zentic attach` 实时查看 Agent 的输出流：
+使用 `zentlink attach` 实时查看 Agent 的输出流：
 
 ```bash
-zentic attach abc123   # Attach to agent (Ctrl+C to detach)
+zentlink attach abc123   # Attach to agent (Ctrl+C to detach)
 ```
 
 Agent ID 可以缩写，只要 `abc` 没有歧义就可以使用。
@@ -292,24 +292,24 @@ Agent ID 可以缩写，只要 `abc` 没有歧义就可以使用。
 
 向正在运行或空闲的 Agent 发送后续任务：
 
-使用 `zentic ls` 中接收方的 Agent ID，或者[从 Agent 的标签页复制](/docs/orchestration-workflows#send-a-prompt-to-another-agent)。
+使用 `zentlink ls` 中接收方的 Agent ID，或者[从 Agent 的标签页复制](/docs/orchestration-workflows#send-a-prompt-to-another-agent)。
 
 ```bash
-zentic send <id> "now run the tests"
-zentic send <id> --image screenshot.png "what's wrong here?"
-zentic send <id> --no-wait "run this task"
-zentic send <id> --behavior interrupt "stop and do this instead"
+zentlink send <id> "now run the tests"
+zentlink send <id> --image screenshot.png "what's wrong here?"
+zentlink send <id> --no-wait "run this task"
+zentlink send <id> --behavior interrupt "stop and do this instead"
 ```
 
-由 Agent 发起的发送（设置了 `ZENTIC_AGENT_ID`）默认引导正在进行的轮次。其他发送默认中断它。使用 `--behavior steer` 或 `--behavior interrupt` 覆盖默认行为。引导使用与客户端相同的后备方式：如果无法引导，正在进行的轮次会被中断并替换。
+由 Agent 发起的发送（设置了 `ZENTLINK_AGENT_ID`）默认引导正在进行的轮次。其他发送默认中断它。使用 `--behavior steer` 或 `--behavior interrupt` 覆盖默认行为。引导使用与客户端相同的后备方式：如果无法引导，正在进行的轮次会被中断并替换。
 
 ## 查看日志 {#viewing-logs}
 
 ```bash
-zentic logs <id>                  # Full timeline
-zentic logs <id> -f               # Follow (streaming)
-zentic logs <id> --tail 10        # Last 10 entries
-zentic logs <id> --filter tools   # Only tool calls
+zentlink logs <id>                  # Full timeline
+zentlink logs <id> -f               # Follow (streaming)
+zentlink logs <id> --tail 10        # Last 10 entries
+zentlink logs <id> --filter tools   # Only tool calls
 ```
 
 ## 等待 Agent {#waiting-for-agents}
@@ -317,8 +317,8 @@ zentic logs <id> --filter tools   # Only tool calls
 阻塞直到 Agent 完成当前任务：
 
 ```bash
-zentic wait <id>
-zentic wait <id> --timeout 60   # 60 second timeout
+zentlink wait <id>
+zentlink wait <id> --timeout 60   # 60 second timeout
 ```
 
 适用于脚本中，或一个 Agent 需要等待另一个 Agent 的情况。
@@ -328,9 +328,9 @@ zentic wait <id> --timeout 60   # 60 second timeout
 按 cron 定时任务运行 Agent。CLI 也接受简单的节奏预设，并把它们编译为 cron。完整参考见[在 CLI 中使用定时任务](/docs/schedules-cli)。
 
 ```bash
-zentic schedule create --every 30m --cwd ~/dev/my-app "Continue the refactor and leave a note."
-zentic schedule ls
-zentic schedule pause <id>
+zentlink schedule create --every 30m --cwd ~/dev/my-app "Continue the refactor and leave a note."
+zentlink schedule ls
+zentlink schedule pause <id>
 ```
 
 ## 权限 {#permissions}
@@ -338,9 +338,9 @@ zentic schedule pause <id>
 Agent 在执行某些操作时可能会请求权限。在 CLI 中管理这些请求：
 
 ```bash
-zentic permit ls                # List pending requests
-zentic permit allow <id>        # Allow all pending for agent
-zentic permit deny <id> --all   # Deny all pending
+zentlink permit ls                # List pending requests
+zentlink permit allow <id>        # Allow all pending for agent
+zentlink permit deny <id> --all   # Deny all pending
 ```
 
 ## Agent 模式 {#agent-modes}
@@ -348,10 +348,10 @@ zentic permit deny <id> --all   # Deny all pending
 修改 Agent 的运行模式（因 Provider 而异）：
 
 ```bash
-zentic agent mode <id> --list   # Show available modes
-zentic agent mode <id> bypass   # Set bypass mode
-zentic agent mode <id> plan     # Set plan mode
-zentic agent detach <id>        # Make a subagent top-level
+zentlink agent mode <id> --list   # Show available modes
+zentlink agent mode <id> bypass   # Set bypass mode
+zentlink agent mode <id> plan     # Set plan mode
+zentlink agent detach <id>        # Make a subagent top-level
 ```
 
 解除父子关系是一个显式的生命周期操作，而不是创建时的参数。Agent 会继续运行；只有它与父 Agent 的关系发生变化。
@@ -361,12 +361,12 @@ zentic agent detach <id>        # Make a subagent top-level
 定义一次实例，然后启动它保存的配置：
 
 ```bash
-zentic daemon config set daemon.listen 127.0.0.1:6799 --home ~/zentic-test
-zentic daemon config set daemon.relay.enabled false --home ~/zentic-test
-zentic daemon start --home ~/zentic-test
-zentic project ls --home ~/zentic-test
-zentic daemon restart --home ~/zentic-test
-zentic daemon stop --home ~/zentic-test
+zentlink daemon config set daemon.listen 127.0.0.1:6799 --home ~/zentlink-test
+zentlink daemon config set daemon.relay.enabled false --home ~/zentlink-test
+zentlink daemon start --home ~/zentlink-test
+zentlink project ls --home ~/zentlink-test
+zentlink daemon restart --home ~/zentlink-test
+zentlink daemon stop --home ~/zentlink-test
 ```
 
 `start` 在后台运行，并报告实际的监听地址和进程管理器的 PID。它只接受主目录选择和 `--timeout <seconds>`（默认 600）。如果等待超时，进程管理器仍会继续运行：请使用输出的状态、日志和停止说明。worker 在就绪之前退出会导致启动失败。
@@ -386,59 +386,59 @@ zentic daemon stop --home ~/zentic-test
 在前台部署命令中使用环境变量覆盖：
 
 ```bash
-ZENTIC_LISTEN=127.0.0.1:6799 ZENTIC_RELAY_ENABLED=false zentic daemon run --home ~/zentic-test
+ZENTLINK_LISTEN=127.0.0.1:6799 ZENTLINK_RELAY_ENABLED=false zentlink daemon run --home ~/zentlink-test
 ```
 
 它会一直保持附着，直到进程管理器退出或你取消，没有就绪超时。worker 重启会保留这些启动输入。要修改它们，请停止并重新启动部署。如果主目录中已经有一个运行中的进程管理器，`run` 会返回 `already_running`，而不会接管或启动前台进程。
 
-托管的 `start` 会忽略继承来的 daemon 设置覆盖项，包括 `PORT`、`ZENTIC_LISTEN`、中继、语音和 Web UI 设置。它会保留 Provider 凭据以及可执行文件/运行时控制项。`start --foreground` 已被移除；请使用 `daemon run`。以前的 start/restart 配置参数，例如 `--port`、`--no-relay` 和 `--web-ui`，会在产生任何副作用之前失败，并给出相应的 `config set` 迁移方式。见[配置编辑](/docs/configuration#apply-changes)。
+托管的 `start` 会忽略继承来的 daemon 设置覆盖项，包括 `PORT`、`ZENTLINK_LISTEN`、中继、语音和 Web UI 设置。它会保留 Provider 凭据以及可执行文件/运行时控制项。`start --foreground` 已被移除；请使用 `daemon run`。以前的 start/restart 配置参数，例如 `--port`、`--no-relay` 和 `--web-ui`，会在产生任何副作用之前失败，并给出相应的 `config set` 迁移方式。见[配置编辑](/docs/configuration#apply-changes)。
 
 ### 选择一个 daemon {#select-one-daemon}
 
 每个连接 daemon 的 CLI 命令都接受全局的 `--home` 或 `--host`，放在命令之前或之后均可。主目录选择本地进程管理器发布的端点；主机选择一个显式的端点。不存在退回到配置地址或默认端口的行为。
 
-| 选择器                                   | 结果                                 |
-| ---------------------------------------- | ------------------------------------ |
-| `--home`                                 | 该本地主目录，覆盖两个环境变量选择器 |
-| `--host`                                 | 该端点，覆盖两个环境变量选择器       |
-| 同时提供两个参数，或重复且相互冲突的参数 | `TARGET_AMBIGUOUS`                   |
-| 只有 `ZENTIC_HOME` 或只有 `ZENTIC_HOST`  | 对应的目标                           |
-| 两个环境变量选择器都存在，且没有参数     | `TARGET_AMBIGUOUS`                   |
-| 都没有                                   | 默认的本地主目录 `~/.zentic`         |
+| 选择器                                      | 结果                                 |
+| ------------------------------------------- | ------------------------------------ |
+| `--home`                                    | 该本地主目录，覆盖两个环境变量选择器 |
+| `--host`                                    | 该端点，覆盖两个环境变量选择器       |
+| 同时提供两个参数，或重复且相互冲突的参数    | `TARGET_AMBIGUOUS`                   |
+| 只有 `ZENTLINK_HOME` 或只有 `ZENTLINK_HOST` | 对应的目标                           |
+| 两个环境变量选择器都存在，且没有参数        | `TARGET_AMBIGUOUS`                   |
+| 都没有                                      | 默认的本地主目录 `~/.zentlink`       |
 
-仅限本地的 `start`、`daemon run`、`config`、`onboard` 和 `set-password` 会拒绝显式的 `--host`，并忽略 `ZENTIC_HOST`。端点操作保留 TCP、Unix 套接字、Windows 管道、SSH 和配对信息等传输方式。在宿主机上控制容器的 CLI 需要 `--host` 或 `ZENTIC_HOST`。
+仅限本地的 `start`、`daemon run`、`config`、`onboard` 和 `set-password` 会拒绝显式的 `--host`，并忽略 `ZENTLINK_HOST`。端点操作保留 TCP、Unix 套接字、Windows 管道、SSH 和配对信息等传输方式。在宿主机上控制容器的 CLI 需要 `--host` 或 `ZENTLINK_HOST`。
 
 ## Hub {#hub}
 
 ```bash
-zentic hub login [url]          # Approve and store organization-scoped CLI access
-zentic hub init                 # Create and optionally deploy a starter trigger here
-zentic hub connect [url]        # Enroll this daemon using CLI access
-zentic hub projects             # List legacy projects in the authenticated organization
-zentic hub status               # Show the current Hub relationship
-zentic hub permissions list     # Show what this Hub may do on this daemon
-zentic hub permissions grant hub.execute    # Let Hub automations run agents here
-zentic hub permissions revoke hub.execute   # Take it back
-zentic hub disconnect           # End it
-zentic hub deploy               # Validate and install .zentic/triggers/*.yml
-zentic hub deploy --dry-run     # Validate without installing
-zentic hub deploy -p <project>   # Deploy an existing legacy project bundle
-zentic hub logout               # Remove the active stored CLI login
+zentlink hub login [url]          # Approve and store organization-scoped CLI access
+zentlink hub init                 # Create and optionally deploy a starter trigger here
+zentlink hub connect [url]        # Enroll this daemon using CLI access
+zentlink hub projects             # List legacy projects in the authenticated organization
+zentlink hub status               # Show the current Hub relationship
+zentlink hub permissions list     # Show what this Hub may do on this daemon
+zentlink hub permissions grant hub.execute    # Let Hub automations run agents here
+zentlink hub permissions revoke hub.execute   # Take it back
+zentlink hub disconnect           # End it
+zentlink hub deploy               # Validate and install .zentlink/triggers/*.yml
+zentlink hub deploy --dry-run     # Validate without installing
+zentlink hub deploy -p <project>   # Deploy an existing legacy project bundle
+zentlink hub logout               # Remove the active stored CLI login
 ```
 
-请在仓库根目录运行 deploy。它默认按确定的路径顺序读取所有直接位于 `.zentic/triggers/` 下的 `*.yml` 文件。它会先校验所有触发器，再逐个安装。如果在前面的安装成功之后某个安装失败，错误信息会列出已安装的文件。`--dry-run` 只做校验；它不会创建或激活修订。
+请在仓库根目录运行 deploy。它默认按确定的路径顺序读取所有直接位于 `.zentlink/triggers/` 下的 `*.yml` 文件。它会先校验所有触发器，再逐个安装。如果在前面的安装成功之后某个安装失败，错误信息会列出已安装的文件。`--dry-run` 只做校验；它不会创建或激活修订。
 
-对于已有的旧版文件包，传入 `-p, --project <slug>`：包括 `.zentic/hub.yml`、直接位于 `.zentic/workflows/` 下的 `*.yml` 文件，以及被引用的 workflow 片段。见[从 CLI 部署](/docs/hub/configuration#deploy-from-the-cli)。
+对于已有的旧版文件包，传入 `-p, --project <slug>`：包括 `.zentlink/hub.yml`、直接位于 `.zentlink/workflows/` 下的 `*.yml` 文件，以及被引用的 workflow 片段。见[从 CLI 部署](/docs/hub/configuration#deploy-from-the-cli)。
 
-`login` 会打开 Hub 的批准页面，并在 `ZENTIC_HOME` 下保存一个持久的、组织范围的 CLI 凭据。在交互式终端中，它会提议连接这个 daemon，然后单独询问是否允许 Hub 自动化在这里运行 Agent。连接默认为是；执行权限默认为否。随后它会链接到 Hub 的 **Triggers** 页面，并输出 `zentic hub init`，以便用代码完成设置。`--json` 和非 TTY 的登录只执行登录，从不提示。保存的登录与 `connect` 创建的 daemon 关系是分开的。
+`login` 会打开 Hub 的批准页面，并在 `ZENTLINK_HOME` 下保存一个持久的、组织范围的 CLI 凭据。在交互式终端中，它会提议连接这个 daemon，然后单独询问是否允许 Hub 自动化在这里运行 Agent。连接默认为是；执行权限默认为否。随后它会链接到 Hub 的 **Triggers** 页面，并输出 `zentlink hub init`，以便用代码完成设置。`--json` 和非 TTY 的登录只执行登录，从不提示。保存的登录与 `connect` 创建的 daemon 关系是分开的。
 
 `init` 需要 TTY。它会根据需要登录并连接 daemon，然后列出组织中可以支撑入门触发器的应用连接。只有一个可用连接时会自动选中；有多个时，由你选择一个 **Trigger connection**。如果没有任何连接就绪，设置会引导你前往 **Hub → Apps**，并在选择 Agent 或写入文件之前停止。
 
-设置会询问要运行哪个 Agent Provider、模型和模式。Provider 必须已启用，并且同时提供可选择的模型和执行模式。建议的模型和模式条目是 daemon 的默认值；没有默认值时仍需显式选择模式。Hub 在部署前会对照 daemon 校验这项选择，并且其无人值守的运行只接受 Claude、Codex 和 OpenCode。`deploy` 会执行相同的检查，因此需要指定的 daemon 已连接。随后设置会询问允许触发机器人的身份：GitHub 用户名、Slack 成员 ID 或 Discord 用户 ID。它会校验触发器，写入 `.zentic/triggers/<provider>-help.yml`，并询问是否部署。替换该文件需要确认；已有的旧版文件包和其他触发器文件会被保留。见[生成的入门触发器](/docs/hub/configuration#generated-starter-trigger)。
+设置会询问要运行哪个 Agent Provider、模型和模式。Provider 必须已启用，并且同时提供可选择的模型和执行模式。建议的模型和模式条目是 daemon 的默认值；没有默认值时仍需显式选择模式。Hub 在部署前会对照 daemon 校验这项选择，并且其无人值守的运行只接受 Claude、Codex 和 OpenCode。`deploy` 会执行相同的检查，因此需要指定的 daemon 已连接。随后设置会询问允许触发机器人的身份：GitHub 用户名、Slack 成员 ID 或 Discord 用户 ID。它会校验触发器，写入 `.zentlink/triggers/<provider>-help.yml`，并询问是否部署。替换该文件需要确认；已有的旧版文件包和其他触发器文件会被保留。见[生成的入门触发器](/docs/hub/configuration#generated-starter-trigger)。
 
 交互式退出会检查同一地址的 daemon 关系，并在删除登录之前询问是否断开。选择否时只删除登录。JSON 和非交互式的退出从不提示，也不会隐式断开；`--disconnect-daemon` 是供自动化使用的显式方式，`--force` 作用于该 daemon 断开操作。如果请求的断开失败，登录会被保留。
 
-每个命令在执行 Hub 或 daemon 工作之前，都会解析并规范化它的目标。地址的优先级依次为：显式的命令地址或 `--hub`、`ZENTIC_HUB_URL`、当前保存的登录地址，最后是托管版默认地址 `https://hub.zentic.sh`。托管版默认地址从不会覆盖当前的登录。凭据的优先级依次为：`--api-key <secret>`、`ZENTIC_HUB_API_KEY`，然后是与解析出的地址完全匹配的已保存登录。保存的凭据从不会发送到其他地址。通过参数或环境变量传入的 API 密钥不会被保存。
+每个命令在执行 Hub 或 daemon 工作之前，都会解析并规范化它的目标。地址的优先级依次为：显式的命令地址或 `--hub`、`ZENTLINK_HUB_URL`、当前保存的登录地址，最后是托管版默认地址 `https://hub.zentic.sh`。托管版默认地址从不会覆盖当前的登录。凭据的优先级依次为：`--api-key <secret>`、`ZENTLINK_HUB_API_KEY`，然后是与解析出的地址完全匹配的已保存登录。保存的凭据从不会发送到其他地址。通过参数或环境变量传入的 API 密钥不会被保存。
 
 人类可读的输出会在每个操作之前报告解析出的目标。JSON 输出让 stdout 保持机器可读，并包含规范化后的 Hub 地址。文件包诊断会指出路径，但不会输出配置内容或凭据。
 
@@ -446,14 +446,14 @@ zentic hub logout               # Remove the active stored CLI login
 
 ## 连接远程 daemon {#connecting-to-a-remote-daemon}
 
-全局的 `--host` 选项接受本地目标（`host:port`、Unix 套接字或 Windows 管道），也接受配对信息 URL，即移动应用在扫码配对时使用的同一个 `https://app.zentic.sh/#offer=...` 链接。使用配对信息 URL 时，CLI 会通过 Zentic 中继以端到端加密的方式连接，因此你可以驱动另一台机器上的 daemon，而不必把它暴露在网络上。
+全局的 `--host` 选项接受本地目标（`host:port`、Unix 套接字或 Windows 管道），也接受配对信息 URL，即移动应用在扫码配对时使用的同一个 `https://app.zentic.sh/#offer=...` 链接。使用配对信息 URL 时，CLI 会通过 Zentlink 中继以端到端加密的方式连接，因此你可以驱动另一台机器上的 daemon，而不必把它暴露在网络上。
 
 从你要控制的 daemon 获取配对信息 URL：
 
 ```bash
-zentic daemon pair          # prints the QR and link when relay is enabled
-zentic daemon pair --relay  # enables relay without prompting
-zentic daemon pair --json   # structured output; never prompts
+zentlink daemon pair          # prints the QR and link when relay is enabled
+zentlink daemon pair --relay  # enables relay without prompting
+zentlink daemon pair --json   # structured output; never prompts
 ```
 
 新安装默认关闭中继。中继被禁用时会返回 `RELAY_DISABLED` 错误；传入 `--relay` 表示明确同意。对于已停止的主目录，配对会被标记为离线；`--relay` 会保存中继启用设置，配对信息中会包含一条启动说明。运行中但不可达的主目录从不会退回到离线身份。中继配对是端到端加密的。见[安全](/docs/security)。
@@ -461,11 +461,11 @@ zentic daemon pair --json   # structured output; never prompts
 在任何地方使用它：
 
 ```bash
-zentic --host 'https://app.zentic.sh/#offer=eyJ2IjoyLC...' ls
-zentic --host "$OFFER_URL" run "fix the failing tests"
+zentlink --host 'https://app.zentic.sh/#offer=eyJ2IjoyLC...' ls
+zentlink --host "$OFFER_URL" run "fix the failing tests"
 ```
 
-你也可以通过 `ZENTIC_HOST` 设置一次，而不必在每条命令中传入 `--host`。显式的参数会覆盖环境变量。
+你也可以通过 `ZENTLINK_HOST` 设置一次，而不必在每条命令中传入 `--host`。显式的参数会覆盖环境变量。
 
 ## 多 Agent 工作流 {#multi-agent-workflows}
 
@@ -473,9 +473,9 @@ CLI 的设计初衷之一就是供 Agent 自己使用。你可以让一个 Agent
 
 ```bash
 # Agent A spawns Agent B and waits for it
-agent_id=$(zentic run --no-wait --quiet --title api-agent "implement the API")
-zentic wait "$agent_id"
-zentic logs "$agent_id" --tail 5
+agent_id=$(zentlink run --no-wait --quiet --title api-agent "implement the API")
+zentlink wait "$agent_id"
+zentlink logs "$agent_id" --tail 5
 ```
 
 由于 Agent A 的 ID 存在于环境变量中，除非指定了 `--workspace`，Agent B 会作为它的子 Agent 创建在同一个工作区中。
@@ -485,9 +485,9 @@ zentic logs "$agent_id" --tail 5
 ```bash
 # Requires jq
 while true; do
-  zentic run --provider codex "make the tests pass" >/dev/null
+  zentlink run --provider codex "make the tests pass" >/dev/null
 
-  verdict=$(zentic run --provider claude --output-schema '{"type":"object","properties":{"criteria_met":{"type":"boolean"}},"required":["criteria_met"],"additionalProperties":false}' "ensure tests all pass")
+  verdict=$(zentlink run --provider claude --output-schema '{"type":"object","properties":{"criteria_met":{"type":"boolean"}},"required":["criteria_met"],"additionalProperties":false}' "ensure tests all pass")
   if echo "$verdict" | jq -e '.criteria_met == true' >/dev/null; then
     echo "criteria met"
     break
@@ -502,9 +502,9 @@ done
 大多数命令都支持多种输出格式，便于编写脚本：
 
 ```bash
-zentic ls --json                # JSON output
-zentic ls --format yaml         # YAML output
-zentic ls -q                    # IDs only (quiet)
+zentlink ls --json                # JSON output
+zentlink ls --format yaml         # YAML output
+zentlink ls -q                    # IDs only (quiet)
 ```
 
 ## 全局选项 {#global-options}

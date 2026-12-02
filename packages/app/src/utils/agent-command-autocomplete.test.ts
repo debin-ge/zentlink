@@ -13,15 +13,15 @@ import {
 
 describe("filterAndRankCommandAutocompleteEntries", () => {
   const entries = [
-    { source: "provider" as const, command: { name: "zentic-committee" } },
+    { source: "provider" as const, command: { name: "zentlink-committee" } },
     { source: "provider" as const, command: { name: "commit" } },
-    { source: "provider" as const, command: { name: "zentic-advisor" } },
+    { source: "provider" as const, command: { name: "zentlink-advisor" } },
   ];
 
   it("ranks command-name prefixes above later word-boundary partial matches", () => {
     const result = filterAndRankCommandAutocompleteEntries(entries, "comm");
 
-    expect(result.map((entry) => entry.command.name)).toEqual(["commit", "zentic-committee"]);
+    expect(result.map((entry) => entry.command.name)).toEqual(["commit", "zentlink-committee"]);
   });
 
   it("matches client command aliases", () => {
@@ -53,11 +53,11 @@ describe("filterAndRankCommandAutocompleteEntries on an empty query", () => {
     return listed[getAutocompleteFallbackIndex(listed.length)]?.command.name;
   }
 
-  it("selects a provider command, never an immediate Zentic action", () => {
+  it("selects a provider command, never an immediate Zentlink action", () => {
     expect(selectedOnEnter("")).toBe("compact");
   });
 
-  it("lists Zentic actions farthest from the input", () => {
+  it("lists Zentlink actions farthest from the input", () => {
     const listed = orderAutocompleteOptions(
       filterAndRankCommandAutocompleteEntries(rootEntries, ""),
     );
@@ -70,11 +70,11 @@ describe("filterAndRankCommandAutocompleteEntries on an empty query", () => {
     ]);
   });
 
-  it("still selects a typed Zentic action", () => {
+  it("still selects a typed Zentlink action", () => {
     expect(selectedOnEnter("exit")).toBe("exit");
   });
 
-  it("waits for a search when Zentic actions are all there is", () => {
+  it("waits for a search when Zentlink actions are all there is", () => {
     const clientOnly = rootEntries.filter((entry) => entry.source === "client");
 
     expect(filterAndRankCommandAutocompleteEntries(clientOnly, "")).toEqual([]);

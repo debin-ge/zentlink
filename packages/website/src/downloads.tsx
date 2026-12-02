@@ -3,7 +3,7 @@ import { type Locale, localizePath } from "~/i18n";
 import type { DesktopPlatform, MobilePlatform } from "~/platform";
 
 export function releaseBase(version: string) {
-  return `https://github.com/debin-ge/zentic/releases/download/v${version}`;
+  return `https://github.com/debin-ge/zentlink/releases/download/v${version}`;
 }
 
 export interface ReleaseAssetInfo {
@@ -17,19 +17,19 @@ export function downloadUrls(release: ReleaseAssetInfo) {
   const { version, linuxAppImageAsset, windowsX64Asset, windowsArm64Asset } = release;
   const base = releaseBase(version);
   return {
-    macAppleSilicon: `${base}/Zentic-${version}-arm64.dmg`,
-    macIntel: `${base}/Zentic-${version}-x64.dmg`,
+    macAppleSilicon: `${base}/Zentlink-${version}-arm64.dmg`,
+    macIntel: `${base}/Zentlink-${version}-x64.dmg`,
     linuxAppImage: `${base}/${linuxAppImageAsset}`,
-    linuxDeb: `${base}/Zentic-${version}-amd64.deb`,
-    linuxRpm: `${base}/Zentic-${version}-x86_64.rpm`,
-    windowsExeX64: `${base}/${windowsX64Asset ?? `Zentic-Setup-${version}.exe`}`,
+    linuxDeb: `${base}/Zentlink-${version}-amd64.deb`,
+    linuxRpm: `${base}/Zentlink-${version}-x86_64.rpm`,
+    windowsExeX64: `${base}/${windowsX64Asset ?? `Zentlink-Setup-${version}.exe`}`,
     windowsExeArm64: windowsArm64Asset ? `${base}/${windowsArm64Asset}` : null,
-    androidApk: `${base}/zentic-v${version}-android.apk`,
+    androidApk: `${base}/zentlink-v${version}-android.apk`,
   };
 }
 
 const RELEASE_ASSETS_ORIGIN = "https://github.com";
-const RELEASE_ASSETS_PATH = "/debin-ge/zentic/releases/download/";
+const RELEASE_ASSETS_PATH = "/debin-ge/zentlink/releases/download/";
 
 /**
  * The release file a thanks-page link asks for, or null when it is not one of
@@ -49,9 +49,9 @@ export function thanksPageHref(fileUrl: string, locale: Locale): string {
   return localizePath(`/download/thanks?${new URLSearchParams({ file: fileUrl })}`, locale);
 }
 
-export const appStoreUrl = "https://apps.apple.com/app/zentic-pocket-engineer/id6758887924";
+export const appStoreUrl = "https://apps.apple.com/app/zentlink-pocket-engineer/id6758887924";
 export const testFlightBetaUrl = "https://testflight.apple.com/join/Y5HpSQjJ";
-export const playStoreUrl = "https://play.google.com/store/apps/details?id=sh.zentic";
+export const playStoreUrl = "https://play.google.com/store/apps/details?id=sh.zentlink";
 export const webAppUrl = "https://app.zentic.sh";
 
 export interface PrimaryDownload {

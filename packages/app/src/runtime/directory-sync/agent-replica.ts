@@ -1,5 +1,5 @@
-import type { FetchAgentsEntry } from "@getzentic/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getzentic/protocol/messages";
+import type { FetchAgentsEntry } from "@getzentlink/client/internal/daemon-client";
+import type { AgentSnapshotPayload } from "@getzentlink/protocol/messages";
 import { clearArchiveAgentPending } from "@/hooks/use-archive-agent";
 import { queryClient } from "@/data/query-client";
 import type { Agent } from "@/stores/session-store";

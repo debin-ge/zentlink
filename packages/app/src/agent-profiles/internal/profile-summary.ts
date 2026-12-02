@@ -1,5 +1,5 @@
-import type { ProviderSnapshotEntry } from "@getzentic/protocol/agent-types";
-import type { AgentProfile } from "@getzentic/protocol/messages";
+import type { ProviderSnapshotEntry } from "@getzentlink/protocol/agent-types";
+import type { AgentProfile } from "@getzentlink/protocol/messages";
 import { formatAgentModeLabel, formatThinkingOptionLabel } from "@/agent-controls/labels";
 
 export interface AgentProfileTag {

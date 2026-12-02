@@ -1,4 +1,4 @@
-import type { TerminalProfile } from "@getzentic/protocol/messages";
+import type { TerminalProfile } from "@getzentlink/protocol/messages";
 import type { LaunchTarget } from "@/create-agent-preferences/preferences";
 
 export type { LaunchTarget };

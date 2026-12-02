@@ -218,9 +218,9 @@ describe("resolveGitProcessPolicy", () => {
     expect(
       resolveGitProcessPolicy({
         env: {
-          ZENTIC_GIT_MAX_PROCESSES_PER_SECOND: "12",
-          ZENTIC_GIT_MAX_PROCESS_CONCURRENCY: "7",
-          ZENTIC_GIT_CONCURRENCY: "3",
+          ZENTLINK_GIT_MAX_PROCESSES_PER_SECOND: "12",
+          ZENTLINK_GIT_MAX_PROCESS_CONCURRENCY: "7",
+          ZENTLINK_GIT_CONCURRENCY: "3",
         },
         persisted: { maxProcessesPerSecond: 5, maxProcessConcurrency: 4 },
       }),

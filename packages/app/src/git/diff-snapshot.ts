@@ -1,9 +1,9 @@
-import type { DiffState, DiffEntry } from "@getzentic/client";
+import type { DiffState, DiffEntry } from "@getzentlink/client";
 import type {
   DiffError,
   ParsedDiffFile,
   SubscribeCheckoutDiffRequest,
-} from "@getzentic/protocol/messages";
+} from "@getzentlink/protocol/messages";
 export type DiffFileHeader = Omit<ParsedDiffFile, "hunks">;
 export interface CheckoutDiffSnapshot {
   requestId: string;

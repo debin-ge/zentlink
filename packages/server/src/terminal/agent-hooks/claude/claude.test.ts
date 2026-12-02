@@ -28,8 +28,8 @@ function createTempDir(prefix: string): string {
 }
 
 function createFakeCliBinDir(): string {
-  const dir = createTempDir("zentic-cli-bin-");
-  writeFileSync(join(dir, "zentic"), "");
+  const dir = createTempDir("zentlink-cli-bin-");
+  writeFileSync(join(dir, "zentlink"), "");
   return dir;
 }
 
@@ -66,7 +66,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 describe("Claude terminal agent hooks", () => {
   it("installs registered provider hooks idempotently", () => {
-    const configDir = createTempDir("zentic-claude-config-");
+    const configDir = createTempDir("zentlink-claude-config-");
     const provider = AGENT_HOOK_PROVIDERS.claude;
     const install = provider.install;
 
@@ -75,19 +75,19 @@ describe("Claude terminal agent hooks", () => {
 
     const settings = readSettings(configDir);
     for (const event of provider.events) {
-      const zenticCommands = hookCommands(settings, event.event).filter((command) =>
+      const zentlinkCommands = hookCommands(settings, event.event).filter((command) =>
         command.includes(install.hookMarker),
       );
-      expect(zenticCommands).toHaveLength(1);
-      expect(zenticCommands[0]).toBe(
-        `if [ -n "$ZENTIC_TERMINAL_ID" ]; then "\${ZENTIC_HOOK_CLI:-zentic}" hooks ${provider.id} ${event.event}; fi`,
+      expect(zentlinkCommands).toHaveLength(1);
+      expect(zentlinkCommands[0]).toBe(
+        `if [ -n "$ZENTLINK_TERMINAL_ID" ]; then "\${ZENTLINK_HOOK_CLI:-zentlink}" hooks ${provider.id} ${event.event}; fi`,
       );
     }
     expect(registeredAgentHooksAreInstalled({ configDir })).toBe(true);
   });
 
   it("preserves unrelated user hooks", () => {
-    const configDir = createTempDir("zentic-claude-config-preserve-");
+    const configDir = createTempDir("zentlink-claude-config-preserve-");
     writeFileSync(
       join(configDir, "settings.json"),
       `${JSON.stringify(
@@ -118,7 +118,7 @@ describe("Claude terminal agent hooks", () => {
   });
 
   it("uninstalls only marker-matched hooks", () => {
-    const configDir = createTempDir("zentic-claude-config-uninstall-");
+    const configDir = createTempDir("zentlink-claude-config-uninstall-");
     installRegisteredAgentHooks({ configDir });
     const settings = readSettings(configDir);
     settings.hooks = {
@@ -145,18 +145,18 @@ describe("Claude terminal agent hooks", () => {
     const command = buildAgentHookShellCommand(provider, provider.events[0]);
 
     expect(command).toBe(
-      'if [ -n "$ZENTIC_TERMINAL_ID" ]; then "${ZENTIC_HOOK_CLI:-zentic}" hooks claude UserPromptSubmit; fi',
+      'if [ -n "$ZENTLINK_TERMINAL_ID" ]; then "${ZENTLINK_HOOK_CLI:-zentlink}" hooks claude UserPromptSubmit; fi',
     );
   });
 
   it.skipIf(isPlatform("win32")).each(AGENT_HOOK_PROVIDERS.claude.events)(
-    "$event hook command exits 0 when ZENTIC_TERMINAL_ID is unset",
+    "$event hook command exits 0 when ZENTLINK_TERMINAL_ID is unset",
     (event) => {
       const provider = AGENT_HOOK_PROVIDERS.claude;
       const command = buildAgentHookShellCommand(provider, event);
 
       const result = spawnSync("/bin/sh", ["-c", command], {
-        env: { PATH: process.env.PATH ?? "", ZENTIC_HOOK_CLI: "zentic" },
+        env: { PATH: process.env.PATH ?? "", ZENTLINK_HOOK_CLI: "zentlink" },
         stdio: "ignore",
       });
 
@@ -175,26 +175,26 @@ describe("Claude terminal agent hooks", () => {
     }
   });
 
-  it("prepends the zentic CLI directory and injects the hook CLI path", () => {
+  it("prepends the zentlink CLI directory and injects the hook CLI path", () => {
     const cliBinDir = createFakeCliBinDir();
-    const hookCliPath = join(cliBinDir, "zentic");
+    const hookCliPath = join(cliBinDir, "zentlink");
 
     const env = buildTerminalEnvironment({
       shell: "/bin/sh",
       env: { PATH: ["/usr/bin", "/bin"].join(delimiter) },
-      zenticCliBinDir: cliBinDir,
-      zenticHookCliPath: hookCliPath,
+      zentlinkCliBinDir: cliBinDir,
+      zentlinkHookCliPath: hookCliPath,
     });
 
     expect(env.PATH?.split(delimiter)).toEqual([cliBinDir, "/usr/bin", "/bin"]);
-    expect(env.ZENTIC_HOOK_CLI).toBe(hookCliPath);
+    expect(env.ZENTLINK_HOOK_CLI).toBe(hookCliPath);
   });
 
   it("leaves terminal PATH unchanged when the CLI directory cannot be resolved", () => {
     const env = buildTerminalEnvironment({
       shell: "/bin/sh",
       env: { PATH: ["/usr/bin", "/bin"].join(delimiter) },
-      zenticCliBinDir: null,
+      zentlinkCliBinDir: null,
     });
 
     expect(env.PATH?.split(delimiter)).toEqual(["/usr/bin", "/bin"]);

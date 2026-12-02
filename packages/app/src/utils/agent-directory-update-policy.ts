@@ -1,5 +1,5 @@
 import equal from "fast-deep-equal";
-import type { AgentUsage } from "@getzentic/protocol/agent-types";
+import type { AgentUsage } from "@getzentlink/protocol/agent-types";
 
 interface AgentUpdateValue {
   updatedAt: Date | string;

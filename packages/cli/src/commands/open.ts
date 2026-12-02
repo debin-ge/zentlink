@@ -1,14 +1,17 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import { spawnProcess } from "@getzentic/server/process";
-import { buildAgentDeepLink, type AgentDeepLinkTarget } from "@getzentic/protocol/agent-deep-link";
+import { spawnProcess } from "@getzentlink/server/process";
+import {
+  buildAgentDeepLink,
+  type AgentDeepLinkTarget,
+} from "@getzentlink/protocol/agent-deep-link";
 
 function findDesktopApp(): string | null {
   if (process.platform === "darwin") {
     const candidates = [
-      "/Applications/Zentic.app",
-      path.join(homedir(), "Applications", "Zentic.app"),
+      "/Applications/Zentlink.app",
+      path.join(homedir(), "Applications", "Zentlink.app"),
     ];
 
     for (const candidate of candidates) {
@@ -22,9 +25,9 @@ function findDesktopApp(): string | null {
 
   if (process.platform === "linux") {
     const candidates = [
-      "/usr/bin/Zentic",
-      "/opt/Zentic/Zentic",
-      path.join(homedir(), "Applications", "Zentic.AppImage"),
+      "/usr/bin/Zentlink",
+      "/opt/Zentlink/Zentlink",
+      path.join(homedir(), "Applications", "Zentlink.AppImage"),
     ];
 
     for (const candidate of candidates) {
@@ -42,7 +45,7 @@ function findDesktopApp(): string | null {
       return null;
     }
 
-    const candidate = path.join(localAppData, "Programs", "Zentic", "Zentic.exe");
+    const candidate = path.join(localAppData, "Programs", "Zentlink", "Zentlink.exe");
     return existsSync(candidate) ? candidate : null;
   }
 
@@ -56,7 +59,7 @@ function cleanEnvForDesktopLaunch(): NodeJS.ProcessEnv {
   // desktop app would start as a bare Node process instead of Electron.
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.ELECTRON_NO_ATTACH_CONSOLE;
-  delete env.ZENTIC_NODE_ENV;
+  delete env.ZENTLINK_NODE_ENV;
   return env;
 }
 
@@ -69,14 +72,14 @@ function spawnDetached(command: string, args: string[]): void {
 }
 
 function launchDesktop(args: string[]): void {
-  if (process.env.ZENTIC_DESKTOP_CLI === "1") {
-    throw new Error("Cannot open Zentic Desktop while running in desktop CLI passthrough mode.");
+  if (process.env.ZENTLINK_DESKTOP_CLI === "1") {
+    throw new Error("Cannot open Zentlink Desktop while running in desktop CLI passthrough mode.");
   }
 
   const desktopApp = findDesktopApp();
   if (!desktopApp) {
     throw new Error(
-      "Zentic desktop app not found. Install it from https://github.com/debin-ge/zentic/releases",
+      "Zentlink desktop app not found. Install it from https://github.com/debin-ge/zentlink/releases",
     );
   }
 

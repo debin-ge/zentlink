@@ -1,4 +1,4 @@
-import type { AgentAddress } from "@getzentic/protocol/addresses";
+import type { AgentAddress } from "@getzentlink/protocol/addresses";
 import type { Agent } from "@/stores/session-store";
 import type { SubagentRow } from "./select";
 
@@ -13,9 +13,9 @@ export interface ArchiveFinishedState {
 }
 
 export interface ArchiveFinishedOutcome {
-  archivedZenticIds: string[];
+  archivedZentlinkIds: string[];
   dismissedProviderIds: string[];
-  skippedZenticIds: string[];
+  skippedZentlinkIds: string[];
   failures: Array<{ id: string; error: unknown }>;
 }
 
@@ -39,7 +39,7 @@ export interface ArchiveFinishedSubagents {
 }
 
 export function isFinishedSubagent(row: SubagentRow): boolean {
-  if (row.kind === "zentic")
+  if (row.kind === "zentlink")
     return (
       (row.status === "idle" || row.status === "error") && (row.backgroundWork?.count ?? 0) === 0
     );
@@ -64,11 +64,11 @@ function eligibleSignature(rows: readonly SubagentRow[]): string {
 }
 
 function managedRowIdentity(address: AgentAddress): string {
-  return `zentic:${address.serverId}:${address.agentId}`;
+  return `zentlink:${address.serverId}:${address.agentId}`;
 }
 
 function rowIdentity(row: SubagentRow): string {
-  return row.kind === "zentic" ? managedRowIdentity(row.address) : `provider:${row.id}`;
+  return row.kind === "zentlink" ? managedRowIdentity(row.address) : `provider:${row.id}`;
 }
 
 function rowIdentities(rows: readonly SubagentRow[]): Set<string> {
@@ -81,9 +81,9 @@ function identitySignature(ids: ReadonlySet<string>): string {
 
 function emptyOutcome(): ArchiveFinishedOutcome {
   return {
-    archivedZenticIds: [],
+    archivedZentlinkIds: [],
     dismissedProviderIds: [],
-    skippedZenticIds: [],
+    skippedZentlinkIds: [],
     failures: [],
   };
 }
@@ -177,7 +177,7 @@ async function runArchiveFinished(
   reportProgress: (completedCount: number) => void,
 ): Promise<{ outcome: ArchiveFinishedOutcome; retryableFailureIds: Set<string> }> {
   const providerIds = rows.filter((row) => row.kind === "provider").map((row) => row.id);
-  const zenticAddresses = rows.filter((row) => row.kind === "zentic").map((row) => row.address);
+  const zentlinkAddresses = rows.filter((row) => row.kind === "zentlink").map((row) => row.address);
   let completedCount = 0;
   const outcome = emptyOutcome();
   const retryableFailureIds = new Set<string>();
@@ -189,12 +189,12 @@ async function runArchiveFinished(
     reportProgress(completedCount);
   }
 
-  for (const address of zenticAddresses) {
+  for (const address of zentlinkAddresses) {
     const id = address.agentId;
     if (canArchiveManagedSubagent(deps.getManagedSubagent(address), deps.parentAgentId)) {
       try {
         await deps.archiveManagedSubagent(address);
-        outcome.archivedZenticIds.push(id);
+        outcome.archivedZentlinkIds.push(id);
       } catch (error) {
         outcome.failures.push({ id, error });
         if (canArchiveManagedSubagent(deps.getManagedSubagent(address), deps.parentAgentId)) {
@@ -202,7 +202,7 @@ async function runArchiveFinished(
         }
       }
     } else {
-      outcome.skippedZenticIds.push(id);
+      outcome.skippedZentlinkIds.push(id);
     }
     completedCount += 1;
     reportProgress(completedCount);

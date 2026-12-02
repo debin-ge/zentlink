@@ -7,19 +7,22 @@ import { ScriptRouteStore } from "./script-proxy.js";
 import {
   buildWorkspaceScriptPayloads,
   createScriptStatusEmitter,
-  readZenticConfigForProjection,
+  readZentlinkConfigForProjection,
 } from "./script-status-projection.js";
-import { WorkspaceScriptPayloadSchema } from "@getzentic/protocol/messages";
+import { WorkspaceScriptPayloadSchema } from "@getzentlink/protocol/messages";
 import type { ScriptHealthState } from "./script-health-monitor.js";
 import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
-import { readZenticConfig } from "../utils/worktree.js";
-import { readZenticConfigForEdit, writeZenticConfigForEdit } from "../utils/zentic-config-file.js";
-import type { ZenticConfig } from "@getzentic/protocol/zentic-config-schema";
+import { readZentlinkConfig } from "../utils/worktree.js";
+import {
+  readZentlinkConfigForEdit,
+  writeZentlinkConfigForEdit,
+} from "../utils/zentlink-config-file.js";
+import type { ZentlinkConfig } from "@getzentlink/protocol/zentlink-config-schema";
 import { createTestLogger } from "../test-utils/test-logger.js";
 
 function createWorkspaceRepo(options?: {
   branchName?: string;
-  zenticConfig?: Record<string, unknown>;
+  zentlinkConfig?: Record<string, unknown>;
 }): { tempDir: string; repoDir: string; cleanup: () => void } {
   const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "script-projection-")));
   const repoDir = path.join(tempDir, "repo");
@@ -34,8 +37,11 @@ function createWorkspaceRepo(options?: {
   });
   execFileSync("git", ["config", "user.name", "Test"], { cwd: repoDir, stdio: "pipe" });
   writeFileSync(path.join(repoDir, "README.md"), "hello\n");
-  if (options?.zenticConfig) {
-    writeFileSync(path.join(repoDir, "zentic.json"), JSON.stringify(options.zenticConfig, null, 2));
+  if (options?.zentlinkConfig) {
+    writeFileSync(
+      path.join(repoDir, "zentlink.json"),
+      JSON.stringify(options.zentlinkConfig, null, 2),
+    );
   }
   execFileSync("git", ["add", "."], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "initial"], {
@@ -55,7 +61,7 @@ function createWorkspaceRepo(options?: {
 async function buildPayloads(input: {
   workspaceId: string;
   workspaceDirectory: string;
-  zenticConfig?: ZenticConfig | null;
+  zentlinkConfig?: ZentlinkConfig | null;
   routeStore?: ScriptRouteStore;
   serviceProxy?: ScriptRouteStore;
   runtimeStore: WorkspaceScriptRuntimeStore;
@@ -64,20 +70,20 @@ async function buildPayloads(input: {
   gitMetadata?: { projectSlug: string; currentBranch: string | null };
   resolveHealth?: (hostname: string) => ScriptHealthState | null;
 }) {
-  const zenticConfig =
-    input.zenticConfig !== undefined
-      ? input.zenticConfig
+  const zentlinkConfig =
+    input.zentlinkConfig !== undefined
+      ? input.zentlinkConfig
       : await loadConfig(input.workspaceDirectory);
   const { routeStore, serviceProxy, ...rest } = input;
   return buildWorkspaceScriptPayloads({
     ...rest,
     serviceProxy: serviceProxy ?? routeStore ?? new ScriptRouteStore(),
-    zenticConfig,
+    zentlinkConfig,
   });
 }
 
-async function loadConfig(repoRoot: string): Promise<ZenticConfig | null> {
-  const result = await readZenticConfig(repoRoot);
+async function loadConfig(repoRoot: string): Promise<ZentlinkConfig | null> {
+  const result = await readZentlinkConfig(repoRoot);
   return result.ok ? result.config : null;
 }
 
@@ -100,7 +106,7 @@ describe("script-status-projection", () => {
   it("projects plain scripts and services differently", async () => {
     const workspaceId = "workspace-plain-and-service";
     const workspace = createWorkspaceRepo({
-      zenticConfig: {
+      zentlinkConfig: {
         scripts: {
           typecheck: { command: "npm run typecheck" },
           web: { type: "service", command: "npm run web", port: 3000 },
@@ -162,7 +168,7 @@ describe("script-status-projection", () => {
     const workspaceId = "workspace-service-metadata";
     const workspace = createWorkspaceRepo({
       branchName: "local-branch-that-should-not-be-read",
-      zenticConfig: {
+      zentlinkConfig: {
         scripts: {
           web: { type: "service", command: "npm run web", port: 3000 },
         },
@@ -207,7 +213,7 @@ describe("script-status-projection", () => {
   it("projects local and public service URLs while keeping proxyUrl public-first", async () => {
     const workspaceId = "workspace-public-service";
     const workspace = createWorkspaceRepo({
-      zenticConfig: {
+      zentlinkConfig: {
         scripts: {
           web: { type: "service", command: "npm run web", port: 3000 },
         },
@@ -251,7 +257,7 @@ describe("script-status-projection", () => {
     const workspaceId = "workspace-running-service";
     const workspace = createWorkspaceRepo({
       branchName: "feature/card",
-      zenticConfig: {
+      zentlinkConfig: {
         scripts: {
           web: { type: "service", command: "npm run web" },
         },
@@ -308,7 +314,7 @@ describe("script-status-projection", () => {
   it("maps internal pending health to null on the wire", async () => {
     const workspaceId = "workspace-pending-health";
     const workspace = createWorkspaceRepo({
-      zenticConfig: {
+      zentlinkConfig: {
         scripts: {
           web: { type: "service", command: "npm run web" },
         },
@@ -453,16 +459,16 @@ describe("script-status-projection", () => {
     }
   });
 
-  it("readZenticConfig fails with configPath and error when zentic.json is malformed", async () => {
+  it("readZentlinkConfig fails with configPath and error when zentlink.json is malformed", async () => {
     const workspace = createWorkspaceRepo();
-    const configPath = path.join(workspace.repoDir, "zentic.json");
+    const configPath = path.join(workspace.repoDir, "zentlink.json");
     writeFileSync(
       configPath,
       '{\n<<<<<<< HEAD\n  "scripts": {}\n=======\n  "scripts": {}\n>>>>>>> origin/main\n}\n',
     );
 
     try {
-      const result = await readZenticConfig(workspace.repoDir);
+      const result = await readZentlinkConfig(workspace.repoDir);
       expect(result.ok).toBe(false);
       if (result.ok) throw new Error("unreachable");
       expect(result.configPath).toBe(configPath);
@@ -472,14 +478,14 @@ describe("script-status-projection", () => {
     }
   });
 
-  it("keeps every workspace's scripts when a listing's zentic.json checks do not finish in time", async () => {
+  it("keeps every workspace's scripts when a listing's zentlink.json checks do not finish in time", async () => {
     // More workspaces than the daemon kept snapshots for before, each with a config it has read.
     const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "script-projection-many-")));
     const workspaces = Array.from({ length: 300 }, (_, index) => {
       const directory = path.join(tempDir, `workspace-${index}`);
       mkdirSync(directory);
       writeFileSync(
-        path.join(directory, "zentic.json"),
+        path.join(directory, "zentlink.json"),
         JSON.stringify({ scripts: { api: { type: "service", command: "npm run dev" } } }),
       );
       return directory;
@@ -487,12 +493,12 @@ describe("script-status-projection", () => {
     const logger = createTestLogger();
     try {
       await Promise.all(
-        workspaces.map((directory) => readZenticConfigForProjection(directory, logger)),
+        workspaces.map((directory) => readZentlinkConfigForProjection(directory, logger)),
       );
 
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       const listing = Promise.all(
-        workspaces.map((directory) => readZenticConfigForProjection(directory, logger)),
+        workspaces.map((directory) => readZentlinkConfigForProjection(directory, logger)),
       );
       // The filesystem has not answered any check when the 5 s budget runs out.
       vi.advanceTimersByTime(5_000);
@@ -507,13 +513,13 @@ describe("script-status-projection", () => {
 
   it("keeps the saved scripts when the first check after an in-app save is late", async () => {
     const workspace = createWorkspaceRepo({
-      zenticConfig: { scripts: { api: { type: "service", command: "npm run dev" } } },
+      zentlinkConfig: { scripts: { api: { type: "service", command: "npm run dev" } } },
     });
     const logger = createTestLogger();
     try {
-      const current = await readZenticConfigForEdit(workspace.repoDir);
-      if (!current.ok) throw new Error("expected a readable zentic.json");
-      const saved = await writeZenticConfigForEdit({
+      const current = await readZentlinkConfigForEdit(workspace.repoDir);
+      if (!current.ok) throw new Error("expected a readable zentlink.json");
+      const saved = await writeZentlinkConfigForEdit({
         repoRoot: workspace.repoDir,
         config: { scripts: { web: { type: "service", command: "npm run web" } } },
         expectedRevision: current.revision,
@@ -521,7 +527,7 @@ describe("script-status-projection", () => {
       expect(saved.ok).toBe(true);
 
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      const listing = readZenticConfigForProjection(workspace.repoDir, logger);
+      const listing = readZentlinkConfigForProjection(workspace.repoDir, logger);
       vi.advanceTimersByTime(5_000);
 
       expect(Object.keys((await listing)?.scripts ?? {})).toEqual(["web"]);
@@ -531,18 +537,18 @@ describe("script-status-projection", () => {
     }
   });
 
-  it("shows an external zentic.json edit on the next listing", async () => {
+  it("shows an external zentlink.json edit on the next listing", async () => {
     const workspace = createWorkspaceRepo({
-      zenticConfig: { scripts: { api: { type: "service", command: "npm run dev" } } },
+      zentlinkConfig: { scripts: { api: { type: "service", command: "npm run dev" } } },
     });
     try {
-      await readZenticConfigForProjection(workspace.repoDir, createTestLogger());
+      await readZentlinkConfigForProjection(workspace.repoDir, createTestLogger());
       writeFileSync(
-        path.join(workspace.repoDir, "zentic.json"),
+        path.join(workspace.repoDir, "zentlink.json"),
         JSON.stringify({ scripts: { web: { type: "service", command: "npm run web" } } }),
       );
 
-      const config = await readZenticConfigForProjection(workspace.repoDir, createTestLogger());
+      const config = await readZentlinkConfigForProjection(workspace.repoDir, createTestLogger());
 
       expect(Object.keys(config?.scripts ?? {})).toEqual(["web"]);
     } finally {
@@ -550,7 +556,7 @@ describe("script-status-projection", () => {
     }
   });
 
-  it("buildWorkspaceScriptPayloads given zenticConfig=null still surfaces orphaned runtime scripts", async () => {
+  it("buildWorkspaceScriptPayloads given zentlinkConfig=null still surfaces orphaned runtime scripts", async () => {
     const workspaceId = "workspace-null-config";
     const workspace = createWorkspaceRepo();
     const routeStore = new ScriptRouteStore();
@@ -569,7 +575,7 @@ describe("script-status-projection", () => {
         await buildPayloads({
           workspaceId,
           workspaceDirectory: workspace.repoDir,
-          zenticConfig: null,
+          zentlinkConfig: null,
           routeStore,
           runtimeStore,
           daemonPort: 6767,
@@ -595,7 +601,7 @@ describe("script-status-projection", () => {
   it("createScriptStatusEmitter overlays health onto the projected workspace script list", async () => {
     const workspaceId = "workspace-emitter";
     const workspace = createWorkspaceRepo({
-      zenticConfig: {
+      zentlinkConfig: {
         scripts: {
           api: { type: "service", command: "npm run api" },
           typecheck: { command: "npm run typecheck" },
@@ -637,7 +643,7 @@ describe("script-status-projection", () => {
     });
 
     try {
-      const originalConfig = await readZenticConfigForProjection(
+      const originalConfig = await readZentlinkConfigForProjection(
         workspace.repoDir,
         createTestLogger(),
       );
@@ -650,7 +656,7 @@ describe("script-status-projection", () => {
         },
       ]);
 
-      expect(await readZenticConfigForProjection(workspace.repoDir, createTestLogger())).toBe(
+      expect(await readZentlinkConfigForProjection(workspace.repoDir, createTestLogger())).toBe(
         originalConfig,
       );
       await emitUpdate(workspaceId, [
@@ -664,7 +670,7 @@ describe("script-status-projection", () => {
           ],
         },
       });
-      expect(await readZenticConfigForProjection(workspace.repoDir, createTestLogger())).toBe(
+      expect(await readZentlinkConfigForProjection(workspace.repoDir, createTestLogger())).toBe(
         originalConfig,
       );
       expect(messages).toContainEqual({

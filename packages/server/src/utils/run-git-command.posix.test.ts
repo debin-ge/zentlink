@@ -8,7 +8,7 @@ import { runGitCommand } from "./run-git-command.js";
 const tempDirs: string[] = [];
 
 function makeTempRepo(): string {
-  const repo = mkdtempSync(path.join(tmpdir(), "zentic-git-fsmonitor-"));
+  const repo = mkdtempSync(path.join(tmpdir(), "zentlink-git-fsmonitor-"));
   tempDirs.push(repo);
   return repo;
 }

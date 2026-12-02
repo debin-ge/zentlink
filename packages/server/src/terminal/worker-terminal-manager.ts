@@ -3,15 +3,15 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { access } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import type { Logger } from "pino";
-import { createExternalProcessEnv } from "../server/zentic-env.js";
+import { createExternalProcessEnv } from "../server/zentlink-env.js";
 import { assertAbsolutePath, isSameOrDescendantPath } from "../server/path-utils.js";
 import { writtenDuringThisBoot } from "../server/pid-lock.js";
 import type { WorkerTerminalState } from "./terminal-worker-protocol.js";
 import type {
   TerminalActivity,
   TerminalActivityState,
-} from "@getzentic/protocol/terminal-activity";
-import { deriveTerminalActivityStatusBucket } from "@getzentic/protocol/terminal-activity";
+} from "@getzentlink/protocol/terminal-activity";
+import { deriveTerminalActivityStatusBucket } from "@getzentlink/protocol/terminal-activity";
 import type {
   ClientMessage,
   ServerMessage,
@@ -20,7 +20,7 @@ import type {
   TerminalExitInfo,
   TerminalSession,
 } from "./terminal.js";
-import { resolveZenticCliExecutablePath } from "./zentic-cli-path.js";
+import { resolveZentlinkCliExecutablePath } from "./zentlink-cli-path.js";
 import type { CaptureTerminalLinesResult } from "./terminal-capture.js";
 import { connectTerminalWorker, type TerminalWorkerConnection } from "./terminal-worker-client.js";
 import { launchTerminalWorker } from "./terminal-worker-launch.js";
@@ -108,7 +108,7 @@ interface WorkerTerminalRecord {
 
 export interface TerminalCreateEnvironment {
   baseEnv: Record<string, string>;
-  zenticCliPath: string | null;
+  zentlinkCliPath: string | null;
 }
 
 interface WorkerTerminalManagerOptions {
@@ -143,7 +143,7 @@ function createActivityToken(): string {
 function resolveDaemonTerminalCreateEnvironment(): TerminalCreateEnvironment {
   return {
     baseEnv: createExternalProcessEnv(process.env),
-    zenticCliPath: resolveZenticCliExecutablePath(),
+    zentlinkCliPath: resolveZentlinkCliExecutablePath(),
   };
 }
 
@@ -842,7 +842,7 @@ export function createWorkerTerminalManager(
             activityToken,
             activityUrl: terminalActivityUrl,
             baseEnv: environment.baseEnv,
-            zenticCliPath: environment.zenticCliPath,
+            zentlinkCliPath: environment.zentlinkCliPath,
           },
         });
         if (!creation.session) {
@@ -995,8 +995,8 @@ export function createWorkerTerminalManager(
 }
 
 export interface StartWorkerTerminalManagerOptions {
-  zenticHome: string;
-  zenticVersion: string;
+  zentlinkHome: string;
+  zentlinkVersion: string;
   logger: Logger;
   getTerminalActivityUrl?: () => string | null;
   requestTimeoutMs?: number;
@@ -1017,7 +1017,7 @@ interface LiveWorkerRecord {
 /**
  * Connects the daemon to its terminal workers. A worker of this daemon's protocol is adopted
  * (restart, crash, `stop --keep-terminals`); one a protocol older is adopted to drain; anything
- * older is shut down, its terminals closed; one from a newer Zentic is left running and the
+ * older is shut down, its terminals closed; one from a newer Zentlink is left running and the
  * terminal service reports it as incompatible. A worker is launched only when none is current,
  * none is incompatible and fewer than two run; when two run, the first terminal created after one
  * of them exits launches it. Records that cannot be adopted (a cleanup that
@@ -1032,7 +1032,7 @@ export async function startWorkerTerminalManager(
   const log = (message: string, fields?: Record<string, unknown>) => logger.info(fields, message);
   const live: LiveWorkerRecord[] = [];
   const toReap: string[] = [];
-  for (const file of await listTerminalWorkerRecords(options.zenticHome)) {
+  for (const file of await listTerminalWorkerRecords(options.zentlinkHome)) {
     if ("error" in file) {
       logger.warn({ recordPath: file.path, err: file.error }, "Unreadable terminal worker record");
       continue;
@@ -1068,7 +1068,7 @@ export async function startWorkerTerminalManager(
 
   if (toReap.length > 0) {
     await reapTerminalWorkers({
-      zenticHome: options.zenticHome,
+      zentlinkHome: options.zentlinkHome,
       gracefulMs: 0,
       recordPaths: toReap,
       inspector,
@@ -1085,14 +1085,14 @@ export async function startWorkerTerminalManager(
         {
           pid: entry.record.pid,
           protocolVersion: entry.record.protocolVersion,
-          zenticVersion: entry.record.zenticVersion,
+          zentlinkVersion: entry.record.zentlinkVersion,
           terminals: entry.record.terminals.length,
         },
         "Closing a terminal worker two or more protocol versions old; its terminals close",
       );
     }
     await reapTerminalWorkers({
-      zenticHome: options.zenticHome,
+      zentlinkHome: options.zentlinkHome,
       recordPaths: obsolete.map((entry) => entry.path),
       inspector,
       log,
@@ -1102,11 +1102,15 @@ export async function startWorkerTerminalManager(
   }
 
   const closeAll = async () => {
-    const result = await reapTerminalWorkers({ zenticHome: options.zenticHome, inspector, log });
+    const result = await reapTerminalWorkers({
+      zentlinkHome: options.zentlinkHome,
+      inspector,
+      log,
+    });
     logger.info(result, "Terminals closed");
   };
   const prune = async () => {
-    const result = await pruneTerminalWorkerRuntimes(options.zenticHome);
+    const result = await pruneTerminalWorkerRuntimes(options.zentlinkHome);
     if (result.removed.length > 0)
       log("Removed terminal worker copies", { removed: result.removed });
     for (const failure of result.failed) {
@@ -1115,7 +1119,7 @@ export async function startWorkerTerminalManager(
   };
 
   const pruneAfterExit = async (workerPid: number) => {
-    if (await waitForWorkerRecordRemoval(options.zenticHome, workerPid)) {
+    if (await waitForWorkerRecordRemoval(options.zentlinkHome, workerPid)) {
       await prune();
       return;
     }
@@ -1125,7 +1129,7 @@ export async function startWorkerTerminalManager(
   const newer = live.find((entry) => entry.fit === "newer");
   if (newer) {
     const incompatible = new TerminalWorkerIncompatibleError({
-      zenticVersion: newer.record.zenticVersion,
+      zentlinkVersion: newer.record.zentlinkVersion,
       protocolVersion: newer.record.protocolVersion,
     });
     logger.error({ pid: newer.record.pid }, incompatible.message);
@@ -1155,8 +1159,8 @@ export async function startWorkerTerminalManager(
           const ownership = await identifyTerminalWorker(record);
           if (ownership.status === "gone" || ownership.status === "unrelated") {
             await reapTerminalWorkers({
-              zenticHome: options.zenticHome,
-              recordPaths: [terminalWorkerRecordPath(options.zenticHome, record.pid)],
+              zentlinkHome: options.zentlinkHome,
+              recordPaths: [terminalWorkerRecordPath(options.zentlinkHome, record.pid)],
               inspector,
               log,
               gracefulMs: 0,
@@ -1250,15 +1254,15 @@ export async function startWorkerTerminalManager(
   // Counted from the records rather than from what startup drove: a worker a cleanup could not
   // confirm gone keeps running, and a draining one exits on its own.
   const startCurrent = async (): Promise<TerminalWorkerPoolMember> => {
-    const running = await countRunningTerminalWorkers(options.zenticHome);
+    const running = await countRunningTerminalWorkers(options.zentlinkHome);
     if (running >= MAX_TERMINAL_WORKERS) {
       throw new NoTerminalWorkerAvailableError(
-        `${running} terminal workers are already running in ${options.zenticHome}; new terminals can open once one of them exits`,
+        `${running} terminal workers are already running in ${options.zentlinkHome}; new terminals can open once one of them exits`,
       );
     }
     const launched = await launchTerminalWorker({
-      zenticHome: options.zenticHome,
-      zenticVersion: options.zenticVersion,
+      zentlinkHome: options.zentlinkHome,
+      zentlinkVersion: options.zentlinkVersion,
     });
     const connection = await connectTerminalWorker({
       socketPath: launched.record.socketPath,
@@ -1307,9 +1311,9 @@ export async function startWorkerTerminalManager(
 // are listed as one. Unreadable records and workers that cannot be identified count; a worker
 // confirmed gone, or a pid now running something else (another birth time, or nothing listening
 // on the worker's socket), does not.
-async function countRunningTerminalWorkers(zenticHome: string): Promise<number> {
+async function countRunningTerminalWorkers(zentlinkHome: string): Promise<number> {
   let running = 0;
-  for (const file of await listTerminalWorkerRecords(zenticHome)) {
+  for (const file of await listTerminalWorkerRecords(zentlinkHome)) {
     if ("error" in file) {
       running += 1;
       continue;
@@ -1323,8 +1327,11 @@ async function countRunningTerminalWorkers(zenticHome: string): Promise<number> 
 }
 
 // A worker deletes its own record as it exits.
-async function waitForWorkerRecordRemoval(zenticHome: string, workerPid: number): Promise<boolean> {
-  const recordPath = terminalWorkerRecordPath(zenticHome, workerPid);
+async function waitForWorkerRecordRemoval(
+  zentlinkHome: string,
+  workerPid: number,
+): Promise<boolean> {
+  const recordPath = terminalWorkerRecordPath(zentlinkHome, workerPid);
   const deadline = Date.now() + DRAINED_WORKER_EXIT_TIMEOUT_MS;
   while (
     await access(recordPath).then(

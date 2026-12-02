@@ -5,7 +5,7 @@ import { mergeClaudeHooks } from "./hooks.js";
 describe("mergeClaudeHooks", () => {
   const own = { PreToolUse: [{ hooks: [vi.fn()] }] } as never;
 
-  it("keeps Zentic's hooks when the user configured none", () => {
+  it("keeps Zentlink's hooks when the user configured none", () => {
     expect(mergeClaudeHooks(own, undefined)).toEqual(own);
     expect(mergeClaudeHooks(own, null)).toEqual(own);
   });
@@ -15,12 +15,12 @@ describe("mergeClaudeHooks", () => {
     const merged = mergeClaudeHooks(own, { PreToolUse: [{ hooks: [userHook] }] }) as {
       PreToolUse: unknown[];
     };
-    // Both must survive: dropping Zentic's would silently stop effort being observed, and
+    // Both must survive: dropping Zentlink's would silently stop effort being observed, and
     // dropping the user's would break their configuration.
     expect(merged.PreToolUse).toHaveLength(2);
   });
 
-  it("carries through events Zentic does not register", () => {
+  it("carries through events Zentlink does not register", () => {
     const merged = mergeClaudeHooks(own, { SessionStart: [{ hooks: [vi.fn()] }] }) as Record<
       string,
       unknown[]

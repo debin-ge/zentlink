@@ -1,5 +1,5 @@
-import type { AgentPermissionRequest } from "@getzentic/protocol/agent-types";
-import type { AgentSnapshotPayload } from "@getzentic/protocol/messages";
+import type { AgentPermissionRequest } from "@getzentlink/protocol/agent-types";
+import type { AgentSnapshotPayload } from "@getzentlink/protocol/messages";
 import { describe, expect, it } from "vitest";
 import { render } from "../../output/index.js";
 import { permitResponseSchema, toPermissionResponseItem } from "./allow.js";

@@ -1,7 +1,7 @@
 import net from "node:net";
 import { execCommand } from "../utils/spawn.js";
 import { findFreePort } from "./service-proxy.js";
-import type { ZenticServicePortAllocation } from "@getzentic/protocol/zentic-config-schema";
+import type { ZentlinkServicePortAllocation } from "@getzentlink/protocol/zentlink-config-schema";
 
 const PORT_SCRIPT_TIMEOUT_MS = 10_000;
 const PORT_SCRIPT_MAX_OUTPUT_BYTES = 1024;
@@ -14,7 +14,7 @@ interface PortRange {
 }
 
 export interface AllocateWorkspaceServicePortOptions {
-  allocation: ZenticServicePortAllocation | undefined;
+  allocation: ZentlinkServicePortAllocation | undefined;
   cwd: string;
   scriptName: string;
   workspaceId: string;
@@ -60,10 +60,10 @@ async function allocatePortFromScript(options: {
       {
         cwd: options.cwd,
         envOverlay: {
-          ZENTIC_SCRIPTNAME: options.scriptName,
-          ZENTIC_WORKSPACE_ID: options.workspaceId,
-          ZENTIC_BRANCH_NAME: options.branchName ?? "",
-          ZENTIC_WORKTREE_PATH: options.cwd,
+          ZENTLINK_SCRIPTNAME: options.scriptName,
+          ZENTLINK_WORKSPACE_ID: options.workspaceId,
+          ZENTLINK_BRANCH_NAME: options.branchName ?? "",
+          ZENTLINK_WORKTREE_PATH: options.cwd,
         },
         timeout: PORT_SCRIPT_TIMEOUT_MS,
         maxBuffer: PORT_SCRIPT_MAX_OUTPUT_BYTES,

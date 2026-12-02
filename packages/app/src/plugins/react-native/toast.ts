@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { ToastApi, ToastOptions } from "@getzentic/plugin/client/ui";
+import type { ToastApi, ToastOptions } from "@getzentlink/plugin/client/ui";
 import { useToast as useAppToast } from "@/contexts/toast-api-context";
 
 export function useToast(): ToastApi {

@@ -5,8 +5,8 @@ import { LRUCache } from "lru-cache";
 import { CheckoutDiffCache } from "./checkout-diff-cache.js";
 import pLimit from "p-limit";
 import type pino from "pino";
-import type { ForgeWeb, ProjectCheckoutLitePayload } from "@getzentic/protocol/messages";
-import { parseGitRemoteLocation } from "@getzentic/protocol/git-remote";
+import type { ForgeWeb, ProjectCheckoutLitePayload } from "@getzentlink/protocol/messages";
+import { parseGitRemoteLocation } from "@getzentlink/protocol/git-remote";
 import type { CheckoutContext } from "../utils/checkout-git.js";
 import {
   type BranchCheckoutResolution,
@@ -51,7 +51,7 @@ import {
 import type { GitProcessPriority } from "../utils/git-process-scheduler.js";
 import { GitObservationPaths } from "./git-observation-paths.js";
 import { branchNameFromRef } from "../utils/worktree-metadata.js";
-import { listZenticWorktrees, type ZenticWorktreeInfo } from "../utils/worktree.js";
+import { listZentlinkWorktrees, type ZentlinkWorktreeInfo } from "../utils/worktree.js";
 import { READ_ONLY_GIT_ENV } from "./checkout-git-utils.js";
 import { classifyGitMetadataPath, getPrunedGitMetadataPaths } from "./git-metadata-event-rules.js";
 import {
@@ -93,7 +93,7 @@ const DEGRADED_GIT_POLL_INTERVAL_MS = 5_000;
 // therefore burns a core forever on a workspace nobody has touched. Double the gap after every
 // tick that produced an identical snapshot, and drop back to the base interval as soon as one
 // does not. Explicit reads still force a refresh, so this only bounds background discovery of
-// changes made outside Zentic.
+// changes made outside Zentlink.
 const DEGRADED_GIT_POLL_MAX_INTERVAL_MS = 60_000;
 // A dependency install creates directories for minutes. Collapse the burst into
 // a couple of `git ls-files` runs rather than one per event.
@@ -164,7 +164,7 @@ export interface WorkspaceGitRuntimeSnapshot {
     currentBranch: string | null;
     headSha?: string;
     remoteUrl: string | null;
-    isZenticOwnedWorktree: boolean;
+    isZentlinkOwnedWorktree: boolean;
     isDirty: boolean | null;
     baseRef: string | null;
     baseRefExact?: string | null;
@@ -314,19 +314,19 @@ export interface WorkspaceGitBranchSuggestionsOptions {
 }
 
 export interface WorkspaceGitStashListOptions {
-  zenticOnly?: boolean;
+  zentlinkOnly?: boolean;
 }
 
 export interface WorkspaceGitStashEntry {
   index: number;
   message: string;
   branch: string | null;
-  isZentic: boolean;
+  isZentlink: boolean;
 }
 
 export type WorkspaceGitBranchValidationResult = BranchCheckoutResolution;
 export type WorkspaceGitBranchSuggestion = BranchSuggestion;
-export type WorkspaceGitWorktreeInfo = ZenticWorktreeInfo;
+export type WorkspaceGitWorktreeInfo = ZentlinkWorktreeInfo;
 
 export type WorkspaceGitSnapshotOptions =
   | {
@@ -407,7 +407,7 @@ interface WorkspaceGitServiceDependencies {
   resolveBranchCheckout: typeof resolveBranchCheckout;
   resolveRepositoryDefaultBranch: typeof resolveRepositoryDefaultBranch;
   listBranchSuggestions: typeof listBranchSuggestions;
-  listZenticWorktrees: typeof listZenticWorktrees;
+  listZentlinkWorktrees: typeof listZentlinkWorktrees;
   /**
    * Adapter instances to bind by forge id instead of building from the registry
    * — the injection seam for the daemon's shared GitHub adapter and for test
@@ -432,7 +432,7 @@ interface WorkspaceGitServiceDependencies {
 
 interface WorkspaceGitServiceOptions {
   logger: pino.Logger;
-  zenticHome: string;
+  zentlinkHome: string;
   worktreesRoot?: string;
   fileObserver?: FileObserver;
   deps?: Partial<WorkspaceGitServiceDependencies>;
@@ -614,7 +614,7 @@ function buildDefaultWorkspaceGitServiceDeps(
     resolveBranchCheckout,
     resolveRepositoryDefaultBranch,
     listBranchSuggestions,
-    listZenticWorktrees,
+    listZentlinkWorktrees,
     resolveAbsoluteGitDir,
     hasOriginRemote,
     runGitFetch: fetchWorkspaceGitRemote,
@@ -645,7 +645,7 @@ function resolveWorkspaceGitServiceDeps(
 
 export class WorkspaceGitServiceImpl implements WorkspaceGitService {
   private readonly logger: pino.Logger;
-  private readonly zenticHome: string;
+  private readonly zentlinkHome: string;
   private readonly worktreesRoot: string | undefined;
   private readonly fileObserver: FileObserver;
   private readonly deps: WorkspaceGitServiceDependencies;
@@ -698,7 +698,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
   private watcherErrorCallbackCount = 0;
   constructor(options: WorkspaceGitServiceOptions) {
     this.logger = options.logger.child({ module: "workspace-git-service" });
-    this.zenticHome = options.zenticHome;
+    this.zentlinkHome = options.zentlinkHome;
     this.worktreesRoot = options.worktreesRoot;
     this.fileObserver = options.fileObserver ?? createFileObserver();
     this.deps = resolveWorkspaceGitServiceDeps(
@@ -832,7 +832,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     this.assertNotDisposed();
     const normalizedCwd = resolve(cwd);
     const status = await this.deps.getCheckoutStatus(normalizedCwd, {
-      zenticHome: this.zenticHome,
+      zentlinkHome: this.zentlinkHome,
       worktreesRoot: this.worktreesRoot,
       logger: this.logger,
       ...(options?.priority
@@ -855,7 +855,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
         currentBranch: null,
         remoteUrl: null,
         repoRoot: null,
-        isZenticOwnedWorktree: false,
+        isZentlinkOwnedWorktree: false,
         mainRepoRoot: null,
       });
     }
@@ -864,7 +864,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       currentBranch: status.currentBranch,
       remoteUrl: status.remoteUrl,
       repoRoot: status.repoRoot,
-      isZenticOwnedWorktree: status.isZenticOwnedWorktree,
+      isZentlinkOwnedWorktree: status.isZentlinkOwnedWorktree,
       mainRepoRoot: status.mainRepoRoot,
     });
   }
@@ -895,7 +895,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
           normalizedCwd,
           normalizedOptions,
           {
-            zenticHome: this.zenticHome,
+            zentlinkHome: this.zentlinkHome,
             worktreesRoot: this.worktreesRoot,
           },
           signal,
@@ -976,14 +976,14 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
   ): Promise<WorkspaceGitStashEntry[]> {
     this.assertNotDisposed();
     const normalizedCwd = resolve(cwd);
-    const zenticOnly = options?.zenticOnly !== false;
-    const key = JSON.stringify(["stashes", normalizedCwd, zenticOnly]);
+    const zentlinkOnly = options?.zentlinkOnly !== false;
+    const key = JSON.stringify(["stashes", normalizedCwd, zentlinkOnly]);
     return this.readAuxiliaryCache(this.stashListCache, key, readOptions, async () => {
       const { stdout } = await this.deps.runGitCommand(["stash", "list", "--format=%gd%x00%s"], {
         cwd: normalizedCwd,
         envOverlay: READ_ONLY_GIT_ENV,
       });
-      return parseWorkspaceGitStashList(stdout, { zenticOnly });
+      return parseWorkspaceGitStashList(stdout, { zentlinkOnly });
     });
   }
 
@@ -995,9 +995,9 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     const repoRoot = await this.resolveRepoRoot(cwdOrRepoRoot, options);
     const key = JSON.stringify(["worktrees", repoRoot]);
     return this.readAuxiliaryCache(this.worktreeListCache, key, options, () =>
-      this.deps.listZenticWorktrees({
+      this.deps.listZentlinkWorktrees({
         cwd: repoRoot,
-        zenticHome: this.zenticHome,
+        zentlinkHome: this.zentlinkHome,
         worktreesRoot: this.worktreesRoot,
       }),
     );
@@ -1009,7 +1009,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       throw new Error("Create worktree requires a git repository");
     }
 
-    return snapshot.git.isZenticOwnedWorktree
+    return snapshot.git.isZentlinkOwnedWorktree
       ? (snapshot.git.mainRepoRoot ?? snapshot.git.repoRoot ?? resolve(cwd))
       : (snapshot.git.repoRoot ?? resolve(cwd));
   }
@@ -1452,7 +1452,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       return target.latestFacts;
     }
     return this.loadCheckoutFacts(target, {
-      zenticHome: this.zenticHome,
+      zentlinkHome: this.zentlinkHome,
       logger: this.logger,
     });
   }
@@ -3251,7 +3251,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       target.latestFacts?.isGit && target.latestFacts.currentBranch === git.currentBranch
         ? target.latestFacts.pullRequestLookupTarget
         : null;
-    if (target.latestFacts?.isGit && target.latestFacts.zenticWorktree.isZenticOwnedWorktree) {
+    if (target.latestFacts?.isGit && target.latestFacts.zentlinkWorktree.isZentlinkOwnedWorktree) {
       return lookupTarget;
     }
     if (lookupTarget) {
@@ -3621,7 +3621,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       { aheadBehind: latestGit.aheadBehind, diffStat: latestGit.diffStat },
       movedRemoteRefs,
       {
-        zenticHome: this.zenticHome,
+        zentlinkHome: this.zentlinkHome,
         worktreesRoot: this.worktreesRoot,
         logger: this.logger,
         facts,
@@ -3653,7 +3653,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
 
     target.lastShellOutAtMs = this.deps.now().getTime();
     const context: CheckoutContext = {
-      zenticHome: this.zenticHome,
+      zentlinkHome: this.zentlinkHome,
       worktreesRoot: this.worktreesRoot,
       logger: this.logger,
       facts,
@@ -3681,7 +3681,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     const previousForgePrStatusPollKey = this.getForgePrStatusPollKey(target);
     const previousBaseRef = target.latestFacts?.isGit ? target.latestFacts.resolvedBaseRef : null;
     const baseContext: CheckoutContext = {
-      zenticHome: this.zenticHome,
+      zentlinkHome: this.zentlinkHome,
       worktreesRoot: this.worktreesRoot,
       logger: this.logger,
       runGitCommand: runRefreshGitCommand,
@@ -3719,7 +3719,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       currentBranch: checkoutStatus.currentBranch,
       headSha: facts.isGit ? facts.pullRequestLookupTarget?.headSha : undefined,
       remoteUrl: checkoutStatus.remoteUrl,
-      isZenticOwnedWorktree: checkoutStatus.isZenticOwnedWorktree,
+      isZentlinkOwnedWorktree: checkoutStatus.isZentlinkOwnedWorktree,
       isDirty: refreshWorktree
         ? checkoutStatus.isDirty
         : (target.latestGit?.isDirty ?? checkoutStatus.isDirty),
@@ -4289,7 +4289,7 @@ function buildForgeSnapshot(
 
 function parseWorkspaceGitStashList(
   stdout: string,
-  options: { zenticOnly: boolean },
+  options: { zentlinkOnly: boolean },
 ): WorkspaceGitStashEntry[] {
   const entries: WorkspaceGitStashEntry[] = [];
   const lines = stdout.trim().split("\n").filter(Boolean);
@@ -4308,16 +4308,16 @@ function parseWorkspaceGitStashList(
     }
 
     const index = Number(indexMatch[1]);
-    const prefix = "zentic-auto-stash:";
+    const prefix = "zentlink-auto-stash:";
     const prefixIdx = subject.indexOf(prefix);
-    const isZentic = prefixIdx >= 0;
-    const branch = isZentic ? subject.slice(prefixIdx + prefix.length).trim() || null : null;
+    const isZentlink = prefixIdx >= 0;
+    const branch = isZentlink ? subject.slice(prefixIdx + prefix.length).trim() || null : null;
 
-    if (options.zenticOnly && !isZentic) {
+    if (options.zentlinkOnly && !isZentlink) {
       continue;
     }
 
-    entries.push({ index, message: subject, branch, isZentic });
+    entries.push({ index, message: subject, branch, isZentlink });
   }
 
   return entries;
@@ -4332,7 +4332,7 @@ function buildNotGitSnapshot(cwd: string): WorkspaceGitRuntimeSnapshot {
       mainRepoRoot: null,
       currentBranch: null,
       remoteUrl: null,
-      isZenticOwnedWorktree: false,
+      isZentlinkOwnedWorktree: false,
       isDirty: null,
       baseRef: null,
       aheadBehind: null,

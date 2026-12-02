@@ -1,4 +1,4 @@
-import { BRAND_ROOT_DOMAIN, BRAND_WEBSITE_URL } from "@getzentic/protocol/brand-domains";
+import { BRAND_ROOT_DOMAIN, BRAND_WEBSITE_URL } from "@getzentlink/protocol/brand-domains";
 import { useAddHost } from "@/hosts/add-host";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { resolveAppVersion } from "@/utils/app-version";
 import { formatVersionWithPrefix } from "@/desktop/updates/desktop-updates";
 import { buildOpenProjectRoute } from "@/utils/host-routes";
-import { ZenticLogo } from "@/components/icons/zentic-logo";
+import { ZentlinkLogo } from "@/components/icons/zentlink-logo";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { isFdroidBuild } from "@/constants/build-profile";
 import { isWeb, isNative } from "@/constants/platform";
@@ -179,7 +179,7 @@ export function WelcomeScreen() {
     router.replace(buildOpenProjectRoute());
   }, [router]);
 
-  const handleOpenZenticSite = useCallback(() => {
+  const handleOpenZentlinkSite = useCallback(() => {
     void openExternalUrl(BRAND_WEBSITE_URL);
   }, []);
 
@@ -264,12 +264,12 @@ export function WelcomeScreen() {
         testID="welcome-screen"
       >
         <View style={styles.content}>
-          <ZenticLogo size={96} />
+          <ZentlinkLogo size={96} />
           <View style={styles.copyBlock}>
             <Text style={styles.title}>{t("onboarding.title")}</Text>
             <Text style={styles.subtitle}>{t("onboarding.subtitle")}</Text>
             {isNative ? (
-              <Pressable style={styles.setupLink} onPress={handleOpenZenticSite}>
+              <Pressable style={styles.setupLink} onPress={handleOpenZentlinkSite}>
                 <Text style={styles.setupLinkText}>{BRAND_ROOT_DOMAIN}</Text>
                 <ExternalLink size={14} color={theme.colors.accent} />
               </Pressable>

@@ -36,9 +36,9 @@ function pluginClientSource(input: {
 }): string {
   return `import React, { useRef } from "react";
 import { Pressable, Text, View } from "react-native";
-import { Icon } from "@getzentic/plugin/client/ui";
-import { useAgent, useWorkspace, openExternalUrl } from "@getzentic/plugin/client";
-import { ExternalLink } from "@getzentic/plugin/client/ui";
+import { Icon } from "@getzentlink/plugin/client/ui";
+import { useAgent, useWorkspace, openExternalUrl } from "@getzentlink/plugin/client";
+import { ExternalLink } from "@getzentlink/plugin/client/ui";
 import { recordComposerOpen } from "./shared/rpc";
 
 function WorkspacePanel({ workspaceId, host, layout }) {
@@ -108,7 +108,7 @@ function contributeClient(client) {
     pills.set(agent.id, () => pill.remove());
   };
   const lifetime = new AbortController();
-  void client.zentic.agents.list({ subscribe: {}, signal: lifetime.signal }).then(({ subscription }) => {
+  void client.zentlink.agents.list({ subscribe: {}, signal: lifetime.signal }).then(({ subscription }) => {
     subscription.subscribe({
       snapshot({ entries }) {
         for (const removePill of pills.values()) removePill();
@@ -139,7 +139,7 @@ export default function contribute(client) {
 }`;
 }
 
-const pluginSharedSource = `import { defineRpc } from "@getzentic/plugin";
+const pluginSharedSource = `import { defineRpc } from "@getzentlink/plugin";
 import { z } from "zod";
 
 export const recordComposerOpen = defineRpc({
@@ -151,8 +151,8 @@ export const recordComposerOpen = defineRpc({
 const pluginServerSource = `import { recordComposerOpen } from "./shared/rpc";
 
 export default function contribute(server) {
-  server.handle(recordComposerOpen, async ({ workspaceId }, { zentic }) => {
-    await zentic.workspaces.ref(workspaceId).setTitle("Opened from composer pill");
+  server.handle(recordComposerOpen, async ({ workspaceId }, { zentlink }) => {
+    await zentlink.workspaces.ref(workspaceId).setTitle("Opened from composer pill");
     return { opened: true };
   });
   return () => {};
@@ -263,7 +263,7 @@ test.describe("plugin workspace panels and Command Center", () => {
   test("follows workspace, agent, host, compact, and unavailable state", async ({
     page,
   }, testInfo) => {
-    const directory = await mkdtemp(path.join(tmpdir(), "zentic-plugin-workspace-panel-e2e-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "zentlink-plugin-workspace-panel-e2e-"));
     const primaryClient = await connectNewWorkspaceDaemonClient({ ownProjects: false });
     const previousConfig = await primaryClient.getDaemonConfig();
     const primary = await seedWorkspace({ repoPrefix: "plugin-panel-primary-" });
@@ -281,7 +281,7 @@ test.describe("plugin workspace panels and Command Center", () => {
       modeId: "load-test",
     });
     await writeFile(
-      path.join(directory, "zentic-plugin.json"),
+      path.join(directory, "zentlink-plugin.json"),
       JSON.stringify({ id: PLUGIN_ID, requirements: pluginRequirements }),
     );
     await writePluginSources(directory, {

@@ -1,4 +1,4 @@
-import type { PluginScreenParams } from "@getzentic/plugin/client";
+import type { PluginScreenParams } from "@getzentlink/plugin/client";
 import type { PluginSurfaceContributionIdentity } from "./surface-contribution";
 
 type PluginSurfaceRoute<Kind extends PluginSurfaceContributionIdentity["kind"]> =
