@@ -1,6 +1,6 @@
 {
   "name": "@getzentlink/client",
-  "version": "0.16.0-beta.2",
+  "version": "0.16.0-beta.3",
   "description": "Zentlink client SDK package",
   "license": "Apache-2.0",
   "files": [
@@ -49,8 +49,8 @@
     "measure:diff-materialization": "tsx scripts/measure-diff-materialization.ts"
   },
   "dependencies": {
-    "@getzentlink/protocol": "0.16.0-beta.2",
-    "@getzentlink/relay": "0.16.0-beta.2",
+    "@getzentlink/protocol": "0.16.0-beta.3",
+    "@getzentlink/relay": "0.16.0-beta.3",
     "ws": "^8.20.0",
     "zod": "^4.4.3"
   },
