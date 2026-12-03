@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.0-beta.2 - 2026-11-11
+## 0.16.0-beta.3 - 2026-12-02
 
 - **后台任务**：Zentlink 现在会在 Composer 上方显示 Agent 正在运行的后台任务，例如 shell 和监视器，每项都带“停止”按钮。支持 Claude Code、Codex 和 OpenCode v2。 (贡献者：[@fxlelouarn](https://github.com/fxlelouarn))
 - **插件侧边栏视图**：插件可以用自己的布局替换侧边栏内容，展示所有已连接主机上的工作区、Agent、项目和终端。在“设置 → 侧边栏”中为每台设备选择视图；Zentlink 的侧边栏页眉和页脚保持不变。

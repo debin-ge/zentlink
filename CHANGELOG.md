@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.0-beta.2 - 2026-11-11
+## 0.16.0-beta.3 - 2026-12-02
 
 - **Background tasks:** Zentlink now shows the background tasks an agent is running, such as shells and monitors, above the composer, with a Stop button for each. Works with Claude Code, Codex and OpenCode v2. (by [@fxlelouarn](https://github.com/fxlelouarn))
 - **Plugin sidebar views:** A plugin can replace the sidebar's content with its own layout of workspaces, agents, projects and terminals across every connected host. Pick the view per device under Settings → Sidebar; Zentlink's sidebar header and footer stay in place.
