@@ -5,7 +5,7 @@ IMAGE_HOME="/home/zentlink"
 
 : "${HOME:=$IMAGE_HOME}"
 : "${ZENTLINK_HOME:=${HOME}/.zentlink}"
-: "${ZENTLINK_LISTEN:=0.0.0.0:6767}"
+: "${ZENTLINK_LISTEN:=0.0.0.0:9368}"
 : "${ZENTLINK_WEB_UI_ENABLED:=true}"
 : "${ZENTLINK_LOG_LEVEL:=info}"
 : "${ZENTLINK_LOG_FORMAT:=json}"

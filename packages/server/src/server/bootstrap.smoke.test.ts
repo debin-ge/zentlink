@@ -875,23 +875,23 @@ export default function contribute(plugin: unknown) {
   });
 
   test("parses whitespace-padded numeric port strings", () => {
-    expect(parseListenString(" 6767 ")).toEqual({
+    expect(parseListenString(" 9368 ")).toEqual({
       type: "tcp",
       host: "127.0.0.1",
-      port: 6767,
+      port: 9368,
     });
   });
 
   test("parses IPv6 listen targets correctly", () => {
-    expect(parseListenString("[::1]:6767")).toEqual({
+    expect(parseListenString("[::1]:9368")).toEqual({
       type: "tcp",
       host: "::1",
-      port: 6767,
+      port: 9368,
     });
-    expect(parseListenString("[::]:6767")).toEqual({
+    expect(parseListenString("[::]:9368")).toEqual({
       type: "tcp",
       host: "::",
-      port: 6767,
+      port: 9368,
     });
   });
 

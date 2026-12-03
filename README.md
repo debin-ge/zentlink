@@ -100,14 +100,14 @@ Run the Zentlink daemon and self-hosted web UI in Docker:
 
 ```bash
 docker run -d --name zentlink \
-  -p 6767:6767 \
+  -p 9368:9368 \
   -e ZENTLINK_PASSWORD=change-me \
   -v "$PWD/zentlink-home:/home/zentlink" \
   -v "$PWD:/workspace" \
   ghcr.io/debin-ge/zentlink:latest
 ```
 
-Open `http://localhost:6767` after it starts. Extend the base image with the agent CLIs you use, then provide credentials through environment variables or the persistent `/home/zentlink` volume. See the [Docker documentation](docs/docker.md) for full setup details.
+Open `http://localhost:9368` after it starts. Extend the base image with the agent CLIs you use, then provide credentials through environment variables or the persistent `/home/zentlink` volume. See the [Docker documentation](docs/docker.md) for full setup details.
 
 ## CLI
 
@@ -122,7 +122,7 @@ zentlink attach abc123                # stream live output
 zentlink send abc123 "also add tests" # follow-up task
 
 # run on a remote daemon; --cwd is a path on that host
-zentlink run --host workstation.local:6767 --cwd /workspace "run the full test suite"
+zentlink run --host workstation.local:9368 --cwd /workspace "run the full test suite"
 ```
 
 See the [full CLI reference](https://zentic.sh/docs/cli) for more.
@@ -134,7 +134,7 @@ Build issue integrations, dashboards, and orchestration services with `@getzentl
 ```ts
 import { createZentlinkClient } from "@getzentlink/client";
 
-const client = createZentlinkClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createZentlinkClient({ url: "ws://127.0.0.1:9368/ws" });
 await client.connect();
 
 const agent = await client.agents.create({

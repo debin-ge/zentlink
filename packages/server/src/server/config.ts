@@ -36,7 +36,7 @@ export {
   type PersistedConfig,
 } from "./persisted-config.js";
 
-const DEFAULT_PORT = 6767;
+const DEFAULT_PORT = 9368;
 const DEFAULT_RELAY_ENDPOINT = BRAND_RELAY_ENDPOINT;
 const DEFAULT_APP_BASE_URL = BRAND_APP_URL;
 const DEFAULT_TRUSTED_PROXIES = ["loopback"];
@@ -478,7 +478,7 @@ function resolveTrustedProxiesConfig(
 // - host:port (TCP)
 // - /path/to/socket (Unix socket)
 // - unix:///path/to/socket (Unix socket)
-// Default is TCP at 127.0.0.1:6767
+// Default is TCP at 127.0.0.1:9368
 function resolveListenAddress(
   env: NodeJS.ProcessEnv,
   cli: CliConfigOverrides | undefined,

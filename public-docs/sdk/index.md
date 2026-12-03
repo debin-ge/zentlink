@@ -25,14 +25,14 @@ Use it to:
 npx @getzentlink/cli
 ```
 
-It listens on `ws://127.0.0.1:6767/ws`.
+It listens on `ws://127.0.0.1:9368/ws`.
 
 ## Run an agent
 
 ```ts
 import { createZentlinkClient } from "@getzentlink/client";
 
-const client = createZentlinkClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createZentlinkClient({ url: "ws://127.0.0.1:9368/ws" });
 await client.connect();
 
 const agent = await client.agents.create({

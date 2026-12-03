@@ -3763,7 +3763,7 @@ test("createAgent injects zentlink MCP server only into provider launch config",
     },
     registry: storage,
     logger,
-    mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
+    mcpBaseUrl: "http://127.0.0.1:9368/mcp/agents",
     idFactory: () => "00000000-0000-4000-8000-000000000103",
   });
 
@@ -3791,7 +3791,7 @@ test("createAgent injects zentlink MCP server only into provider launch config",
   expect(client.lastConfig?.mcpServers).toEqual({
     zentlink: {
       type: "http",
-      url: `http://127.0.0.1:6767/mcp/agents?callerAgentId=${snapshot.id}`,
+      url: `http://127.0.0.1:9368/mcp/agents?callerAgentId=${snapshot.id}`,
     },
     custom: {
       type: "stdio",
@@ -4011,7 +4011,7 @@ test("createAgent passes native Zentlink tools through launch context without in
     },
     registry: storage,
     logger,
-    mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
+    mcpBaseUrl: "http://127.0.0.1:9368/mcp/agents",
     zentlinkToolCatalogFactory: () => zentlinkTools,
     idFactory: () => "00000000-0000-4000-8000-000000000106",
   });
@@ -4075,7 +4075,7 @@ test("createAgent allows best-effort internal MCP when the provider session repo
     },
     registry: storage,
     logger,
-    mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
+    mcpBaseUrl: "http://127.0.0.1:9368/mcp/agents",
     mcpAuthToken: "cap-token",
     idFactory: () => "00000000-0000-4000-8000-000000000104",
   });
@@ -4092,7 +4092,7 @@ test("createAgent allows best-effort internal MCP when the provider session repo
   expect(manager.getMcpAuthToken()).toBe("cap-token");
   expect(client.lastConfig?.mcpServers?.zentlink).toEqual({
     type: "http",
-    url: `http://127.0.0.1:6767/mcp/agents?callerAgentId=${snapshot.id}`,
+    url: `http://127.0.0.1:9368/mcp/agents?callerAgentId=${snapshot.id}`,
     headers: { Authorization: "Bearer cap-token" },
   });
 
@@ -4140,7 +4140,7 @@ test("uses each provider's current policy for new sessions and snapshots it by a
     clients: { codex, claude },
     registry: storage,
     logger,
-    mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
+    mcpBaseUrl: "http://127.0.0.1:9368/mcp/agents",
     resolveZentlinkToolPolicy: (provider) => policies.get(provider),
     zentlinkToolCatalogFactory: async (context) => {
       policyInputs.push(context);
@@ -4220,7 +4220,7 @@ test("keeps the global Zentlink-tools gate outside provider policy and MCP injec
     clients: { codex: enabledClient },
     registry: storage,
     logger,
-    mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
+    mcpBaseUrl: "http://127.0.0.1:9368/mcp/agents",
     resolveZentlinkToolPolicy: () => ({ disabledTools: ["list_agents"] }),
   });
   const enabledAgent = await enabledManager.createAgent(
@@ -4231,7 +4231,7 @@ test("keeps the global Zentlink-tools gate outside provider policy and MCP injec
 
   expect(enabledClient.lastConfig?.mcpServers?.zentlink).toEqual({
     type: "http",
-    url: `http://127.0.0.1:6767/mcp/agents?callerAgentId=${enabledAgent.id}`,
+    url: `http://127.0.0.1:9368/mcp/agents?callerAgentId=${enabledAgent.id}`,
   });
 
   const disabledClient = new McpClient();
@@ -4240,7 +4240,7 @@ test("keeps the global Zentlink-tools gate outside provider policy and MCP injec
     clients: { codex: disabledClient },
     registry: storage,
     logger,
-    mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
+    mcpBaseUrl: "http://127.0.0.1:9368/mcp/agents",
     zentlinkToolsEnabled: false,
     resolveZentlinkToolPolicy: () => ({ enabled: true }),
     zentlinkToolCatalogFactory: () => {
@@ -4272,7 +4272,7 @@ test("resumeAgentFromPersistence replaces stored internal zentlink MCP with curr
     },
     registry: storage,
     logger,
-    mcpBaseUrl: "http://127.0.0.1:6768/mcp/agents",
+    mcpBaseUrl: "http://127.0.0.1:9369/mcp/agents",
     idFactory: () => "00000000-0000-4000-8000-000000000105",
   });
   const handle: AgentPersistenceHandle = {
@@ -4288,7 +4288,7 @@ test("resumeAgentFromPersistence replaces stored internal zentlink MCP with curr
     mcpServers: {
       zentlink: {
         type: "http",
-        url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=stale-agent",
+        url: "http://127.0.0.1:9368/mcp/agents?callerAgentId=stale-agent",
       },
       custom: {
         type: "stdio",
@@ -4300,7 +4300,7 @@ test("resumeAgentFromPersistence replaces stored internal zentlink MCP with curr
   expect(client.resumeOverrides[0]?.mcpServers).toEqual({
     zentlink: {
       type: "http",
-      url: `http://127.0.0.1:6768/mcp/agents?callerAgentId=${snapshot.id}`,
+      url: `http://127.0.0.1:9369/mcp/agents?callerAgentId=${snapshot.id}`,
     },
     custom: {
       type: "stdio",
@@ -4340,7 +4340,7 @@ test("resumeAgentFromPersistence drops stored internal zentlink MCP when runtime
     mcpServers: {
       zentlink: {
         type: "http",
-        url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=stale-agent",
+        url: "http://127.0.0.1:9368/mcp/agents?callerAgentId=stale-agent",
       },
     },
   });
@@ -4370,7 +4370,7 @@ test("createAgent preserves a user-provided zentlink MCP config", async () => {
     },
     registry: storage,
     logger,
-    mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
+    mcpBaseUrl: "http://127.0.0.1:9368/mcp/agents",
     idFactory: () => "00000000-0000-4000-8000-000000000104",
   });
 

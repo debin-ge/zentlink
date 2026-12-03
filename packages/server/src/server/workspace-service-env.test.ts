@@ -21,7 +21,7 @@ describe("buildWorkspaceServiceEnv", () => {
         scriptName: "daemon",
         projectSlug: "zentlink",
         branchName: "main",
-        daemonPort: 6767,
+        daemonPort: 9368,
         daemonListenHost: null,
         peers: [{ scriptName: "daemon", port: 5173 }],
       }).HOST,
@@ -32,7 +32,7 @@ describe("buildWorkspaceServiceEnv", () => {
         scriptName: "daemon",
         projectSlug: "zentlink",
         branchName: "main",
-        daemonPort: 6767,
+        daemonPort: 9368,
         daemonListenHost: "localhost",
         peers: [{ scriptName: "daemon", port: 5173 }],
       }).HOST,
@@ -45,7 +45,7 @@ describe("buildWorkspaceServiceEnv", () => {
         scriptName: "daemon",
         projectSlug: "zentlink",
         branchName: "main",
-        daemonPort: 6767,
+        daemonPort: 9368,
         daemonListenHost: "100.64.0.20",
         peers: [{ scriptName: "daemon", port: 5173 }],
       }).HOST,
@@ -58,16 +58,16 @@ describe("buildWorkspaceServiceEnv", () => {
         scriptName: "daemon",
         projectSlug: "zentlink",
         branchName: "main",
-        daemonPort: 6767,
+        daemonPort: 9368,
         daemonListenHost: null,
         peers: [{ scriptName: "daemon", port: 5173 }],
       }),
     ).toEqual({
       HOST: "127.0.0.1",
       ZENTLINK_PORT: "5173",
-      ZENTLINK_URL: "http://daemon--zentlink.localhost:6767",
+      ZENTLINK_URL: "http://daemon--zentlink.localhost:9368",
       ZENTLINK_SERVICE_DAEMON_PORT: "5173",
-      ZENTLINK_SERVICE_DAEMON_URL: "http://daemon--zentlink.localhost:6767",
+      ZENTLINK_SERVICE_DAEMON_URL: "http://daemon--zentlink.localhost:9368",
     });
   });
 
@@ -77,16 +77,16 @@ describe("buildWorkspaceServiceEnv", () => {
         scriptName: "daemon",
         projectSlug: "zentlink",
         branchName: "feature-x",
-        daemonPort: 6767,
+        daemonPort: 9368,
         daemonListenHost: null,
         peers: [{ scriptName: "daemon", port: 5173 }],
       }),
     ).toEqual({
       HOST: "127.0.0.1",
       ZENTLINK_PORT: "5173",
-      ZENTLINK_URL: "http://daemon--feature-x--zentlink.localhost:6767",
+      ZENTLINK_URL: "http://daemon--feature-x--zentlink.localhost:9368",
       ZENTLINK_SERVICE_DAEMON_PORT: "5173",
-      ZENTLINK_SERVICE_DAEMON_URL: "http://daemon--feature-x--zentlink.localhost:6767",
+      ZENTLINK_SERVICE_DAEMON_URL: "http://daemon--feature-x--zentlink.localhost:9368",
     });
   });
 
@@ -95,7 +95,7 @@ describe("buildWorkspaceServiceEnv", () => {
       scriptName: "daemon",
       projectSlug: "zentlink",
       branchName: "main",
-      daemonPort: 6767,
+      daemonPort: 9368,
       daemonListenHost: null,
       peers: [{ scriptName: "daemon", port: 5173 }],
     });
@@ -127,7 +127,7 @@ describe("buildWorkspaceServiceEnv", () => {
         scriptName: "web",
         projectSlug: "zentlink",
         branchName: "feature-x",
-        daemonPort: 6767,
+        daemonPort: 9368,
         daemonListenHost: null,
         peers: [
           { scriptName: "api", port: 4000 },
@@ -137,11 +137,11 @@ describe("buildWorkspaceServiceEnv", () => {
     ).toEqual({
       HOST: "127.0.0.1",
       ZENTLINK_PORT: "5173",
-      ZENTLINK_URL: "http://web--feature-x--zentlink.localhost:6767",
+      ZENTLINK_URL: "http://web--feature-x--zentlink.localhost:9368",
       ZENTLINK_SERVICE_API_PORT: "4000",
-      ZENTLINK_SERVICE_API_URL: "http://api--feature-x--zentlink.localhost:6767",
+      ZENTLINK_SERVICE_API_URL: "http://api--feature-x--zentlink.localhost:9368",
       ZENTLINK_SERVICE_WEB_PORT: "5173",
-      ZENTLINK_SERVICE_WEB_URL: "http://web--feature-x--zentlink.localhost:6767",
+      ZENTLINK_SERVICE_WEB_URL: "http://web--feature-x--zentlink.localhost:9368",
     });
   });
 
@@ -151,7 +151,7 @@ describe("buildWorkspaceServiceEnv", () => {
         scriptName: "web",
         projectSlug: "zentlink",
         branchName: "feature-x",
-        daemonPort: 6767,
+        daemonPort: 9368,
         daemonListenHost: null,
         serviceProxyPublicBaseUrl: "https://services.example.com",
         peers: [
@@ -172,7 +172,7 @@ describe("buildWorkspaceServiceEnv", () => {
         scriptName: "app-server",
         projectSlug: "zentlink",
         branchName: "main",
-        daemonPort: 6767,
+        daemonPort: 9368,
         daemonListenHost: null,
         peers: [
           { scriptName: "app-server", port: 5173 },

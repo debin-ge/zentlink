@@ -22,8 +22,8 @@ Remote paths and workspace IDs belong to the destination. Remote `list_agents` h
 Manage registrations through the CLI; use the returned `registrationId` for updates and removal:
 
 ```bash
-zentlink --host localhost:6768 host add localhost:6779 --label build
-zentlink --host localhost:6768 host ls --json
+zentlink --host localhost:9369 host add localhost:6779 --label build
+zentlink --host localhost:9369 host ls --json
 ```
 
 ## Projects

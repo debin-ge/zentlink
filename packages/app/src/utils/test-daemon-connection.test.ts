@@ -93,7 +93,7 @@ describe("test-daemon-connection connectToDaemon", () => {
     async (serverId) => {
       const { connectToDaemon } = await import("./test-daemon-connection");
       const result = await connectToDaemon(
-        { id: "direct:test", type: "directTcp", endpoint: "localhost:6767" },
+        { id: "direct:test", type: "directTcp", endpoint: "localhost:9368" },
         { serverId },
         probe.deps,
       );
@@ -117,7 +117,7 @@ describe("test-daemon-connection connectToDaemon", () => {
   );
 
   it.each([
-    { id: "direct:lan:6767", type: "directTcp" as const, endpoint: "lan:6767" },
+    { id: "direct:lan:9368", type: "directTcp" as const, endpoint: "lan:9368" },
     {
       id: "relay:test",
       type: "relay" as const,
@@ -139,9 +139,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     const { connectToDaemon } = await import("./test-daemon-connection");
     const first = await connectToDaemon(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:9368",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:9368",
       },
       undefined,
       probe.deps,
@@ -150,9 +150,9 @@ describe("test-daemon-connection connectToDaemon", () => {
 
     const second = await connectToDaemon(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:9368",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:9368",
       },
       undefined,
       probe.deps,
@@ -176,9 +176,9 @@ describe("test-daemon-connection connectToDaemon", () => {
 
     const result = await connectToDaemon(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:9368",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:9368",
       },
       undefined,
       deps,
@@ -197,7 +197,7 @@ describe("test-daemon-connection connectToDaemon", () => {
       async replace() {},
     });
     const { client } = await connectToDaemon(
-      { id: "direct:lan:6767", type: "directTcp", endpoint: "lan:6767" },
+      { id: "direct:lan:9368", type: "directTcp", endpoint: "lan:9368" },
       { createPluginClientBundleStore },
       probe.deps,
     );
@@ -252,9 +252,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     const { connectToDaemon } = await import("./test-daemon-connection");
     const result = await connectToDaemon(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:9368",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:9368",
       },
       { password: "shared-secret" },
       probe.deps,
@@ -273,9 +273,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     };
     const result = await connectToDaemon(
       {
-        id: "direct:lan:6767",
+        id: "direct:lan:9368",
         type: "directTcp",
-        endpoint: "lan:6767",
+        endpoint: "lan:9368",
       },
       { trace },
       probe.deps,
@@ -327,9 +327,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     await expect(
       connectToDaemon(
         {
-          id: "direct:lan:6767",
+          id: "direct:lan:9368",
           type: "directTcp",
-          endpoint: "lan:6767",
+          endpoint: "lan:9368",
         },
         { password: "wrong-secret" },
         probe.deps,
@@ -347,9 +347,9 @@ describe("test-daemon-connection connectToDaemon", () => {
     await expect(
       connectToDaemon(
         {
-          id: "direct:lan:6767",
+          id: "direct:lan:9368",
           type: "directTcp",
-          endpoint: "lan:6767",
+          endpoint: "lan:9368",
         },
         { password: "shared-secret" },
         probe.deps,

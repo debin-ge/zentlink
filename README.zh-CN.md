@@ -86,7 +86,7 @@ zentlink attach abc123                # 实时流式查看输出
 zentlink send abc123 "also add tests" # 发送后续任务
 
 # 在远程 daemon 上运行
-zentlink --host workstation.local:6767 run "run the full test suite"
+zentlink --host workstation.local:9368 run "run the full test suite"
 ```
 
 更多内容见[完整 CLI 参考](https://zentic.sh/zh-CN/docs/cli)。

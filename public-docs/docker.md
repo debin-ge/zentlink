@@ -14,7 +14,7 @@ Docker images follow the stable Zentlink release cadence. `ghcr.io/debin-ge/zent
 
 ```bash
 docker run -d --name zentlink \
-  -p 6767:6767 \
+  -p 9368:9368 \
   -e ZENTLINK_PASSWORD=change-me \
   -v "$PWD/zentlink-home:/home/zentlink" \
   -v "$PWD:/workspace" \
@@ -24,7 +24,7 @@ docker run -d --name zentlink \
 Then open:
 
 ```text
-http://localhost:6767
+http://localhost:9368
 ```
 
 If you set `ZENTLINK_PASSWORD`, use that same password when adding the direct daemon connection in the web UI, mobile app, or CLI.
@@ -35,13 +35,13 @@ The image:
 
 - installs the Zentlink daemon and CLI
 - serves the bundled web UI
-- listens on `0.0.0.0:6767` inside the container
+- listens on `0.0.0.0:9368` inside the container
 - stores daemon state under `/home/zentlink/.zentlink`
 - runs the daemon and launched agents as the non-root `zentlink` user
 
 The image does not bundle agent CLIs such as Claude Code, Codex, OpenCode, Copilot, Pi, or Muse Code. Add the agents you use with a small child image.
 
-Host-side CLI commands select the container explicitly, for example `zentlink project ls --host 127.0.0.1:6767`. Without an endpoint selector the CLI looks for a local home’s supervisor. Container environment settings are deployment overrides; worker restart preserves them. Your container manager owns full supervisor replacement.
+Host-side CLI commands select the container explicitly, for example `zentlink project ls --host 127.0.0.1:9368`. Without an endpoint selector the CLI looks for a local home’s supervisor. Container environment settings are deployment overrides; worker restart preserves them. Your container manager owns full supervisor replacement.
 
 ## Docker Compose
 
@@ -52,7 +52,7 @@ services:
     container_name: zentlink
     restart: unless-stopped
     ports:
-      - "6767:6767"
+      - "9368:9368"
     environment:
       ZENTLINK_PASSWORD: "change-me"
       # ZENTLINK_HOSTNAMES: "zentlink.example.com,.lan"
@@ -116,7 +116,7 @@ Caddy:
 
 ```caddy
 zentlink.example.com {
-  reverse_proxy 127.0.0.1:6767
+  reverse_proxy 127.0.0.1:9368
 }
 ```
 
@@ -128,7 +128,7 @@ server {
     server_name zentlink.example.com;
 
     location / {
-        proxy_pass http://127.0.0.1:6767;
+        proxy_pass http://127.0.0.1:9368;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";

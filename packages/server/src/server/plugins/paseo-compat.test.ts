@@ -14,13 +14,13 @@ describe("Paseo plugin compatibility", () => {
   it("mirrors ZENTLINK_* variables and sets PASEO_HOME to the Zentlink home", () => {
     expect(
       paseoEnvironmentAliases(
-        { ZENTLINK_PASSWORD_FILE: "/run/secret", ZENTLINK_LISTEN: "127.0.0.1:6767", PATH: "/bin" },
+        { ZENTLINK_PASSWORD_FILE: "/run/secret", ZENTLINK_LISTEN: "127.0.0.1:9368", PATH: "/bin" },
         "/home/user/.zentlink",
       ),
     ).toEqual({
       PASEO_HOME: "/home/user/.zentlink",
       PASEO_PASSWORD_FILE: "/run/secret",
-      PASEO_LISTEN: "127.0.0.1:6767",
+      PASEO_LISTEN: "127.0.0.1:9368",
     });
   });
 

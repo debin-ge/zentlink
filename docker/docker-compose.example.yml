@@ -1,6 +1,6 @@
 # Minimal Zentlink daemon + web UI deployment.
 #
-# Open http://localhost:6767 after `docker compose up -d`.
+# Open http://localhost:9368 after `docker compose up -d`.
 # For any network-reachable deployment, change ZENTLINK_PASSWORD first.
 services:
   zentlink:
@@ -8,7 +8,7 @@ services:
     container_name: zentlink
     restart: unless-stopped
     ports:
-      - "6767:6767"
+      - "9368:9368"
     environment:
       ZENTLINK_PASSWORD: "change-me"
       # Add DNS names you use to reach this container. IPs and localhost are

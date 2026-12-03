@@ -86,7 +86,7 @@ zentlink attach abc123                # ライブ出力をストリーミング
 zentlink send abc123 "also add tests" # 追加タスクを送信
 
 # リモートデーモンで実行
-zentlink --host workstation.local:6767 run "run the full test suite"
+zentlink --host workstation.local:9368 run "run the full test suite"
 ```
 
 詳細は[完全な CLI リファレンス](https://zentic.sh/docs/cli)を参照してください。

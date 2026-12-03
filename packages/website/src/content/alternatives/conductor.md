@@ -53,7 +53,7 @@ Zentlink has a CLI that mirrors the app:
 
 ```bash
 zentlink run --provider codex "implement OAuth"
-zentlink run --host devbox:6767 "run the test suite"
+zentlink run --host devbox:9368 "run the test suite"
 zentlink ls
 zentlink send <agent-id> "add tests"
 zentlink schedule create --cron "0 9 * * 1" "audit the codebase"

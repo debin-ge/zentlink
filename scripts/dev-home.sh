@@ -36,7 +36,7 @@ resolve_dev_daemon_endpoint() {
     return
   fi
 
-  case "${ZENTLINK_LISTEN:-127.0.0.1:6768}" in
+  case "${ZENTLINK_LISTEN:-127.0.0.1:9369}" in
     0.0.0.0:*) echo "localhost:${ZENTLINK_LISTEN#0.0.0.0:}" ;;
     127.0.0.1:*) echo "localhost:${ZENTLINK_LISTEN#127.0.0.1:}" ;;
     *) echo "$ZENTLINK_LISTEN" ;;
@@ -75,7 +75,7 @@ configure_dev_command_env() {
     if [ -n "${ZENTLINK_SERVICE_DAEMON_PORT:-}" ]; then
       export ZENTLINK_LISTEN="0.0.0.0:${ZENTLINK_SERVICE_DAEMON_PORT}"
     else
-      export ZENTLINK_LISTEN="127.0.0.1:6768"
+      export ZENTLINK_LISTEN="127.0.0.1:9369"
     fi
   fi
 

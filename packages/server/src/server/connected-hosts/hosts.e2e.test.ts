@@ -100,9 +100,9 @@ test("SDK saves unreachable hosts, rejects syntax and preserves source identity 
     code: "invalid_connection",
   });
   for (const connection of [
-    "alice:example-secret@localhost:6767",
-    "not-a-scheme://localhost:6767",
-    "localhost/path:6767",
+    "alice:example-secret@localhost:9368",
+    "not-a-scheme://localhost:9368",
+    "localhost/path:9368",
   ]) {
     const failure = await zentlink.hosts.add({ connection }).catch((error: unknown) => error);
     expect(failure).toMatchObject({ code: "invalid_connection" });
@@ -613,7 +613,7 @@ test("CLI host commands manage the selected daemon and emit secret-free structur
         )
       ).stdout,
     );
-  const malformed = await cli("add", "alice:example-secret@localhost:6767").catch(
+  const malformed = await cli("add", "alice:example-secret@localhost:9368").catch(
     (error: unknown) => error,
   );
   expect(malformed).toHaveProperty("stderr");

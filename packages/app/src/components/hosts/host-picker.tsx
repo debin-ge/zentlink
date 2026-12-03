@@ -38,7 +38,7 @@ export function HostStatusDotSlot({ serverId }: { serverId: string }): ReactElem
 }
 
 // Standard secure/plain web ports carry no information in the host display, so
-// "relay.zentic.sh:443" reads as "relay.zentic.sh" while "127.0.0.1:6767" is kept.
+// "relay.zentic.sh:443" reads as "relay.zentic.sh" while "127.0.0.1:9368" is kept.
 function formatConnectionEndpoint(endpoint: string): string {
   return endpoint.replace(/:(?:443|80)$/, "");
 }

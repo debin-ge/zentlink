@@ -69,7 +69,7 @@ const runningScript: WorkspaceScriptPayload = {
   type: "service",
   hostname: "web.zentlink.localhost",
   port: 3000,
-  proxyUrl: "http://web.zentlink.localhost:6767",
+  proxyUrl: "http://web.zentlink.localhost:9368",
   lifecycle: "running",
   health: "healthy",
   exitCode: null,

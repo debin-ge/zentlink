@@ -505,6 +505,6 @@ Agent and terminal environments are unchanged. System proxy settings and SOCKS-o
 
 ## Deployment models
 
-1. **Local daemon** (default): `zentlink daemon start` on `127.0.0.1:6767`
+1. **Local daemon** (default): `zentlink daemon start` on `127.0.0.1:9368`
 2. **Managed desktop**: Electron uses the server package’s local-instance lifecycle capability for sanitized launch, published readiness, and captured-PID stop. Only a matching `{pid, startedAt}` from a spawn in the current Desktop session authorizes automatic stop or binary replacement. Preexisting instances, including legacy `desktopManaged` records, are attach-only. Keep-running survivors attach in the next session. Explicit attached Stop requires a confirmation naming the captured home/PID. Ordinary Restart uses the worker RPC on every app platform.
 3. **Remote + relay**: Daemon behind firewall, relay bridges with E2E encryption

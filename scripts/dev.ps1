@@ -38,7 +38,7 @@ Write-Host @"
 ======================================================
   Home:    $($env:ZENTLINK_HOME)
   Models:  $($env:ZENTLINK_LOCAL_MODELS_DIR)
-  Daemon:  localhost:6768
+  Daemon:  localhost:9369
 ======================================================
 "@
 
@@ -49,9 +49,9 @@ $env:ZENTLINK_CORS_ORIGINS = "*"
 
 # Configure the app to auto-connect to this daemon on localhost
 $env:APP_VARIANT = "development"
-$env:EXPO_PUBLIC_LOCAL_DAEMON = "localhost:6768"
+$env:EXPO_PUBLIC_LOCAL_DAEMON = "localhost:9369"
 $env:EXPO_PUBLIC_ZENTLINK_DEV_BUILD_LABEL = (git branch --show-current).Trim()
-$env:ZENTLINK_LISTEN = "127.0.0.1:6768"
+$env:ZENTLINK_LISTEN = "127.0.0.1:9369"
 $env:BROWSER = "none"
 
 # Run both with concurrently

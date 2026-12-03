@@ -23,14 +23,14 @@ nav: 概览
 npx @getzentlink/cli
 ```
 
-它监听 `ws://127.0.0.1:6767/ws`。
+它监听 `ws://127.0.0.1:9368/ws`。
 
 ## 运行 Agent {#run-an-agent}
 
 ```ts
 import { createZentlinkClient } from "@getzentlink/client";
 
-const client = createZentlinkClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createZentlinkClient({ url: "ws://127.0.0.1:9368/ws" });
 await client.connect();
 
 const agent = await client.agents.create({

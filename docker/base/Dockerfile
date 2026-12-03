@@ -35,7 +35,7 @@ FROM ${NODE_IMAGE}
 
 ENV HOME=/home/zentlink \
     ZENTLINK_HOME=/home/zentlink/.zentlink \
-    ZENTLINK_LISTEN=0.0.0.0:6767 \
+    ZENTLINK_LISTEN=0.0.0.0:9368 \
     ZENTLINK_WEB_UI_ENABLED=true \
     ZENTLINK_LOG_FORMAT=json \
     ZENTLINK_LOG_LEVEL=info \
@@ -100,10 +100,10 @@ RUN chmod +x /usr/local/bin/zentlink-docker-entrypoint
 
 WORKDIR /workspace
 
-EXPOSE 6767
+EXPOSE 9368
 VOLUME ["/home/zentlink"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD node -e "const listen=process.env.ZENTLINK_LISTEN||'0.0.0.0:6767'; const m=listen.match(/:(\\d+)$/); const port=m?Number(m[1]):6767; require('http').get({hostname:'127.0.0.1',port,path:'/api/health'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+  CMD node -e "const listen=process.env.ZENTLINK_LISTEN||'0.0.0.0:9368'; const m=listen.match(/:(\\d+)$/); const port=m?Number(m[1]):9368; require('http').get({hostname:'127.0.0.1',port,path:'/api/health'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
 
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/zentlink-docker-entrypoint"]

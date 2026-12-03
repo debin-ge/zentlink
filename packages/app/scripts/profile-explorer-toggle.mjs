@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const appUrl = process.env.ZENTLINK_PROFILE_APP_URL ?? "http://127.0.0.1:8081";
-const daemonPort = Number(process.env.ZENTLINK_PROFILE_DAEMON_PORT ?? 6768);
+const daemonPort = Number(process.env.ZENTLINK_PROFILE_DAEMON_PORT ?? 9369);
 const workspaceCwd = process.env.ZENTLINK_PROFILE_WORKSPACE_CWD ?? repoRoot;
 const workspaceId = process.env.ZENTLINK_PROFILE_WORKSPACE_ID ?? resolveZentlinkWorkspaceId();
 const serverId =

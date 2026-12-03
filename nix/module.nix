@@ -46,7 +46,7 @@ in
 
     port = lib.mkOption {
       type = lib.types.port;
-      default = 6767;
+      default = 9368;
       description = "Port for the Zentlink daemon to listen on.";
     };
 

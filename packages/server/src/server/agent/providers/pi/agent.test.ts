@@ -3585,7 +3585,7 @@ describe("PiRpcAgentClient", () => {
         mcpServers: {
           zentlink: {
             type: "http",
-            url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:9368/mcp/agents?callerAgentId=agent-1",
           },
           localSecret: {
             type: "stdio",
@@ -3629,7 +3629,7 @@ describe("PiRpcAgentClient", () => {
           directTools: ["brave_llm_context"],
         },
         zentlink: {
-          url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+          url: "http://127.0.0.1:9368/mcp/agents?callerAgentId=agent-1",
           auth: false,
           oauth: false,
         },
@@ -3658,7 +3658,7 @@ describe("PiRpcAgentClient", () => {
       client.createSession(
         createConfig({
           mcpServers: {
-            zentlink: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" },
+            zentlink: { type: "http", url: "http://127.0.0.1:9368/mcp/agents" },
           },
         }),
         { env: { PI_CODING_AGENT_DIR: agentDir } },
@@ -3680,7 +3680,7 @@ describe("PiRpcAgentClient", () => {
         mcpServers: {
           zentlink: {
             type: "http",
-            url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:9368/mcp/agents?callerAgentId=agent-1",
             headers: { Authorization: "Bearer token" },
           },
           local: { type: "stdio", command: "node", args: ["server.js"], env: { KEY: "`${x}`" } },
@@ -3694,7 +3694,7 @@ describe("PiRpcAgentClient", () => {
     const extensionPath = actualLaunch.extensionPaths[0]!;
     expect(await readRegisteredMcpServers(extensionPath)).toEqual({
       zentlink: {
-        url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+        url: "http://127.0.0.1:9368/mcp/agents?callerAgentId=agent-1",
         headers: { Authorization: "Bearer token" },
       },
       local: { command: "node", args: ["server.js"], env: { KEY: "`${x}`" } },
@@ -3741,7 +3741,7 @@ describe("PiRpcAgentClient", () => {
     ]);
     const session = await createClient(pi).createSession(
       createConfig({
-        mcpServers: { zentlink: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" } },
+        mcpServers: { zentlink: { type: "http", url: "http://127.0.0.1:9368/mcp/agents" } },
       }),
       { env: { PI_CODING_AGENT_DIR: agentDir } },
     );
@@ -3775,7 +3775,7 @@ describe("PiRpcAgentClient", () => {
         mcpServers: {
           zentlink: {
             type: "http",
-            url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+            url: "http://127.0.0.1:9368/mcp/agents?callerAgentId=agent-1",
           },
         },
       }),
@@ -3803,7 +3803,7 @@ describe("PiRpcAgentClient history resume", () => {
     sourceInfo: { path: "builtin:mcp" },
   } as const;
   const ZENTLINK_MCP_SERVERS = {
-    zentlink: { type: "http", url: "http://127.0.0.1:6767/mcp/agents" },
+    zentlink: { type: "http", url: "http://127.0.0.1:9368/mcp/agents" },
   } as const;
 
   interface ArchivedPiSession {

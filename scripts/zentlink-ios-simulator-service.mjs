@@ -17,7 +17,7 @@ const simulatorName =
   process.env.ZENTLINK_IOS_SIMULATOR_NAME || `Zentlink ${worktreeName} ${worktreeHash}`;
 const daemonEndpoint =
   process.env.ZENTLINK_DEV_DAEMON_ENDPOINT ||
-  `localhost:${process.env.ZENTLINK_SERVICE_DAEMON_PORT || "6768"}`;
+  `localhost:${process.env.ZENTLINK_SERVICE_DAEMON_PORT || "9369"}`;
 
 const env = {
   ...process.env,

@@ -28,7 +28,7 @@ import { runLocalZentlink } from "./helpers/local-cli.ts";
 
 console.log("=== Daemon Commands ===\n");
 
-// Keep restart off default 6767 to avoid collisions with any existing daemon.
+// Keep restart off default 9368 to avoid collisions with any existing daemon.
 const port = 10000 + Math.floor(Math.random() * 50000);
 const zentlinkHome = await mkdtemp(join(tmpdir(), "zentlink-test-home-"));
 const require = createRequire(import.meta.url);

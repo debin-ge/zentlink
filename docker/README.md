@@ -7,14 +7,14 @@ HTTP origin. Start it, then open the daemon URL in a browser.
 
 ```bash
 docker run -d --name zentlink \
-  -p 6767:6767 \
+  -p 9368:9368 \
   -e ZENTLINK_PASSWORD=change-me \
   -v "$PWD/zentlink-home:/home/zentlink" \
   -v "$PWD:/workspace" \
   ghcr.io/debin-ge/zentlink:latest
 ```
 
-Then open `http://localhost:6767`.
+Then open `http://localhost:9368`.
 
 The base image intentionally does not bundle agent CLIs. Extend it with the
 agents you use:

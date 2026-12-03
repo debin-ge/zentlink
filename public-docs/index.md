@@ -37,14 +37,14 @@ For servers, dev boxes, NAS devices, or homelab hosts, run the official image:
 
 ```bash
 docker run -d --name zentlink \
-  -p 6767:6767 \
+  -p 9368:9368 \
   -e ZENTLINK_PASSWORD=change-me \
   -v "$PWD/zentlink-home:/home/zentlink" \
   -v "$PWD:/workspace" \
   ghcr.io/debin-ge/zentlink:latest
 ```
 
-Then open `http://localhost:6767`.
+Then open `http://localhost:9368`.
 
 The image runs the daemon and serves the bundled web UI. It does not bundle agent CLIs, so extend it with the agents you use. See [Docker](/docs/docker) for Compose, reverse proxy, agent install, and security examples.
 

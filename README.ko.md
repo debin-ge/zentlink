@@ -78,14 +78,14 @@ Docker에서 Zentlink 데몬과 셀프 호스팅 웹 UI를 실행하세요:
 
 ```bash
 docker run -d --name zentlink \
-  -p 6767:6767 \
+  -p 9368:9368 \
   -e ZENTLINK_PASSWORD=change-me \
   -v "$PWD/zentlink-home:/home/zentlink" \
   -v "$PWD:/workspace" \
   ghcr.io/debin-ge/zentlink:latest
 ```
 
-컨테이너가 시작되면 `http://localhost:6767`을 여세요. 사용하는 에이전트 CLI를 기본 이미지에 추가한 뒤, 환경 변수나 영구 `/home/zentlink` 볼륨으로 인증 정보를 설정하세요. 자세한 내용은 [Docker 문서](docs/docker.md)를 참고하세요.
+컨테이너가 시작되면 `http://localhost:9368`을 여세요. 사용하는 에이전트 CLI를 기본 이미지에 추가한 뒤, 환경 변수나 영구 `/home/zentlink` 볼륨으로 인증 정보를 설정하세요. 자세한 내용은 [Docker 문서](docs/docker.md)를 참고하세요.
 
 ## CLI
 
@@ -100,7 +100,7 @@ zentlink attach abc123                # 실시간 출력 스트리밍
 zentlink send abc123 "also add tests" # 후속 작업 전송
 
 # 원격 데몬에서 실행
-zentlink --host workstation.local:6767 run "run the full test suite"
+zentlink --host workstation.local:9368 run "run the full test suite"
 ```
 
 자세한 내용은 [전체 CLI 레퍼런스](https://zentic.sh/docs/cli)를 참고하세요.

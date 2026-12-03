@@ -42,10 +42,10 @@ describe("pid-lock ownership", () => {
           patch: { listen: string },
           options: { ownerPid: number },
         ) => Promise<void>
-      )(zentlinkHome, { listen: "127.0.0.1:6767" }, { ownerPid });
+      )(zentlinkHome, { listen: "127.0.0.1:9368" }, { ownerPid });
 
       const updatedLock = await getPidLockInfo(zentlinkHome);
-      expect(updatedLock?.listen).toBe("127.0.0.1:6767");
+      expect(updatedLock?.listen).toBe("127.0.0.1:9368");
 
       await (
         releasePidLock as unknown as (home: string, options: { ownerPid: number }) => Promise<void>
@@ -76,7 +76,7 @@ describe("pid-lock ownership", () => {
           startedAt: new Date().toISOString(),
           hostname: "old-host",
           uid: process.getuid?.() ?? 0,
-          listen: "127.0.0.1:6767",
+          listen: "127.0.0.1:9368",
           desktopManaged: true,
           heartbeat: true,
         }),
@@ -111,7 +111,7 @@ describe("pid-lock ownership", () => {
           startedAt: new Date().toISOString(),
           hostname: "old-host",
           uid: process.getuid?.() ?? 0,
-          listen: "127.0.0.1:6767",
+          listen: "127.0.0.1:9368",
           desktopManaged: true,
           heartbeat: true,
         }),
@@ -125,7 +125,7 @@ describe("pid-lock ownership", () => {
 
       const lock = await getPidLockInfo(zentlinkHome);
       expect(lock?.pid).toBe(process.pid);
-      expect(lock?.listen).toBe("127.0.0.1:6767");
+      expect(lock?.listen).toBe("127.0.0.1:9368");
     } finally {
       await rm(zentlinkHome, { recursive: true, force: true });
     }
@@ -143,7 +143,7 @@ describe("pid-lock ownership", () => {
           startedAt: new Date().toISOString(),
           hostname: "old-host",
           uid: process.getuid?.() ?? 0,
-          listen: "127.0.0.1:6767",
+          listen: "127.0.0.1:9368",
           desktopManaged: true,
         }),
       );
@@ -174,7 +174,7 @@ describe("pid-lock ownership", () => {
           startedAt: new Date().toISOString(),
           hostname: "old-host",
           uid: process.getuid?.() ?? 0,
-          listen: "127.0.0.1:6767",
+          listen: "127.0.0.1:9368",
           desktopManaged: true,
         }),
       );
@@ -241,7 +241,7 @@ describe("pid-lock ownership", () => {
           startedAt: new Date().toISOString(),
           hostname: "current-host",
           uid: process.getuid?.() ?? 0,
-          listen: "127.0.0.1:6767",
+          listen: "127.0.0.1:9368",
           desktopManaged: true,
           heartbeat: true,
         }),
@@ -253,7 +253,7 @@ describe("pid-lock ownership", () => {
 
       const lock = await getPidLockInfo(zentlinkHome);
       expect(lock?.pid).toBe(process.pid);
-      expect(lock?.listen).toBe("127.0.0.1:6767");
+      expect(lock?.listen).toBe("127.0.0.1:9368");
     } finally {
       await rm(zentlinkHome, { recursive: true, force: true });
     }

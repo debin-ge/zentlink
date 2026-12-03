@@ -423,8 +423,8 @@ function createHelloMessage(
 function createDirectRequest() {
   return {
     headers: {
-      host: "localhost:6767",
-      origin: "http://localhost:6767",
+      host: "localhost:9368",
+      origin: "http://localhost:9368",
       "user-agent": "vitest",
     },
     socket: {

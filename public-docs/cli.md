@@ -70,14 +70,14 @@ A completed query exits with status `0`, including when individual reports are u
 `registrationId`, not their label.
 
 ```sh
-zentlink --host localhost:6767 host add 'ssh://deploy@build-box' --label build-box --meta team=infra
-zentlink --host localhost:6767 host ls --json
-zentlink --host localhost:6767 host inspect hst_123
-zentlink --host localhost:6767 host update hst_123 --meta team=tools --remove-meta obsolete
-zentlink --host localhost:6767 host update hst_123 --connection 'ssh://deploy@new-address'
-zentlink --host localhost:6767 host disable hst_123
-zentlink --host localhost:6767 host enable hst_123
-zentlink --host localhost:6767 host rm hst_123
+zentlink --host localhost:9368 host add 'ssh://deploy@build-box' --label build-box --meta team=infra
+zentlink --host localhost:9368 host ls --json
+zentlink --host localhost:9368 host inspect hst_123
+zentlink --host localhost:9368 host update hst_123 --meta team=tools --remove-meta obsolete
+zentlink --host localhost:9368 host update hst_123 --connection 'ssh://deploy@new-address'
+zentlink --host localhost:9368 host disable hst_123
+zentlink --host localhost:9368 host enable hst_123
+zentlink --host localhost:9368 host rm hst_123
 ```
 
 Add accepts TCP/host-and-port, `ws://`/`wss://`, local socket/pipe, SSH, and relay/pairing URLs.
@@ -96,7 +96,7 @@ Ask the daemon to inspect the provider environment it actually uses:
 ```bash
 zentlink provider diagnostic claude
 zentlink provider diagnostic codex --json
-zentlink --host devbox:6767 provider diagnostic opencode
+zentlink --host devbox:9368 provider diagnostic opencode
 ```
 
 The diagnostic includes the configured command, daemon `PATH` and shell, matching binaries, resolved path, version, model count, and provider status. Use the global `--host` option for a remote daemon. This is the same diagnostic shown under **Settings → your host → Providers → provider → Diagnostic**.
@@ -154,7 +154,7 @@ zentlink project delete <project-id>
 For a local daemon, `zentlink project create [path]` defaults to the current directory and resolves relative paths on the CLI machine. When you use the global `--host` option or `ZENTLINK_HOST`, provide a path that the target daemon can access:
 
 ```bash
-zentlink --host devbox:6767 project create /srv/repos/api
+zentlink --host devbox:9368 project create /srv/repos/api
 ```
 
 The remote daemon interprets that path on its own machine. See [Workspaces](/docs/workspaces) for how projects group working directories and sessions.

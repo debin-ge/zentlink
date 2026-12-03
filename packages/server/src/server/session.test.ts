@@ -2152,7 +2152,7 @@ describe("daemon status + pairing RPC", () => {
       zentlinkHome: makeHome(),
       serverId: "srv-test",
       daemonVersion: "9.9.9",
-      daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
+      daemonRuntimeConfig: { listen: "127.0.0.1:9368", getRelayConfig: () => null },
       agentManager: {
         listProviderAvailability: vi.fn().mockResolvedValue([
           { provider: "claude", available: true },
@@ -2173,7 +2173,7 @@ describe("daemon status + pairing RPC", () => {
           pid: process.pid,
           nodePath: process.execPath,
           startedAt: null,
-          listen: "127.0.0.1:6767",
+          listen: "127.0.0.1:9368",
           relay: null,
           providers: [
             { provider: "claude", available: true, error: null },
@@ -2212,7 +2212,7 @@ describe("daemon status + pairing RPC", () => {
       zentlinkHome,
       serverId: "srv-test",
       daemonVersion: "9.9.9",
-      daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
+      daemonRuntimeConfig: { listen: "127.0.0.1:9368", getRelayConfig: () => null },
       agentManager: { listProviderAvailability: vi.fn().mockResolvedValue([]) },
     });
 
@@ -2237,7 +2237,7 @@ describe("daemon status + pairing RPC", () => {
       zentlinkHome,
       serverId: "srv-test",
       daemonVersion: "9.9.9",
-      daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
+      daemonRuntimeConfig: { listen: "127.0.0.1:9368", getRelayConfig: () => null },
       agentManager: { listProviderAvailability: vi.fn().mockResolvedValue([]) },
     });
 
@@ -2264,7 +2264,7 @@ describe("daemon status + pairing RPC", () => {
       zentlinkHome: makeHome(),
       serverId: "srv-test",
       daemonVersion: "9.9.9",
-      daemonRuntimeConfig: { listen: "127.0.0.1:6767", getRelayConfig: () => null },
+      daemonRuntimeConfig: { listen: "127.0.0.1:9368", getRelayConfig: () => null },
       agentManager: {
         listProviderAvailability: vi.fn().mockRejectedValue(new Error("provider listing failed")),
       },
@@ -2300,7 +2300,7 @@ describe("daemon status + pairing RPC", () => {
       messages,
       zentlinkHome: makeHome(),
       daemonRuntimeConfig: {
-        listen: "127.0.0.1:6767",
+        listen: "127.0.0.1:9368",
         getRelayConfig: () => ({
           enabled: false,
           endpoint: "relay.zentic.sh:443",
@@ -5032,7 +5032,7 @@ describe("session workspace script handling", () => {
       },
       serviceProxy: { listRoutesForWorkspace: vi.fn(() => []) },
       scriptRuntimeStore: { listForWorkspace: vi.fn(() => []) },
-      getDaemonTcpPort: () => 6767,
+      getDaemonTcpPort: () => 9368,
       getDaemonTcpHost: () => "127.0.0.1",
       messages,
     });
@@ -5051,7 +5051,7 @@ describe("session workspace script handling", () => {
         projectSlug: "zentlink",
         branchName: "feature/service-scripts",
         scriptName: "api",
-        daemonPort: 6767,
+        daemonPort: 9368,
         daemonListenHost: "127.0.0.1",
       }),
     );

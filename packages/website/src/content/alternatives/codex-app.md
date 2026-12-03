@@ -72,7 +72,7 @@ Zentlink's CLI controls the same daemon as the app:
 ```bash
 zentlink run --provider codex "implement OAuth"
 zentlink run --provider claude --worktree refactor-auth "refactor auth"
-zentlink run --host devbox:6767 "run the test suite"
+zentlink run --host devbox:9368 "run the test suite"
 zentlink ls
 zentlink send <agent-id> "add tests"
 zentlink schedule create --cron "0 9 * * 1" "audit the codebase"

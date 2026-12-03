@@ -25,7 +25,7 @@ assert(
 );
 const url = new URL(daemonUrl);
 assert(["127.0.0.1", "localhost"].includes(url.hostname), "Use an isolated loopback daemon");
-assert(!["", "6767", "6768"].includes(url.port), "Do not use the installed or development daemon");
+assert(!["", "9368", "9369"].includes(url.port), "Do not use the installed or development daemon");
 const directory = await mkdtemp(path.join(tmpdir(), "zentlink-composer-overlay-"));
 const artifacts = process.env.ZENTLINK_OVERLAY_ARTIFACTS_DIR ?? path.join(directory, "evidence");
 await mkdir(artifacts, { recursive: true });

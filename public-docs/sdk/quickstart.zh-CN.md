@@ -17,7 +17,7 @@ npm install @getzentlink/client
 ```ts
 import { createZentlinkClient } from "@getzentlink/client";
 
-const client = createZentlinkClient({ url: "ws://127.0.0.1:6767/ws" });
+const client = createZentlinkClient({ url: "ws://127.0.0.1:9368/ws" });
 await client.connect();
 ```
 

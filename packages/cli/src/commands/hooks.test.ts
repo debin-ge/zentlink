@@ -6,7 +6,7 @@ import { runHooksCommand } from "./hooks.js";
 const hookEnv = {
   ZENTLINK_TERMINAL_ID: "terminal-1",
   ZENTLINK_ACTIVITY_TOKEN: "token-1",
-  ZENTLINK_TERMINAL_ACTIVITY_URL: "http://127.0.0.1:6767/api/terminal-activity",
+  ZENTLINK_TERMINAL_ACTIVITY_URL: "http://127.0.0.1:9368/api/terminal-activity",
 };
 
 function inputFrom(value: string) {

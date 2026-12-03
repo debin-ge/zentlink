@@ -6,7 +6,7 @@ export PATH="$SCRIPT_DIR/../node_modules/.bin:$PATH"
 
 source "$SCRIPT_DIR/dev-home.sh"
 
-export ZENTLINK_LISTEN="${ZENTLINK_LISTEN:-127.0.0.1:6768}"
+export ZENTLINK_LISTEN="${ZENTLINK_LISTEN:-127.0.0.1:9369}"
 configure_dev_zentlink_home
 
 if [ -z "${ZENTLINK_LOCAL_MODELS_DIR}" ]; then

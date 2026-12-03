@@ -15,8 +15,8 @@
 #
 # Optional environment:
 #   ZENTLINK_MAESTRO_APP_ID=sh.zentlink.debug
-#   ZENTLINK_MAESTRO_DIRECT_ENDPOINT=127.0.0.1:6767
-#   ZENTLINK_MAESTRO_DAEMON_WS_URL=ws://127.0.0.1:6767/ws
+#   ZENTLINK_MAESTRO_DIRECT_ENDPOINT=127.0.0.1:9368
+#   ZENTLINK_MAESTRO_DAEMON_WS_URL=ws://127.0.0.1:9368/ws
 #   ZENTLINK_MAESTRO_PROJECT_PATH=/path/to/git/repo
 set -euo pipefail
 
@@ -27,8 +27,8 @@ OUT_DIR="/tmp/zentlink-workspace-create-android-$(date +%s)"
 CLIENT_EXPORTS="$REPO_ROOT/packages/client/dist/daemon-client.js"
 
 export ZENTLINK_MAESTRO_APP_ID="${ZENTLINK_MAESTRO_APP_ID:-sh.zentlink.debug}"
-export ZENTLINK_MAESTRO_DIRECT_ENDPOINT="${ZENTLINK_MAESTRO_DIRECT_ENDPOINT:-127.0.0.1:6767}"
-export ZENTLINK_MAESTRO_DAEMON_WS_URL="${ZENTLINK_MAESTRO_DAEMON_WS_URL:-ws://127.0.0.1:6767/ws}"
+export ZENTLINK_MAESTRO_DIRECT_ENDPOINT="${ZENTLINK_MAESTRO_DIRECT_ENDPOINT:-127.0.0.1:9368}"
+export ZENTLINK_MAESTRO_DAEMON_WS_URL="${ZENTLINK_MAESTRO_DAEMON_WS_URL:-ws://127.0.0.1:9368/ws}"
 
 require_command() {
   if ! command -v "$1" >/dev/null 2>&1; then
@@ -102,7 +102,7 @@ echo "Rendered flow: $FLOW"
 
 echo ""
 echo "Preparing Android port reverse..."
-adb reverse tcp:6767 tcp:6767 >/dev/null
+adb reverse tcp:9368 tcp:9368 >/dev/null
 
 echo ""
 echo "Opening project in daemon..."

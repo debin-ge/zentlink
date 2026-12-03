@@ -5,7 +5,7 @@
  * Each test gets an isolated daemon on an available local port with its own ZENTLINK_HOME.
  *
  * CRITICAL RULES (from design doc):
- * 1. Port: Use an available ephemeral local port - NEVER use 6767 (production)
+ * 1. Port: Use an available ephemeral local port - NEVER use 9368 (production)
  * 2. Protocol: WebSocket ONLY - daemon has no HTTP endpoints
  * 3. Temp dirs: Create temp directories for ZENTLINK_HOME and agent --cwd
  * 4. Model: Always use claude provider with haiku model for fast, cheap tests
@@ -21,7 +21,7 @@ import { ChildProcess, spawn } from "child_process";
 import { readDaemonInstance } from "@getzentlink/server/daemon-control";
 
 export interface TestDaemonContext {
-  /** Available local port for test daemon (never 6767) */
+  /** Available local port for test daemon (never 9368) */
   port: number;
   /** WebSocket URL for connecting to daemon */
   wsUrl: string;
@@ -145,7 +145,7 @@ async function terminateProcessTree(processRef: ChildProcess, timeoutMs: number)
 /**
  * Generate a random port for test daemon
  * Uses range 20000-30000 to avoid conflicts
- * NEVER uses 6767 (user's running daemon)
+ * NEVER uses 9368 (user's running daemon)
  */
 export function getRandomPort(): number {
   return 20000 + Math.floor(Math.random() * 10000);
