@@ -219,7 +219,7 @@ function syncedReleaseBody(changelogText) {
   return syncedNotes;
 }
 
-test("converts contributor profile links to mentions in synced release notes", () => {
+test("keeps contributor profile links, so the release mentions nobody", () => {
   const syncedNotes = syncedReleaseBody(
     [
       "## 0.1.60-beta.1 - 2026-04-20",
@@ -229,8 +229,8 @@ test("converts contributor profile links to mentions in synced release notes", (
     ].join("\n"),
   );
 
-  assert.match(syncedNotes, /by @therainisme\)/);
-  assert.doesNotMatch(syncedNotes, /\[@therainisme\]\(https:\/\/github\.com\/therainisme\)/);
+  assert.match(syncedNotes, /by \[@therainisme\]\(https:\/\/github\.com\/therainisme\)\)/);
+  assert.doesNotMatch(syncedNotes, /by @therainisme\)/);
 });
 
 test("leads with the highlights and folds the sections into one collapsed block", () => {

@@ -114,19 +114,6 @@ function updateReleaseNotes({ releaseId, repo, notesPath }, execFileSync = nodeE
   );
 }
 
-function exposeGitHubContributorMentions(notes) {
-  return notes.replace(
-    /\[@([A-Za-z0-9-]+)\]\(https:\/\/github\.com\/([A-Za-z0-9-]+)\/?\)/g,
-    (match, labelLogin, profileLogin) => {
-      if (labelLogin.toLowerCase() !== profileLogin.toLowerCase()) {
-        return match;
-      }
-
-      return `@${profileLogin}`;
-    },
-  );
-}
-
 export function syncReleaseNotes(argv = process.argv.slice(2), deps = {}) {
   const execFileSync = deps.execFileSync ?? nodeExecFileSync;
   const sleepSync =
@@ -150,7 +137,9 @@ export function syncReleaseNotes(argv = process.argv.slice(2), deps = {}) {
     return;
   }
 
-  notes = exposeGitHubContributorMentions(notes);
+  // Contributor credits stay as profile links, never bare @logins: GitHub notifies
+  // everyone a published release mentions, and most credits name upstream
+  // contributors who did not ask to hear about this repository's releases.
 
   const tempDir = mkdtempSync(path.join(tmpdir(), "zentlink-release-notes-"));
   const notesPath = path.join(tempDir, `${targetTag}-notes.md`);
