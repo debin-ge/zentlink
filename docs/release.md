@@ -318,12 +318,14 @@ macOS 13 maps to Darwin 22. The two values use different version domains; do not
 
 iOS store builds are not in `.github/workflows`. They are triggered by the EAS GitHub app the moment the `v*` tag is pushed:
 
-- **iOS (TestFlight + App Store)** — EAS builds with profile `production`, uploads once through a `testflight` job, distributes the build to the `Zentlink Beta` external group with Beta App Review submission, and a Fastlane lane uploads the store screenshots and submits that same build for App Store review.
+- **iOS (TestFlight + App Store)** — EAS builds with profile `production` and uploads the build once through a `submit` job. When App Store Connect finishes processing it, `Distribute to TestFlight` gives it to the `Zentlink Beta` external group with Beta App Review submission. For stable tags, a Fastlane lane uploads the store screenshots and submits that same build for App Store review.
 - **Android APK (GitHub Release asset)** — separate, via `.github/workflows/android-apk-release.yml`. No release workflow builds an Android store binary or submits to the Play Store.
 
 EAS uses the local app version source. `packages/app/app.config.js` derives the native version from the package version. Android `versionCode` is `major * 1_000_000 + minor * 1_000 + patch`. iOS reserves 1,000 build slots per app version: beta `N` uses slot `N`, and stable uses slot `999`. For example, `0.2.6-beta.2` appears in App Store Connect as version `0.2.6` build `2006002`; stable uses build `2006999`. Rebuilding the same tag produces the same native build number; if a store has already accepted a binary and you need a different binary, cut the next beta or patch instead of relying on EAS remote auto-increment.
 
-Stable tags run `Release Mobile`; beta tags run `Release iOS Beta`. Both distribute to the persistent `Zentlink Beta` external group and submit for Beta App Review, so testers receive stable releases as well as betas. Testers, the group, and required TestFlight test information are managed once in App Store Connect.
+Stable tags run `Release Mobile`; beta tags run `Release iOS Beta`. Both upload, and `Distribute to TestFlight` (`distribute-testflight.yml`) gives every processed upload to the persistent `Zentlink Beta` external group and submits it for Beta App Review, so testers receive stable releases as well as betas. Testers, the group, and required TestFlight test information are managed once in App Store Connect.
+
+The split keeps TestFlight distribution on the free EAS plan: a `testflight` job that uploads an EAS build itself (`build_id`) needs a paid plan, while one that distributes a build already on App Store Connect (`asc_build_id`) does not. `Distribute to TestFlight` starts from App Store Connect's upload events, which EAS receives only when the EAS project has an App Store Connect connection in its settings. A build uploaded by any other route, such as a manual `eas submit`, is distributed the same way.
 
 Stable iOS releases use one binary for two Apple review paths: Beta App Review for external TestFlight distribution and App Store review. [Apple says](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers) the first submitted build requires a full TestFlight review; later builds for the same version might not. Do not assume a stable patch skips review.
 

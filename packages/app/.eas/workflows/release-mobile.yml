@@ -16,20 +16,20 @@ jobs:
       platform: ios
       profile: production
 
-  distribute_ios:
-    name: Distribute iOS to TestFlight
+  # Distribute to TestFlight (distribute-testflight.yml) hands the upload to the
+  # Zentlink Beta group once Apple finishes processing it.
+  submit_ios:
+    name: Upload iOS to App Store Connect
     needs: [build_ios]
-    type: testflight
+    type: submit
     params:
       build_id: ${{ needs.build_ios.outputs.build_id }}
       profile: production
-      external_groups:
-        - Zentlink Beta
-      submit_beta_review: true
 
+  # The lane waits for the upload to finish processing before it submits.
   submit_ios_for_review:
     name: Submit iOS for App Store review
-    needs: [build_ios, distribute_ios]
+    needs: [build_ios, submit_ios]
     environment: production
     runs_on: macos-medium
     steps:

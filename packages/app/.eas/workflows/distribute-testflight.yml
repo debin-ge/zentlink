@@ -1,0 +1,23 @@
+name: Distribute to TestFlight
+
+# Hands every build that finishes processing on App Store Connect to the
+# Zentlink Beta external group and submits it for Beta App Review. The release
+# workflows upload with a submit job and this one distributes by asc_build_id:
+# a testflight job that uploads an EAS build itself (build_id) needs a paid EAS
+# plan. Needs the App Store Connect connection in the EAS project settings.
+
+on:
+  app_store_connect:
+    build_upload:
+      states:
+        - complete
+
+jobs:
+  distribute_ios:
+    name: Distribute iOS to TestFlight
+    type: testflight
+    params:
+      asc_build_id: ${{ app_store_connect.build_upload.build.id }}
+      external_groups:
+        - Zentlink Beta
+      submit_beta_review: true
