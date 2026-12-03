@@ -201,7 +201,7 @@ export default {
       diagnosticBuildTime: process.env.ZENTLINK_DIAGNOSTIC_BUILD_TIME,
       router: {},
       eas: {
-        projectId: "6393aeeb-7684-400b-8739-da31dfb62bd5",
+        projectId: "e4e94fc2-7408-40f7-a751-d57d8d7d969e",
       },
     },
     owner: "mr_ge",
