@@ -50,7 +50,7 @@ export function thanksPageHref(fileUrl: string, locale: Locale): string {
 }
 
 export const appStoreUrl = "https://apps.apple.com/app/zentlink-pocket-engineer/id6758887924";
-export const testFlightBetaUrl = "https://testflight.apple.com/join/Y5HpSQjJ";
+export const testFlightBetaUrl = "https://testflight.apple.com/join/ZEMkTf5U";
 export const playStoreUrl = "https://play.google.com/store/apps/details?id=sh.zentlink";
 export const webAppUrl = "https://app.zentic.sh";
 

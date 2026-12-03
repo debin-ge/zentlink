@@ -54,7 +54,7 @@ Betas are the best way to get fixes and features early. If you hit a bug, report
 
 | Platform       | How to get betas                                                                                                 |
 | -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| iOS and iPadOS | Join the [Zentlink TestFlight beta](https://testflight.apple.com/join/Y5HpSQjJ).                                 |
+| iOS and iPadOS | Join the [Zentlink TestFlight beta](https://testflight.apple.com/join/ZEMkTf5U).                                 |
 | Android        | Download the APK from a prerelease on the [GitHub releases page](https://github.com/debin-ge/zentlink/releases). |
 | Desktop        | Open **Settings → About** and select **Beta** under **Release channel**.                                         |
 | CLI            | Run `npm install -g @getzentlink/cli@beta`. Plain `npm install -g @getzentlink/cli` stays on stable.             |
@@ -65,7 +65,7 @@ The desktop app checks for beta updates from the moment you select **Beta**.
 
 Desktop releases and the CLI are usually available first. App Store and Play Store releases can lag behind because they go through review.
 
-The App Store and Play Store listings carry stable builds only. On iOS, the [TestFlight beta](https://testflight.apple.com/join/Y5HpSQjJ) is the beta channel. Every beta is uploaded to it after Apple's beta review, and stable releases are uploaded to it as well, so TestFlight testers stay on the latest build. On Android there is no Play Store beta, so install beta APKs from GitHub.
+The App Store and Play Store listings carry stable builds only. On iOS, the [TestFlight beta](https://testflight.apple.com/join/ZEMkTf5U) is the beta channel. Every beta is uploaded to it after Apple's beta review, and stable releases are uploaded to it as well, so TestFlight testers stay on the latest build. On Android there is no Play Store beta, so install beta APKs from GitHub.
 
 ## What to do if something breaks
 
