@@ -134,8 +134,10 @@ def link_build_to_encryption_declaration(app_id, build_id)
     sleep(30)
   end
 
-  declarations =asc_api("GET", "apps/#{app_id}/appEncryptionDeclarations", query: { "limit" => 200 })["data"]
-    .select { |d| [nil, "IOS"].include?(d.dig("attributes", "platform")) }
+  # /apps/{id}/appEncryptionDeclarations answers 404 despite the docs listing
+  # it, and the list reports platform in lowercase.
+  declarations = asc_api("GET", "appEncryptionDeclarations", query: { "filter[app]" => app_id, "limit" => 200 })["data"]
+    .select { |d| d.dig("attributes", "platform").nil? || d.dig("attributes", "platform").casecmp?("IOS") }
   declaration = declarations
     .select { |d| d.dig("attributes", "appEncryptionDeclarationState") == "APPROVED" }
     .max_by { |d| d.dig("attributes", "createdDate").to_s }
