@@ -2564,6 +2564,8 @@ export const ko: TranslationResources = {
       title: "정보",
       appVersion: "앱 버전",
       whatsNewHint: "모든 버전의 릴리스 노트",
+      privacyPolicy: "개인정보 처리방침",
+      privacyPolicyHint: "Zentlink의 데이터 처리 방식",
       thisDevice: "이 기기",
       connectedHosts: "연결된 호스트",
       offline: "오프라인",

@@ -2680,6 +2680,8 @@ export const en = {
       title: "About",
       appVersion: "App version",
       whatsNewHint: "Release notes for every version",
+      privacyPolicy: "Privacy policy",
+      privacyPolicyHint: "How Zentlink handles your data",
       thisDevice: "This device",
       connectedHosts: "Connected hosts",
       offline: "Offline",

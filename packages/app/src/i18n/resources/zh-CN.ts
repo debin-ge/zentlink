@@ -2522,6 +2522,8 @@ export const zhCN: TranslationResources = {
       title: "关于",
       appVersion: "应用版本",
       whatsNewHint: "每个版本的发布说明",
+      privacyPolicy: "隐私政策",
+      privacyPolicyHint: "Zentlink 如何处理你的数据",
       thisDevice: "此设备",
       connectedHosts: "已连接的 Host",
       offline: "离线",

@@ -2592,6 +2592,8 @@ export const ru: TranslationResources = {
       title: "О приложении",
       appVersion: "Версия приложения",
       whatsNewHint: "Заметки о выпуске для каждой версии",
+      privacyPolicy: "Политика конфиденциальности",
+      privacyPolicyHint: "Как Zentlink обрабатывает ваши данные",
       thisDevice: "Это устройство",
       connectedHosts: "Подключенные хосты",
       offline: "Оффлайн",

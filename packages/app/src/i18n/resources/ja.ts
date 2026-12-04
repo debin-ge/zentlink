@@ -2573,6 +2573,8 @@ export const ja: TranslationResources = {
       title: "アプリ情報",
       appVersion: "アプリバージョン",
       whatsNewHint: "各バージョンのリリースノート",
+      privacyPolicy: "プライバシーポリシー",
+      privacyPolicyHint: "Zentlink によるデータの取り扱い",
       thisDevice: "このデバイス",
       connectedHosts: "接続されているホスト",
       offline: "オフライン",

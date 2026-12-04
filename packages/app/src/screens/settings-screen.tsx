@@ -86,6 +86,9 @@ import { useDesktopAppUpdater } from "@/desktop/updates/use-desktop-app-updater"
 import { formatVersionWithPrefix } from "@/desktop/updates/desktop-updates";
 import { resolveAppVersion } from "@/utils/app-version";
 import { openChangelog } from "@/changelog";
+import { brandWebsiteUrl } from "@getzentlink/protocol/brand-domains";
+import { SettingsDetailRow } from "@/components/settings/detail-row";
+import { openExternalUrl } from "@/utils/open-external-url";
 import { useAppDiagnosticStore } from "@/diagnostics/store";
 import { settingsStyles } from "@/styles/settings";
 import { THINKING_TONE_NATIVE_PCM_BASE64 } from "@/utils/thinking-tone.native-pcm";
@@ -486,6 +489,7 @@ function AboutSection({ appVersion, appVersionText, isDesktopApp }: AboutSection
           </View>
           <WhatsNewRow />
           {isDesktopApp ? <DesktopAppUpdateRow /> : null}
+          <PrivacyPolicyRow />
         </View>
       </SettingsSection>
       <ConnectedHostsSection clientVersion={appVersion} />
@@ -517,6 +521,28 @@ function WhatsNewRow() {
         </>
       )}
     </Pressable>
+  );
+}
+
+// App Review (guideline 5.1.1) requires the privacy policy to be reachable inside the app.
+const PRIVACY_POLICY_URL = brandWebsiteUrl("/privacy");
+
+function openPrivacyPolicy() {
+  void openExternalUrl(PRIVACY_POLICY_URL);
+}
+
+function PrivacyPolicyRow() {
+  const { t } = useTranslation();
+  return (
+    <View style={settingsStyles.rowBorder}>
+      <SettingsDetailRow
+        label={t("settings.about.privacyPolicy")}
+        hint={t("settings.about.privacyPolicyHint")}
+        onPress={openPrivacyPolicy}
+        external
+        testID="settings-privacy-policy"
+      />
+    </View>
   );
 }
 

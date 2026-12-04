@@ -2587,6 +2587,8 @@ export const ptBR: TranslationResources = {
       title: "Sobre",
       appVersion: "Versão do app",
       whatsNewHint: "Notas de versão de cada release",
+      privacyPolicy: "Política de privacidade",
+      privacyPolicyHint: "Como o Zentlink trata seus dados",
       thisDevice: "Este dispositivo",
       connectedHosts: "Hosts conectados",
       offline: "Offline",

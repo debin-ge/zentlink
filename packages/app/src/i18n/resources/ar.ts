@@ -2585,6 +2585,8 @@ export const ar: TranslationResources = {
       title: "عن",
       appVersion: "نسخة التطبيق",
       whatsNewHint: "ملاحظات الإصدار لكل نسخة",
+      privacyPolicy: "سياسة الخصوصية",
+      privacyPolicyHint: "كيف يتعامل Zentlink مع بياناتك",
       thisDevice: "هذا الجهاز",
       connectedHosts: "المضيفين المتصلين",
       offline: "غير متصل",
