@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.0-beta.4 - 2026-12-02
+## 0.16.0-beta.5 - 2026-12-04
 
 - **Background tasks:** Zentlink now shows the background tasks an agent is running, such as shells and monitors, above the composer, with a Stop button for each. Works with Claude Code, Codex and OpenCode v2. (by [@fxlelouarn](https://github.com/fxlelouarn))
 - **Plugin sidebar views:** A plugin can replace the sidebar's content with its own layout of workspaces, agents, projects and terminals across every connected host. Pick the view per device under Settings → Sidebar; Zentlink's sidebar header and footer stay in place.
@@ -22,6 +22,7 @@
 - Added background agents: an agent or plugin can create a helper with `background: true` that opens no tab, sends no notification and stays out of the sidebar and default agent lists
 - Added syntax highlighting for Terraform and HCL files (`.tf`, `.tfvars`, `.hcl`)
 - Added `ZENTLINK_WORKSPACE_ID` to each agent's environment so an agent can identify, rename or archive its own workspace (by [@DTTerastar](https://github.com/DTTerastar))
+- Added a Privacy policy link to Settings → About
 
 ### Changed
 
