@@ -48,27 +48,40 @@ end
 ASC_API_URL = "https://api.appstoreconnect.apple.com/v1"
 ASC_REQUESTS = { "GET" => Net::HTTP::Get, "PATCH" => Net::HTTP::Patch }.freeze
 
-# App Store Connect API calls spaceship has no model for. Each call signs a new
-# token, so a lane that waits for processing never sends an expired one.
-def asc_api(method, path, query: nil, body: nil)
-  uri = URI("#{ASC_API_URL}/#{path}")
-  uri.query = URI.encode_www_form(query) if query
-  request = ASC_REQUESTS.fetch(method).new(uri)
-  token = Spaceship::ConnectAPI::Token.create(
+def asc_token
+  Spaceship::ConnectAPI::Token.create(
     key_id: ENV.fetch("ASC_KEY_ID"),
     issuer_id: ENV.fetch("ASC_ISSUER_ID"),
     filepath: ENV.fetch("ASC_KEY_P8"),
   )
-  request["Authorization"] = "Bearer #{token.text}"
-  if body
-    request["Content-Type"] = "application/json"
-    request.body = JSON.generate(body)
-  end
-  response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
-  unless response.is_a?(Net::HTTPSuccess)
+end
+
+# App Store Connect API calls spaceship has no model for. Each call signs a new
+# token, so a lane that waits for processing never sends an expired one. Server
+# errors are retried, as spaceship does.
+def asc_api(method, path, query: nil, body: nil)
+  uri = URI("#{ASC_API_URL}/#{path}")
+  uri.query = URI.encode_www_form(query) if query
+  attempts = 0
+  loop do
+    attempts += 1
+    request = ASC_REQUESTS.fetch(method).new(uri)
+    request["Authorization"] = "Bearer #{asc_token.text}"
+    if body
+      request["Content-Type"] = "application/json"
+      request.body = JSON.generate(body)
+    end
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
+    if response.is_a?(Net::HTTPSuccess)
+      return response.body.to_s.empty? ? nil : JSON.parse(response.body)
+    end
+    if response.is_a?(Net::HTTPServerError) && attempts < 3
+      UI.message("App Store Connect #{method} /#{path} returned #{response.code}; retrying")
+      sleep(5 * attempts)
+      next
+    end
     UI.user_error!("App Store Connect #{method} /#{path} failed (#{response.code}): #{response.body}")
   end
-  response.body.to_s.empty? ? nil : JSON.parse(response.body)
 end
 
 def asc_app_id
@@ -83,19 +96,16 @@ def env_value(name)
   value.empty? ? nil : value
 end
 
-# The newest iOS build matching the marketing version and CFBundleVersion, when given.
+# The newest iOS build matching the marketing version and CFBundleVersion, when
+# given. Filters locally, as submit_review does: App Store Connect answers 500
+# to /builds filtered by preReleaseVersion.platform and sorted by uploadedDate.
 def find_ios_build_id(app_id, version, build_number)
-  query = {
-    "filter[app]" => app_id,
-    "filter[preReleaseVersion.platform]" => "IOS",
-    "sort" => "-uploadedDate",
-    "limit" => 1,
-  }
-  query["filter[preReleaseVersion.version]"] = version if version
-  query["filter[version]"] = build_number if build_number
-  build = asc_api("GET", "builds", query: query)["data"].first
-  UI.user_error!("No matching iOS build on App Store Connect") if build.nil?
-  build["id"]
+  builds = Spaceship::ConnectAPI::Build.all(app_id: app_id, sort: "-uploadedDate", limit: 100)
+    .select { |b| b.pre_release_version&.platform == "IOS" }
+  builds = builds.select { |b| b.pre_release_version&.version == version } if version
+  builds = builds.select { |b| b.version == build_number } if build_number
+  UI.user_error!("No matching iOS build on App Store Connect") if builds.empty?
+  builds.first.id
 end
 
 # app.config.js declares non-exempt encryption (ITSAppUsesNonExemptEncryption),
@@ -164,6 +174,7 @@ platform :ios do
     # Distribute to TestFlight passes the uploaded build's App Store Connect ID.
     # The manual workflow passes a marketing version and CFBundleVersion, or
     # neither for the most recently uploaded iOS build.
+    Spaceship::ConnectAPI.token = asc_token
     app_id = asc_app_id
     build_id = env_value("ASC_BUILD_ID") ||
                find_ios_build_id(app_id, env_value("APP_VERSION"), env_value("APP_BUILD_VERSION"))
