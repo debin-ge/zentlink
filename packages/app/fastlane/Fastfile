@@ -1,4 +1,7 @@
 require "fileutils"
+require "json"
+require "net/http"
+require "spaceship"
 require "tmpdir"
 
 default_platform(:ios)
@@ -42,7 +45,131 @@ def stage_google_play_screenshots
   root
 end
 
+ASC_API_URL = "https://api.appstoreconnect.apple.com/v1"
+ASC_REQUESTS = { "GET" => Net::HTTP::Get, "PATCH" => Net::HTTP::Patch }.freeze
+
+# App Store Connect API calls spaceship has no model for. Each call signs a new
+# token, so a lane that waits for processing never sends an expired one.
+def asc_api(method, path, query: nil, body: nil)
+  uri = URI("#{ASC_API_URL}/#{path}")
+  uri.query = URI.encode_www_form(query) if query
+  request = ASC_REQUESTS.fetch(method).new(uri)
+  token = Spaceship::ConnectAPI::Token.create(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    filepath: ENV.fetch("ASC_KEY_P8"),
+  )
+  request["Authorization"] = "Bearer #{token.text}"
+  if body
+    request["Content-Type"] = "application/json"
+    request.body = JSON.generate(body)
+  end
+  response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
+  unless response.is_a?(Net::HTTPSuccess)
+    UI.user_error!("App Store Connect #{method} /#{path} failed (#{response.code}): #{response.body}")
+  end
+  response.body.to_s.empty? ? nil : JSON.parse(response.body)
+end
+
+def asc_app_id
+  apps = asc_api("GET", "apps", query: { "filter[bundleId]" => APP_IDENTIFIER })["data"]
+  app = apps.find { |a| a.dig("attributes", "bundleId") == APP_IDENTIFIER }
+  UI.user_error!("Could not find app #{APP_IDENTIFIER} on App Store Connect") if app.nil?
+  app["id"]
+end
+
+def env_value(name)
+  value = ENV[name].to_s.strip
+  value.empty? ? nil : value
+end
+
+# The newest iOS build matching the marketing version and CFBundleVersion, when given.
+def find_ios_build_id(app_id, version, build_number)
+  query = {
+    "filter[app]" => app_id,
+    "filter[preReleaseVersion.platform]" => "IOS",
+    "sort" => "-uploadedDate",
+    "limit" => 1,
+  }
+  query["filter[preReleaseVersion.version]"] = version if version
+  query["filter[version]"] = build_number if build_number
+  build = asc_api("GET", "builds", query: query)["data"].first
+  UI.user_error!("No matching iOS build on App Store Connect") if build.nil?
+  build["id"]
+end
+
+# app.config.js declares non-exempt encryption (ITSAppUsesNonExemptEncryption),
+# so every iOS build must link the app's encryption declaration before Beta App
+# Review or App Review. The declaration (standard algorithms, not offered in
+# France) needs no documents, so Apple issues no compliance code that the
+# Info.plist could carry; the release workflows link each build here instead.
+def link_build_to_encryption_declaration(app_id, build_id)
+  build = nil
+  deadline = Time.now + (30 * 60)
+  loop do
+    build = asc_api("GET", "builds/#{build_id}", query: { "include" => "appEncryptionDeclaration" })["data"]
+    state = build.dig("attributes", "processingState")
+    break if state == "VALID"
+    UI.user_error!("Build #{build_id} failed App Store processing (state: #{state}).") if %w[INVALID FAILED].include?(state)
+    UI.user_error!("Timed out waiting for build #{build_id} to finish processing.") if Time.now > deadline
+    UI.message("Build #{build_id} processing state: #{state || 'unknown'}; waiting...")
+    sleep(30)
+  end
+
+  declarations =asc_api("GET", "apps/#{app_id}/appEncryptionDeclarations", query: { "limit" => 200 })["data"]
+    .select { |d| [nil, "IOS"].include?(d.dig("attributes", "platform")) }
+  declaration = declarations
+    .select { |d| d.dig("attributes", "appEncryptionDeclarationState") == "APPROVED" }
+    .max_by { |d| d.dig("attributes", "createdDate").to_s }
+  if declaration.nil?
+    states = declarations.map { |d| d.dig("attributes", "appEncryptionDeclarationState") }
+    UI.user_error!(
+      "No approved iOS encryption declaration on App Store Connect (found: #{states.empty? ? 'none' : states.join(', ')}). " \
+      "Add one under App Information > App Encryption Documentation.",
+    )
+  end
+  UI.message("Encryption declaration #{declaration['id']}: #{declaration['attributes'].slice('availableOnFrenchStore', 'containsProprietaryCryptography', 'containsThirdPartyCryptography', 'exempt', 'createdDate')}")
+
+  label = "Build #{build.dig('attributes', 'version')} (#{build_id})"
+  unless build.dig("attributes", "usesNonExemptEncryption")
+    UI.message("#{label} declares no non-exempt encryption; nothing to link")
+    return
+  end
+
+  linked_id =build.dig("relationships", "appEncryptionDeclaration", "data", "id")
+  if linked_id == declaration["id"]
+    UI.message("#{label} is already linked to declaration #{linked_id}")
+    return
+  end
+  if ENV["DRY_RUN"] == "true"
+    UI.message("Dry run: would link #{label} to declaration #{declaration['id']} (currently #{linked_id || 'none'})")
+    return
+  end
+
+  asc_api("PATCH", "builds/#{build_id}", body: {
+    data: {
+      type: "builds",
+      id: build_id,
+      relationships: {
+        appEncryptionDeclaration: { data: { type: "appEncryptionDeclarations", id: declaration["id"] } },
+      },
+    },
+  })
+  UI.success("Linked #{label} to encryption declaration #{declaration['id']}")
+end
+
 platform :ios do
+  desc "Link an iOS build to the app's approved encryption declaration"
+  lane :link_encryption_declaration do
+    # Distribute to TestFlight passes the uploaded build's App Store Connect ID.
+    # The manual workflow passes a marketing version and CFBundleVersion, or
+    # neither for the most recently uploaded iOS build.
+    app_id = asc_app_id
+    build_id = env_value("ASC_BUILD_ID") ||
+               find_ios_build_id(app_id, env_value("APP_VERSION"), env_value("APP_BUILD_VERSION"))
+    link_build_to_encryption_declaration(app_id, build_id)
+  end
+
   desc "Submit the latest TestFlight build to App Store Review"
   lane :submit_review do
     api_key = app_store_connect_api_key(
@@ -110,6 +237,10 @@ platform :ios do
       sleep(30)
     end
 
+    # Distribute to TestFlight links the same upload, but it runs in parallel
+    # with this lane, so link here too before App Review sees the build.
+    link_build_to_encryption_declaration(app.id, valid_build.id)
+
     app_version = valid_build.pre_release_version.version
     build_number = valid_build.version
     UI.message("Submitting build #{build_number} as App Store version #{app_version} for review")
@@ -132,7 +263,8 @@ platform :ios do
       precheck_include_in_app_purchases: false,
       submission_information: {
         add_id_info_uses_idfa: false,
-        export_compliance_uses_encryption: false,
+        # Matches ITSAppUsesNonExemptEncryption in app.config.js, which takes precedence.
+        export_compliance_uses_encryption: true,
       },
     )
   end

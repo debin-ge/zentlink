@@ -329,6 +329,8 @@ The split keeps TestFlight distribution on the free EAS plan: a `testflight` job
 
 Stable iOS releases use one binary for two Apple review paths: Beta App Review for external TestFlight distribution and App Store review. [Apple says](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers) the first submitted build requires a full TestFlight review; later builds for the same version might not. Do not assume a stable patch skips review.
 
+iOS builds declare non-exempt encryption (`ITSAppUsesNonExemptEncryption` in `packages/app/app.config.js`): the relay transport implements standard algorithms that iOS does not provide. Apple accepts such a build for Beta App Review or App Review only after it links the app's encryption declaration (App Store Connect > App Information > App Encryption Documentation). The declaration says standard algorithms and no French App Store, so it needs no documents, but Apple then issues no compliance code for the Info.plist. Instead, the first job of `Distribute to TestFlight` links every upload, and `submit_review` links the build again before it submits. When a build shows Missing Compliance, run the `Link iOS encryption declaration` workflow; its `dry_run` input only reports. Keep France out of the app's availability while the declaration says so: offering the app there needs a French encryption declaration uploaded in App Store Connect.
+
 There is no mobile-release workflow under `.github/workflows`. The EAS GitHub app reads the workflows under `packages/app/.eas/workflows` and handles tag triggering directly.
 
 ### Store screenshots
@@ -380,6 +382,7 @@ Once a build is `FINISHED`, EAS still has release-critical work to do: iOS must 
 For the `Release Mobile` EAS workflow, these jobs must pass:
 
 - `build_ios` — iOS binary built
+- `link_encryption_declaration` — iOS build linked to the app's encryption declaration
 - `distribute_ios` — iOS binary uploaded once, added to `Zentlink Beta`, and submitted for Beta App Review
 - `submit_ios_for_review` — iOS build submitted for App Store review via Fastlane
 

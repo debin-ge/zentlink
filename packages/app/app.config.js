@@ -114,7 +114,11 @@ export default {
       supportsTablet: true,
       infoPlist: {
         NSMicrophoneUsageDescription: "This app needs access to the microphone for voice commands.",
-        ITSAppUsesNonExemptEncryption: false,
+        // The relay transport encrypts end to end with standard algorithms that iOS does not
+        // provide (X25519, NaCl box, ChaCha20-Poly1305), so this encryption is not exempt.
+        // App Store Connect requires no documents for standard algorithms while the app is not
+        // offered in France, and the app's encryption declaration there excludes France.
+        ITSAppUsesNonExemptEncryption: true,
       },
       bundleIdentifier: variant.iosBundleId,
       ...(variant.googleServiceInfoPlist

@@ -5,6 +5,10 @@ name: Distribute to TestFlight
 # workflows upload with a submit job and this one distributes by asc_build_id:
 # a testflight job that uploads an EAS build itself (build_id) needs a paid EAS
 # plan. Needs the App Store Connect connection in the EAS project settings.
+#
+# Beta App Review only takes a build that declares non-exempt encryption once
+# it links the app's encryption declaration, so the first job links it (see
+# link_build_to_encryption_declaration in fastlane/Fastfile).
 
 on:
   app_store_connect:
@@ -13,8 +17,26 @@ on:
         - complete
 
 jobs:
+  link_encryption_declaration:
+    name: Link iOS build to its encryption declaration
+    environment: production
+    runs_on: macos-medium
+    # The App Store Connect context reaches job-level env, not steps.
+    env:
+      ASC_BUILD_ID: ${{ app_store_connect.build_upload.build.id }}
+    steps:
+      # App Store Connect events name no commit; run the lane from main.
+      - uses: eas/checkout
+        with:
+          ref: main
+      - name: Install fastlane
+        run: bundle install
+      - name: Link encryption declaration
+        run: bundle exec fastlane ios link_encryption_declaration
+
   distribute_ios:
     name: Distribute iOS to TestFlight
+    needs: [link_encryption_declaration]
     type: testflight
     params:
       asc_build_id: ${{ app_store_connect.build_upload.build.id }}
