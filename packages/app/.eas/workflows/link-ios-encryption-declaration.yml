@@ -33,7 +33,7 @@ jobs:
         run: bundle install
       - name: Link encryption declaration
         run: |
-          export APP_VERSION="${{ inputs.app_version }}"
-          export APP_BUILD_VERSION="${{ inputs.app_build_version }}"
-          export DRY_RUN="${{ inputs.dry_run }}"
+          export APP_VERSION="${{ inputs.app_version || '' }}"
+          export APP_BUILD_VERSION="${{ inputs.app_build_version || '' }}"
+          export DRY_RUN="${{ inputs.dry_run || false }}"
           bundle exec fastlane ios link_encryption_declaration

@@ -100,11 +100,19 @@ end
 # given. Filters locally, as submit_review does: App Store Connect answers 500
 # to /builds filtered by preReleaseVersion.platform and sorted by uploadedDate.
 def find_ios_build_id(app_id, version, build_number)
-  builds = Spaceship::ConnectAPI::Build.all(app_id: app_id, sort: "-uploadedDate", limit: 100)
-    .select { |b| b.pre_release_version&.platform == "IOS" }
+  listed = Spaceship::ConnectAPI::Build.all(app_id: app_id, sort: "-uploadedDate", limit: 100)
+  builds = listed.select { |b| b.pre_release_version&.platform == "IOS" }
   builds = builds.select { |b| b.pre_release_version&.version == version } if version
   builds = builds.select { |b| b.version == build_number } if build_number
-  UI.user_error!("No matching iOS build on App Store Connect") if builds.empty?
+  if builds.empty?
+    newest = listed.first(5).map do |b|
+      "#{b.pre_release_version&.platform} #{b.pre_release_version&.version} (#{b.version})"
+    end
+    UI.user_error!(
+      "No iOS build matches version #{version.inspect} build #{build_number.inspect} " \
+      "(#{listed.size} builds listed, newest: #{newest.empty? ? 'none' : newest.join(', ')})",
+    )
+  end
   builds.first.id
 end
 
